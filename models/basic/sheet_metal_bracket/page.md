@@ -1,5 +1,5 @@
 This model reproduces the **default SolidCraft Sheet Metal Bracket** through
-Forge's native sheet-metal API.
+the native sheet-metal API. The CBPF port is under qualification.
 
 It is deliberately not remodelled as ordinary solid geometry. The useful test
 is that the saved design keeps native sheet history:

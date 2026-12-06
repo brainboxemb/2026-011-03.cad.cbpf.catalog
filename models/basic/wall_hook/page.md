@@ -9,6 +9,6 @@ wall intact.
 
 The original production Wall Hook includes a native SolidCraft A4 landscape
 engineering sheet. The original drawing inspection record is retained under
-`reference/`. This experimental Forge DEV geometry is independently qualified
+`reference/`. This CBPF geometry is independently qualified
 against the original production STEP, but native drawing generation is not
-yet available in this migration. No newly regenerated drawing is claimed.
+yet qualified for this catalog. No newly regenerated drawing is claimed.
