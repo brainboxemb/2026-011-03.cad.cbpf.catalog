@@ -85,3 +85,14 @@ operation with material conservation and continuous roots. CBPF #572 tracks
 this missing public operation. The production Free model remains the sole
 root and STL source until the Installed feature is proven. No nominal cone
 substitution and no material-removing cut are introduced.
+
+## Maintainer decision — simple Installed representation
+
+Supersedes the previous deformation requirement in this file. Installed is
+an assembly-fit representation, not elastic mechanics. Drive the existing
+native Cone base diameter with `hole_diameter_mm + interference_mm * (1 - installed)`.
+Free=0 retains the original manufacturing geometry and reference; Installed=1
+makes the stem nominally cylindrical. The five manufacturing dimensions
+remain independently editable. Use native named rows Free/Installed, default
+Free for STL. No new CBPF morph API is required. Native switching, chamfer
+persistence at equal cone diameters, and save/reopen still require evidence.

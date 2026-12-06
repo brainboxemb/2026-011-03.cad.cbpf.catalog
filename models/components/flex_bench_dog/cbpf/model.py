@@ -12,12 +12,12 @@ Side view, not to scale:
       +------+------+ Z = -20 mm
 
 The slots stop 4 mm below the worktop. The free stem has diametral
-interference at its lower end; installed elastic deflection is a separate
-representation, not a smaller manufacturing cone.
+interference at its lower end; the Installed representation uses the nominal bore diameter.
+It is a geometric fit representation, not a mechanical simulation.
 """
 
 from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Plane, Polygon2D,
+    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D,
     Sketch, component, num,
 )
 
@@ -30,6 +30,7 @@ class FlexBenchDog:
     rim_diameter_mm = 22.0
     slot_width_mm = 1.5
     slot_corner_radius_mm = 0.5
+    installed = 0  # 0 = Free, 1 = Installed
 
     # Fixed design dimensions (mm).
     ABOVE_WORKTOP_MM = 20.0
@@ -53,8 +54,12 @@ class FlexBenchDog:
                          anchor=Anchor.BOTTOM).at(z=self.RIM_THICKNESS_MM)
         dog = rim + upper
 
-        # One continuous native taper, not a series of steps.
-        insert = Cone(d=self.hole_diameter_mm + self.interference_mm,
+        # Free: tapered stem with diametral interference.
+        # Installed: nominal cylindrical envelope for assembly fit.
+        # The same feature history is used in both representations.
+        stem_diameter_mm = (self.hole_diameter_mm
+                            + self.interference_mm * (1 - self.installed))
+        insert = Cone(d=stem_diameter_mm,
                       top_d=self.hole_diameter_mm, h=self.INSERTION_LENGTH_MM,
                       anchor=Anchor.BOTTOM).at(z=-self.INSERTION_LENGTH_MM)
         dog = dog + insert
@@ -172,7 +177,14 @@ class FlexBenchDog:
         return dog
 
 
-# Manufacturing root: Free. The final Installed deformation must be a
-# suppressible history operation, not a cut or a different nominal part.
-# Blocked by CBPF #572; do not publish a second, misleading representation.
-model = FlexBenchDog.instance()
+# Native document representations; manufacturing output defaults to Free.
+installed = Parameter("installed", 0, unit="")
+model = FlexBenchDog.instance(installed=installed)
+model.configure(
+    active="Free",
+    columns=(installed,),
+    rows={
+        "Free": (0,),
+        "Installed": (1,),
+    },
+)
