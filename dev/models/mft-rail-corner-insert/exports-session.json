@@ -1,0 +1,64 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1282,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.export",
+          "params": {
+            "path": "/output/models/mft-rail-corner-insert/model.step",
+            "format": "step"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1282,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bytes\": 73709,\n  \"format\": \"Step\",\n  \"path\": \"/output/models/mft-rail-corner-insert/model.step\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1283,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.export",
+          "params": {
+            "path": "/output/models/mft-rail-corner-insert/model.stl",
+            "format": "stl"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1283,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bytes\": 646284,\n  \"format\": \"StlBinary\",\n  \"path\": \"/output/models/mft-rail-corner-insert/model.stl\",\n  \"warnings\": [\n    \"CornerInsert: face 10: smallest angle 2.58\u00b0, short of the 25\u00b0 asked (stopped by: Corner, Narrow)\",\n    \"CornerInsert: face 12: smallest angle 2.58\u00b0, short of the 25\u00b0 asked (stopped by: Narrow, Corner)\",\n    \"CornerInsert: face 15: smallest angle 2.58\u00b0, short of the 25\u00b0 asked (stopped by: Corner, Narrow)\",\n    \"CornerInsert: face 17: smallest angle 2.58\u00b0, short of the 25\u00b0 asked (stopped by: Narrow, Corner)\"\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]
