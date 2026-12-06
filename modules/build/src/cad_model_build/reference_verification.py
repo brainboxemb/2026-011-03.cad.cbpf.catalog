@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from .snapshot_batch import SnapshotBatch, query, reset_document
 from .performance import phase
-from .reference_occurrence_audit import audit_occurrences
+from .reference_occurrence_audit import ROT_TOL, audit_occurrences
 
 
 def reference_bytes(source: Path, contract: dict) -> bytes:
@@ -79,8 +79,22 @@ def match_reference_bodies(candidates, references, contract):
     return pairs
 
 
+def _pose_error_bound(group, candidates):
+    """Conservative bound for observed relative transform roundoff (mm)."""
+    radius = 0.0
+    for member in group["members"]:
+        body = candidates[member["candidate"]]
+        origin = member["candidate_frame"]["origin"]
+        radius = max(radius, math.sqrt(sum(
+            max(abs(low - o), abs(high - o)) ** 2
+            for low, high, o in zip(body.minimum, body.maximum, origin, strict=True))))
+    return (math.sqrt(3) * group["max_position_delta_mm"]
+            + 3 * group["max_rotation_delta"] * radius
+            + 12 * ROT_TOL * radius)
+
+
 def _verify_multi_reference(engine, backend, candidates, contract, report):
-    """Require every physical body to match and compare; never merge solids."""
+    """Check all physical pairs; optionally reuse a proved linked definition."""
     count = contract["body_count"]
     if type(count) is not int or count < 2 or len(candidates) != count:
         raise RuntimeError("Unexpected candidate body count")
@@ -96,29 +110,74 @@ def _verify_multi_reference(engine, backend, candidates, contract, report):
     references = [body for body in bodies if body.name not in names]
     pairs = match_reference_bodies(candidates, references, contract)
     report["body_count"] = count
-    report["pairs"] = []
-    for candidate, reference in pairs:
-        row = {"candidate": asdict(candidate), "reference": asdict(reference)}
-        report["pairs"].append(row)
+    report["pairs"] = [{"candidate": asdict(c), "reference": asdict(r)}
+                       for c, r in pairs]
+    rows = {(c.name, r.name): row for (c, r), row in zip(pairs, report["pairs"], strict=True)}
+    candidate_by_name = {c.name: c for c in candidates}
+    reuse = contract.get("reuse_linked_definitions", False)
+    if type(reuse) is not bool:
+        raise RuntimeError("reuse_linked_definitions must be a boolean")
+    groups = []
+    if reuse:
+        try:
+            audit = audit_occurrences(
+                list(rows), query(backend, "component.list", {}),
+                query(backend, "assembly.mass_properties", {"every_placement": True}),
+            )
+            report["occurrence_audit"] = audit
+            if audit["all_groups_eligible_for_review"]:
+                groups = audit["groups"]
+        except (ValueError, KeyError, TypeError, RuntimeError) as exc:
+            report["occurrence_audit"] = {"status": "unsupported",
+                                          "error": f"{type(exc).__name__}: {exc}"}
+
+    def compare(key):
+        row = rows[key]
         with phase("reference_compare"):
             comparison = query(backend, "inspect.compare", {
-                "a": candidate.name, "b": reference.name,
+                "a": key[0], "b": key[1],
                 "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
                 "measure_regions": False,
             })
         row["comparison"] = comparison
+        row["verification"] = "direct"
         verify_comparison(comparison, contract)
-    # Work-branch diagnostic only; all original comparisons above still run.
-    # An audit failure is reported separately, never used to bypass acceptance.
-    try:
-        report["occurrence_audit"] = audit_occurrences(
-            [(candidate.name, reference.name) for candidate, reference in pairs],
-            query(backend, "component.list", {}),
-            query(backend, "assembly.mass_properties", {"every_placement": True}),
-        )
-    except Exception as exc:
-        report["occurrence_audit"] = {"status": "unsupported",
-                                      "error": f"{type(exc).__name__}: {exc}"}
+        return comparison
+
+    # Grouping is all-or-nothing unless the representative is close to the
+    # tolerance boundary; in that case compare each member directly.
+    if not groups:
+        for key in rows:
+            compare(key)
+    else:
+        for group in groups:
+            keys = [(m["candidate"], m["reference"]) for m in group["members"]]
+            first = keys[0]
+            comparison = compare(first)
+            bound = _pose_error_bound(group, candidate_by_name)
+            if comparison["deviation"]["max_mm"] + bound > contract["tolerance_mm"]:
+                for key in keys[1:]:
+                    compare(key)
+                continue
+            for key in keys[1:]:
+                # All physical pairs were independently matched for world
+                # bounds, closed inventory and volume before grouping. The
+                # underlying linked bodies and relative rigid transform are
+                # proved by the native occurrence audit, not by their names.
+                rows[key]["verification"] = "linked-definition"
+                rows[key]["comparison_reused_from"] = {
+                    "candidate": first[0], "reference": first[1],
+                    "candidate_definition": group["candidate_definition"],
+                    "reference_definition": group["reference_definition"],
+                    "representative_max_deviation_mm": comparison["deviation"]["max_mm"],
+                    "pose_error_bound_mm": bound,
+                }
+    if any(row.get("verification") not in {"direct", "linked-definition"} for row in rows.values()):
+        raise RuntimeError("Unverified physical reference pair")
+    report["direct_comparisons"] = sum(row["verification"] == "direct" for row in rows.values())
+    report["linked_occurrences"] = count - report["direct_comparisons"]
+    report["comparison_mode"] = ("linked-definitions" if report["linked_occurrences"]
+                                 else "physical-bodies")
     report["status"] = "passed"
 
 

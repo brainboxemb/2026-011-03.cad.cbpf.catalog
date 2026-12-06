@@ -151,3 +151,20 @@ identical total volume. Existing per-edit #494 counter discrepancies remain
 physical-evidence-gated. The old diagnostic probes are preserved at their
 exact historical commits, not shipped as additional model owners. Activate
 only through the full catalog candidate gate; publication still pending.
+
+
+## Linked reference comparison prototype (#10; not yet accepted)
+
+Diagnostic run 47656498356 retained all 23 direct comparisons and observed
+nine candidate and nine independently imported STEP definitions in exact
+one-to-one correspondence. All 23 measured world bodies and native occurrence
+paths matched; each definition group had zero relative origin delta and at
+most 1.84e-16 relative rotation delta. The 23 direct comparisons passed with
+unchanged tolerances. The opt-in prototype checks all 23 world body pairs,
+then compares one representative per proved shared definition using the
+original spacing and tolerance. Remaining occurrences record the explicit
+native definition/pose proof, not a fabricated direct comparison. Unsupported
+or nonconstant correspondence falls back to all direct comparisons; a
+representative close to the tolerance boundary triggers direct comparison of
+the remaining group. This changes acceptance execution coverage and requires
+review of sampling invariance before integration.
