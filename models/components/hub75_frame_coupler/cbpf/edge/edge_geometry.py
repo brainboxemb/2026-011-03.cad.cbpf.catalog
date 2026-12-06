@@ -11,7 +11,7 @@ from cbpf import (
     LineTo, Loft, Path2D, Plane, RoundedRectangle2D, Sketch, Start,
     Vector, cadmath, component,
 )
-from models.components.hub75_frame_coupler.forge.center.center_coupler import (
+from models.components.hub75_frame_coupler.cbpf.center.center_coupler import (
     RIB_X_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM, INNER_RADIUS_MM,
     GUIDE_RADIUS_MM, GUIDE_MARGIN_MM, BUSHING_Z_MM, BUSHING_RADIUS_MM,
     BUSHING_GAP_MM, RELIEF_RADIUS_MM, RELIEF_DEPTH_MM, TUBE_RADIUS_MM,
@@ -20,7 +20,7 @@ from models.components.hub75_frame_coupler.forge.center.center_coupler import (
     TAPER_INSET_MM, KEY_END_RADIUS_MM, SEAM_OVERLAP_MM,
 )
 
-from models.components.hub75_frame_coupler.forge.edge.reference_features import (
+from models.components.hub75_frame_coupler.cbpf.edge.reference_features import (
     cut_reference_marks, cut_edge_reference_holes,
 )
 
