@@ -1,5 +1,6 @@
 schema: 1
-branch: issue/10-selective-catalog-regression
-modules: [ci]
-models: []
-tasks: [test]
+branch: issue/10-hub75-single-edit-sequence
+modules: [build]
+models: [hub75-wood-frame]
+tasks: [test, build]
+verification: full
