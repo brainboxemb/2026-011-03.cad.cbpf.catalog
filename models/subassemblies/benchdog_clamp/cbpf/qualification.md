@@ -38,3 +38,11 @@ observed physical change. Reopen pin diameter 3.5 mm (geometry), along position
 exception) and rail top 6 mm (final restored baseline). The other four states
 are checked in memory. Keep the six independent STEP body comparisons and
 all existing tolerances. The initial saved design is still reopened.
+
+Accepted native evidence: focused PR #57 run 47654410735 and independent
+permanent regression 47655477141 at 26a72d8e. Benchdog clamp retained all
+8 edit/restore states and 4 explicitly selected edited reopens;
+all required independent geometry checks passed. The source and reference
+geometry are unchanged. Since #58 these model-local verification notes and
+contracts do not propagate native regression to consumers; changes to the
+shared model source still do.
