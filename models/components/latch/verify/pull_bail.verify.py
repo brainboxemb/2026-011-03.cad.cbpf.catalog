@@ -36,3 +36,30 @@ def test_pin_hole_edit_and_reference(model):
 
     compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "pull_bail.py",
                  "bail", [1, 1, 1], 120, [-36.5, 0, 0])
+
+
+    # Temporary source inspection for the remaining formed sheet parts.
+    # This runs after the complete bail assertions and never writes to the
+    # historical source. Remove it once the inverse-development evidence
+    # has been captured in the owner qualification report.
+    from hashlib import sha1
+    from tempfile import TemporaryDirectory
+    from cad_model_build.snapshot_batch import reset_document
+    source = Path(__file__).resolve().parents[1] / "reference" / "latch.sc"
+    data = source.read_bytes()
+    assert sha1(f"blob {len(data)}\0".encode() + data).hexdigest() == "2abc16a624e0ff51e95b38e3bbdcc349524df5c1"
+    with TemporaryDirectory(prefix="latch-source-audit-", dir=model.saved.parent) as tmp:
+        target = Path(tmp) / "original-latch.sc"
+        target.write_bytes(data)
+        reset_document(model.engine, model.backend)
+        query(model.backend, "doc.open", {"path": str(target.resolve())})
+        bodies = model.engine.measure()
+        print("Original native latch body inventory:", [(b.name, b.closed, b.volume_mm3) for b in bodies], flush=True)
+        for body in bodies:
+            try:
+                flat = query(model.backend, "sheet.flat_pattern", {"body": body.name})
+            except Exception as exc:
+                print("Original latch flat pattern unavailable:", body.name, str(exc), flush=True)
+                continue
+            print("Original latch flat pattern:", body.name, flat, flush=True)
+            model.edits[-1]["checks"].append({"kind": "original_native_source_flat_pattern", "body": body.name, "data": flat})
