@@ -1,10 +1,14 @@
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from cad_model_ci.config import ForgeDependency, ProjectConfig
-from cad_model_ci.promotion import BUNDLE, RECEIPT, stage_bundle, validate_bundle
+from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
+from cad_model_ci.items import discover_models
+from cad_model_ci.promotion import (BUNDLE, RECEIPT, retain_full_publication,
+                                    stage_bundle, validate_bundle)
 
 
 class PromotionBundleTests(unittest.TestCase):
@@ -102,6 +106,30 @@ class PromotionBundleTests(unittest.TestCase):
         self.write(plan_path, plan)
         with self.assertRaises(ValueError):
             validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_full_main_archives_private_cases_without_promotion_claim(self):
+        config = {"schema": 1, "id": "box", "builder": "forge", "source": "model.py",
+                  "qualifications": [{"id": "box-private", "source": "model.py"}]}
+        self.write(self.source.parent / "ci.yml", config)
+        plan_path = self.scope / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        plan["models"].append({**plan["models"][0], "id": "box-private",
+                               "qualification_only": True})
+        self.write(plan_path, plan)
+        for file in self.model.iterdir():
+            self.write(self.scope / "models/box-private" / file.name,
+                       json.loads(file.read_text()))
+        selection = BuildSelection("main", None, None, ("test", "build"), verification="full")
+        with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "push"}, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_full_publication(self.root, self.project, "main", selection, (),
+                                    discover_models(self.root, self.project))
+        archive = self.scope / "qualification"
+        data = json.loads((archive / RECEIPT).read_text())
+        self.assertIsNone(data["pull_request"])
+        self.assertEqual(data["source_sha"], "source")
+        self.assertTrue((archive / "models/box-private/reference-comparison.json").is_file())
+        validate_bundle(self.root, archive, data, self.project)
 
 
 if __name__ == "__main__":
