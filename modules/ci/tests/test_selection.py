@@ -2,8 +2,8 @@ from dataclasses import replace
 from pathlib import Path
 import unittest
 
-from cad_model_ci.items import CadModel, PythonModule
-from cad_model_ci.config import BuildSelection, ConfigError
+from cad_model_ci.items import CadModel, PythonModule, discover_models, discover_modules
+from cad_model_ci.config import BuildSelection, ConfigError, load_project
 from cad_model_ci.selection import changed_selection, expand_model_dependents
 
 
@@ -109,6 +109,29 @@ class SelectionTests(unittest.TestCase):
                                    modules=MODULES, models=watched)
         self.assertEqual(expand_model_dependents(direct, watched).models,
                          ("box", "screen", "case"))
+
+    def test_real_catalog_persistence_contract_change_replay(self):
+        # Reproduce the exact model-local change set of PR #57 against the
+        # discovered catalog, not a synthetic dependency graph.
+        repo = Path(__file__).resolve().parents[3]
+        project = load_project(repo)
+        modules = discover_modules(repo, project)
+        models = discover_models(repo, project)
+        paths = (
+            "models/components/hub75_panel/cbpf/detailed.expected.json",
+            "models/components/hub75_panel/cbpf/verification.md",
+            "models/subassemblies/benchdog_clamp/cbpf/model.expected.json",
+            "models/subassemblies/benchdog_clamp/cbpf/qualification.md",
+            "build.yml",
+        )
+        result = expand_model_dependents(changed_selection(
+            branch="dev", paths=paths, modules=modules, models=models), models)
+        self.assertEqual(set(result.models), {"hub75-panel", "benchdog-clamp"})
+        self.assertEqual(result.modules, ())
+        source_change = expand_model_dependents(changed_selection(
+            branch="dev", paths=("models/components/hub75_panel/cbpf/component.py",),
+            modules=modules, models=models), models)
+        self.assertTrue({"hub75-panel", "hub75-wood-frame"} <= set(source_change.models))
 
     def test_selected_component_expands_to_transitive_dependents(self):
         selection = BuildSelection(
