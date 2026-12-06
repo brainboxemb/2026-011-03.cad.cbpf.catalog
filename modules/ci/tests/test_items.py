@@ -151,23 +151,23 @@ variants:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             model = repo / "models" / "box"
-            (model / "forge").mkdir(parents=True)
+            (model / "cbpf").mkdir(parents=True)
             for name in ("model.py", "marked.py"):
-                (model / "forge" / name).write_text("object()\n", encoding="utf-8")
+                (model / "cbpf" / name).write_text("object()\n", encoding="utf-8")
             path = model / "ci.yml"
             raw = """schema: 1
 id: box
 builder: forge
-source: forge/model.py
+source: cbpf/model.py
 qualifications:
   - id: box-marked-check
-    source: forge/marked.py
+    source: cbpf/marked.py
 """
             path.write_text(raw, encoding="utf-8")
             self.assertEqual([m.id for m in discover_models(repo, self.project())], ["box"])
             for bad in (raw.replace("box-marked-check", "box"),
-                        raw.replace("forge/marked.py", "../marked.py"),
-                        raw.replace("forge/marked.py", "forge/missing.py")):
+                        raw.replace("cbpf/marked.py", "../marked.py"),
+                        raw.replace("cbpf/marked.py", "cbpf/missing.py")):
                 path.write_text(bad, encoding="utf-8")
                 with self.assertRaises(Exception):
                     discover_models(repo, self.project())

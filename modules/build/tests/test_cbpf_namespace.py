@@ -1,13 +1,18 @@
-"""The CBPF consumer owns the current namespace; old SCPF remains separate."""
+"""Enforce CBPF model-local paths and reject retired namespace imports."""
 import ast
 from pathlib import Path
 import unittest
 
+import yaml
+
 
 class CbpfNamespaceTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(__file__).resolve().parents[3] / "models"
+
     def test_model_sources_do_not_import_retired_forge_namespace(self):
-        root = Path(__file__).resolve().parents[3] / "models"
-        sources = [path for path in root.rglob("*.py") if "forge" in path.relative_to(root).parts]
+        sources = [path for path in self.root.rglob("*.py")
+                   if "cbpf" in path.relative_to(self.root).parts]
         self.assertTrue(sources, "model namespace audit must cover actual sources")
         legacy = []
         for source in sources:
@@ -19,6 +24,39 @@ class CbpfNamespaceTests(unittest.TestCase):
                     names = [node.module or ""]
                 else:
                     continue
-                if any(name.split(".")[0] == "forge" for name in names):
-                    legacy.append((str(source.relative_to(root)), node.lineno))
+                for name in names:
+                    parts = name.split(".")
+                    if parts[0] == "forge" or (parts[0] == "models" and "forge" in parts):
+                        legacy.append((str(source.relative_to(self.root)), node.lineno, name))
         self.assertEqual(legacy, [])
+
+    def test_model_directories_and_declared_source_paths(self):
+        old_dirs = [str(path.relative_to(self.root)) for path in self.root.rglob("forge")
+                    if path.is_dir()]
+        self.assertEqual(old_dirs, [])
+
+        def inspect(value, owner):
+            if isinstance(value, dict):
+                for key, child in value.items():
+                    if key == "source" and isinstance(child, str):
+                        check(child, owner)
+                    elif key == "source_files" and isinstance(child, list):
+                        for source in child:
+                            check(source, owner)
+                    else:
+                        inspect(child, owner)
+            elif isinstance(value, list):
+                for child in value:
+                    inspect(child, owner)
+
+        def check(source, owner):
+            if not isinstance(source, str) or not source.endswith(".py"):
+                return
+            self.assertNotIn("forge", Path(source).parts, (owner, source))
+            self.assertTrue((owner.parent / source).is_file(), (owner, source))
+
+        for name in ("ci.yml", "model.yml"):
+            for config in self.root.rglob(name):
+                if "reference" in config.relative_to(self.root).parts:
+                    continue
+                inspect(yaml.safe_load(config.read_text(encoding="utf-8")), config)

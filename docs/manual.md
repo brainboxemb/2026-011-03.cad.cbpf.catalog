@@ -264,7 +264,7 @@ additional named snapshots:
 schema: 1
 id: simple-box
 builder: forge
-source: forge/model.py
+source: cbpf/model.py
 process: true
 
 artifacts:
@@ -331,9 +331,9 @@ process: true
 
 variants:
   - id: guide-rail
-    source: forge/model.py
+    source: cbpf/model.py
   - id: guide-rail-makita
-    source: forge/makita.py
+    source: cbpf/makita.py
 ```
 
 `source` and `variants` are mutually exclusive. Owner-level `artifacts` and
@@ -512,8 +512,8 @@ model-local Python files after the selected entry point from `ci.yml`:
 
 ```yaml
 source_files:
-  - forge/geometry.py
-  - forge/helpers.py
+  - cbpf/geometry.py
+  - cbpf/helpers.py
 ```
 
 Owner-level files apply to every variant; a variant's presentation metadata can

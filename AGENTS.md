@@ -77,6 +77,11 @@ published there after successful build publication.
 
 ## Migration discipline
 
+Place active CBPF model-local Python, verification and related source files in
+`cbpf/`. Keep retained historical SCPF files in `scpf/` until their model is
+migrated; do not rename a historical source just to change its branding.
+The neutral builder schema and upstream `cbpf.forge` module are unchanged.
+
 The former exp lane in `brainboxemb/2026-011-02.cad.solidcraft` is the historical
 source of migration evidence and independent production geometry. The standalone
 catalog owns all new CBPF model work. Preserve immutable reference blobs and

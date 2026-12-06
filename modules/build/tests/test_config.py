@@ -205,16 +205,16 @@ variants:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "forge/model.py")
-            write_source(model, "forge/marked.py")
+            write_source(model, "cbpf/model.py")
+            write_source(model, "cbpf/marked.py")
             path = model / "ci.yml"
             raw = """schema: 1
 id: box
 builder: forge
-source: forge/model.py
+source: cbpf/model.py
 qualifications:
   - id: box-marked-check
-    source: forge/marked.py
+    source: cbpf/marked.py
 """
             path.write_text(raw, encoding="utf-8")
             (owner,) = discover_models(repo, load_project(repo))
@@ -222,7 +222,7 @@ qualifications:
                              [("box", False), ("box-marked-check", True)])
             self.assertEqual(active_variant_ids((owner,)), {"box"})
             for bad in (raw.replace("box-marked-check", "box"),
-                        raw.replace("forge/marked.py", "forge/missing.py"),
+                        raw.replace("cbpf/marked.py", "cbpf/missing.py"),
                         raw.split("qualifications:")[0] + "qualifications: []\n"):
                 path.write_text(bad, encoding="utf-8")
                 with self.assertRaises(BuildConfigError):
@@ -233,19 +233,19 @@ qualifications:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "panel"
-            write_source(model, "forge/model.py")
+            write_source(model, "cbpf/model.py")
             config = model / "ci.yml"
             raw = """schema: 1
 id: panel
 builder: forge
 variants:
   - id: panel-detail
-    source: forge/model.py
+    source: cbpf/model.py
     snapshot:
       camera:
         target: [0, 0, 7.25]
   - id: panel-basic
-    source: forge/model.py
+    source: cbpf/model.py
 snapshot:
   camera:
     target: [0, 0, 160]
