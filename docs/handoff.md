@@ -1,6 +1,6 @@
 # Catalog handoff
 
-Active repository: `brainboxemb/2026-011-03.cad.cbpf.catalog`.
+Active repository: `brainboxemb/2026-011-04.cad.cbpf.catalog`.
 Source history: `brainboxemb/2026-011-02.cad.solidcraft`, former exp lane.
 Initial source baseline: `4b5288eb8c54f0a6b47a20b4704e11a11d3142be`.
 

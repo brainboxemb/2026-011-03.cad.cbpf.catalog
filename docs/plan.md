@@ -46,7 +46,7 @@ and drawing consumers in this repository, not in the original exp lane.
    Large Edge/Corner tangent-domain corrections need explicit changed
    geometry/fit approval before new STEP reference or tolerance. Keep
    Installed/elastic preload and Small/Large tube configurations parked.
-   Retained source issue brainboxemb/2026-011-02.cad.solidcraft#17 tracks mechanically sourced rear/electrical integration.
+   Issue #39 tracks mechanically sourced rear/electrical integration (migrated from the original SCPF catalog).
 4. Native drawing generation parity for SamplePlate and Wall Hook remains
    a separate capability; retained production drawing references are not
    newly generated drawings.

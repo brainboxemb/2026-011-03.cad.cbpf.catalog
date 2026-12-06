@@ -297,7 +297,7 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "brainboxemb/2026-011-03.cad.cbpf.catalog",
+            "brainboxemb/2026-011-04.cad.cbpf.catalog",
             config,
         )
         self.assertNotIn("2026-011-02.cad.solidcraft.NEW", config)
