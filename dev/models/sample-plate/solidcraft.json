@@ -311,6 +311,142 @@
       }
     },
     {
+      "command": "drawing.create",
+      "params": {
+        "name": "SamplePlate",
+        "template": "iso-a4-part",
+        "first_sheet_name": "Sheet 1"
+      }
+    },
+    {
+      "command": "drawing.sheet.set",
+      "params": {
+        "sheet": "8psbhkvcj78ve",
+        "orientation": "landscape",
+        "documents": {
+          "source": "bp2yv3k3q2k12",
+          "component": 1
+        }
+      }
+    },
+    {
+      "command": "drawing.view.standard",
+      "params": {
+        "sheet": "8psbhkvcj78ve",
+        "iso": true,
+        "gap_mm": 20.0
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "a0z539vg1bhah",
+        "set": {
+          "source": {
+            "occurrences": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "5k74bft2qvxym",
+        "set": {
+          "source": {
+            "occurrences": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "a0z539vg1bhah"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "e8a4pj0x78pfx"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "ezswp6jv09avj"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "5k74bft2qvxym"
+      }
+    },
+    {
+      "command": "drawing.inspect",
+      "params": {}
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "9y6ndnncv9yxj"
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "9y6ndnncv9yxj"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "8psbhkvcj78ve",
+        "format": "pdf",
+        "path": "/output/models/sample-plate/drawings/SamplePlate.pdf"
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "9y6ndnncv9yxj"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "8psbhkvcj78ve",
+        "format": "png",
+        "path": "/output/models/sample-plate/drawings/SamplePlate.png",
+        "dpi": 144
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
       "command": "parameters.list",
       "params": {
         "filter": "user"
