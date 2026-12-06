@@ -91,3 +91,28 @@ Retained model-only candidate from brainboxemb/2026-011-02.cad.solidcraft#472 (h
 ## S107 full diagnostic and current-dev reconciliation
 
 Run 47650884943 at 72168294670fe333894953ac062cc17693627879 passed the full selected V2 native build, all 166 build-module tests, the 28 existing edit/restore states and the historical discrepancy/correction contract. Native time 400.69 s; host pipeline 418.84 s. This run includes the separately transferred generic comparator/assembly checks, not just the model-only baseline. The original historical reference remains discrepant; the supplemental source correction is diagnostic until reviewed. The current dev qualification architecture is now incorporated without changing model geometry, parameters, tolerances or any STEP reference. All existing 28 edited reopens are retained for this reconciliation; process:false remains mandatory pending acceptance.
+
+Current-dev full native reconciliation run 47660502386 at a6005fa0 passed
+170 build-module tests, all 28 physical edit/restore states and all 28
+edited reopens, 26 closed bodies and 14 native root parameters. Native
+442.77 s, host pipeline 457.99 s. The historical STEP still has exactly
+25/26 passing pairs (worst passing deviation 0.010313716250117167 mm).
+Rear body alone: 50 mm deviation, 178709.73355292343 mm³ missing material;
+independent supplemental STEP strict comparison passed at
+1.1789325071731582e-10 mm. No geometry, pin, tolerance or reference changed.
+The original SCPF rear_board.py blob f71fa5277cebc368e5d85b71545f97caaa08a936
+was fetched directly from Git and independently reviewed: opening_depth=50,
+opening_radius=20, opening_bottom=92, opening_top=294, two rounded rectangle
+cuts extending past each side, then subtraction. This establishes that the
+missing recesses are a historical artifact discrepancy, not an invented new
+geometry feature. The original reference remains visibly failed; no
+publication until explicit correction acceptance and integration review.
+
+Following the accepted representative persistence policy, retain all 28
+physical state assertions, but exercise seven distinct edited reopens:
+wood thickness (coupled board/bracket bores), corner radius (fillets),
+opening width (rear opening axes), panel recess (placement), rear board
+thickness, lower compartment height (V2-specific layout), and final restored
+side panel depth. Previous full 28/28 persistence runs are retained as
+historical evidence. The new selection is a separate focused candidate;
+no reduction of STEP comparisons or geometry checks is proposed here.
