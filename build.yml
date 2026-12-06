@@ -1,5 +1,8 @@
 schema: 1
-branch: docs/72-plan-reconciliation
-modules: [ci]
-models: []
-tasks: [test]
+branch: issue/74-installed-qualification
+modules: []
+models: [flex-bench-dog]
+tasks: [build]
+verification: full
+output:
+  scope: test

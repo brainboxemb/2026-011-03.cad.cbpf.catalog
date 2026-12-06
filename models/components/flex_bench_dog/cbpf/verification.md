@@ -49,3 +49,20 @@ rather than the generic primitive name Cylinder; no geometry change.
 The independent source reconstruction is reproducible with optional
 CadQuery 2.8.0 via `python reference/independent_oracle.py` from the model
 owner directory. It is not imported by the Forge model or required by CI.
+
+
+## Issue #74 — Installed checkbox qualification, isolated from logo
+
+The maintainer selected a simple assembly-fit representation, not an elastic
+simulation. A single native Installed checkbox drives the cone base
+diameter; unchecked is the original Free geometry. No new CBPF feature is
+required. This isolated branch intentionally retains the original qualified
+logo and two original slots so the checkbox is not confounded by the
+unqualified logo/cross refactor in PR #75.
+
+Independent CadQuery 2.8.0 local execution (the source oracle with a cylindrical
+stem for Installed): Free 11711.202666879943 mm³; Installed
+11654.235389204101 mm³; both one valid solid and bounds ±11 mm in X/Y,
+±20 mm in Z. The STEP reference remains Free and byte-identical.
+The new model-owned test checks the actual configuration drive, geometry,
+parameter, Installed save/reopen and restored Free state; native CI pending.
