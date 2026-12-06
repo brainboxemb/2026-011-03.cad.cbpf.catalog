@@ -14,10 +14,11 @@
 | Forge | [v0.26.0 / cfb8979495adf4c98ae41aacda2ba2ddb3d154dd](https://github.com/brainboxemb/lib.py.solidcraft.forge/tree/cfb8979495adf4c98ae41aacda2ba2ddb3d154dd) |
 | SolidCraft | 0.50.0 |
 | Runtime | `ghcr.io/brainboxemb/cad-solidcraft:v0.3.8`; [Docker source f17443bd](https://github.com/brainboxemb/docker.cad.solidcraft/tree/f17443bd0e38745ec4f0b5106439270749b00469) |
+| Runtime image digest | `sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7` ([original CI 46133468672](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/46133468672)) |
 | Build plan | [Pinned main plan](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/build-plan.json) |
 | Native commands | [Pinned command JSON](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/hub75-display2/solidcraft.json) |
 | Parameters | Unmodified source defaults at the pinned entrypoint; the archived command JSON retains evaluated native inputs. |
-| Exact export timestamp and image digest | Not established; the SolidCraft STEP header has an empty timestamp. The publication timestamp is verified from Git. |
+| Exact export timestamp | Not established; the SolidCraft STEP header has an empty timestamp. The publication timestamp is verified from Git. |
 
 The later build revision `4d683ae580e43623ed31f24b8d25856a9ae1ea2e`
 retains the same STEP blob but records Forge v0.27.0 and source
@@ -84,6 +85,16 @@ python hand_opening_oracle.py --export-rear-reference /tmp/wood-display-v2-rear.
 ```
 
 The script verifies the source-derived volume, axes, validity and export
-reimport. Keep the archived correction immutable. Re-execution during this
-cleanup is still pending; the prior independent comparison is recorded in
-`../cbpf/verification.md`.
+reimport. Keep the archived correction immutable. Prior independent comparison is recorded in `../cbpf/verification.md`.
+
+### Reproduction check — 2026-12-06
+
+Executed exact oracle Git blob `b710eac278979f8b1fe8f96127b6329db00c1882`
+with CadQuery 2.8.0 / cadquery-ocp 7.9.3.1.1. All nine states and STEP
+export/reimport passed. Fresh output 22232 bytes, one valid solid, 18 faces,
+volume 2662194.2664470766 mm³; bounds [-422,111,82]..[422,120,456].
+Fresh blob `b2911ca51af0982db066c2c60986ac299a78d28c`.
+Replacing only its fresh header timestamp with original
+`2026-12-05T22:01:31` in a temporary byte buffer yields the exact archived
+blob `1ed9ff932287b1ec4dd885362351bff08e37a3ef`. Byte reproduction apart
+from the generated timestamp is demonstrated. No reference overwritten.
