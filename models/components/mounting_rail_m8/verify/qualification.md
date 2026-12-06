@@ -39,3 +39,7 @@ Full native run 47685865969 at 6aa68969 passed: one multi-profile cut, one patte
 ## S112 component qualification candidate
 
 Exact accepted upstream source 33de6e39 (archive snapshot/step0112 at 4bc0de06; identical source tree). Restore the reusable @component and keep material at the standalone entrypoint. Retain the proven fabrication geometry, independent STEP and existing design checks; require actual native component creation. Keep process:false until component evidence, catalog pin #87 and downstream acceptance are established. This branch's pin is temporary until #87 integrates.
+
+## S112 one-repeat boundary
+
+The standalone component at 6edb42fa passed full run 47694150645 (19.30 s native; 37.64 s host), exact original STEP, six saved edits and 1000 mm reopen. The downstream MFT corner at ae98fe0a fails before native execution: BodyPatternIR rejects original-inclusive count=(1,1). Historical production command JSON cb5db68f explicitly emits solid.pattern.rectangular with count1=rail_repeat_count=1. Add a saved 2→1→2 edit to the standalone native component to distinguish a CBPF validation boundary from a native engine limitation. No conditional skipped feature or artificial extra perforation.
