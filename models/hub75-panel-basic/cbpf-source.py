@@ -1,5 +1,5 @@
 """Fixed clearance envelope in the established cabinet-facing world frame."""
-from models.components.hub75_panel.forge.component import Hub75Panel, RenderDetail
+from models.components.hub75_panel.cbpf.component import Hub75Panel, RenderDetail
 
 
 def create():

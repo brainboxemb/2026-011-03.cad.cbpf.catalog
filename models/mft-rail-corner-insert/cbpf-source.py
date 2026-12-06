@@ -1,7 +1,7 @@
 """Standalone insert instance for the retained PETG prototype."""
 
 from cbpf import Material
-from models.components.mft_rail_corner_insert.forge.mft_rail_corner_insert import (
+from models.components.mft_rail_corner_insert.cbpf.mft_rail_corner_insert import (
     MFTRailCornerInsert,
 )
 
