@@ -177,14 +177,12 @@ class FlexBenchDog:
         return dog
 
 
-# Native document representations; manufacturing output defaults to Free.
+# One independent Installed checkbox; unchecked means Free.
 installed = Parameter("installed", 0, unit="")
 model = FlexBenchDog.instance(installed=installed)
 model.configure(
-    active="Free",
+    active="Normal",
     columns=(installed,),
-    rows={
-        "Free": (0,),
-        "Installed": (1,),
-    },
+    rows={"Normal": (0,)},
+    drives={"Installed": (installed, 1)},
 )

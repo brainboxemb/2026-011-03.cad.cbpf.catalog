@@ -93,6 +93,12 @@ an assembly-fit representation, not elastic mechanics. Drive the existing
 native Cone base diameter with `hole_diameter_mm + interference_mm * (1 - installed)`.
 Free=0 retains the original manufacturing geometry and reference; Installed=1
 makes the stem nominally cylindrical. The five manufacturing dimensions
-remain independently editable. Use native named rows Free/Installed, default
-Free for STL. No new CBPF morph API is required. Native switching, chamfer
+remain independently editable. Use one native configuration row Normal and the independent Installed
+checkbox drive, disabled by default (Free for STL). No new CBPF morph API is required. Native switching, chamfer
 persistence at equal cone diameters, and save/reopen still require evidence.
+
+The maintainer clarified that Installed is a checkbox, not a second row.
+Use the already qualified CBPF `drives={"Installed": (installed, 1)}`
+contract, as in `test_public_free_installed_clamp_ring`. The default Normal
+row always contains zero; the enabled drive overrides it with one. Verify
+unchecked → checked → unchecked and save/reopen, not row switching.
