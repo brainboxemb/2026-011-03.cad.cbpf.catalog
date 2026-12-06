@@ -29,8 +29,7 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 20.0
@@ -46,8 +45,7 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 0.2
@@ -77,8 +75,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 1.5
@@ -93,7 +90,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 0.5
@@ -128,8 +125,7 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 20.0
@@ -145,8 +141,7 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 0.2
@@ -176,8 +171,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 1.5
@@ -192,7 +186,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 0.5
@@ -359,28 +353,13 @@
       },
       "d11": {
         "comment": "",
-        "display_value": 16.0,
-        "error": null,
-        "expression": "16",
-        "favorite": false,
-        "feature": "Extrude2",
-        "input": "Distance",
-        "name": "d11",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 16.0
-      },
-      "d12": {
-        "comment": "",
         "display_value": 0.5,
         "error": null,
         "expression": "slot_corner_radius_mm",
         "favorite": false,
         "feature": "Fillet1",
         "input": "Radius",
-        "name": "d12",
+        "name": "d11",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -389,7 +368,7 @@
         ],
         "value": 0.5
       },
-      "d13": {
+      "d12": {
         "comment": "",
         "display_value": 0.6,
         "error": null,
@@ -397,142 +376,22 @@
         "favorite": false,
         "feature": "Chamfer3",
         "input": "Distance",
+        "name": "d12",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.6
+      },
+      "d13": {
+        "comment": "",
+        "display_value": 0.6,
+        "error": null,
+        "expression": "0.6",
+        "favorite": false,
+        "feature": "Extrude2",
+        "input": "Distance",
         "name": "d13",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d14": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude3",
-        "input": "Distance",
-        "name": "d14",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d15": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude4",
-        "input": "Distance",
-        "name": "d15",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d16": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude5",
-        "input": "Distance",
-        "name": "d16",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d17": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude6",
-        "input": "Distance",
-        "name": "d17",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d18": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude7",
-        "input": "Distance",
-        "name": "d18",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d19": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude8",
-        "input": "Distance",
-        "name": "d19",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d20": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude9",
-        "input": "Distance",
-        "name": "d20",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d21": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude10",
-        "input": "Distance",
-        "name": "d21",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
-      "d22": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude11",
-        "input": "Distance",
-        "name": "d22",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -545,7 +404,7 @@
     {
       "name": "FlexBenchDog",
       "closed": true,
-      "volume_mm3": 11711.20266687805,
+      "volume_mm3": 11711.40681061998,
       "minimum": [
         -11.0,
         -11.000000000000002,
