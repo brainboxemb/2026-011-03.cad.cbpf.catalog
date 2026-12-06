@@ -131,6 +131,23 @@
       }
     },
     {
+      "command": "component.create",
+      "params": {
+        "name": "WallHook",
+        "parent": 0,
+        "activate": true
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
       "command": "sketch.create",
       "params": {
         "name": "Outline",
@@ -205,7 +222,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 1,
+        "sketch": 3,
         "direction": "symmetric",
         "operation": "new",
         "distance": "thickness_mm",
@@ -322,7 +339,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 4,
+        "sketch": 6,
         "direction": "symmetric",
         "operation": "new",
         "distance": "thickness_mm"
@@ -718,6 +735,443 @@
         ],
         "color": "#FFD21A"
       }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": 0
+      }
+    },
+    {
+      "command": "drawing.create",
+      "params": {
+        "name": "Wall Hook Drawing",
+        "template": "iso-a4-part",
+        "first_sheet_name": "Sheet 1"
+      }
+    },
+    {
+      "command": "drawing.sheet.set",
+      "params": {
+        "sheet": "11ben7bphhb57",
+        "orientation": "landscape",
+        "documents": {
+          "source": "7v0jnsrwwvcq1",
+          "component": 1
+        },
+        "title_block_overrides": {
+          "title": "Wall Hook",
+          "identification_number": "wall-hook"
+        }
+      }
+    },
+    {
+      "command": "drawing.properties.set",
+      "params": {
+        "values": {
+          "part_number": "wall-hook",
+          "description": "Wall Hook technical drawing"
+        }
+      }
+    },
+    {
+      "command": "drawing.revision.add",
+      "params": {
+        "set": {
+          "revision": "A",
+          "description": "Initial technical drawing",
+          "designer": "brainboxemb",
+          "checker": "CI",
+          "date": "2026-11-26",
+          "hidden": true
+        }
+      }
+    },
+    {
+      "command": "drawing.view.standard",
+      "params": {
+        "sheet": "11ben7bphhb57",
+        "iso": true,
+        "gap_mm": 16.0,
+        "scale": "1:1"
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "037662jfbwtnd",
+        "set": {
+          "source": {
+            "occurrences": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "dm4v1v8jerhpd",
+        "set": {
+          "source": {
+            "occurrences": [
+              [
+                2
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "037662jfbwtnd",
+        "set": {
+          "place": {
+            "at": [
+              52.0,
+              138.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "dg6wzwaw0380j",
+        "set": {
+          "place": {
+            "at": [
+              52.0,
+              76.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "c2m5hts9kw50n",
+        "set": {
+          "place": {
+            "at": [
+              108.0,
+              138.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "command": "drawing.view.edit",
+      "params": {
+        "view": "dm4v1v8jerhpd",
+        "set": {
+          "place": {
+            "at": [
+              220.0,
+              142.0
+            ]
+          },
+          "scale": "1:1",
+          "visual_style": "shaded"
+        }
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "037662jfbwtnd"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "dg6wzwaw0380j"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "c2m5hts9kw50n"
+      }
+    },
+    {
+      "command": "drawing.view.inspect",
+      "params": {
+        "view": "dm4v1v8jerhpd"
+      }
+    },
+    {
+      "command": "drawing.dimension.add",
+      "params": {
+        "view": "037662jfbwtnd",
+        "kind": {
+          "faces": {
+            "a": {
+              "point": [
+                3.0,
+                0.0,
+                0.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "b": {
+              "point": [
+                3.0,
+                0.0,
+                57.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "direction": "vertical"
+          }
+        },
+        "decimals": 0,
+        "offset_mm": 12.0
+      }
+    },
+    {
+      "command": "drawing.dimension.inspect",
+      "params": {
+        "dimension": "bytzhcrm613fz"
+      }
+    },
+    {
+      "command": "drawing.dimension.add",
+      "params": {
+        "view": "dg6wzwaw0380j",
+        "kind": {
+          "faces": {
+            "a": {
+              "point": [
+                3.0,
+                -7.5,
+                47.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "b": {
+              "point": [
+                3.0,
+                7.5,
+                47.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "direction": "vertical"
+          }
+        },
+        "decimals": 0,
+        "offset_mm": 10.0
+      }
+    },
+    {
+      "command": "drawing.dimension.inspect",
+      "params": {
+        "dimension": "fm9kg3vjz8nfc"
+      }
+    },
+    {
+      "command": "drawing.dimension.add",
+      "params": {
+        "view": "037662jfbwtnd",
+        "kind": {
+          "faces": {
+            "a": {
+              "point": [
+                0.0,
+                0.0,
+                40.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "b": {
+              "point": [
+                6.0,
+                0.0,
+                40.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "direction": "horizontal"
+          }
+        },
+        "decimals": 0,
+        "offset_mm": 8.0
+      }
+    },
+    {
+      "command": "drawing.dimension.inspect",
+      "params": {
+        "dimension": "8v59qjkcddyyc"
+      }
+    },
+    {
+      "command": "drawing.dimension.add",
+      "params": {
+        "view": "037662jfbwtnd",
+        "kind": {
+          "faces": {
+            "a": {
+              "point": [
+                6.0,
+                0.0,
+                37.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "b": {
+              "point": [
+                26.0,
+                0.0,
+                37.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "direction": "horizontal"
+          }
+        },
+        "decimals": 0,
+        "offset_mm": 8.0
+      }
+    },
+    {
+      "command": "drawing.dimension.inspect",
+      "params": {
+        "dimension": "agymngzcbzftp"
+      }
+    },
+    {
+      "command": "drawing.dimension.add",
+      "params": {
+        "view": "037662jfbwtnd",
+        "kind": {
+          "faces": {
+            "a": {
+              "point": [
+                16.0,
+                0.0,
+                32.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "b": {
+              "point": [
+                3.0,
+                0.0,
+                57.0
+              ],
+              "path": [
+                2
+              ]
+            },
+            "direction": "vertical"
+          }
+        },
+        "decimals": 0,
+        "offset_mm": 8.0
+      }
+    },
+    {
+      "command": "drawing.dimension.inspect",
+      "params": {
+        "dimension": "dj5zywyyptnhc"
+      }
+    },
+    {
+      "command": "drawing.note.add",
+      "params": {
+        "anchor": {
+          "sheet": "11ben7bphhb57"
+        },
+        "at": [
+          14.0,
+          50.0
+        ],
+        "content": "NOTES\n1. ALL DIMENSIONS IN MM.\n2. HOLE CENTRES: 10 FROM TOP; 17 FROM BOTTOM.\n3. 2\u00d7 \u00d84.2 THRU; LOWER TOOL ACCESS \u00d88.\n4. CHAMFERS: BODY 1.5; ENTRY 1.0; WALL RELIEF 0.3.",
+        "cap_mm": 1.6,
+        "align": "left"
+      }
+    },
+    {
+      "command": "drawing.inspect",
+      "params": {}
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "1hyh51ewrpbmp"
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "1hyh51ewrpbmp"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "11ben7bphhb57",
+        "format": "pdf",
+        "path": "/output/models/wall-hook/drawings/Wall-Hook-Drawing.pdf"
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
+    },
+    {
+      "command": "drawing.open",
+      "params": {
+        "drawing": "1hyh51ewrpbmp"
+      }
+    },
+    {
+      "command": "drawing.export",
+      "params": {
+        "sheet": "11ben7bphhb57",
+        "format": "png",
+        "path": "/output/models/wall-hook/drawings/Wall-Hook-Drawing.png",
+        "dpi": 144
+      }
+    },
+    {
+      "command": "drawing.close",
+      "params": {}
     },
     {
       "command": "parameters.list",
