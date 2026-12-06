@@ -24,11 +24,16 @@ defects and retain the independent reference STEP.
   explicit targeted parameter cases during development.
 - Permanent dev/exp: incremental build and publication; no wait for exhaustive
   catalog checks.
-- Independent asynchronous full-catalog regression: exact source/toolchain
-  pins, source-SHA scoped concurrency, complete evidence, visible failure.
+- Independent asynchronous catalog regression: exact source/toolchain pins,
+  source-SHA scoped concurrency, complete selected-owner evidence, visible
+  failure. Automatic dev runs select changed owners and downstream consumers
+  from a successful qualification ancestor, never the successful build SHA.
+  Shared build/root/CI changes expand to all active owners; missing ancestry
+  falls back to full. Explicit manual qualification defaults to full.
   The dispatch ref may advance; checkout and artifacts use the requested
   promoted ancestor SHA, not the moving ref head. Build cancellation does not
-  cancel the scheduler or a distinct qualification.
+  cancel the scheduler or a distinct qualification. Failed or cancelled
+  regressions cannot become the next regression baseline.
 - Stable promotion: require qualification of the exact candidate source.
 - Avoid repetitive save/reopen, unchanged material/color and local component
   checks unless they protect a concrete consumer defect. Keep representative

@@ -75,10 +75,16 @@ Ordinary PRs remain verification-only unless they explicitly request
 
 Ordinary development uses the native baseline; matching work-branch
 `build.yml` may select `verification: focused` or `verification: full`
-for explicit model qualification. The full catalog is independently qualified
-after dev integration at the immutable source SHA. That job does not publish
-artifacts or advance the incremental baseline. Stable promotion and main
-always use full verification. The former exp branch is historical and is not
+for explicit model qualification. After dev integration an independent regression
+qualifies changed owners and declared downstream consumers using full model
+verification. It selects from successful qualification history, not build
+history; root/toolchain/CI or shared build changes expand to all active models.
+No safe ancestor means full. Use workflow dispatch mode `qualification`,
+exact `source_sha`, and `qualification_scope: full` (default) for an explicit
+full catalog check. Each run retains `qualification-selection.json` with the
+source SHA, baseline SHA, selection and fallback reason. The job does not
+publish artifacts or advance the incremental baseline. Stable promotion and
+main retain full verification pending exact-candidate evidence reuse. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
 ## Branch integration
