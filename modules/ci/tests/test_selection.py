@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 import unittest
 
@@ -73,6 +74,41 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result.modules, ())
         self.assertEqual(result.models, ("box",))
 
+
+    def test_owner_local_verification_does_not_expand_to_consumers(self):
+        for path in ("models/box/cbpf/model.expected.json",
+                     "models/box/cbpf/model.verify.py",
+                     "models/box/cbpf/verification.md",
+                     "models/box/cbpf/qualification.md"):
+            with self.subTest(path=path):
+                direct = changed_selection(branch="dev", paths=(path,),
+                                           modules=MODULES, models=MODELS)
+                self.assertEqual(direct.models, ("box",))
+                self.assertEqual(expand_model_dependents(direct, MODELS).models, ("box",))
+
+    def test_source_and_test_changes_still_expand_transitively(self):
+        direct = changed_selection(
+            branch="dev", paths=("models/box/cbpf/model.py",
+                                 "models/screen/cbpf/model.verify.py"),
+            modules=MODULES, models=MODELS)
+        self.assertEqual(direct.models, ("box", "screen"))
+        self.assertEqual(expand_model_dependents(direct, MODELS).models,
+                         ("box", "screen", "case"))
+
+    def test_external_watches_and_unclassified_inputs_remain_conservative(self):
+        for path in ("models/box/cbpf/production-reference.step",
+                     "models/box/cbpf/lookup.json", "models/box/ci.yml"):
+            with self.subTest(path=path):
+                direct = changed_selection(branch="dev", paths=(path,),
+                                           modules=MODULES, models=MODELS)
+                self.assertEqual(expand_model_dependents(direct, MODELS).models,
+                                 ("box", "screen", "case"))
+        watched = tuple(replace(model, watch=(*model.watch, "shared/model.expected.json"))
+                        if model.id == "box" else model for model in MODELS)
+        direct = changed_selection(branch="dev", paths=("shared/model.expected.json",),
+                                   modules=MODULES, models=watched)
+        self.assertEqual(expand_model_dependents(direct, watched).models,
+                         ("box", "screen", "case"))
 
     def test_selected_component_expands_to_transitive_dependents(self):
         selection = BuildSelection(
