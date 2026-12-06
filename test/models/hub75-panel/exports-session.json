@@ -1,0 +1,33 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1076,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.export",
+          "params": {
+            "path": "/output/models/hub75-panel/model.step",
+            "format": "step"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1076,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bytes\": 411103,\n  \"format\": \"Step\",\n  \"path\": \"/output/models/hub75-panel/model.step\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]
