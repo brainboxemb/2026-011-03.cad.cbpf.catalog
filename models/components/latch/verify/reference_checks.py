@@ -19,10 +19,11 @@ REFERENCE = {
 def compare_part(model, source, part, axis, angle, translation):
     """Use the original rigid pose only in the verification document."""
     (local,) = model.engine.measure()
-    query(model.backend, "solid.move", {
-        "bodies": [local.name], "axis": axis,
-        "angle": angle, "origin": [0, 0, 0],
-    })
+    if angle:
+        query(model.backend, "solid.move", {
+            "bodies": [local.name], "axis": axis,
+            "angle": angle, "origin": [0, 0, 0],
+        })
     query(model.backend, "solid.move", {
         "bodies": [local.name], "translate": translation,
     })

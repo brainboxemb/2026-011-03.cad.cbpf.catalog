@@ -1,0 +1,37 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "presentation": {
+    "material": "Galvanized steel",
+    "density_g_cm3": 7.85,
+    "color": "#B7BDC2"
+  },
+  "model_checks": true,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        -2.6,
+        -11.12,
+        -2.6
+      ],
+      "maximum": [
+        2.6,
+        -6.25,
+        2.6
+      ],
+      "volume_mm3": 68.3069683885946
+    }
+  ],
+  "parameters": {
+    "shank_diameter_mm": {
+      "unit": "mm",
+      "value": 4
+    }
+  },
+  "native_commands": {
+    "solid.revolve": 1,
+    "material.create": 1,
+    "material.assign": 1
+  }
+}
