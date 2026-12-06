@@ -2,6 +2,18 @@
 from math import isclose, pi
 
 
+# Full qualification observes these states in the retained 24-edit sequence.
+# Focused development still opens an independent saved baseline per test.
+REUSE_ASSEMBLY_EDITS = {
+    "test_wood_thickness": ("frame_wood_thickness_mm", 13),
+    "test_opening_width": ("opening_width_mm", 854),
+    "test_panel_recess": ("panel_recess_depth_mm", 27),
+    "test_cabinet_depth": ("cabinet_depth_mm", 105),
+    "test_bracket_width": ("bracket_width_mm", 26),
+    "test_corner_radius": ("corner_radius_mm", 5),
+}
+
+
 def near(actual, expected, label, tolerance=0.0001):
     if not isclose(actual, expected, rel_tol=0, abs_tol=tolerance):
         raise AssertionError(f"{label}: {actual} != {expected}")
