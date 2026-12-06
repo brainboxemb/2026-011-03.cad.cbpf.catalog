@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from .snapshot_batch import SnapshotBatch, query, reset_document
 from .performance import phase
+from .reference_occurrence_audit import audit_occurrences
 
 
 def reference_bytes(source: Path, contract: dict) -> bytes:
@@ -107,6 +108,17 @@ def _verify_multi_reference(engine, backend, candidates, contract, report):
             })
         row["comparison"] = comparison
         verify_comparison(comparison, contract)
+    # Work-branch diagnostic only; all original comparisons above still run.
+    # An audit failure is reported separately, never used to bypass acceptance.
+    try:
+        report["occurrence_audit"] = audit_occurrences(
+            [(candidate.name, reference.name) for candidate, reference in pairs],
+            query(backend, "component.list", {}),
+            query(backend, "assembly.mass_properties", {"every_placement": True}),
+        )
+    except Exception as exc:
+        report["occurrence_audit"] = {"status": "unsupported",
+                                      "error": f"{type(exc).__name__}: {exc}"}
     report["status"] = "passed"
 
 
