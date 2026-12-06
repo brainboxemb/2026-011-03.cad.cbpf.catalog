@@ -65,6 +65,39 @@ def test_hem_length(model):
     print(f"Native bracket hem edit: min={extended.minimum}, "
           f"max={extended.maximum}, volume={extended.volume}", flush=True)
     check_bounds(extended, MAXIMUM)
+    # Entire 60 mm hem span, 2 mm material, 2 mm longer return.
+    assert isclose(extended.volume, REFERENCE_VOLUME_MM3 + 60 * 2 * 2,
+                   rel_tol=0, abs_tol=0.05)
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
+
+def test_end_flange_height(model):
+    # The third flange has its own native height, independent of the two
+    # long flanges. A longer end flange must add material; the long-side
+    # blank extent and the hem's outside bend remain fixed.
+    extended, restored = model.edit_sequence((
+        ("end_flange_height_mm", 22), ("end_flange_height_mm", 20),
+    ))
+    print(f"Native bracket end flange edit: min={extended.minimum}, "
+          f"max={extended.maximum}, volume={extended.volume}", flush=True)
+    for a, b in zip(extended.minimum, MINIMUM, strict=True):
+        assert isclose(a, b, rel_tol=0, abs_tol=0.0001)
+    assert isclose(extended.maximum[1], MAXIMUM[1], rel_tol=0, abs_tol=0.0001)
     assert extended.volume > REFERENCE_VOLUME_MM3
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
+
+def test_thickness(model):
+    # A change in sheet rule thickness must propagate through all existing
+    # edge flange/hem references. Do not prescribe an unverified corner trim.
+    thicker, restored = model.edit_sequence((
+        ("thickness_mm", 2.5), ("thickness_mm", 2),
+    ))
+    print(f"Native bracket thickness edit: min={thicker.minimum}, "
+          f"max={thicker.maximum}, volume={thicker.volume}", flush=True)
+    assert thicker.volume > REFERENCE_VOLUME_MM3
+    assert thicker.minimum[2] < MINIMUM[2]
     check_bounds(restored, MAXIMUM)
     assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
