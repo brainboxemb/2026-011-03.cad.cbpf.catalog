@@ -6,7 +6,9 @@ process: true
 dependencies:
   - corner-bracket
   - hub75-panel
-  - wood-leddisplay-v1
+
+# Dependencies import Python source; no generated artifacts are consumed.
+execution_dependencies: []
 
 snapshot:
   camera:

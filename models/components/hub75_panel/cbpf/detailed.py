@@ -1,5 +1,5 @@
 """Detailed panel in the original local XY/Z frame."""
-from models.components.hub75_panel.cbpf.component import Hub75Panel, RenderDetail
+import HubPanel
 
 
-model = Hub75Panel(render_detail=RenderDetail.DETAILED)
+model = HubPanel.Hub75Panel(render_detail=HubPanel.RenderDetail.DETAILED)

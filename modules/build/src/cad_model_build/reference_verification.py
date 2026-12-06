@@ -14,12 +14,33 @@ from .performance import phase
 
 
 def reference_bytes(source: Path, contract: dict) -> bytes:
-    """Load only a model-local STEP reference and verify its pinned Git blob."""
+    """Load an owner-local STEP reference and verify its pinned Git blob.
+
+    New contracts use reference/<file> relative to the owning ci.yml.
+    A bare filename retains the existing source-adjacent contract until the
+    remaining historical owners have been migrated.
+    """
     name = contract["file"]
+    if not isinstance(name, str) or not name or "\\" in name or ":" in name:
+        raise RuntimeError("Reference STEP must be a model-local path")
     path = Path(name)
-    if path.name != name or path.suffix.lower() not in (".step", ".stp"):
-        raise RuntimeError("Reference STEP must be a model-local filename")
-    data = source.with_name(name).read_bytes()
+    if path.is_absolute() or ".." in path.parts or path.suffix.lower() not in (".step", ".stp"):
+        raise RuntimeError("Reference STEP must be a model-local path")
+    if len(path.parts) == 1 and path.name == name:
+        root = source.parent.resolve()
+        target = root / path
+    elif len(path.parts) > 1 and path.parts[0] == "reference":
+        owner = next((parent for parent in source.resolve().parents
+                      if (parent / "ci.yml").is_file()), None)
+        if owner is None:
+            raise RuntimeError("Reference STEP has no model owner")
+        root = owner / "reference"
+        target = owner / path
+    else:
+        raise RuntimeError("Reference STEP must use the model-local reference directory")
+    if not target.resolve().is_relative_to(root):
+        raise RuntimeError("Reference STEP escapes its reference directory")
+    data = target.read_bytes()
     blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
     if blob != contract["git_blob"]:
         raise RuntimeError("Reference STEP Git blob mismatch")

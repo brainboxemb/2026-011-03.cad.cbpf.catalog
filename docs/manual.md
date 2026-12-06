@@ -7,6 +7,27 @@ the exact CBPF source commit and SolidCraft runtime version, and repository
 roots. `snapshot: stepXXXX` is the accepted milestone label, not a package
 subdirectory. Install the root `cbpf` distribution at the immutable pin.
 
+## Model import paths
+
+The root `ci.yml` owns the ordered model module search directories:
+
+```yaml
+execution:
+  native_workers: 3
+  import_paths:
+    - models/**/cbpf
+```
+
+These are repository-relative directory patterns, resolved by CBPF S110 in
+the existing native worker (repository working directory). `*` and `**`
+are supported. The build plan retains the patterns; each existing Forge
+session receives them once. Do not modify PYTHONPATH or add package wrappers.
+Reusable modules must have recognizable unique filenames. Ordinary model
+entrypoints remain `model.py` and are not imported as a library.
+For local CLI use from the repository root, pass
+`--import-path "models/**/cbpf"`. Keep dependency IDs in the model-local
+`ci.yml`; presentation-only `model.yml` is not a loader configuration.
+
 ## Local bootstrap
 
 Run after cloning or whenever the pinned CBPF source changes:

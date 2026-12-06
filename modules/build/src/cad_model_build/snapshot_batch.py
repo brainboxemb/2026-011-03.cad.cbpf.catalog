@@ -16,8 +16,9 @@ from time import perf_counter
 class SnapshotBatch:
     """Keep modeling and independent saved-design verification processes alive."""
 
-    def __init__(self, workspace: Path) -> None:
+    def __init__(self, workspace: Path, *, import_paths: tuple[str, ...] = ()) -> None:
         self.workspace = workspace
+        self.import_paths = import_paths
         self._stack = ExitStack()
         self._sessions = {}
         self.starts = []
@@ -47,6 +48,8 @@ class SnapshotBatch:
             connector = ObservedConnector(("solidcraft-cli",), self.workspace.resolve())
             backend = SolidCraftBackend(connector=connector)
             engine = Forge()
+            if self.import_paths:
+                engine.set_import_paths(self.import_paths)
             engine.configure_backend(backend)
             started = perf_counter()
             self._stack.enter_context(engine)

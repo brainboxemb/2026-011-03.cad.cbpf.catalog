@@ -25,6 +25,35 @@ class ReferenceVerificationTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     reference_bytes(source, {**contract, **override})
 
+    def test_owner_reference_paths_for_nested_sources_and_corrections(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "owner"
+            source = root / "cbpf" / "variants" / "model.py"
+            source.parent.mkdir(parents=True)
+            source.touch()
+            (root / "ci.yml").touch()
+            reference = root / "reference" / "variants"
+            reference.mkdir(parents=True)
+            data = b"ISO-10303-21;\n"
+            (reference / "original.step").write_bytes(data)
+            (reference / "correction.step").write_bytes(data)
+            contract = {"git_blob": sha1(f"blob {len(data)}\0".encode() + data).hexdigest()}
+            for file in ("original.step", "correction.step"):
+                self.assertEqual(reference_bytes(source, {
+                    **contract, "file": f"reference/variants/{file}"}), data)
+            for path in ("../original.step", "reference/../../outside.step",
+                         "cbpf/variants/original.step", "/tmp/reference.step",
+                         "reference\\variants\\original.step"):
+                with self.assertRaises(RuntimeError):
+                    reference_bytes(source, {**contract, "file": path})
+            outside = Path(tmp) / "outside.step"
+            outside.write_bytes(data)
+            (reference / "escape.step").symlink_to(outside)
+            with self.assertRaisesRegex(RuntimeError, "escapes"):
+                reference_bytes(source, {**contract, "file": "reference/variants/escape.step"})
+            with self.assertRaisesRegex(RuntimeError, "blob mismatch"):
+                reference_bytes(source, {"file": "reference/variants/original.step", "git_blob": "bad"})
+
     def test_reference_translation_is_explicit_and_finite(self):
         self.assertEqual(reference_translation({}), (0, 0, 0))
         self.assertEqual(reference_translation({"translation_mm": [0, 0, 26.8]}),
