@@ -55,50 +55,84 @@
                                                         "operation": "cut",
                                                         "left": {
                                                           "geometry": {
-                                                            "type": "edge_modifier",
-                                                            "kind": "chamfer",
-                                                            "source": {
+                                                            "type": "boolean",
+                                                            "operation": "cut",
+                                                            "left": {
                                                               "geometry": {
-                                                                "type": "boolean",
-                                                                "operation": "join",
-                                                                "left": {
+                                                                "type": "edge_modifier",
+                                                                "kind": "chamfer",
+                                                                "source": {
                                                                   "geometry": {
                                                                     "type": "boolean",
                                                                     "operation": "join",
                                                                     "left": {
                                                                       "geometry": {
-                                                                        "type": "edge_modifier",
-                                                                        "kind": "chamfer",
-                                                                        "source": {
+                                                                        "type": "boolean",
+                                                                        "operation": "join",
+                                                                        "left": {
                                                                           "geometry": {
-                                                                            "type": "cylinder",
-                                                                            "diameter": {
-                                                                              "type": "parameter",
-                                                                              "name": "rim_diameter_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 22.0
-                                                                              }
+                                                                            "type": "edge_modifier",
+                                                                            "kind": "chamfer",
+                                                                            "source": {
+                                                                              "geometry": {
+                                                                                "type": "cylinder",
+                                                                                "diameter": {
+                                                                                  "type": "parameter",
+                                                                                  "name": "rim_diameter_mm",
+                                                                                  "unit": "mm",
+                                                                                  "expression": {
+                                                                                    "type": "literal",
+                                                                                    "value": 22.0
+                                                                                  }
+                                                                                },
+                                                                                "height": 1.5,
+                                                                                "axis": "Z"
+                                                                              },
+                                                                              "position": [
+                                                                                0.0,
+                                                                                0.0,
+                                                                                0.0
+                                                                              ],
+                                                                              "anchor": "bottom",
+                                                                              "name": "FlexBenchDog"
                                                                             },
-                                                                            "height": 1.5,
-                                                                            "axis": "Z"
+                                                                            "size": 1.0,
+                                                                            "edges": {
+                                                                              "kind": "faces",
+                                                                              "faces": [
+                                                                                "bottom"
+                                                                              ],
+                                                                              "points": []
+                                                                            }
                                                                           },
                                                                           "position": [
                                                                             0.0,
                                                                             0.0,
                                                                             0.0
                                                                           ],
-                                                                          "anchor": "bottom",
                                                                           "name": "FlexBenchDog"
                                                                         },
-                                                                        "size": 1.0,
-                                                                        "edges": {
-                                                                          "kind": "faces",
-                                                                          "faces": [
-                                                                            "bottom"
+                                                                        "right": {
+                                                                          "geometry": {
+                                                                            "type": "cylinder",
+                                                                            "diameter": {
+                                                                              "type": "parameter",
+                                                                              "name": "hole_diameter_mm",
+                                                                              "unit": "mm",
+                                                                              "expression": {
+                                                                                "type": "literal",
+                                                                                "value": 20.0
+                                                                              }
+                                                                            },
+                                                                            "height": 18.5,
+                                                                            "axis": "Z"
+                                                                          },
+                                                                          "position": [
+                                                                            0.0,
+                                                                            0.0,
+                                                                            1.5
                                                                           ],
-                                                                          "points": []
+                                                                          "anchor": "bottom"
                                                                         }
                                                                       },
                                                                       "position": [
@@ -110,8 +144,31 @@
                                                                     },
                                                                     "right": {
                                                                       "geometry": {
-                                                                        "type": "cylinder",
+                                                                        "type": "cone",
                                                                         "diameter": {
+                                                                          "type": "binary",
+                                                                          "operator": "+",
+                                                                          "left": {
+                                                                            "type": "parameter",
+                                                                            "name": "hole_diameter_mm",
+                                                                            "unit": "mm",
+                                                                            "expression": {
+                                                                              "type": "literal",
+                                                                              "value": 20.0
+                                                                            }
+                                                                          },
+                                                                          "right": {
+                                                                            "type": "parameter",
+                                                                            "name": "interference_mm",
+                                                                            "unit": "mm",
+                                                                            "expression": {
+                                                                              "type": "literal",
+                                                                              "value": 0.2
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "height": 20.0,
+                                                                        "top_diameter": {
                                                                           "type": "parameter",
                                                                           "name": "hole_diameter_mm",
                                                                           "unit": "mm",
@@ -120,13 +177,12 @@
                                                                             "value": 20.0
                                                                           }
                                                                         },
-                                                                        "height": 18.5,
                                                                         "axis": "Z"
                                                                       },
                                                                       "position": [
                                                                         0.0,
                                                                         0.0,
-                                                                        1.5
+                                                                        -20.0
                                                                       ],
                                                                       "anchor": "bottom"
                                                                     }
@@ -138,10 +194,119 @@
                                                                   ],
                                                                   "name": "FlexBenchDog"
                                                                 },
-                                                                "right": {
-                                                                  "geometry": {
-                                                                    "type": "cone",
-                                                                    "diameter": {
+                                                                "size": 1.0,
+                                                                "edges": {
+                                                                  "kind": "faces",
+                                                                  "faces": [
+                                                                    "bottom"
+                                                                  ],
+                                                                  "points": []
+                                                                }
+                                                              },
+                                                              "position": [
+                                                                0.0,
+                                                                0.0,
+                                                                0.0
+                                                              ],
+                                                              "name": "FlexBenchDog"
+                                                            },
+                                                            "right": {
+                                                              "geometry": {
+                                                                "type": "extrude",
+                                                                "source": {
+                                                                  "type": "sketch",
+                                                                  "name": "Flex slot X",
+                                                                  "plane": "XY",
+                                                                  "entities": [
+                                                                    {
+                                                                      "type": "rectangle2d",
+                                                                      "length": {
+                                                                        "type": "binary",
+                                                                        "operator": "+",
+                                                                        "left": {
+                                                                          "type": "binary",
+                                                                          "operator": "+",
+                                                                          "left": {
+                                                                            "type": "parameter",
+                                                                            "name": "hole_diameter_mm",
+                                                                            "unit": "mm",
+                                                                            "expression": {
+                                                                              "type": "literal",
+                                                                              "value": 20.0
+                                                                            }
+                                                                          },
+                                                                          "right": {
+                                                                            "type": "parameter",
+                                                                            "name": "interference_mm",
+                                                                            "unit": "mm",
+                                                                            "expression": {
+                                                                              "type": "literal",
+                                                                              "value": 0.2
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "right": {
+                                                                          "type": "literal",
+                                                                          "value": 2.0
+                                                                        }
+                                                                      },
+                                                                      "width": {
+                                                                        "type": "parameter",
+                                                                        "name": "slot_width_mm",
+                                                                        "unit": "mm",
+                                                                        "expression": {
+                                                                          "type": "literal",
+                                                                          "value": 1.5
+                                                                        }
+                                                                      },
+                                                                      "position": [
+                                                                        0,
+                                                                        0
+                                                                      ]
+                                                                    }
+                                                                  ],
+                                                                  "offset": -20.0
+                                                                },
+                                                                "distance": 16.0,
+                                                                "direction": null
+                                                              },
+                                                              "position": [
+                                                                0.0,
+                                                                0.0,
+                                                                0.0
+                                                              ]
+                                                            }
+                                                          },
+                                                          "position": [
+                                                            0.0,
+                                                            0.0,
+                                                            0.0
+                                                          ],
+                                                          "name": "FlexBenchDog"
+                                                        },
+                                                        "right": {
+                                                          "geometry": {
+                                                            "type": "extrude",
+                                                            "source": {
+                                                              "type": "sketch",
+                                                              "name": "Flex slot Y",
+                                                              "plane": "XY",
+                                                              "entities": [
+                                                                {
+                                                                  "type": "rectangle2d",
+                                                                  "length": {
+                                                                    "type": "parameter",
+                                                                    "name": "slot_width_mm",
+                                                                    "unit": "mm",
+                                                                    "expression": {
+                                                                      "type": "literal",
+                                                                      "value": 1.5
+                                                                    }
+                                                                  },
+                                                                  "width": {
+                                                                    "type": "binary",
+                                                                    "operator": "+",
+                                                                    "left": {
                                                                       "type": "binary",
                                                                       "operator": "+",
                                                                       "left": {
@@ -163,783 +328,11 @@
                                                                         }
                                                                       }
                                                                     },
-                                                                    "height": 20.0,
-                                                                    "top_diameter": {
-                                                                      "type": "parameter",
-                                                                      "name": "hole_diameter_mm",
-                                                                      "unit": "mm",
-                                                                      "expression": {
-                                                                        "type": "literal",
-                                                                        "value": 20.0
-                                                                      }
-                                                                    },
-                                                                    "axis": "Z"
+                                                                    "right": {
+                                                                      "type": "literal",
+                                                                      "value": 2.0
+                                                                    }
                                                                   },
-                                                                  "position": [
-                                                                    0.0,
-                                                                    0.0,
-                                                                    -20.0
-                                                                  ],
-                                                                  "anchor": "bottom"
-                                                                }
-                                                              },
-                                                              "position": [
-                                                                0.0,
-                                                                0.0,
-                                                                0.0
-                                                              ],
-                                                              "name": "FlexBenchDog"
-                                                            },
-                                                            "size": 1.0,
-                                                            "edges": {
-                                                              "kind": "faces",
-                                                              "faces": [
-                                                                "bottom"
-                                                              ],
-                                                              "points": []
-                                                            }
-                                                          },
-                                                          "position": [
-                                                            0.0,
-                                                            0.0,
-                                                            0.0
-                                                          ],
-                                                          "name": "FlexBenchDog"
-                                                        },
-                                                        "right": {
-                                                          "geometry": {
-                                                            "type": "extrude",
-                                                            "source": {
-                                                              "type": "sketch",
-                                                              "name": "Flex cross",
-                                                              "plane": "XY",
-                                                              "entities": [
-                                                                {
-                                                                  "type": "contour",
-                                                                  "vertices": [
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "binary",
-                                                                                "operator": "+",
-                                                                                "left": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "hole_diameter_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 20.0
-                                                                                  }
-                                                                                },
-                                                                                "right": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "interference_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 0.2
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "literal",
-                                                                                "value": 2.0
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex1"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex2"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "binary",
-                                                                                "operator": "+",
-                                                                                "left": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "hole_diameter_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 20.0
-                                                                                  }
-                                                                                },
-                                                                                "right": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "interference_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 0.2
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "literal",
-                                                                                "value": 2.0
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex3"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "binary",
-                                                                                "operator": "+",
-                                                                                "left": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "hole_diameter_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 20.0
-                                                                                  }
-                                                                                },
-                                                                                "right": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "interference_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 0.2
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "literal",
-                                                                                "value": 2.0
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex4"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex5"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "binary",
-                                                                            "operator": "+",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "parameter",
-                                                                                "name": "hole_diameter_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 20.0
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "parameter",
-                                                                                "name": "interference_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 0.2
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex6"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "binary",
-                                                                            "operator": "+",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "parameter",
-                                                                                "name": "hole_diameter_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 20.0
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "parameter",
-                                                                                "name": "interference_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 0.2
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex7"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex8"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "binary",
-                                                                            "operator": "+",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "parameter",
-                                                                                "name": "hole_diameter_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 20.0
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "parameter",
-                                                                                "name": "interference_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 0.2
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex9"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "binary",
-                                                                            "operator": "+",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "parameter",
-                                                                                "name": "hole_diameter_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 20.0
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "parameter",
-                                                                                "name": "interference_mm",
-                                                                                "unit": "mm",
-                                                                                "expression": {
-                                                                                  "type": "literal",
-                                                                                  "value": 0.2
-                                                                                }
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex10"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "parameter",
-                                                                              "name": "slot_width_mm",
-                                                                              "unit": "mm",
-                                                                              "expression": {
-                                                                                "type": "literal",
-                                                                                "value": 1.5
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex11"
-                                                                    },
-                                                                    {
-                                                                      "point": [
-                                                                        {
-                                                                          "type": "negate",
-                                                                          "operand": {
-                                                                            "type": "binary",
-                                                                            "operator": "/",
-                                                                            "left": {
-                                                                              "type": "binary",
-                                                                              "operator": "+",
-                                                                              "left": {
-                                                                                "type": "binary",
-                                                                                "operator": "+",
-                                                                                "left": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "hole_diameter_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 20.0
-                                                                                  }
-                                                                                },
-                                                                                "right": {
-                                                                                  "type": "parameter",
-                                                                                  "name": "interference_mm",
-                                                                                  "unit": "mm",
-                                                                                  "expression": {
-                                                                                    "type": "literal",
-                                                                                    "value": 0.2
-                                                                                  }
-                                                                                }
-                                                                              },
-                                                                              "right": {
-                                                                                "type": "literal",
-                                                                                "value": 2.0
-                                                                              }
-                                                                            },
-                                                                            "right": {
-                                                                              "type": "literal",
-                                                                              "value": 2.0
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        {
-                                                                          "type": "binary",
-                                                                          "operator": "/",
-                                                                          "left": {
-                                                                            "type": "parameter",
-                                                                            "name": "slot_width_mm",
-                                                                            "unit": "mm",
-                                                                            "expression": {
-                                                                              "type": "literal",
-                                                                              "value": 1.5
-                                                                            }
-                                                                          },
-                                                                          "right": {
-                                                                            "type": "literal",
-                                                                            "value": 2.0
-                                                                          }
-                                                                        }
-                                                                      ],
-                                                                      "name": "vertex12"
-                                                                    }
-                                                                  ],
-                                                                  "segments": [
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line1"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line2"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line3"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line4"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line5"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line6"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line7"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line8"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line9"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line10"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line11"
-                                                                    },
-                                                                    {
-                                                                      "type": "line",
-                                                                      "name": "line12"
-                                                                    }
-                                                                  ],
                                                                   "position": [
                                                                     0,
                                                                     0
@@ -1033,7 +426,7 @@
                                                 "type": "extrude",
                                                 "source": {
                                                   "type": "sketch",
-                                                  "name": "Logo Upper right",
+                                                  "name": "Top logo rib 1",
                                                   "plane": "XY",
                                                   "entities": [
                                                     {
@@ -1041,14 +434,14 @@
                                                       "vertices": [
                                                         {
                                                           "point": [
-                                                            -0.11163126113028761,
+                                                            -0.11163126113028762,
                                                             4.409314624144388
                                                           ],
                                                           "name": "vertex1"
                                                         },
                                                         {
                                                           "point": [
-                                                            3.909314624144388,
+                                                            3.9093146241443884,
                                                             2.1116312611302877
                                                           ],
                                                           "name": "vertex2"
@@ -1063,7 +456,7 @@
                                                         {
                                                           "point": [
                                                             -0.4093146241443879,
-                                                            3.8883687388697123
+                                                            3.888368738869712
                                                           ],
                                                           "name": "vertex4"
                                                         }
@@ -1116,15 +509,61 @@
                                             "type": "extrude",
                                             "source": {
                                               "type": "sketch",
-                                              "name": "Logo Right side",
+                                              "name": "Top logo rib 2",
                                               "plane": "XY",
                                               "entities": [
                                                 {
-                                                  "type": "rectangle2d",
-                                                  "length": 0.6,
-                                                  "width": 4.6,
+                                                  "type": "contour",
+                                                  "vertices": [
+                                                    {
+                                                      "point": [
+                                                        3.8,
+                                                        2.3
+                                                      ],
+                                                      "name": "vertex1"
+                                                    },
+                                                    {
+                                                      "point": [
+                                                        3.8,
+                                                        -2.3
+                                                      ],
+                                                      "name": "vertex2"
+                                                    },
+                                                    {
+                                                      "point": [
+                                                        3.2,
+                                                        -2.3
+                                                      ],
+                                                      "name": "vertex3"
+                                                    },
+                                                    {
+                                                      "point": [
+                                                        3.2,
+                                                        2.3
+                                                      ],
+                                                      "name": "vertex4"
+                                                    }
+                                                  ],
+                                                  "segments": [
+                                                    {
+                                                      "type": "line",
+                                                      "name": "line1"
+                                                    },
+                                                    {
+                                                      "type": "line",
+                                                      "name": "line2"
+                                                    },
+                                                    {
+                                                      "type": "line",
+                                                      "name": "line3"
+                                                    },
+                                                    {
+                                                      "type": "line",
+                                                      "name": "line4"
+                                                    }
+                                                  ],
                                                   "position": [
-                                                    3.5,
+                                                    0,
                                                     0
                                                   ]
                                                 }
@@ -1153,7 +592,7 @@
                                         "type": "extrude",
                                         "source": {
                                           "type": "sketch",
-                                          "name": "Logo Lower right",
+                                          "name": "Top logo rib 3",
                                           "plane": "XY",
                                           "entities": [
                                             {
@@ -1161,14 +600,14 @@
                                               "vertices": [
                                                 {
                                                   "point": [
-                                                    3.909314624144388,
+                                                    3.9093146241443884,
                                                     -2.1116312611302877
                                                   ],
                                                   "name": "vertex1"
                                                 },
                                                 {
                                                   "point": [
-                                                    -0.11163126113028761,
+                                                    -0.11163126113028762,
                                                     -4.409314624144388
                                                   ],
                                                   "name": "vertex2"
@@ -1176,7 +615,7 @@
                                                 {
                                                   "point": [
                                                     -0.4093146241443879,
-                                                    -3.8883687388697123
+                                                    -3.888368738869712
                                                   ],
                                                   "name": "vertex3"
                                                 },
@@ -1236,7 +675,7 @@
                                     "type": "extrude",
                                     "source": {
                                       "type": "sketch",
-                                      "name": "Logo Lower left",
+                                      "name": "Top logo rib 4",
                                       "plane": "XY",
                                       "entities": [
                                         {
@@ -1244,14 +683,14 @@
                                           "vertices": [
                                             {
                                               "point": [
-                                                0.11163126113028761,
+                                                0.11163126113028762,
                                                 -4.409314624144388
                                               ],
                                               "name": "vertex1"
                                             },
                                             {
                                               "point": [
-                                                -3.909314624144388,
+                                                -3.9093146241443884,
                                                 -2.1116312611302877
                                               ],
                                               "name": "vertex2"
@@ -1266,7 +705,7 @@
                                             {
                                               "point": [
                                                 0.4093146241443879,
-                                                -3.8883687388697123
+                                                -3.888368738869712
                                               ],
                                               "name": "vertex4"
                                             }
@@ -1319,15 +758,61 @@
                                 "type": "extrude",
                                 "source": {
                                   "type": "sketch",
-                                  "name": "Logo Left side",
+                                  "name": "Top logo rib 5",
                                   "plane": "XY",
                                   "entities": [
                                     {
-                                      "type": "rectangle2d",
-                                      "length": 0.6,
-                                      "width": 4.6,
+                                      "type": "contour",
+                                      "vertices": [
+                                        {
+                                          "point": [
+                                            -3.8,
+                                            -2.3
+                                          ],
+                                          "name": "vertex1"
+                                        },
+                                        {
+                                          "point": [
+                                            -3.8,
+                                            2.3
+                                          ],
+                                          "name": "vertex2"
+                                        },
+                                        {
+                                          "point": [
+                                            -3.2,
+                                            2.3
+                                          ],
+                                          "name": "vertex3"
+                                        },
+                                        {
+                                          "point": [
+                                            -3.2,
+                                            -2.3
+                                          ],
+                                          "name": "vertex4"
+                                        }
+                                      ],
+                                      "segments": [
+                                        {
+                                          "type": "line",
+                                          "name": "line1"
+                                        },
+                                        {
+                                          "type": "line",
+                                          "name": "line2"
+                                        },
+                                        {
+                                          "type": "line",
+                                          "name": "line3"
+                                        },
+                                        {
+                                          "type": "line",
+                                          "name": "line4"
+                                        }
+                                      ],
                                       "position": [
-                                        -3.5,
+                                        0,
                                         0
                                       ]
                                     }
@@ -1356,7 +841,7 @@
                             "type": "extrude",
                             "source": {
                               "type": "sketch",
-                              "name": "Logo Upper left",
+                              "name": "Top logo rib 6",
                               "plane": "XY",
                               "entities": [
                                 {
@@ -1364,14 +849,14 @@
                                   "vertices": [
                                     {
                                       "point": [
-                                        -3.909314624144388,
+                                        -3.9093146241443884,
                                         2.1116312611302877
                                       ],
                                       "name": "vertex1"
                                     },
                                     {
                                       "point": [
-                                        0.11163126113028761,
+                                        0.11163126113028762,
                                         4.409314624144388
                                       ],
                                       "name": "vertex2"
@@ -1379,7 +864,7 @@
                                     {
                                       "point": [
                                         0.4093146241443879,
-                                        3.8883687388697123
+                                        3.888368738869712
                                       ],
                                       "name": "vertex3"
                                     },
@@ -1439,16 +924,62 @@
                         "type": "extrude",
                         "source": {
                           "type": "sketch",
-                          "name": "Logo Center top",
+                          "name": "Top logo rib 7",
                           "plane": "XY",
                           "entities": [
                             {
-                              "type": "rectangle2d",
-                              "length": 0.6,
-                              "width": 4.6,
+                              "type": "contour",
+                              "vertices": [
+                                {
+                                  "point": [
+                                    -0.3,
+                                    -0.3
+                                  ],
+                                  "name": "vertex1"
+                                },
+                                {
+                                  "point": [
+                                    -0.3,
+                                    4.3
+                                  ],
+                                  "name": "vertex2"
+                                },
+                                {
+                                  "point": [
+                                    0.3,
+                                    4.3
+                                  ],
+                                  "name": "vertex3"
+                                },
+                                {
+                                  "point": [
+                                    0.3,
+                                    -0.3
+                                  ],
+                                  "name": "vertex4"
+                                }
+                              ],
+                              "segments": [
+                                {
+                                  "type": "line",
+                                  "name": "line1"
+                                },
+                                {
+                                  "type": "line",
+                                  "name": "line2"
+                                },
+                                {
+                                  "type": "line",
+                                  "name": "line3"
+                                },
+                                {
+                                  "type": "line",
+                                  "name": "line4"
+                                }
+                              ],
                               "position": [
                                 0,
-                                2
+                                0
                               ]
                             }
                           ],
@@ -1476,7 +1007,7 @@
                     "type": "extrude",
                     "source": {
                       "type": "sketch",
-                      "name": "Logo Center right",
+                      "name": "Top logo rib 8",
                       "plane": "XY",
                       "entities": [
                         {
@@ -1484,15 +1015,15 @@
                           "vertices": [
                             {
                               "point": [
-                                -0.11163126113028761,
+                                -0.11163126113028762,
                                 0.4093146241443879
                               ],
                               "name": "vertex1"
                             },
                             {
                               "point": [
-                                3.909314624144388,
-                                -1.8883687388697123
+                                3.9093146241443884,
+                                -1.8883687388697126
                               ],
                               "name": "vertex2"
                             },
@@ -1506,7 +1037,7 @@
                             {
                               "point": [
                                 -0.4093146241443879,
-                                -0.11163126113028761
+                                -0.11163126113028762
                               ],
                               "name": "vertex4"
                             }
@@ -1559,7 +1090,7 @@
                 "type": "extrude",
                 "source": {
                   "type": "sketch",
-                  "name": "Logo Center left",
+                  "name": "Top logo rib 9",
                   "plane": "XY",
                   "entities": [
                     {
@@ -1568,7 +1099,7 @@
                         {
                           "point": [
                             0.4093146241443879,
-                            -0.11163126113028761
+                            -0.11163126113028762
                           ],
                           "name": "vertex1"
                         },
@@ -1581,14 +1112,14 @@
                         },
                         {
                           "point": [
-                            -3.909314624144388,
-                            -1.8883687388697123
+                            -3.9093146241443884,
+                            -1.8883687388697126
                           ],
                           "name": "vertex3"
                         },
                         {
                           "point": [
-                            0.11163126113028761,
+                            0.11163126113028762,
                             0.4093146241443879
                           ],
                           "name": "vertex4"

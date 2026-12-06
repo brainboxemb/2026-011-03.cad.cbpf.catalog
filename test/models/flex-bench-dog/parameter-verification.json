@@ -29,7 +29,8 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 20.0
@@ -45,7 +46,8 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 0.2
@@ -60,7 +62,8 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 1.5
@@ -75,7 +78,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d11"
+          "d12"
         ],
         "uses": [],
         "value": 0.5
@@ -110,7 +113,8 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 20.0
@@ -126,7 +130,8 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 0.2
@@ -141,7 +146,8 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex cross"
+          "Feature:Flex slot X",
+          "Feature:Flex slot Y"
         ],
         "uses": [],
         "value": 1.5
@@ -156,7 +162,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d11"
+          "d12"
         ],
         "uses": [],
         "value": 0.5
@@ -322,13 +328,28 @@
       },
       "d11": {
         "comment": "",
+        "display_value": 16.0,
+        "error": null,
+        "expression": "16",
+        "favorite": false,
+        "feature": "Extrude2",
+        "input": "Distance",
+        "name": "d11",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 16.0
+      },
+      "d12": {
+        "comment": "",
         "display_value": 0.5,
         "error": null,
         "expression": "slot_corner_radius_mm",
         "favorite": false,
         "feature": "Fillet1",
         "input": "Radius",
-        "name": "d11",
+        "name": "d12",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -337,28 +358,13 @@
         ],
         "value": 0.5
       },
-      "d12": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Chamfer3",
-        "input": "Distance",
-        "name": "d12",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
-      },
       "d13": {
         "comment": "",
         "display_value": 0.6,
         "error": null,
         "expression": "0.6",
         "favorite": false,
-        "feature": "Extrude2",
+        "feature": "Chamfer3",
         "input": "Distance",
         "name": "d13",
         "source": "feature",
@@ -486,6 +492,21 @@
         "used_by": [],
         "uses": [],
         "value": 0.6
+      },
+      "d22": {
+        "comment": "",
+        "display_value": 0.6,
+        "error": null,
+        "expression": "0.6",
+        "favorite": false,
+        "feature": "Extrude11",
+        "input": "Distance",
+        "name": "d22",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.6
       }
     }
   },
@@ -493,7 +514,7 @@
     {
       "name": "FlexBenchDog",
       "closed": true,
-      "volume_mm3": 11711.202666878053,
+      "volume_mm3": 11711.20266687805,
       "minimum": [
         -11.0,
         -11.000000000000002,

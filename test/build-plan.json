@@ -1,17 +1,20 @@
 {
   "execution": {
+    "import_paths": [
+      "models/**/cbpf"
+    ],
     "native_workers": 3
   },
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "snapshot": "step0108",
-    "version": "b1e856facff3b642095a4cd9da4a655726977ae4"
+    "snapshot": "step0110",
+    "version": "a77105bfe7f81c0ecb9ad80f1365255fe07bf8d1"
   },
   "models": [
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/benchdog-clamp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -72,12 +75,12 @@
         }
       ],
       "source": "models/subassemblies/benchdog_clamp/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/bolted-flange/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -97,12 +100,12 @@
       },
       "snapshots": [],
       "source": "models/basic/bolted_flange/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -122,12 +125,12 @@
       },
       "snapshots": [],
       "source": "models/basic/bracket/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/corner-bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -188,12 +191,12 @@
         }
       ],
       "source": "models/components/corner_bracket/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/corner-bracket-chamfer/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -254,12 +257,12 @@
         }
       ],
       "source": "models/components/corner_bracket/cbpf/variants/chamfer.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/corner-bracket-sharp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -320,12 +323,12 @@
         }
       ],
       "source": "models/components/corner_bracket/cbpf/variants/sharp.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/csg-cube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -345,14 +348,14 @@
       },
       "snapshots": [],
       "source": "models/basic/csg_cube/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "121b44f57df682e11deb50c9c91d0217e1778dbe",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/flex-bench-dog/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -393,7 +396,7 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/guide-rail/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -413,12 +416,12 @@
       },
       "snapshots": [],
       "source": "models/components/guide_rail/cbpf/festool.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/guide-rail-makita/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -438,12 +441,12 @@
       },
       "snapshots": [],
       "source": "models/components/guide_rail/cbpf/makita.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-display-frame-2panel/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -524,12 +527,12 @@
         }
       ],
       "source": "models/subassemblies/hub75_display_frame_2panel/cbpf/standard.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-display-frame-2panel-tube/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -610,12 +613,12 @@
         }
       ],
       "source": "models/subassemblies/hub75_display_frame_2panel/cbpf/rail.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-display-frame-2panel-tube-dovetail/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -696,7 +699,7 @@
         }
       ],
       "source": "models/subassemblies/hub75_display_frame_2panel/cbpf/receiver.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -707,7 +710,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-center/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -783,7 +786,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/center/variants/plain.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -794,7 +797,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-left/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -870,7 +873,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/left.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -881,7 +884,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-left-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -957,7 +960,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/left_tube.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -968,7 +971,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-left-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1044,7 +1047,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/left_tube_receiver.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1055,7 +1058,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-right/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1131,7 +1134,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/right.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1142,7 +1145,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-right-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1218,7 +1221,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/right_tube.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1229,7 +1232,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-corner-right-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1305,7 +1308,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/corner/right_tube_receiver.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1316,7 +1319,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-edge/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1392,7 +1395,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/edge/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1403,7 +1406,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-edge-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1479,7 +1482,7 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/edge/tube.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1490,7 +1493,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-coupler-edge-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1566,12 +1569,12 @@
         }
       ],
       "source": "models/components/hub75_frame_coupler/cbpf/edge/tube_receiver.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-frame-tube-10mm/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1632,12 +1635,12 @@
         }
       ],
       "source": "models/components/hub75_frame_tube/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-panel/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1667,12 +1670,12 @@
       },
       "snapshots": [],
       "source": "models/components/hub75_panel/cbpf/detailed.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-panel-basic/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1702,12 +1705,12 @@
       },
       "snapshots": [],
       "source": "models/components/hub75_panel/cbpf/basic.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-screen/solidcraft.json",
       "dependencies": [
         "hub75-panel"
@@ -1739,12 +1742,12 @@
       },
       "snapshots": [],
       "source": "models/subassemblies/hub75_screen/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-screen-2panel/solidcraft.json",
       "dependencies": [
         "hub75-panel"
@@ -1792,7 +1795,7 @@
         }
       ],
       "source": "models/subassemblies/hub75_screen_2panel/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1803,7 +1806,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-tube-clamp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1879,7 +1882,7 @@
         }
       ],
       "source": "models/components/hub75_tube_clamp/cbpf/female.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {
@@ -1890,7 +1893,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/hub75-tube-clamp-male/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1966,14 +1969,14 @@
         }
       ],
       "source": "models/components/hub75_tube_clamp/cbpf/male.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/mft-rail-corner-bracket/solidcraft.json",
       "dependencies": [
         "mounting-rail-m8"
@@ -2023,14 +2026,14 @@
         }
       ],
       "source": "models/components/mft_rail_corner_bracket/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/mft-rail-corner-insert/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2091,12 +2094,12 @@
         }
       ],
       "source": "models/components/mft_rail_corner_insert/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/plastic-enclosure/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2116,12 +2119,12 @@
       },
       "snapshots": [],
       "source": "models/basic/plastic_enclosure/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/plastic-enclosure-pi/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2141,12 +2144,12 @@
       },
       "snapshots": [],
       "source": "models/basic/plastic_enclosure_pi/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/plate/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2166,12 +2169,12 @@
       },
       "snapshots": [],
       "source": "models/basic/plate/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "c9bd10eb6ae3a50be1b71eff225299d88ed0bcee",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/sample-plate/solidcraft.json",
       "dependencies": [],
       "drawings": [
@@ -2199,12 +2202,12 @@
       },
       "snapshots": [],
       "source": "models/basic/sample_plate/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/sheet-metal-bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2265,14 +2268,14 @@
         }
       ],
       "source": "models/basic/sheet_metal_bracket/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/simple-box/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2308,12 +2311,12 @@
         }
       ],
       "source": "models/simple-box/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/simple-mft/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2333,12 +2336,12 @@
       },
       "snapshots": [],
       "source": "models/components/simple_mft/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "8c7d3429514c3c6e5d5bffb36956d9505bdba023",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/vent-plate/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2358,14 +2361,14 @@
       },
       "snapshots": [],
       "source": "models/basic/vent_plate/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
     },
     {
       "artifact_options": {},
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "c9bd10eb6ae3a50be1b71eff225299d88ed0bcee",
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
       "commands": "models/wall-hook/solidcraft.json",
       "dependencies": [],
       "drawings": [
@@ -2424,7 +2427,83 @@
         }
       ],
       "source": "models/basic/wall_hook/cbpf/model.py",
-      "verification": "baseline"
+      "verification": "full"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
+      "commands": "models/wood-leddisplay-v1/solidcraft.json",
+      "dependencies": [
+        "corner-bracket",
+        "hub75-panel"
+      ],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "wood-leddisplay-v1",
+      "native": {
+        "png": "models/wood-leddisplay-v1/model.png",
+        "sc": "models/wood-leddisplay-v1/model.sc",
+        "step": "models/wood-leddisplay-v1/model.step",
+        "stl": null
+      },
+      "owner": "wood-leddisplay-v1",
+      "priority": 40,
+      "root": "models/assemblies/wood_leddisplay_V1",
+      "snapshot": {
+        "camera": {
+          "distance": 1020,
+          "fov": 0,
+          "pitch": 0.25,
+          "target": [
+            0,
+            28,
+            181
+          ],
+          "yaw": -0.4
+        }
+      },
+      "snapshots": [],
+      "source": "models/assemblies/wood_leddisplay_V1/cbpf/model.py",
+      "verification": "full"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
+      "built_source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
+      "commands": "models/wood-leddisplay-v2/solidcraft.json",
+      "dependencies": [
+        "corner-bracket",
+        "hub75-panel"
+      ],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "wood-leddisplay-v2",
+      "native": {
+        "png": "models/wood-leddisplay-v2/model.png",
+        "sc": "models/wood-leddisplay-v2/model.sc",
+        "step": "models/wood-leddisplay-v2/model.step",
+        "stl": null
+      },
+      "owner": "wood-leddisplay-v2",
+      "priority": 40,
+      "root": "models/assemblies/wood_leddisplay_V2",
+      "snapshot": {
+        "camera": {
+          "distance": 1100,
+          "fov": 0,
+          "pitch": 0.25,
+          "target": [
+            0,
+            28,
+            234
+          ],
+          "yaw": -0.4
+        }
+      },
+      "snapshots": [],
+      "source": "models/assemblies/wood_leddisplay_V2/cbpf/model.py",
+      "verification": "full"
     }
   ],
   "namespace": "test",
@@ -2433,7 +2512,7 @@
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.11",
     "version": "0.54.1"
   },
-  "source_ref": "issue/74-flex-bench-dog",
-  "source_sha": "121b44f57df682e11deb50c9c91d0217e1778dbe",
+  "source_ref": "issue/72-s110-catalog-cleanup",
+  "source_sha": "3f0975fe1b70ad2c3d30099e726ae103728d1842",
   "verification": "full"
 }
