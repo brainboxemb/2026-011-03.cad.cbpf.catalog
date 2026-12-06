@@ -15,3 +15,10 @@ correction. Original STEP is the independent geometric oracle.
 S110 rejects native sheet components in the multi-root/component scope;
 this standalone proof does not qualify use of the keeper as an occurrence.
 No approximated latch assembly.
+
+## Native result
+
+Exact source 660ea2205825d8892a775c946336e0a974219b7e, full CI
+[47687782274](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47687782274), passed on S110 / SolidCraft 0.54.1. Closed one-body envelope 20 x 24 x 10.5 mm; measured volume 966.4232651230436 mm³ versus 966.4232651268519 mm³ in the retained original STEP. Both 16 faces and 40 edges. Maximum surface deviation 2.4764895117362215e-10 mm, zero area outside 0.05 mm, spacing 0.25 mm, 413898 samples in both directions. The original two physical holes, one native cut, one fold and material contracts passed. Native 1.91 s; host 15.42 s; two sessions.
+
+This qualifies only the standalone hook. Component-local native sheet creation and linked occurrence placement remain tracked by CBPF #413; keep `process: false` until the component contract is decided and qualified.
