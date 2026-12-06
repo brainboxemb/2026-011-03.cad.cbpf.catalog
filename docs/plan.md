@@ -31,8 +31,9 @@ and drawing consumers in this repository, not in the original exp lane.
 1. Wooden HUB75 cabinet #471: corrected thickness binding and all 24 native
    edit/restore states pass 47568537585, 23/23 independent STEP bodies and
    four local bore axes per bracket verified at baseline, edits and reopen.
-   Run complete catalog gate before merge/publication. Then migrate cabinet
-   v2 using common subassemblies and independently retained geometry.
+   V1 is already active. Finish cabinet v2 using common subassemblies and
+   independently retained geometry; model-local full checks precede activation,
+   with separate changed/impacted dev regression.
 2. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
    MFT assembly requires native MountingRailM8 sheet metal (Forge #413).
@@ -66,6 +67,15 @@ and drawing consumers in this repository, not in the original exp lane.
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
   existing issues before creating new ones. Do not activate unqualified owners.
 
+## CI follow-up (#10)
+
+- Validate exact promotion receipt reuse through the next real dev-to-main
+  promotion; until then do not claim a main publication speedup.
+- Complete permanent dev qualification of model-local shared edit assertions
+  and representative assembly persistence. Keep independent STEP evidence
+  unchanged; investigate repeated definition comparisons only after the
+  qualification architecture is accepted.
+
 ## Mandatory integration rule
 
 Every source-branch integration uses a PR conversation comment:
@@ -80,7 +90,11 @@ Direct merge API calls, auto-merge and UI/manual merge fallback are forbidden.
 
 - work branch selection from matching `build.yml`;
 - incremental `dev` CI from the last successful integration baseline;
-- full `main` CI;
+- independent changed/impacted dev regression, with full fallback for shared
+  infrastructure/toolchain changes or missing qualification ancestry;
+- full `dev` -> `main` promotion qualification; main publication builds all
+  active owners and reuses only an exact successful promotion receipt, else
+  runs full verification;
 - `process: false` keeps a model owner discoverable and explicitly selectable
   on a matching work branch while excluding it from automatic/full permanent-lane
   model selection and automatic dependent expansion;

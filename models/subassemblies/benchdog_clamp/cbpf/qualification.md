@@ -28,3 +28,13 @@ remain green; focused native 11.93 s. The independent CadQuery reconstruction
 is reproducible from `reference/independent_oracle.py` (optional CadQuery,
 not a dependency of Forge or CI). Activate the original WIP model only after
 the full catalog gate; preserve the source camera metadata.
+
+## Representative persistence (#10)
+
+All eight edit/restore states continue to validate the independent placement
+and geometry contract, including the rail-top counter exception gated by
+observed physical change. Reopen pin diameter 3.5 mm (geometry), along position
+22 mm (occurrence placement), rail top 7 mm (changed state with telemetry
+exception) and rail top 6 mm (final restored baseline). The other four states
+are checked in memory. Keep the six independent STEP body comparisons and
+all existing tolerances. The initial saved design is still reopened.

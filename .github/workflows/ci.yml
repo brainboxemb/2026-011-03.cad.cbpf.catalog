@@ -17,6 +17,11 @@ on:
         description: Exact promoted SHA for qualification
         type: string
         required: false
+      qualification_scope:
+        description: Full catalog or changed/impacted owners since qualified ancestor
+        type: choice
+        options: [full, impacted]
+        default: full
 
 jobs:
   verify:
@@ -57,6 +62,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci
+
+      - name: Retain successful stable promotion receipt
+        if: github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v7
+        with:
+          name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/promotion-qualification.json
+          if-no-files-found: error
 
       - name: Summarize native performance
         id: native-performance
@@ -170,6 +183,7 @@ jobs:
     permissions:
       contents: write
       actions: write
+      pull-requests: read
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -216,6 +230,14 @@ jobs:
             build/*/native-batch-sessions.json
           if-no-files-found: error
 
+      - name: Retain stable publication verification decision
+        if: always() && github.ref_name == 'main' && steps.source.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: stable-publication-${{ steps.source.outputs.sha }}-${{ github.run_id }}
+          path: build/stable-publication-verification.json
+          if-no-files-found: warn
+
       - name: Publish build scope
         env:
           PYTHONPATH: modules/build/src
@@ -231,6 +253,9 @@ jobs:
           publish_args=()
           if [ "$SOURCE_REF" = "main" ]; then
             publish_args+=(--full)
+            if [ -f build/stable-publication-verification.json ]; then
+              cp build/stable-publication-verification.json build/main/
+            fi
           fi
 
           python -m cad_model_build.publish \
@@ -252,17 +277,17 @@ jobs:
       actions: write
       contents: read
     steps:
-      - name: Dispatch independent full-catalog regression
+      - name: Dispatch independent impacted catalog regression
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
         run: >-
           gh workflow run ci.yml --repo "${{ github.repository }}" --ref dev
-          -f mode=qualification -f source_sha="$SOURCE_SHA"
+          -f mode=qualification -f source_sha="$SOURCE_SHA" -f qualification_scope=impacted
 
   qualification:
     if: inputs.mode == 'qualification'
-    name: full-catalog-qualification
+    name: catalog-qualification
     concurrency:
       group: ci-dev-qualification-${{ inputs.source_sha }}
       cancel-in-progress: false
@@ -294,10 +319,20 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install PyYAML==6.0.2
-      - name: Qualify all active catalog owners
+      - name: Qualify selected active catalog owners
         env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFICATION_SCOPE: ${{ inputs.qualification_scope }}
           PYTHONPATH: modules/ci/src
-        run: python -m cad_model_ci --qualification
+        run: python -m cad_model_ci --qualification --qualification-scope "$QUALIFICATION_SCOPE"
+      - name: Summarize qualification scope
+        if: always()
+        run: |
+          if [ -f build/qualification-selection.json ]; then
+            printf '\n### Qualification selection\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
+            cat build/qualification-selection.json >> "$GITHUB_STEP_SUMMARY"
+            printf '```\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Summarize native performance
         if: always()
         env:
@@ -312,6 +347,7 @@ jobs:
         with:
           name: catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}
           path: |
+            build/qualification-selection.json
             build/*/build-plan.json
             build/*/performance.json
             build/*/host-performance.json

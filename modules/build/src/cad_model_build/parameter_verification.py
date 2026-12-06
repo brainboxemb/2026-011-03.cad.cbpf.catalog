@@ -27,7 +27,8 @@ def verify_current_parameters(backend, measured: list[dict], contract: dict) -> 
 
 
 def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict,
-                            evidence: Path, assembly_before: dict | None = None) -> None:
+                            evidence: Path, assembly_before: dict | None = None,
+                            on_assembly_edit=None) -> None:
     """Open the saved design in an independent persistent verification process."""
     engine, backend = batch.session("verify")
     trace_start = len(backend.trace)
@@ -126,6 +127,9 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
                 if report["after_edit_telemetry"]["counter_discrepancy"]:
                     print(f"Native edit telemetry discrepancy: {changed}", flush=True)
 
+                if on_assembly_edit is not None:
+                    on_assembly_edit(values, changed, report["after"], after,
+                                     report["after_assembly"], backend, len(report["edits"]))
                 previous_assembly = report["after_assembly"]
                 report["after_persistence"] = "not_requested"
                 if reopen:
