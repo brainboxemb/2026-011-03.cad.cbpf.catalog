@@ -14,13 +14,14 @@ REFERENCE_VOLUME_MM3 = 30855.259738561967
 def check_bounds(body, maximum):
     for actual, expected in ((body.minimum, MINIMUM), (body.maximum, maximum)):
         assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
-                   for a, b in zip(actual, expected, strict=True))
+                   for a, b in zip(actual, expected, strict=True)), (actual, expected)
 
 
 def check_extension(model, name, original, increased, axis):
     extended, restored = model.edit_sequence(((name, increased), (name, original)))
     maximum = list(MAXIMUM)
     maximum[axis] += increased - original
+    print(f"Native bracket edit {name}={increased}: min={extended.minimum}, max={extended.maximum}, volume={extended.volume}", flush=True)
     check_bounds(extended, maximum)
     assert extended.volume > REFERENCE_VOLUME_MM3
     check_bounds(restored, MAXIMUM)
