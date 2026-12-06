@@ -1,0 +1,271 @@
+{
+  "format": "forge-dev-observed-native-commands",
+  "replayable": false,
+  "commands": [
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "LatchHook",
+        "parent": 0,
+        "activate": true
+      }
+    },
+    {
+      "command": "sheet.rules",
+      "params": {}
+    },
+    {
+      "command": "sheet.manage_rules",
+      "params": {
+        "name": "Haak 2 mm",
+        "thickness": 2.0,
+        "bend_radius": 2.1,
+        "k_factor": 0.44,
+        "active": true
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Uitslag haak",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            -7
+          ]
+        ],
+        "closed": false
+      }
+    },
+    {
+      "command": "sketch.arc.three_point",
+      "params": {
+        "start": [
+          0,
+          -7
+        ],
+        "end": [
+          7.209449193419511,
+          -11.485346615558026
+        ],
+        "through": [
+          2.3587167860202474,
+          -11.245423769607552
+        ],
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            7.209449193419511,
+            -11.485346615558026
+          ],
+          [
+            15.3,
+            -7.5
+          ],
+          [
+            28.14928735268115,
+            -7.5
+          ],
+          [
+            28.14928735268115,
+            7.5
+          ],
+          [
+            15.3,
+            7.5
+          ],
+          [
+            7.209449193419511,
+            11.485346615558026
+          ]
+        ],
+        "closed": false
+      }
+    },
+    {
+      "command": "sketch.arc.three_point",
+      "params": {
+        "start": [
+          7.209449193419511,
+          11.485346615558026
+        ],
+        "end": [
+          0,
+          7
+        ],
+        "through": [
+          2.3587167860202474,
+          11.245423769607552
+        ],
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 3
+      }
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "type": "base",
+        "sketch": 3,
+        "rule": "Haak 2 mm"
+      }
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Mounting holes",
+        "plane": {
+          "origin": [
+            0,
+            0,
+            2.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "frame": "component"
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          5,
+          -7
+        ],
+        "diameter": 4.3
+      }
+    },
+    {
+      "command": "sketch.circle.center",
+      "params": {
+        "center": [
+          5,
+          7
+        ],
+        "diameter": 4.3
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 5,
+        "direction": "negative",
+        "operation": "cut",
+        "distance": 4.0,
+        "targets": [
+          "Body1"
+        ]
+      }
+    },
+    {
+      "command": "sheet.fold",
+      "params": {
+        "body": "Body1",
+        "angle": 138.7667505744678,
+        "position": "start",
+        "flip": false,
+        "points": [
+          [
+            15.9,
+            -7.5,
+            0
+          ],
+          [
+            15.9,
+            7.5,
+            0
+          ]
+        ],
+        "fixed": [
+          5.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.create",
+      "params": {
+        "name": "Galvanized steel",
+        "density_g_cm3": 7.85,
+        "color": "#B7BDC2"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Body1"
+        ],
+        "material": "Galvanized steel"
+      }
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": 0
+      }
+    }
+  ]
+}

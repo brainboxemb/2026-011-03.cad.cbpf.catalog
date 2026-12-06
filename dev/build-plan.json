@@ -1973,6 +1973,72 @@
     },
     {
       "artifact_options": {},
+      "artifacts": [],
+      "built_source_sha": "049edb7b9995756b2e1aa3348bfab49ac28c6a0a",
+      "commands": "models/latch-hook/solidcraft.json",
+      "dependencies": [],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "latch-hook",
+      "native": {
+        "png": "models/latch-hook/model.png",
+        "sc": "models/latch-hook/model.sc",
+        "step": "models/latch-hook/model.step",
+        "stl": null
+      },
+      "owner": "latch-hook",
+      "priority": 20,
+      "root": "models/components/latch_hook",
+      "snapshot": {
+        "camera": {
+          "distance": 70,
+          "fov": 0,
+          "pitch": 0.42,
+          "target": [
+            10,
+            0,
+            4
+          ],
+          "yaw": -0.72
+        }
+      },
+      "snapshots": [
+        {
+          "camera": {
+            "distance": 65,
+            "fov": 0,
+            "pitch": 1.45,
+            "target": [
+              9,
+              0,
+              2
+            ],
+            "yaw": 0
+          },
+          "name": "top.png",
+          "path": "models/latch-hook/top.png"
+        },
+        {
+          "camera": {
+            "distance": 55,
+            "fov": 0,
+            "pitch": 0,
+            "target": [
+              10,
+              0,
+              5
+            ],
+            "yaw": 0
+          },
+          "name": "side.png",
+          "path": "models/latch-hook/side.png"
+        }
+      ],
+      "source": "models/components/latch_hook/cbpf/model.py",
+      "verification": "baseline"
+    },
+    {
+      "artifact_options": {},
       "artifacts": [
         "stl"
       ],
@@ -2513,6 +2579,6 @@
     "version": "0.54.1"
   },
   "source_ref": "dev",
-  "source_sha": "b22b5f777fc8e12cc8656b70b5705828dc49a782",
+  "source_sha": "049edb7b9995756b2e1aa3348bfab49ac28c6a0a",
   "verification": "baseline"
 }
