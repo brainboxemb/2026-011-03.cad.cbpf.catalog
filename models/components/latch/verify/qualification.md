@@ -30,3 +30,13 @@ Original 1.6 mm flipped sheet, six physical pivot holes, two native folds,
 and late rectangular cut. Reuse the same model-local full-STEP comparison
 in the original 180-degree occurrence pose. Qualify native K-factor edit
 and restore. No full-latch acceptance or activation.
+
+Combined run 47688558197 exposed two separate issues: the shared verification
+helper omitted its pathlib import (local test defect), and S110's sheet
+history guard rejects the post-fold single-profile cut before native execution.
+Source inspection of `valid_sheet_history` / `_is_flat_sheet_cut` confirms only
+a direct multi-profile cut of the original flat blank is supported. The locking
+opening lies entirely in the fixed central web (Y±4.5 versus fold Y±5.75).
+Move that exact rectangle into the existing physical flat-stock sketch cut;
+this deliberately changes feature order, not design dimensions. Accept only if
+the entire independently retained formed handle STEP comparison passes.

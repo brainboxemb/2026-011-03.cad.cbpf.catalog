@@ -33,7 +33,7 @@ handle = blank.sheet_metal(
 )
 
 # Six physical pivot holes in the flat stock.
-with Sketch("Handle pivot holes", offset=THICKNESS_MM) as holes:
+with Sketch("Handle openings", offset=THICKNESS_MM) as holes:
     for side in (-1, 1):
         for x_mm, y_mm, diameter_mm in (
             (33.5, 14.169026343264141, 4.1),
@@ -41,6 +41,9 @@ with Sketch("Handle pivot holes", offset=THICKNESS_MM) as holes:
             (20.5, 12.869026343264142, 3.9),
         ):
             Circle2D(d=diameter_mm).move(x=x_mm, y=side * y_mm)
+    # The locking opening is entirely within the fixed central web;
+    # cut it in the flat stock, together with the six pivot holes.
+    Polygon2D([(56.55, -4.5), (60.35, -4.5), (60.35, 4.5), (56.55, 4.5)])
 handle = handle - holes.extrude(-2 * THICKNESS_MM)
 
 for line in (
@@ -51,8 +54,4 @@ for line in (
         line=line, angle=90, fixed=(36.5, 0, 0), position="start",
     )
 
-# Native late locking-spring opening, normal to the central web.
-with Sketch("Locking lip opening", plane=Plane.XY) as opening:
-    Polygon2D([(56.55, -4.5), (60.35, -4.5), (60.35, 4.5), (56.55, 4.5)])
-handle = handle - opening.extrude(2)
 model = handle.with_material("Galvanized steel", density_g_cm3=7.85, color="#B7BDC2")

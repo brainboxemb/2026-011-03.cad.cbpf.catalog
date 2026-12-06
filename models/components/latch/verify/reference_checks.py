@@ -1,6 +1,7 @@
 """Shared model-local comparison against the full immutable latch STEP."""
 from hashlib import sha256
 from math import isclose
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from cad_model_build.reference_verification import reference_bytes, verify_comparison
