@@ -125,6 +125,27 @@ Use `main` -> `dev` only when `main` contains real content that `dev`
 does not have, such as a stable-branch hotfix. That integration also uses a
 merge commit.
 
+## Model identity and legacy URLs
+
+For a public model rename, change its model-local `ci.yml` id, dependent
+owner ids, work-branch selections and native scheduling weights together.
+Generated build plans and artifact directories use the new id automatically;
+publication removes inactive ids from each rebuilt scope.
+
+Declare old public page slugs in the corresponding presentation metadata
+(`model.yml`, or its variant entry), for example:
+
+```yaml
+aliases: [old-model-id]
+```
+
+Aliases are sibling model slugs, not paths or build ids. Hugo creates a
+redirect in each published website scope, and Pages verification checks its
+target and rejects conflicting aliases. Historical commits and pinned
+geometry references keep their original identifiers. Old direct links to
+generated build-branch files are not redirects; use their immutable commit
+URLs for historical evidence or the new model page for current artifacts.
+
 ## CI modes
 
 ### Work branch / PR

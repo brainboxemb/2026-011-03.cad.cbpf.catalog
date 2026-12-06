@@ -86,7 +86,7 @@ groups:
 
             (model / "model.yml").write_text(
                 "section: components\ngroup: mft\ntitle: Variant A\n"
-                "parameters: 10 × 20 mm\nsource_files: [scpf/geometry.py]\n",
+                "parameters: 10 × 20 mm\nsource_files: [scpf/geometry.py]\naliases: [old-variant-a]\n",
                 encoding="utf-8",
             )
             (model / "ci.yml").write_text(
@@ -193,6 +193,20 @@ groups:
                 encoding="utf-8",
             )
 
+            alias = site / "models" / "old-variant-a" / "index.html"
+            with self.assertRaisesRegex(PagesVerificationError, "missing file"):
+                verify(repo=repo, site=site, build_scope=build)
+            alias.parent.mkdir()
+            alias.write_text(
+                '<meta http-equiv=refresh content="0; url=https://example.test/test/models/wrong/">',
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(PagesVerificationError, "expected redirect"):
+                verify(repo=repo, site=site, build_scope=build)
+            alias.write_text(
+                '<meta http-equiv=refresh content="0; url=https://example.test/test/models/variant-a/">',
+                encoding="utf-8",
+            )
             verify(repo=repo, site=site, build_scope=build)
 
             # CBPF exports an observed drawing, not a replayable $variable.

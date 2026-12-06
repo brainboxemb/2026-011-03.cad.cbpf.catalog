@@ -239,6 +239,7 @@ Generic model page adapter.
       "dates" (dict "lastmod" $lastmod)
       "kind" "page"
       "path" $slug
+      "aliases" (default (slice) (index $model "aliases"))
       "title" (index $model "title")
       "params" (dict
         "model" $model
