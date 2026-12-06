@@ -1,8 +1,6 @@
 schema: 1
-branch: issue/72-s110-catalog-cleanup
-modules: all
-models: all
+branch: issue/72-reference-directory-cleanup
+modules: [build]
+models: [plastic-enclosure, plastic-enclosure-pi, sample-plate, sheet-metal-bracket, wall-hook, corner-bracket, flex-bench-dog, hub75-frame-coupler, hub75-tube-clamp, mft-rail-corner-bracket, mft-rail-corner-insert, simple-mft, benchdog-clamp]
 tasks: [test, build]
 verification: full
-output:
-  scope: test

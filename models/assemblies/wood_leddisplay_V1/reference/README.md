@@ -14,10 +14,11 @@
 | Forge | [v0.26.0 / cfb8979495adf4c98ae41aacda2ba2ddb3d154dd](https://github.com/brainboxemb/lib.py.solidcraft.forge/tree/cfb8979495adf4c98ae41aacda2ba2ddb3d154dd) |
 | SolidCraft | 0.50.0 |
 | Runtime | `ghcr.io/brainboxemb/cad-solidcraft:v0.3.8`; [Docker source f17443bd](https://github.com/brainboxemb/docker.cad.solidcraft/tree/f17443bd0e38745ec4f0b5106439270749b00469) |
+| Runtime image digest | `sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7` ([original CI 46133468672](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/46133468672)) |
 | Build plan | [Pinned main plan](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/build-plan.json) |
 | Native commands | [Pinned command JSON](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/hub75-wood-frame/solidcraft.json) |
 | Parameters | Unmodified source defaults at the pinned entrypoint; the archived command JSON retains evaluated native inputs. |
-| Exact export timestamp and image digest | Not established; the SolidCraft STEP header has an empty timestamp. The publication timestamp is verified from Git. |
+| Exact export timestamp | Not established; the SolidCraft STEP header has an empty timestamp. The publication timestamp is verified from Git. |
 
 The later build revision `4d683ae580e43623ed31f24b8d25856a9ae1ea2e`
 retains the same STEP blob but records Forge v0.27.0 and source
@@ -61,3 +62,11 @@ The independent `bracket_oracle.py` reconstructs source bracket geometry
 in CadQuery 2.8.0, without Forge. It is not the generator of the full
 production STEP. Run it with Python and `cadquery==2.8.0` for the
 source-derived bracket assertions.
+
+### Reproduction check — 2026-12-06
+
+The exact retained bracket oracle blob `5547e8fcfe3cf3f3b4b3205d1382c897be685edf`
+was executed locally with CadQuery 2.8.0 and cadquery-ocp 7.9.3.1.1.
+All four independent states passed. Volumes: 35136.384483490474,
+35136.384483490445, 35182.89299351899 and 38256.53174226175 mm³.
+This verifies the bracket oracle, not full historical SolidCraft replay.

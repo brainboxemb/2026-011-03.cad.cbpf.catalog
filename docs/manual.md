@@ -172,6 +172,27 @@ geometry references keep their original identifiers. Old direct links to
 generated build-branch files are not redirects; use their immutable commit
 URLs for historical evidence or the new model page for current artifacts.
 
+## Independent STEP reference assets
+
+Each owner stores all retained STEP files in `reference/` (variant
+subdirectories are allowed). Its `reference/README.md` records the origin,
+exact Git blob, source and artifact revision or oracle run, toolchain,
+known timestamps and reproduction procedure. A model's
+`*.expected.json` references the file with an owner-relative path such as
+`reference/corner/left-reference.step`. The loader checks the path and
+pinned Git blob; no fallback to source-adjacent STEP files exists.
+Generated builds remain under `build/`.
+
+For historical production output, use a separate checkout of the exact
+historical catalog revision, Python 3.12 and Docker. Use the model-local
+README's source and build revisions, model ID and pinned image digest.
+Run the historical build runner (`PYTHONPATH=modules/build/src python -m
+cad_model_build --repo . --namespace main --model <id>`) without
+publishing. For diagnostic oracles, use the exact source revision and
+historical run's selected build/entrypoint. Compare geometry against the
+unchanged retained asset. Never copy candidate output over the reference.
+Historical archive retrieval is distinct from a fresh native replay.
+
 ## CI modes
 
 ### Work branch / PR
