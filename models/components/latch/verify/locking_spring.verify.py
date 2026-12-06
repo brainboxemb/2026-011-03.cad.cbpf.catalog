@@ -38,7 +38,7 @@ def test_native_rolls_and_source_reference(model):
     # authored manufacturing history or a complete CBPF spring.
     (before,) = model.engine.measure()
     query(model.backend, "solid.cylinder", {
-        "height": 2.9, "diameter": 3.2, "base": [45.5, 4.2, 0],
+        "height": 2.9, "diameter": 3.2, "base": [45.5, -4.2, -2.9],
         "axis": "Z", "operation": "cut", "targets": [before.name],
     })
     (after,) = model.engine.measure()
@@ -50,4 +50,4 @@ def test_native_rolls_and_source_reference(model):
     })
     compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "locking_spring.py",
                  "locking_spring_with_verification_only_hole",
-                 [0, 0, 1], 0, [-36.5, -4.2, 0])
+                 [1, 0, 0], 180, [-36.5, -4.2, 0])

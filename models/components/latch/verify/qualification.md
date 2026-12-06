@@ -88,3 +88,5 @@ public native pre-punch on this contour-roll receiver; the comparison-only
 hole operation isolates that missing cut, not an accepted model workaround.
 Check the actual roll table, width edits and full historical STEP match.
 Do not replace native rolls by approximate solids or segmented folds.
+
+First run 47692221186 failed on the authored-local bbox expectation, not the native roll geometry. CBPF's right-handed XZ plane yields the source contour at negative Y/Z; observed unpunched volume 203.62231459920173 mm³ and local bbox [43,-8.4,-18]→[58.35,0,-2]. This is a rigid 180° rotation about X relative to the historical source occurrence. Keep that local frame explicit, compare in original occurrence pose, and place the diagnostic hole at its corresponding local position. No volume or surface tolerance change.

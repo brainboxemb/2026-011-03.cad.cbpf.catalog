@@ -9,7 +9,9 @@ K_FACTOR = 0.42
 
 # Native XZ contour of the retained source: straight mounting leg, R0.8
 # 90-degree roll, straight leg, R1.0 262-degree return curl.
-# Plane.XZ uses the native sketch coordinates for this open-chain operation.
+# Retain the source chain coordinates in the CBPF right-handed XZ plane.
+# Relative to the historical occurrence this local body is rotated 180°
+# about X; the assembly placement, not the geometry, accounts for that.
 with Sketch("Locking spring contour", plane=Plane.XZ) as contour:
     chain = (
         contour.chain(start=(43, -2))
