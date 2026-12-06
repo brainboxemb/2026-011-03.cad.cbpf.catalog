@@ -68,7 +68,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/promotion-qualification.json
+          path: build/promotion-evidence/
           if-no-files-found: error
 
       - name: Summarize native performance

@@ -90,7 +90,10 @@ an exact successful same-repository promotion receipt (source SHA, PR number,
 CBPF pin, owner inventory). A missing or mismatched receipt, non-promotion
 commit, or unavailable Actions history falls back to full verification.
 The main publication decision is retained as a CI artifact and in the durable
-`build/main/stable-publication-verification.json` scope. The model-local
+`build/main/stable-publication-verification.json` scope. The successful promotion
+artifact also contains the full build plan and model verification evidence,
+archived under `build/main/qualification/` when reused. Missing, invalid or
+receipt-only evidence falls back to full verification. The model-local
 verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 

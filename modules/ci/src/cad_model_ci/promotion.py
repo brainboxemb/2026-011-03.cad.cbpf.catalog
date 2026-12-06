@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
@@ -12,6 +13,10 @@ from .history import _json
 
 
 RECEIPT = "promotion-qualification.json"
+BUNDLE = "promotion-evidence"
+EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
+                  "assembly-verification.json", "parameter-verification.json",
+                  "model-checks.json", "reference-comparison.json")
 
 
 def git(repo, *args):
@@ -49,15 +54,99 @@ def write_receipt(repo, project, branch, selection, modules, models):
     path = repo / project.output_root / RECEIPT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    stage_bundle(repo, project, data)
 
 
-def _download_receipt(repository, run_id, run_attempt, source_sha):
+def _read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def validate_bundle(repo, bundle, expected, stable_branch):
+    """Check that the receipt is accompanied by its full model evidence."""
+    if _read_json(bundle / RECEIPT) != expected:
+        raise ValueError("Promotion receipt mismatch")
+    plan = _read_json(bundle / "build-plan.json")
+    if (plan.get("namespace") != stable_branch
+            or plan.get("source_sha") != expected["source_sha"]
+            or plan.get("verification") != "full"
+            or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
+            or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]):
+        raise ValueError("Promotion build plan mismatch")
+    rows = plan["models"]
+    ids = [row["id"] for row in rows]
+    if (not rows or len(set(ids)) != len(ids)
+            or {row["owner"] for row in rows} != set(expected["models"])):
+        raise ValueError("Promotion model inventory mismatch")
+    for row in rows:
+        model_id = row["id"]
+        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
+                or row.get("verification") != "full"
+                or row.get("built_source_sha") != expected["source_sha"]):
+            raise ValueError("Invalid promotion model evidence identity")
+        source = (repo / row["source"]).resolve()
+        if not source.is_relative_to(repo.resolve()) or not source.is_file():
+            raise ValueError("Promotion model source mismatch")
+        expectation = source.with_suffix(".expected.json")
+        contract = _read_json(expectation) if expectation.is_file() else {}
+        model_dir = bundle / "models" / model_id
+        scope = _read_json(model_dir / "verification-scope.json")
+        if (scope.get("profile") != "full"
+                or scope.get("model_contract") != expectation.is_file()
+                or scope.get("qualification") != ("performed" if expectation.is_file() else "no-contract")):
+            raise ValueError("Promotion model verification scope mismatch")
+        _read_json(model_dir / "measurements.json")
+        if "assembly" in contract:
+            _read_json(model_dir / "assembly-verification.json")
+        required = []
+        if "parameters" in contract:
+            required.append("parameter-verification.json")
+        if source.with_suffix(".verify.py").is_file():
+            if scope.get("model_checks") is not True:
+                raise ValueError("Promotion model checks missing")
+            required.append("model-checks.json")
+        if "reference_step" in contract:
+            required.append("reference-comparison.json")
+        for filename in required:
+            if _read_json(model_dir / filename).get("status") != "passed":
+                raise ValueError(f"Unsuccessful promotion evidence: {model_id}/{filename}")
+
+
+def stage_bundle(repo, project, expected):
+    """Copy the successful full evidence into one attempt-scoped artifact."""
+    output = repo / project.output_root
+    scope = output / project.stable_branch
+    bundle = output / BUNDLE
+    bundle.mkdir(parents=True, exist_ok=False)
+    shutil.copy2(output / RECEIPT, bundle / RECEIPT)
+    shutil.copy2(scope / "build-plan.json", bundle / "build-plan.json")
+    for model_dir in (scope / "models").iterdir():
+        if not model_dir.is_dir():
+            continue
+        dest = bundle / "models" / model_dir.name
+        dest.mkdir(parents=True, exist_ok=False)
+        for filename in EVIDENCE_FILES:
+            source = model_dir / filename
+            if source.is_file():
+                shutil.copy2(source, dest / filename)
+    for filename in ("performance.json", "host-performance.json", "native-batch-sessions.json"):
+        if (scope / filename).is_file():
+            shutil.copy2(scope / filename, bundle / filename)
+    validate_bundle(repo, bundle, expected, project.stable_branch)
+
+
+def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project, expected):
     artifact = f"stable-promotion-{source_sha}-{run_id}-{run_attempt}"
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
                         "--name", artifact, "--dir", directory], check=True,
                        capture_output=True, text=True)
-        return json.loads((Path(directory) / RECEIPT).read_text(encoding="utf-8"))
+        bundle = Path(directory)
+        validate_bundle(repo, bundle, expected, project.stable_branch)
+        # Preserve evidence separately from the publication build's actual
+        # baseline verification-scope.json; never relabel that build as full.
+        destination = repo / project.output_root / project.stable_branch / "qualification"
+        shutil.copytree(bundle, destination)
+        return _read_json(bundle / RECEIPT)
 
 
 def reusable_promotion(repo, project, modules, models):
@@ -103,8 +192,9 @@ def reusable_promotion(repo, project, modules, models):
                     or run.get("conclusion") != "success"):
                 continue
             try:
-                observed = _download_receipt(repository, run["id"], run["run_attempt"], source)
-            except (OSError, ValueError, subprocess.SubprocessError):
+                observed = _download_receipt(repository, run["id"], run["run_attempt"], source,
+                                             repo, project, expected)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
                 continue
             if observed == expected:
                 return {"receipt": observed, "run_id": run["id"],

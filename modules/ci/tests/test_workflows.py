@@ -111,7 +111,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("github.head_ref == 'dev'", step["if"])
         self.assertNotIn("always()", step["if"])
         self.assertEqual(step["with"]["if-no-files-found"], "error")
-        self.assertEqual(step["with"]["path"], "build/promotion-qualification.json")
+        self.assertEqual(step["with"]["path"], "build/promotion-evidence/")
         decision = next(s for s in jobs["build"]["steps"]
                         if s["name"] == "Retain stable publication verification decision")
         self.assertIn("github.ref_name == 'main'", decision["if"])
