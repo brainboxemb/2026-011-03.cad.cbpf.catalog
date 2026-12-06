@@ -31,3 +31,12 @@ The 8→10 mm hem extension adds exactly 240 mm³, consistent with the full
 Native 5.47 s, pipeline 19.15 s. Tighten this analytic volume check and probe
 the separate end flange and shared sheet-rule thickness. Keep default STEP
 and tolerances unchanged. No activation before these tests are evaluated.
+
+Run 47660860942 at fdb46327 passed six edit/restore pairs including the
+separate end flange and the shared thickness rule (2→2.5→2); all ten
+parameter definitions, native feature counts and unchanged STEP passed.
+Native 5.90 s, pipeline 20.51 s. Extend only the missing authored angle,
+bend-radius and K-factor edit contracts, plus one actual edited reopen of
+the thickness state, without repeating any existing parameter transaction.
+The angle checks prove geometric change and restoration, not a fully
+independent edited STEP shape. These remaining tests precede activation.

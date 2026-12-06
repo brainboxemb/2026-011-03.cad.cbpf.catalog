@@ -6,6 +6,11 @@ until independently reconciled with the retained native source. These
 checks do not qualify all sheet rules, flange angles or flat pattern yet.
 """
 from math import isclose, radians, tan
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from cad_model_build.parameter_verification import verify_table
+from cad_model_build.snapshot_batch import query, reset_document
 
 MINIMUM = (-2.005, 0, -2.01)
 MAXIMUM = (133.378113837, 60, 30)
@@ -92,12 +97,90 @@ def test_end_flange_height(model):
 def test_thickness(model):
     # A change in sheet rule thickness must propagate through all existing
     # edge flange/hem references. Do not prescribe an unverified corner trim.
-    thicker, restored = model.edit_sequence((
-        ("thickness_mm", 2.5), ("thickness_mm", 2),
-    ))
+    states = model.edit_sequence((("thickness_mm", 2.5), ("thickness_mm", 2)))
+    thicker = next(states)
     print(f"Native bracket thickness edit: min={thicker.minimum}, "
           f"max={thicker.maximum}, volume={thicker.volume}", flush=True)
     assert thicker.volume > REFERENCE_VOLUME_MM3
     assert thicker.minimum[2] < MINIMUM[2]
+    # One representative edited persistence checkpoint exercises the complete
+    # rule/edge-flange/hem chain without repeating any parameter transaction.
+    check_edited_reopen(model, thicker, {"thickness_mm": 2.5})
+    restored = next(states)
     check_bounds(restored, MAXIMUM)
     assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
+
+def check_edited_reopen(model, body, changes):
+    expected = {name: dict(row) for name, row in model.contract["parameters"].items()}
+    for name, value in changes.items():
+        expected[name]["value"] = value
+    with TemporaryDirectory(prefix="bracket-edit-", dir=model.saved.parent) as tmp:
+        checkpoint = Path(tmp) / "edited.sc"
+        model.engine.save(checkpoint)
+        reset_document(model.engine, model.backend)
+        query(model.backend, "doc.open", {"path": str(checkpoint.resolve())})
+        table = {}
+        for kind in ("user", "all"):
+            response = query(model.backend, "parameters.list", {"filter": kind})
+            assert not response["cycles"]
+            table[kind] = {row["name"]: row for row in response["parameters"]}
+        verify_table(table, expected, model.contract.get("forbidden_parameters", []))
+        (reopened,) = model.engine.measure()
+        assert reopened.closed
+        assert isclose(reopened.volume_mm3, body.volume, rel_tol=0, abs_tol=0.05)
+        for actual, wanted in ((reopened.minimum, body.minimum),
+                               (reopened.maximum, body.maximum)):
+            assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
+                       for a, b in zip(actual, wanted, strict=True))
+        model.edits[-1]["checks"].append({
+            "kind": "edited_reopen", "status": "passed",
+            "parameters": changes, "volume_mm3": reopened.volume_mm3,
+            "minimum": reopened.minimum, "maximum": reopened.maximum,
+        })
+
+
+def check_changed_flange(model, name, original, changed):
+    edited, restored = model.edit_sequence(((name, changed), (name, original)))
+    print(f"Native bracket {name} edit: min={edited.minimum}, "
+          f"max={edited.maximum}, volume={edited.volume}", flush=True)
+    # A change in the flange angle must change the solid, not only the
+    # parameter table. The original source fixes the restored envelope/mass.
+    assert not isclose(edited.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
+
+def test_end_flange_angle(model):
+    check_changed_flange(model, "end_flange_angle_deg", 60, 65)
+
+
+def test_long_flange_angle(model):
+    check_changed_flange(model, "long_flange_angle_deg", 90, 85)
+
+
+def test_bend_radius(model):
+    states = model.edit_sequence((("bend_radius_mm", 2.5), ("bend_radius_mm", 2)))
+    edited = next(states)
+    # The inner and outer bend cylinders differ by the 2 mm material.
+    faces = query(model.backend, "model.faces", {"body": edited.body["name"]})["faces"]
+    radii = [face["cylinder"]["radius"] for face in faces if face.get("cylinder")]
+    for wanted in (2.5, 4.5):
+        assert any(isclose(r, wanted, rel_tol=0, abs_tol=0.0001) for r in radii), radii
+    model.edits[-1]["checks"].append({"kind": "bend_radii", "observed": radii})
+    restored = next(states)
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
+
+def test_k_factor(model):
+    states = model.edit_sequence((("k_factor", 0.45), ("k_factor", 0.44)))
+    for wanted in (0.45, 0.44):
+        body = next(states)
+        rules = query(model.backend, "sheet.rules", {})["rules"]
+        (rule,) = [row for row in rules if row["rule"]["name"] == "Steel 2mm"]
+        print(f"Native bracket rule K={wanted}: {rule}", flush=True)
+        assert isclose(rule["values"]["k_factor"], wanted, rel_tol=0, abs_tol=1e-8)
+        model.edits[-1]["checks"].append({"kind": "sheet_rule_k_factor", "observed": rule})
+    check_bounds(body, MAXIMUM)
+    assert isclose(body.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
