@@ -135,12 +135,18 @@ are exact; select additional consumers when the change affects their design.
 Baseline, permanent integration and rolling test output still expand downstream
 dependencies.
 
-A separate full catalog qualification is dispatched after dev integration;
-it does not publish artifacts or advance the incremental build baseline.
-Qualification uses the exact immutable requested dev source, even if dev
-advances. Different source SHAs do not cancel each other. Do not block unrelated
-work on this job; inspect its actual outcome and retain independent reference
-evidence. Main and dev-to-main promotion always use full verification.
+A separate catalog regression is dispatched after dev integration; it uses
+full model verification only for changed owners and their declared consumers
+since a successful qualified ancestor. Root toolchain/CI changes select the
+full catalog; shared build changes select all active models. Missing or unsafe
+qualification history falls back to full. An explicit manual qualification
+defaults to full. A successful build alone is never regression evidence.
+The job does not publish artifacts or advance the incremental build baseline.
+It qualifies the exact immutable requested dev source and retains the selection
+and baseline SHA, even if dev advances. Different source SHAs do not cancel
+each other. Do not block unrelated work on this job; inspect its actual outcome
+and retain independent reference evidence. Main and dev-to-main promotion
+retain full verification until exact-candidate evidence reuse is qualified.
 
 ### dev
 

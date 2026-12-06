@@ -5,10 +5,12 @@ from __future__ import annotations
 import argparse
 from dataclasses import replace
 import os
+import json
+import subprocess
 from pathlib import Path
 
 from .config import current_branch, full_selection, load_build, load_project
-from .history import changed_paths, last_successful_dev_sha
+from .history import changed_paths, last_successful_dev_sha, successful_qualification_shas
 from .items import discover_models, discover_modules, select
 from .runner import execute
 from .selection import changed_selection, expand_model_dependents
@@ -68,6 +70,34 @@ def _selection(repo, project, branch, modules, models):
     return load_build(repo, branch) or full_selection(branch)
 
 
+def qualification_selection(repo, project, branch, modules, models, *, scope, source_sha):
+    """Select from a successful regression ancestor, never a build baseline.
+
+    A cancelled or failed regression cannot advance this chain. A new run
+    covers the union of changes since the newest available qualified ancestor.
+    Missing/unsafe history conservatively falls back to the full catalog.
+    """
+    if scope == "full":
+        return full_selection(branch), None, "explicit-full"
+    token = os.environ.get("GH_TOKEN", "")
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    run_id = os.environ.get("GITHUB_RUN_ID", "")
+    if not all((token, repository, run_id.isdigit())):
+        return full_selection(branch), None, "missing-history-context"
+    try:
+        candidates = successful_qualification_shas(
+            repository=repository, branch=project.development_branch,
+            token=token, current_run_id=int(run_id))
+    except (OSError, ValueError):
+        return full_selection(branch), None, "history-unavailable"
+    for baseline in candidates:
+        paths = changed_paths(repo, baseline, source_sha)
+        if paths is not None:
+            return changed_selection(branch=branch, paths=paths, modules=modules,
+                                     models=models), baseline, "changed-impact"
+    return full_selection(branch), None, "no-qualified-ancestor"
+
+
 def _output_namespace(project, branch: str, selection) -> str:
     if selection.output_scope == "test":
         return "test"
@@ -113,30 +143,56 @@ def main(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--qualification", action="store_true",
                         help="full active catalog, independent of incremental baseline")
+    parser.add_argument("--qualification-scope", choices=("full", "impacted"),
+                        default="full", help="regression scope (default: full)")
     args = parser.parse_args(argv)
+    if args.qualification_scope != "full" and not args.qualification:
+        parser.error("--qualification-scope requires --qualification")
     repo = Path.cwd()
     project = load_project(repo)
     branch = current_branch(repo)
 
     modules = discover_modules(repo, project)
     models = discover_models(repo, project)
+    if args.qualification:
+        source_sha = subprocess.check_output(
+            ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+        initial, baseline, reason = qualification_selection(
+            repo, project, branch, modules, models,
+            scope=args.qualification_scope, source_sha=source_sha)
+    else:
+        initial = _selection(repo, project, branch, modules, models)
     selection = model_selection(
-        project, branch,
-        full_selection(branch) if args.qualification else
-        _selection(repo, project, branch, modules, models),
-        models, qualification=args.qualification,
+        project, branch, initial, models, qualification=args.qualification,
     )
 
     selection = replace(selection, verification=verification_mode(
         project, branch, selection, qualification=args.qualification))
+
+    selected_modules = select(modules, selection.modules)
+    selected_models = select(models, selection.models)
+    if args.qualification:
+        evidence = {
+            "source_sha": source_sha,
+            "baseline_sha": baseline,
+            "requested_scope": args.qualification_scope,
+            "reason": reason,
+            "verification": selection.verification,
+            "modules": [item.id for item in selected_modules],
+            "models": [item.id for item in selected_models],
+        }
+        path = repo / project.output_root / "qualification-selection.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(evidence, indent=2), flush=True)
 
     execute(
         repo=repo,
         project=project,
         selection=selection,
         namespace=_output_namespace(project, branch, selection),
-        modules=select(modules, selection.modules),
-        models=select(models, selection.models),
+        modules=selected_modules,
+        models=selected_models,
     )
 
 
