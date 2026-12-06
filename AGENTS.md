@@ -103,8 +103,9 @@ published there after successful build publication.
 
 ## Migration discipline
 
-Place active CBPF model-local Python, verification and related source files in
-`cbpf/`. Keep retained historical SCPF files in `scpf/` until their model is
+Place active CBPF modeling Python in `cbpf/` only. Put model-owned expected
+results, Python checks, shared verification helpers and verification reports in
+owner-local `verify/`, mirroring the relative source path below `cbpf/`. Keep retained historical SCPF files in `scpf/` until their model is
 migrated; do not rename a historical source just to change its branding.
 The neutral builder schema and upstream `cbpf.forge` module are unchanged.
 
@@ -122,7 +123,7 @@ supported contracts, not repository-local exceptions.
 ## Completed model migration report
 
 After each model migration is accepted (including the permanent dev gate),
-write a retrospective in its model-local `cbpf/qualification.md`. This is
+write a retrospective in its model-local `verify/qualification.md`. This is
 separate from the pre-acceptance verification contract. Record exact PR,
 commit, upstream pin and CI evidence, actual native and host time per run,
 elapsed timestamps where available, changes required, errors and avoidable
@@ -203,9 +204,8 @@ Explicit focused/full selections on temporary dev-targeted work branches
 are exact; select additional consumers when the change affects their design.
 Baseline work selections and rolling test output expand downstream
 dependencies. Automatic permanent integration and regression propagate source
-and configuration changes to consumers; an owner-local `*.expected.json`,
-`*.verify.py`, `verification.md` or `qualification.md` change selects only that
-owner. These files are verification-only and must not be inputs to model
+and configuration changes to consumers; an owner-local `verify/` change selects only that owner. Historical sidecar
+deletions retain verification-only classification. These files are verification-only and must not be inputs to model
 geometry. Explicit external watches and all unclassified paths remain
 conservative.
 
