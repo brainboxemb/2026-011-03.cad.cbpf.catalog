@@ -188,6 +188,19 @@ def test_k_factor(model):
         print(f"Native bracket flat pattern K={wanted}: {flat}", flush=True)
         assert flat["body"] == body.body["name"]
         assert len(flat["bends"]) == 4, flat
+        assert isclose(flat["thickness"], 2, rel_tol=0, abs_tol=0.0001)
+        assert isclose(flat["k_factor"], wanted, rel_tol=0, abs_tol=1e-8)
+        # Native source: two 90-degree upward bends, one 60-degree
+        # upward bend, and the inherited 0.01 mm-gap downward hem.
+        for bend, (angle, radius, direction) in zip(
+            flat["bends"], ((90, 2, "up"), (90, 2, "up"),
+                            (60, 2, "up"), (180, 0.005, "down")), strict=True,
+        ):
+            assert isclose(bend["angle_deg"], angle, rel_tol=0, abs_tol=0.0001)
+            assert isclose(bend["radius"], radius, rel_tol=0, abs_tol=0.0001)
+            assert bend["direction"] == direction
+            assert isclose(bend["allowance"], radians(angle) * (radius + wanted * 2),
+                           rel_tol=0, abs_tol=0.0001), bend
         model.edits[-1]["checks"].append({"kind": "flat_pattern", "observed": flat})
     check_bounds(body, MAXIMUM)
     assert isclose(body.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)

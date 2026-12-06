@@ -50,3 +50,13 @@ these are not separately exported edited STEP references. Request the
 activation candidate with the native four-bend flat-pattern inventory
 checked on the existing K-factor states. No new parameter transactions or
 upstream change. Only the single bracket owner is selected for full CI.
+
+Activation candidate 5579e279 / run 47661604990 passed all 20 edits, native
+STEP and real native flat-pattern inspection with four bends. Default
+flat bounding size 147.172436292×113.047786842×2 mm; the K=.45 state gives
+147.256212096×113.110618696×2 mm. The independent bend allowance formula
+BA = radians(angle) * (R + K*t) matches both states, including the inherited
+0.01 mm-gap hem (R=.005). Encode that formula and the 90/90/60/180-degree
+source bend inventory as the final model-owned check. This qualifies native
+flat-pattern observation, not DXF/PDF manufacturing export or physical
+fabrication. No changes to model geometry or original STEP.
