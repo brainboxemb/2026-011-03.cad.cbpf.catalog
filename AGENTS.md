@@ -93,6 +93,19 @@ Presentation stays in model-local `model.yml`; source/build identity stays in
 model-local `ci.yml`. Add verification or dependencies through explicit
 supported contracts, not repository-local exceptions.
 
+## Completed model migration report
+
+After each model migration is accepted (including the permanent dev gate),
+write a retrospective in its model-local `cbpf/qualification.md`. This is
+separate from the pre-acceptance verification contract. Record exact PR,
+commit, upstream pin and CI evidence, actual native and host time per run,
+elapsed timestamps where available, changes required, errors and avoidable
+work, unresolved limitations, and concrete improvements for the next model.
+Never infer active labor from elapsed time or count overlapping tasks twice.
+Do not mark unfinished/parked diagnostics as completed. Keep reports concise,
+retain independent geometry evidence and consolidate product-specific checks
+before running CI; generic API mechanism tests belong upstream.
+
 ## CI selection modes
 
 CI has three modes.
