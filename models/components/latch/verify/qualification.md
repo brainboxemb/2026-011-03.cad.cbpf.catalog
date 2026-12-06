@@ -40,3 +40,7 @@ opening lies entirely in the fixed central web (Y±4.5 versus fold Y±5.75).
 Move that exact rectangle into the existing physical flat-stock sketch cut;
 this deliberately changes feature order, not design dimensions. Accept only if
 the entire independently retained formed handle STEP comparison passes.
+
+Combined full run [47688722173](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47688722173) on f19305a37c518524e828b4276e19201d181e0513 passed both parts. Native 5.16 s, host 31.56 s, two workers/four sessions. Operating handle: volume 2511.063687052039 mm³ versus 2511.0636870520393 mm³ in original STEP; 32 faces/80 edges on both; max deviation 9.133497607689709e-13 mm, zero area outside 0.05 mm, spacing 0.25 mm. Original six pivot openings and fixed-web rectangle are all physical geometry; one native flat-stock cut, two folds, K-factor 0.40→0.39→0.40 passed. Pull bail repeated its full original STEP match (max 6.2133460719775205e-12 mm) and native diameter edits.
+
+Two of four sheet parts are independently qualified. Mounting foot's post-fold hinge-tab trimming/bore and late seat cuts, and the spring's contour-flange rivet hole require additional sheet-history scope. Full native component/occurrence ownership remains blocked by CBPF #413. Do not extrapolate the standalone geometry proof into full latch acceptance.
