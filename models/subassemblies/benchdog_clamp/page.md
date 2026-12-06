@@ -5,7 +5,7 @@
 > SolidCraft document before any further design decisions are made.
 
 The retained source contains several earlier clamp and expanding-dog concepts.
-Those historical bodies are useful design evidence, but the current Forge model
+Those historical bodies are useful design evidence, but the current CBPF model
 only reconstructs the bodies that remain visible at the end of the source
 timeline.
 
