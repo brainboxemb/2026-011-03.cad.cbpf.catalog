@@ -1,11 +1,11 @@
 """Original five-panel plywood cabinet; native S100 component assembly."""
 from cbpf import assembly
 
-from models.assemblies.hub75_wood_frame.cbpf.assemblies import (
+from models.assemblies.wood_leddisplay_V1.cbpf.assemblies import (
     CornerBrackets, GlassFrame, HUB75Panels, WoodFrame,
 )
-from models.assemblies.hub75_wood_frame.cbpf.materials import PLEXIGLASS
-from models.assemblies.hub75_wood_frame.cbpf.parts import Board
+from models.assemblies.wood_leddisplay_V1.cbpf.materials import PLEXIGLASS
+from models.assemblies.wood_leddisplay_V1.cbpf.parts import Board
 
 GLASS_WIDTH_MM = 840.0
 GLASS_HEIGHT_MM = 360.0

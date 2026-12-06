@@ -1,5 +1,8 @@
 schema: 1
-branch: docs/6-drawing-migration-reports
-modules: []
-models: []
-tasks: [test]
+branch: issue/41-wood-leddisplay-roots
+modules: [pages]
+models: [hub75-wood-frame, hub75-display2]
+tasks: [test, build]
+verification: full
+output:
+  scope: test

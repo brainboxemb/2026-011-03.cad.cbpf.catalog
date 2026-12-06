@@ -3,13 +3,13 @@ from cbpf import (
     Anchor, Box, Direction, Material, Plane, RoundedRectangle2D, Sketch,
     SlotCenterToCenter2D, assembly, component, num,
 )
-from models.assemblies.hub75_wood_frame.cbpf.assemblies import (
+from models.assemblies.wood_leddisplay_V1.cbpf.assemblies import (
     HUB75Panels, CornerBrackets, GlassFrame,
 )
-from models.assemblies.hub75_wood_frame.cbpf.materials import (
+from models.assemblies.wood_leddisplay_V1.cbpf.materials import (
     BOTTOM_PLY, SIDE_PLY, ROOF_PLY, REAR_PLY, PLEXIGLASS,
 )
-from models.assemblies.hub75_wood_frame.cbpf.parts import Board
+from models.assemblies.wood_leddisplay_V1.cbpf.parts import Board
 
 HANDLE_SLOT_WIDTH_MM = 30.0
 HANDLE_SLOT_BOTTOM_MM = 162.0
