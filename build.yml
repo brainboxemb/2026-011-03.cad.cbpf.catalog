@@ -1,6 +1,6 @@
 schema: 1
 branch: feature/50-hub75-display-v2
-modules: []
+modules: [build]
 models: [hub75-display2]
-tasks: [build]
-verification: baseline
+tasks: [test, build]
+verification: full
