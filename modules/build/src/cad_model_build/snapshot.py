@@ -9,6 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .measurements import verify_measurements
+from .drawing_artifacts import export_declared_drawings
 from .model_probe import load_shared_assembly_checks, verify_model_checks
 from .assembly_verification import observe_assembly
 from .performance import phase
@@ -36,6 +37,9 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             result = engine.execute(model)
             if result.simulated:
                 raise RuntimeError("Native model execution must not be simulated")
+        if getattr(model, "drawings", ()):
+            with phase("drawing_artifacts"):
+                export_declared_drawings(engine, model, saved.parent)
         with phase("measure_save"):
             measurements = engine.measure()
             engine.save(saved)

@@ -1,5 +1,6 @@
 schema: 1
-branch: docs/5-sheet-metal-bracket-migration-report
-modules: []
-models: []
-tasks: [test]
+branch: feature/6-s108-native-drawing-consumers
+modules: [build, pages]
+models: [sample-plate, wall-hook]
+verification: full
+tasks: [test, build]
