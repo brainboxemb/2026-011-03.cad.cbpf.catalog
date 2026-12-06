@@ -40,3 +40,13 @@ bend-radius and K-factor edit contracts, plus one actual edited reopen of
 the thickness state, without repeating any existing parameter transaction.
 The angle checks prove geometric change and restoration, not a fully
 independent edited STEP shape. These remaining tests precede activation.
+
+Run 47661289639 at 8e97dffc passed all ten edit/restore pairs (20 native
+transactions), exact default STEP, native history, and the representative
+edited thickness save/reopen before restoration. Bend R2.5/4.5 surfaces
+and K factor 0.45→0.44 were independently inspected. Native 9.63 s, host
+27.77 s. The angle edits show native geometry changes and exact restore;
+these are not separately exported edited STEP references. Request the
+activation candidate with the native four-bend flat-pattern inventory
+checked on the existing K-factor states. No new parameter transactions or
+upstream change. Only the single bracket owner is selected for full CI.

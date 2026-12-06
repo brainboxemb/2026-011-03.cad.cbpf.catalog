@@ -182,5 +182,12 @@ def test_k_factor(model):
         print(f"Native bracket rule K={wanted}: {rule}", flush=True)
         assert isclose(rule["values"]["k_factor"], wanted, rel_tol=0, abs_tol=1e-8)
         model.edits[-1]["checks"].append({"kind": "sheet_rule_k_factor", "observed": rule})
+        flat = query(model.backend, "sheet.flat_pattern", {
+            "body": body.body["name"], "summary": True,
+        })
+        print(f"Native bracket flat pattern K={wanted}: {flat}", flush=True)
+        assert flat["body"] == body.body["name"]
+        assert len(flat["bends"]) == 4, flat
+        model.edits[-1]["checks"].append({"kind": "flat_pattern", "observed": flat})
     check_bounds(body, MAXIMUM)
     assert isclose(body.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
