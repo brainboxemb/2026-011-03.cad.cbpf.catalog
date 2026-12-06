@@ -67,7 +67,7 @@ jobs:
         if: github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@v7
         with:
-          name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}
+          name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/promotion-qualification.json
           if-no-files-found: error
 

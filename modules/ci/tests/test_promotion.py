@@ -17,7 +17,7 @@ class PromotionEvidenceTests(unittest.TestCase):
     pr = {"number": 17, "merged_at": "date", "merge_commit_sha": "target",
           "head": {"ref": "dev", "sha": "source", "repo": {"full_name": "owner/repo"}},
           "base": {"ref": "main", "repo": {"full_name": "owner/repo"}}}
-    workflow_run = {"id": 123, "event": "pull_request", "head_sha": "source",
+    workflow_run = {"id": 123, "run_attempt": 2, "event": "pull_request", "head_sha": "source",
            "head_branch": "dev", "head_repository": {"full_name": "owner/repo"},
            "path": ".github/workflows/ci.yml", "display_title": "CI 17/merge",
            "status": "completed", "conclusion": "success"}
@@ -43,6 +43,7 @@ class PromotionEvidenceTests(unittest.TestCase):
         self.assertEqual(reason, "exact-promotion-receipt")
         self.assertEqual(evidence["receipt"], self.expected())
         self.assertEqual(evidence["run_id"], 123)
+        self.assertEqual(evidence["run_attempt"], 2)
         self.assertEqual(downloads, 1)
 
     def test_conflicting_main_tree_never_reuses(self):
@@ -69,6 +70,25 @@ class PromotionEvidenceTests(unittest.TestCase):
             (evidence, reason), downloads = self.reuse(runs=[run])
             self.assertIsNone(evidence)
             self.assertEqual(downloads, 0)
+
+    @patch.dict(os.environ, context, clear=True)
+    @patch("cad_model_ci.promotion.git", side_effect=["target", "parent source", "tree", "tree"])
+    @patch("cad_model_ci.promotion._json")
+    @patch("cad_model_ci.promotion._download_receipt", side_effect=FileNotFoundError("expired"))
+    def test_missing_receipt_falls_back_to_full(self, download, api, git):
+        api.side_effect = [[self.pr], {"workflow_runs": [self.workflow_run]}]
+        evidence, reason = reusable_promotion(Path("."), self.project, MODULES, self.models)
+        self.assertIsNone(evidence)
+        self.assertEqual(reason, "no-successful-matching-receipt")
+        download.assert_called_once_with("owner/repo", 123, 2, "source")
+
+    @patch.dict(os.environ, context, clear=True)
+    @patch("cad_model_ci.promotion.git", side_effect=["target", "parent source", "tree", "tree"])
+    @patch("cad_model_ci.promotion._json", side_effect=OSError("unavailable"))
+    def test_api_unavailable_falls_back_to_full(self, api, git):
+        evidence, reason = reusable_promotion(Path("."), self.project, MODULES, self.models)
+        self.assertIsNone(evidence)
+        self.assertEqual(reason, "promotion-evidence-unavailable")
 
     def test_receipt_must_match_every_field(self):
         for key in ("source_sha", "source_tree", "pull_request", "verification",

@@ -51,8 +51,8 @@ def write_receipt(repo, project, branch, selection, modules, models):
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
-def _download_receipt(repository, run_id, source_sha):
-    artifact = f"stable-promotion-{source_sha}-{run_id}"
+def _download_receipt(repository, run_id, run_attempt, source_sha):
+    artifact = f"stable-promotion-{source_sha}-{run_id}-{run_attempt}"
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
                         "--name", artifact, "--dir", directory], check=True,
@@ -103,12 +103,12 @@ def reusable_promotion(repo, project, modules, models):
                     or run.get("conclusion") != "success"):
                 continue
             try:
-                observed = _download_receipt(repository, run["id"], source)
+                observed = _download_receipt(repository, run["id"], run["run_attempt"], source)
             except (OSError, ValueError, subprocess.SubprocessError):
                 continue
             if observed == expected:
                 return {"receipt": observed, "run_id": run["id"],
-                        "stable_source_sha": target}, "exact-promotion-receipt"
+                        "run_attempt": run["run_attempt"], "stable_source_sha": target}, "exact-promotion-receipt"
         return None, "no-successful-matching-receipt"
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         return None, "promotion-evidence-unavailable"
