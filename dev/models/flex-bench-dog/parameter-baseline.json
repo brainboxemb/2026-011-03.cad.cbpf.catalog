@@ -52,6 +52,21 @@
         "uses": [],
         "value": 0.2
       },
+      "installed": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "name": "installed",
+        "source": "user",
+        "unit": "",
+        "used_by": [
+          "d6"
+        ],
+        "uses": [],
+        "value": 0.0
+      },
       "slot_width_mm": {
         "comment": "",
         "display_value": 1.5,
@@ -135,6 +150,21 @@
         ],
         "uses": [],
         "value": 0.2
+      },
+      "installed": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "name": "installed",
+        "source": "user",
+        "unit": "",
+        "used_by": [
+          "d6"
+        ],
+        "uses": [],
+        "value": 0.0
       },
       "slot_width_mm": {
         "comment": "",
@@ -250,7 +280,7 @@
         "comment": "",
         "display_value": 10.1,
         "error": null,
-        "expression": "((hole_diameter_mm + interference_mm)) / 2",
+        "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
         "favorite": false,
         "feature": "Cone1",
         "input": "Radius",
@@ -260,7 +290,8 @@
         "used_by": [],
         "uses": [
           "hole_diameter_mm",
-          "interference_mm"
+          "interference_mm",
+          "installed"
         ],
         "value": 10.1
       },

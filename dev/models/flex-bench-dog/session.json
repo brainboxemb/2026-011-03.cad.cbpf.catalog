@@ -2,7 +2,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 281,
+      "id": 2,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -15,12 +15,12 @@
   },
   {
     "response": {
-      "id": 281,
+      "id": 2,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"document_id\": \"158860f7567b705b75a77f93e532714f-6\",\n  \"revision\": 2790791105326776\n}",
+            "text": "{\n  \"document_id\": \"e02727883dac13e38bd64d3c1c999533-1\",\n  \"revision\": 1227718114505391\n}",
             "type": "text"
           }
         ]
@@ -30,7 +30,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 282,
+      "id": 3,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -43,7 +43,7 @@
   },
   {
     "response": {
-      "id": 282,
+      "id": 3,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -58,7 +58,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 283,
+      "id": 4,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -77,12 +77,12 @@
   },
   {
     "response": {
-      "id": 283,
+      "id": 4,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"document_id\": \"158860f7567b705b75a77f93e532714f-7\",\n  \"revision\": 2790791105326778\n}",
+            "text": "{\n  \"document_id\": \"e02727883dac13e38bd64d3c1c999533-2\",\n  \"revision\": 1227718114505393\n}",
             "type": "text"
           }
         ]
@@ -92,7 +92,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 284,
+      "id": 5,
       "method": "tools/call",
       "params": {
         "name": "measure",
@@ -104,7 +104,7 @@
   },
   {
     "response": {
-      "id": 284,
+      "id": 5,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -119,7 +119,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 285,
+      "id": 6,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -134,7 +134,7 @@
   },
   {
     "response": {
-      "id": 285,
+      "id": 6,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -149,7 +149,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 286,
+      "id": 7,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -165,7 +165,7 @@
   },
   {
     "response": {
-      "id": 286,
+      "id": 7,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -180,7 +180,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 287,
+      "id": 8,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -195,7 +195,7 @@
   },
   {
     "response": {
-      "id": 287,
+      "id": 8,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -210,7 +210,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 288,
+      "id": 9,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -227,7 +227,7 @@
   },
   {
     "response": {
-      "id": 288,
+      "id": 9,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -242,7 +242,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 289,
+      "id": 10,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -259,7 +259,7 @@
   },
   {
     "response": {
-      "id": 289,
+      "id": 10,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -274,7 +274,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 290,
+      "id": 11,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -291,7 +291,7 @@
   },
   {
     "response": {
-      "id": 290,
+      "id": 11,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -306,7 +306,39 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 291,
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.add",
+          "params": {
+            "name": "installed",
+            "expression": 0.0,
+            "unit": ""
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 12,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"display_value\": 0.0,\n  \"name\": \"installed\",\n  \"unit\": \"\",\n  \"value\": 0.0\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 13,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -323,7 +355,7 @@
   },
   {
     "response": {
-      "id": 291,
+      "id": 13,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -338,7 +370,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 292,
+      "id": 14,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -355,7 +387,7 @@
   },
   {
     "response": {
-      "id": 292,
+      "id": 14,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -370,7 +402,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 293,
+      "id": 15,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -387,7 +419,7 @@
   },
   {
     "response": {
-      "id": 293,
+      "id": 15,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -402,7 +434,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 294,
+      "id": 16,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -426,12 +458,12 @@
   },
   {
     "response": {
-      "id": 294,
+      "id": 16,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"feature\": 3,\n  \"ms\": 8.034479000000001,\n  \"name\": \"Cylinder1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"feature\": 3,\n  \"ms\": 5.782464,\n  \"name\": \"Cylinder1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -441,7 +473,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 295,
+      "id": 17,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -462,7 +494,7 @@
   },
   {
     "response": {
-      "id": 295,
+      "id": 17,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -477,7 +509,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 296,
+      "id": 18,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -492,7 +524,7 @@
   },
   {
     "response": {
-      "id": 296,
+      "id": 18,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -507,7 +539,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 297,
+      "id": 19,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -530,12 +562,12 @@
   },
   {
     "response": {
-      "id": 297,
+      "id": 19,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 4,\n  \"ms\": 44.754176,\n  \"name\": \"Chamfer1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 4,\n  \"ms\": 22.941343,\n  \"name\": \"Chamfer1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -545,7 +577,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 298,
+      "id": 20,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -577,12 +609,12 @@
   },
   {
     "response": {
-      "id": 298,
+      "id": 20,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 5,\n  \"ms\": 17.515071,\n  \"name\": \"Cylinder2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 5,\n  \"ms\": 9.782561000000001,\n  \"name\": \"Cylinder2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -592,19 +624,19 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 299,
+      "id": 21,
       "method": "tools/call",
       "params": {
         "name": "execute",
         "arguments": {
           "command": "solid.cone",
           "params": {
-            "diameter": "(hole_diameter_mm + interference_mm)",
+            "diameter": "(hole_diameter_mm + (interference_mm * (1 - installed)))",
             "height": 20.0,
             "top_diameter": "hole_diameter_mm",
             "base": [
-              "(-((min((-((hole_diameter_mm + interference_mm) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + interference_mm) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
-              "(-((min((-((hole_diameter_mm + interference_mm) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + interference_mm) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
+              "(-((min((-((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
+              "(-((min((-((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
               -20.0
             ],
             "axis": "Z",
@@ -625,12 +657,12 @@
   },
   {
     "response": {
-      "id": 299,
+      "id": 21,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 6,\n  \"ms\": 54.560092,\n  \"name\": \"Cone1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 6,\n  \"ms\": 30.078508,\n  \"name\": \"Cone1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -640,7 +672,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 300,
+      "id": 22,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -661,7 +693,7 @@
   },
   {
     "response": {
-      "id": 300,
+      "id": 22,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -676,7 +708,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 301,
+      "id": 23,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -691,7 +723,7 @@
   },
   {
     "response": {
-      "id": 301,
+      "id": 23,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -706,7 +738,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 302,
+      "id": 24,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -729,12 +761,12 @@
   },
   {
     "response": {
-      "id": 302,
+      "id": 24,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 7,\n  \"ms\": 58.596871,\n  \"name\": \"Chamfer2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 7,\n  \"ms\": 30.673529000000002,\n  \"name\": \"Chamfer2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -744,7 +776,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 303,
+      "id": 25,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -768,12 +800,12 @@
   },
   {
     "response": {
-      "id": 303,
+      "id": 25,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"active_sketch\": null,\n  \"dirty\": true,\n  \"hidden_origin\": [],\n  \"marker\": 5,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"22\",\n      \"model\": false,\n      \"name\": \"rim_diameter_mm\",\n      \"unit\": \"mm\",\n      \"value\": 22.0\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"20\",\n      \"model\": false,\n      \"name\": \"hole_diameter_mm\",\n      \"unit\": \"mm\",\n      \"value\": 20.0\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"0.2\",\n      \"model\": false,\n      \"name\": \"interference_mm\",\n      \"unit\": \"mm\",\n      \"value\": 0.2\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"1.5\",\n      \"model\": false,\n      \"name\": \"slot_width_mm\",\n      \"unit\": \"mm\",\n      \"value\": 1.5\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"0.5\",\n      \"model\": false,\n      \"name\": \"slot_corner_radius_mm\",\n      \"unit\": \"mm\",\n      \"value\": 0.5\n    }\n  ],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 13,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [\n    {\n      \"id\": 3,\n      \"name\": \"Cylinder1\",\n      \"type\": \"CylinderFeature\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Chamfer1\",\n      \"type\": \"ChamferFeature\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"Cylinder2\",\n      \"type\": \"CylinderFeature\"\n    },\n    {\n      \"id\": 6,\n      \"name\": \"Cone1\",\n      \"type\": \"ConeFeature\"\n    },\n    {\n      \"id\": 7,\n      \"name\": \"Chamfer2\",\n      \"type\": \"ChamferFeature\"\n    }\n  ],\n  \"timeline_folders\": [],\n  \"undo\": 11,\n  \"units\": \"mm\"\n}",
+            "text": "{\n  \"active_sketch\": null,\n  \"dirty\": true,\n  \"hidden_origin\": [],\n  \"marker\": 5,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"22\",\n      \"model\": false,\n      \"name\": \"rim_diameter_mm\",\n      \"unit\": \"mm\",\n      \"value\": 22.0\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"20\",\n      \"model\": false,\n      \"name\": \"hole_diameter_mm\",\n      \"unit\": \"mm\",\n      \"value\": 20.0\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"0.2\",\n      \"model\": false,\n      \"name\": \"interference_mm\",\n      \"unit\": \"mm\",\n      \"value\": 0.2\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"0\",\n      \"model\": false,\n      \"name\": \"installed\",\n      \"unit\": \"\",\n      \"value\": 0.0\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"1.5\",\n      \"model\": false,\n      \"name\": \"slot_width_mm\",\n      \"unit\": \"mm\",\n      \"value\": 1.5\n    },\n    {\n      \"comment\": \"\",\n      \"error\": null,\n      \"expression\": \"0.5\",\n      \"model\": false,\n      \"name\": \"slot_corner_radius_mm\",\n      \"unit\": \"mm\",\n      \"value\": 0.5\n    }\n  ],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 14,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [\n    {\n      \"id\": 3,\n      \"name\": \"Cylinder1\",\n      \"type\": \"CylinderFeature\"\n    },\n    {\n      \"id\": 4,\n      \"name\": \"Chamfer1\",\n      \"type\": \"ChamferFeature\"\n    },\n    {\n      \"id\": 5,\n      \"name\": \"Cylinder2\",\n      \"type\": \"CylinderFeature\"\n    },\n    {\n      \"id\": 6,\n      \"name\": \"Cone1\",\n      \"type\": \"ConeFeature\"\n    },\n    {\n      \"id\": 7,\n      \"name\": \"Chamfer2\",\n      \"type\": \"ChamferFeature\"\n    }\n  ],\n  \"timeline_folders\": [],\n  \"undo\": 12,\n  \"units\": \"mm\"\n}",
             "type": "text"
           }
         ]
@@ -783,7 +815,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 304,
+      "id": 26,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -816,7 +848,7 @@
   },
   {
     "response": {
-      "id": 304,
+      "id": 26,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -831,7 +863,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 305,
+      "id": 27,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -859,7 +891,7 @@
   },
   {
     "response": {
-      "id": 305,
+      "id": 27,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -874,7 +906,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 306,
+      "id": 28,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -887,7 +919,7 @@
   },
   {
     "response": {
-      "id": 306,
+      "id": 28,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -902,7 +934,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 307,
+      "id": 29,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -917,7 +949,7 @@
   },
   {
     "response": {
-      "id": 307,
+      "id": 29,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -932,7 +964,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 308,
+      "id": 30,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -950,12 +982,12 @@
   },
   {
     "response": {
-      "id": 308,
+      "id": 30,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body1\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body1\"\n  ],\n  \"feature\": 9,\n  \"ms\": 3.459699,\n  \"name\": \"Extrude1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body1\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body1\"\n  ],\n  \"feature\": 9,\n  \"ms\": 2.128872,\n  \"name\": \"Extrude1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -965,7 +997,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 309,
+      "id": 31,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -991,12 +1023,12 @@
   },
   {
     "response": {
-      "id": 309,
+      "id": 31,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 10,\n  \"ms\": 92.56418,\n  \"name\": \"Combine1\",\n  \"removed_bodies\": [\n    \"Body1\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 10,\n  \"ms\": 36.765035000000005,\n  \"name\": \"Combine1\",\n  \"removed_bodies\": [\n    \"Body1\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1006,7 +1038,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 310,
+      "id": 32,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1045,7 +1077,7 @@
   },
   {
     "response": {
-      "id": 310,
+      "id": 32,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1060,7 +1092,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 311,
+      "id": 33,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1088,7 +1120,7 @@
   },
   {
     "response": {
-      "id": 311,
+      "id": 33,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1103,7 +1135,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 312,
+      "id": 34,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1116,7 +1148,7 @@
   },
   {
     "response": {
-      "id": 312,
+      "id": 34,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1131,7 +1163,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 313,
+      "id": 35,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1146,7 +1178,7 @@
   },
   {
     "response": {
-      "id": 313,
+      "id": 35,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1161,7 +1193,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 314,
+      "id": 36,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1179,12 +1211,12 @@
   },
   {
     "response": {
-      "id": 314,
+      "id": 36,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body2\"\n  ],\n  \"feature\": 12,\n  \"ms\": 3.159513,\n  \"name\": \"Extrude2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body2\"\n  ],\n  \"feature\": 12,\n  \"ms\": 1.932728,\n  \"name\": \"Extrude2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1194,7 +1226,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 315,
+      "id": 37,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1220,12 +1252,12 @@
   },
   {
     "response": {
-      "id": 315,
+      "id": 37,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 13,\n  \"ms\": 102.9992,\n  \"name\": \"Combine2\",\n  \"removed_bodies\": [\n    \"Body2\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 13,\n  \"ms\": 35.307856,\n  \"name\": \"Combine2\",\n  \"removed_bodies\": [\n    \"Body2\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1235,7 +1267,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 316,
+      "id": 38,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1281,12 +1313,12 @@
   },
   {
     "response": {
-      "id": 316,
+      "id": 38,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 14,\n  \"ms\": 291.701772,\n  \"name\": \"Fillet1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 14,\n  \"ms\": 127.556257,\n  \"name\": \"Fillet1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1296,7 +1328,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 317,
+      "id": 39,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1326,12 +1358,12 @@
   },
   {
     "response": {
-      "id": 317,
+      "id": 39,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 15,\n  \"ms\": 74.618068,\n  \"name\": \"Chamfer3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 15,\n  \"ms\": 38.226352999999996,\n  \"name\": \"Chamfer3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1341,7 +1373,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 318,
+      "id": 40,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1380,7 +1412,7 @@
   },
   {
     "response": {
-      "id": 318,
+      "id": 40,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1395,7 +1427,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 319,
+      "id": 41,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1434,7 +1466,7 @@
   },
   {
     "response": {
-      "id": 319,
+      "id": 41,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1449,7 +1481,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 320,
+      "id": 42,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1462,7 +1494,7 @@
   },
   {
     "response": {
-      "id": 320,
+      "id": 42,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1477,7 +1509,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 321,
+      "id": 43,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1495,12 +1527,12 @@
   },
   {
     "response": {
-      "id": 321,
+      "id": 43,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body3\"\n  ],\n  \"feature\": 17,\n  \"ms\": 3.655873,\n  \"name\": \"Extrude3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body3\"\n  ],\n  \"feature\": 17,\n  \"ms\": 2.243903,\n  \"name\": \"Extrude3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1510,7 +1542,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 322,
+      "id": 44,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1536,12 +1568,12 @@
   },
   {
     "response": {
-      "id": 322,
+      "id": 44,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 18,\n  \"ms\": 15.485166999999999,\n  \"name\": \"Combine3\",\n  \"removed_bodies\": [\n    \"Body3\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 18,\n  \"ms\": 9.051910999999999,\n  \"name\": \"Combine3\",\n  \"removed_bodies\": [\n    \"Body3\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1551,7 +1583,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 323,
+      "id": 45,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1590,7 +1622,7 @@
   },
   {
     "response": {
-      "id": 323,
+      "id": 45,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1605,7 +1637,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 324,
+      "id": 46,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1644,7 +1676,7 @@
   },
   {
     "response": {
-      "id": 324,
+      "id": 46,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1659,7 +1691,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 325,
+      "id": 47,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1672,7 +1704,7 @@
   },
   {
     "response": {
-      "id": 325,
+      "id": 47,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1687,7 +1719,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 326,
+      "id": 48,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1705,12 +1737,12 @@
   },
   {
     "response": {
-      "id": 326,
+      "id": 48,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body4\"\n  ],\n  \"feature\": 20,\n  \"ms\": 3.287045,\n  \"name\": \"Extrude4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body4\"\n  ],\n  \"feature\": 20,\n  \"ms\": 2.0632379999999997,\n  \"name\": \"Extrude4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1720,7 +1752,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 327,
+      "id": 49,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1746,12 +1778,12 @@
   },
   {
     "response": {
-      "id": 327,
+      "id": 49,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 21,\n  \"ms\": 25.169141999999997,\n  \"name\": \"Combine4\",\n  \"removed_bodies\": [\n    \"Body4\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 21,\n  \"ms\": 12.29321,\n  \"name\": \"Combine4\",\n  \"removed_bodies\": [\n    \"Body4\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1761,7 +1793,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 328,
+      "id": 50,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1800,7 +1832,7 @@
   },
   {
     "response": {
-      "id": 328,
+      "id": 50,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1815,7 +1847,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 329,
+      "id": 51,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1854,7 +1886,7 @@
   },
   {
     "response": {
-      "id": 329,
+      "id": 51,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1869,7 +1901,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 330,
+      "id": 52,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1882,7 +1914,7 @@
   },
   {
     "response": {
-      "id": 330,
+      "id": 52,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1897,7 +1929,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 331,
+      "id": 53,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1915,12 +1947,12 @@
   },
   {
     "response": {
-      "id": 331,
+      "id": 53,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body5\"\n  ],\n  \"feature\": 23,\n  \"ms\": 3.15569,\n  \"name\": \"Extrude5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body5\"\n  ],\n  \"feature\": 23,\n  \"ms\": 1.9056769999999998,\n  \"name\": \"Extrude5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1930,7 +1962,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 332,
+      "id": 54,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1956,12 +1988,12 @@
   },
   {
     "response": {
-      "id": 332,
+      "id": 54,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 24,\n  \"ms\": 22.074248,\n  \"name\": \"Combine5\",\n  \"removed_bodies\": [\n    \"Body5\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 24,\n  \"ms\": 13.70299,\n  \"name\": \"Combine5\",\n  \"removed_bodies\": [\n    \"Body5\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1971,7 +2003,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 333,
+      "id": 55,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2010,7 +2042,7 @@
   },
   {
     "response": {
-      "id": 333,
+      "id": 55,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2025,7 +2057,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 334,
+      "id": 56,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2064,7 +2096,7 @@
   },
   {
     "response": {
-      "id": 334,
+      "id": 56,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2079,7 +2111,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 335,
+      "id": 57,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2092,7 +2124,7 @@
   },
   {
     "response": {
-      "id": 335,
+      "id": 57,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2107,7 +2139,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 336,
+      "id": 58,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2125,12 +2157,12 @@
   },
   {
     "response": {
-      "id": 336,
+      "id": 58,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body6\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body6\"\n  ],\n  \"feature\": 26,\n  \"ms\": 2.932937,\n  \"name\": \"Extrude6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body6\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body6\"\n  ],\n  \"feature\": 26,\n  \"ms\": 1.901616,\n  \"name\": \"Extrude6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2140,7 +2172,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 337,
+      "id": 59,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2166,12 +2198,12 @@
   },
   {
     "response": {
-      "id": 337,
+      "id": 59,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 27,\n  \"ms\": 25.818606000000003,\n  \"name\": \"Combine6\",\n  \"removed_bodies\": [\n    \"Body6\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 27,\n  \"ms\": 15.196377,\n  \"name\": \"Combine6\",\n  \"removed_bodies\": [\n    \"Body6\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2181,7 +2213,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 338,
+      "id": 60,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2220,7 +2252,7 @@
   },
   {
     "response": {
-      "id": 338,
+      "id": 60,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2235,7 +2267,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 339,
+      "id": 61,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2274,7 +2306,7 @@
   },
   {
     "response": {
-      "id": 339,
+      "id": 61,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2289,7 +2321,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 340,
+      "id": 62,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2302,7 +2334,7 @@
   },
   {
     "response": {
-      "id": 340,
+      "id": 62,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2317,7 +2349,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 341,
+      "id": 63,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2335,12 +2367,12 @@
   },
   {
     "response": {
-      "id": 341,
+      "id": 63,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body7\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body7\"\n  ],\n  \"feature\": 29,\n  \"ms\": 3.379905,\n  \"name\": \"Extrude7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body7\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body7\"\n  ],\n  \"feature\": 29,\n  \"ms\": 1.8908690000000001,\n  \"name\": \"Extrude7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2350,7 +2382,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 342,
+      "id": 64,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2376,12 +2408,12 @@
   },
   {
     "response": {
-      "id": 342,
+      "id": 64,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 30,\n  \"ms\": 26.351225,\n  \"name\": \"Combine7\",\n  \"removed_bodies\": [\n    \"Body7\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 30,\n  \"ms\": 16.047295,\n  \"name\": \"Combine7\",\n  \"removed_bodies\": [\n    \"Body7\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2391,7 +2423,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 343,
+      "id": 65,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2430,7 +2462,7 @@
   },
   {
     "response": {
-      "id": 343,
+      "id": 65,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2445,7 +2477,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 344,
+      "id": 66,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2484,7 +2516,7 @@
   },
   {
     "response": {
-      "id": 344,
+      "id": 66,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2499,7 +2531,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 345,
+      "id": 67,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2512,7 +2544,7 @@
   },
   {
     "response": {
-      "id": 345,
+      "id": 67,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2527,7 +2559,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 346,
+      "id": 68,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2545,12 +2577,12 @@
   },
   {
     "response": {
-      "id": 346,
+      "id": 68,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body8\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body8\"\n  ],\n  \"feature\": 32,\n  \"ms\": 2.990378,\n  \"name\": \"Extrude8\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body8\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body8\"\n  ],\n  \"feature\": 32,\n  \"ms\": 1.90938,\n  \"name\": \"Extrude8\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2560,7 +2592,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 347,
+      "id": 69,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2586,12 +2618,12 @@
   },
   {
     "response": {
-      "id": 347,
+      "id": 69,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 33,\n  \"ms\": 38.578264000000004,\n  \"name\": \"Combine8\",\n  \"removed_bodies\": [\n    \"Body8\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 33,\n  \"ms\": 21.360049999999998,\n  \"name\": \"Combine8\",\n  \"removed_bodies\": [\n    \"Body8\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2601,7 +2633,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 348,
+      "id": 70,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2640,7 +2672,7 @@
   },
   {
     "response": {
-      "id": 348,
+      "id": 70,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2655,7 +2687,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 349,
+      "id": 71,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2694,7 +2726,7 @@
   },
   {
     "response": {
-      "id": 349,
+      "id": 71,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2709,7 +2741,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 350,
+      "id": 72,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2722,7 +2754,7 @@
   },
   {
     "response": {
-      "id": 350,
+      "id": 72,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2737,7 +2769,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 351,
+      "id": 73,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2755,12 +2787,12 @@
   },
   {
     "response": {
-      "id": 351,
+      "id": 73,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body9\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body9\"\n  ],\n  \"feature\": 35,\n  \"ms\": 3.4100620000000004,\n  \"name\": \"Extrude9\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body9\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body9\"\n  ],\n  \"feature\": 35,\n  \"ms\": 1.980566,\n  \"name\": \"Extrude9\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2770,7 +2802,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 352,
+      "id": 74,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2796,12 +2828,12 @@
   },
   {
     "response": {
-      "id": 352,
+      "id": 74,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 36,\n  \"ms\": 36.406833,\n  \"name\": \"Combine9\",\n  \"removed_bodies\": [\n    \"Body9\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 36,\n  \"ms\": 21.937978,\n  \"name\": \"Combine9\",\n  \"removed_bodies\": [\n    \"Body9\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2811,7 +2843,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 353,
+      "id": 75,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2850,7 +2882,7 @@
   },
   {
     "response": {
-      "id": 353,
+      "id": 75,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2865,7 +2897,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 354,
+      "id": 76,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2904,7 +2936,7 @@
   },
   {
     "response": {
-      "id": 354,
+      "id": 76,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2919,7 +2951,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 355,
+      "id": 77,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2932,7 +2964,7 @@
   },
   {
     "response": {
-      "id": 355,
+      "id": 77,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2947,7 +2979,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 356,
+      "id": 78,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2965,12 +2997,12 @@
   },
   {
     "response": {
-      "id": 356,
+      "id": 78,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body10\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body10\"\n  ],\n  \"feature\": 38,\n  \"ms\": 3.098712,\n  \"name\": \"Extrude10\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body10\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body10\"\n  ],\n  \"feature\": 38,\n  \"ms\": 2.024006,\n  \"name\": \"Extrude10\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2980,7 +3012,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 357,
+      "id": 79,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3006,12 +3038,12 @@
   },
   {
     "response": {
-      "id": 357,
+      "id": 79,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 39,\n  \"ms\": 47.929292,\n  \"name\": \"Combine10\",\n  \"removed_bodies\": [\n    \"Body10\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 39,\n  \"ms\": 28.397034,\n  \"name\": \"Combine10\",\n  \"removed_bodies\": [\n    \"Body10\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -3021,7 +3053,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 358,
+      "id": 80,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3060,7 +3092,7 @@
   },
   {
     "response": {
-      "id": 358,
+      "id": 80,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3075,7 +3107,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 359,
+      "id": 81,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3114,7 +3146,7 @@
   },
   {
     "response": {
-      "id": 359,
+      "id": 81,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3129,7 +3161,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 360,
+      "id": 82,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3142,7 +3174,7 @@
   },
   {
     "response": {
-      "id": 360,
+      "id": 82,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3157,7 +3189,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 361,
+      "id": 83,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3175,12 +3207,12 @@
   },
   {
     "response": {
-      "id": 361,
+      "id": 83,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body11\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body11\"\n  ],\n  \"feature\": 41,\n  \"ms\": 3.161255,\n  \"name\": \"Extrude11\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\",\n    \"Body11\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body11\"\n  ],\n  \"feature\": 41,\n  \"ms\": 2.0189019999999998,\n  \"name\": \"Extrude11\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -3190,7 +3222,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 362,
+      "id": 84,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3216,12 +3248,12 @@
   },
   {
     "response": {
-      "id": 362,
+      "id": 84,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 42,\n  \"ms\": 45.300404,\n  \"name\": \"Combine11\",\n  \"removed_bodies\": [\n    \"Body11\"\n  ],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"changed_bodies\": [\n    \"FlexBenchDog\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 42,\n  \"ms\": 28.958021000000002,\n  \"name\": \"Combine11\",\n  \"removed_bodies\": [\n    \"Body11\"\n  ],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -3231,7 +3263,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 363,
+      "id": 85,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3252,7 +3284,7 @@
   },
   {
     "response": {
-      "id": 363,
+      "id": 85,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3267,7 +3299,231 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 364,
+      "id": 86,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.configure",
+          "params": {
+            "params": [
+              "installed"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 86,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Default\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Default\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 87,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.table",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 87,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Default\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Default\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 88,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.row",
+          "params": {
+            "name": "Default",
+            "rename": "Normal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 88,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Normal\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Normal\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 89,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.row",
+          "params": {
+            "name": "Normal",
+            "values": {
+              "param:installed": "0"
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 89,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Normal\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Normal\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 90,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.rule",
+          "params": {
+            "rule": {
+              "id": "drive_0",
+              "name": "Installed",
+              "enabled": false,
+              "condition": {
+                "type": "always"
+              },
+              "effect": {
+                "type": "drive_parameter",
+                "parameter": "installed",
+                "expression": "1"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 90,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Normal\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Normal\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [\n    {\n      \"condition\": {\n        \"type\": \"always\"\n      },\n      \"effect\": {\n        \"expression\": \"1\",\n        \"parameter\": \"installed\",\n        \"type\": \"drive_parameter\"\n      },\n      \"enabled\": false,\n      \"id\": \"drive_0\",\n      \"length_unit\": \"mm\",\n      \"name\": \"Installed\"\n    }\n  ],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 91,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.activate",
+          "params": {
+            "row": "Normal"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 91,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Normal\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"errors\": [],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Normal\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [\n    {\n      \"condition\": {\n        \"type\": \"always\"\n      },\n      \"effect\": {\n        \"expression\": \"1\",\n        \"parameter\": \"installed\",\n        \"type\": \"drive_parameter\"\n      },\n      \"enabled\": false,\n      \"id\": \"drive_0\",\n      \"length_unit\": \"mm\",\n      \"name\": \"Installed\"\n    }\n  ],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"styles\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ],\n  \"trace\": [\n    {\n      \"effect\": {\n        \"expression\": \"1\",\n        \"parameter\": \"installed\",\n        \"type\": \"drive_parameter\"\n      },\n      \"id\": \"drive_0\",\n      \"matched\": false,\n      \"name\": \"Installed\"\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 92,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "config.table",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 92,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": \"Normal\",\n  \"columns\": [\n    \"param:installed\"\n  ],\n  \"matches\": true,\n  \"rows\": [\n    {\n      \"id\": 43,\n      \"name\": \"Normal\",\n      \"values\": {\n        \"param:installed\": \"0\"\n      }\n    }\n  ],\n  \"rules\": [\n    {\n      \"condition\": {\n        \"type\": \"always\"\n      },\n      \"effect\": {\n        \"expression\": \"1\",\n        \"parameter\": \"installed\",\n        \"type\": \"drive_parameter\"\n      },\n      \"enabled\": false,\n      \"id\": \"drive_0\",\n      \"length_unit\": \"mm\",\n      \"name\": \"Installed\"\n    }\n  ],\n  \"style_error\": null,\n  \"style_status\": [],\n  \"targets\": [\n    {\n      \"key\": \"param:installed\",\n      \"label\": \"param:installed\",\n      \"target\": {\n        \"param\": \"installed\"\n      }\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 93,
       "method": "tools/call",
       "params": {
         "name": "measure",
@@ -3279,7 +3535,7 @@
   },
   {
     "response": {
-      "id": 364,
+      "id": 93,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3294,7 +3550,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 365,
+      "id": 94,
       "method": "tools/call",
       "params": {
         "name": "save",
@@ -3307,12 +3563,12 @@
   },
   {
     "response": {
-      "id": 365,
+      "id": 94,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bytes\": 499239,\n  \"name\": \"model\",\n  \"path\": \"/output/models/flex-bench-dog/model.sc\"\n}",
+            "text": "{\n  \"bytes\": 499492,\n  \"name\": \"model\",\n  \"path\": \"/output/models/flex-bench-dog/model.sc\"\n}",
             "type": "text"
           }
         ]
