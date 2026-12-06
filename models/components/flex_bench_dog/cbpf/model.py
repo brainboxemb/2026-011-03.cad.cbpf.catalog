@@ -16,8 +16,10 @@ interference at its lower end; the Installed representation uses the nominal bor
 It is a geometric fit representation, not a mechanical simulation.
 """
 
+from math import sqrt
+
 from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D,
+    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D, RegularPolygon2D,
     Sketch, component, num,
 )
 
@@ -40,6 +42,8 @@ class FlexBenchDog:
     SLOT_LENGTH_MM = 16.0
     TOP_CHAMFER_MM = 0.6
     BOTTOM_CHAMFER_MM = 1.0
+    LOGO_RADIUS_MM = 4.0
+    LOGO_LINE_WIDTH_MM = 0.6
     LOGO_DEPTH_MM = 0.6
 
     def build(self):
@@ -114,65 +118,42 @@ class FlexBenchDog:
                           edges=[(num(self.hole_diameter_mm / 2), 0,
                                   self.ABOVE_WORKTOP_MM)])
 
-        # BrainBox cube wireframe: one sketch, one engraved region.
+        # BrainBox isometric cube: one hexagonal outline, three uncut
+        # rhombus faces. The 90 degree frame matches the supplied logo
+        # (two upper spokes and one downward spoke).
         #
-        #                 A
-        #               / | \
-        #              F  |  B
-        #              |  G  |
-        #              | / \ |
-        #              E     C
-        #               \   /
-        #                 D
+        #                 /\\
+        #               /    \\
+        #              +------+
+        #              | \\  / |
+        #              |  +   |
+        #              |  |   |
+        #               \\ |  /
+        #                 \\|/
         #
-        # Four closed boundaries: the outer silhouette and three islands.
-        # The small outer notches preserve the original square-ended
-        # 0.6 mm strokes. Coordinates are fixed artwork in mm (XY),
-        # not adjustable mechanical dimensions or procedural geometry.
+        # Work in the regular polygon's native flat-top XY frame.
+        radius_mm = self.LOGO_RADIUS_MM
+        width_mm = self.LOGO_LINE_WIDTH_MM
+        apothem_mm = radius_mm * sqrt(3) / 2
+        inset_mm = width_mm / sqrt(3)
         with Sketch("BrainBox logo", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as logo:
-            # Outer silhouette, starting at the right lower corner.
+                    origin=(0, 0, self.ABOVE_WORKTOP_MM),
+                    rotation=(0, 0, 90)) as logo:
+            RegularPolygon2D(sides=6, across_flats=2 * apothem_mm + width_mm)
+            # Right diamond, offset inwards by half the stroke width.
             Polygon2D((
-                (3.909314624, -1.888368739), (3.845525332, -2.0),
-                (3.909314624, -2.111631261), (3.8, -2.174096761),
-                (3.8, -2.3), (3.674096761, -2.3),
-                (3.611631261, -2.409314624), (3.5, -2.345525332),
-                (0.219879757, -4.219879757), (0.111631261, -4.409314624),
-                (0.0, -4.345525332),
-                (-0.111631261, -4.409314624), (-0.219879757, -4.219879757),
-                (-3.5, -2.345525332), (-3.611631261, -2.409314624),
-                (-3.674096761, -2.3), (-3.8, -2.3),
-                (-3.8, -2.174096761), (-3.909314624, -2.111631261),
-                (-3.845525332, -2.0), (-3.909314624, -1.888368739),
-                (-3.8, -1.825903239), (-3.8, 1.920330669),
-                (-3.909314624, 2.111631261), (-3.8, 2.174096761),
-                (-3.8, 2.3), (-3.579669331, 2.3),
-                (-0.3, 4.174096761), (-0.3, 4.3),
-                (-0.174096761, 4.3), (-0.111631261, 4.409314624),
-                (0.0, 4.345525332),
-                (0.111631261, 4.409314624), (0.174096761, 4.3),
-                (0.3, 4.3), (0.3, 4.174096761),
-                (3.579669331, 2.3), (3.8, 2.3),
-                (3.8, 2.174096761), (3.909314624, 2.111631261),
-                (3.8, 1.920330669), (3.8, -1.825903239),
+                (inset_mm, 0), (radius_mm / 2, apothem_mm - width_mm),
+                (radius_mm - inset_mm, 0), (radius_mm / 2, -apothem_mm + width_mm),
             ))
-
-            # Left, right and lower cube faces remain unengraved.
-            Polygon2D((
-                (-0.3, 0.174096761), (-0.3, 3.483046097),
-                (-3.2, 1.825903239), (-3.2, -1.483046097),
-            ))
-            Polygon2D((
-                (0.3, 0.174096761), (3.2, -1.483046097),
-                (3.2, 1.825903239), (0.3, 3.483046097),
-            ))
-            Polygon2D((
-                (0.0, -0.345525332), (2.895330669, -2.0),
-                (0.0, -3.654474668), (-2.895330669, -2.0),
-            ))
-
-        # Pick the connected wireframe at the centre of its vertical spoke.
-        dog = dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 2)])
+            # Upper-left and lower-left diamonds are mirrored faces.
+            for sign in (1, -1):
+                Polygon2D((
+                    (-inset_mm / 2, sign * width_mm / 2),
+                    (radius_mm / 2 - 3 * inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
+                    (-radius_mm / 2 + inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
+                    (-radius_mm + 3 * inset_mm / 2, sign * width_mm / 2),
+                ))
+        dog = dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 0)])
 
         return dog
 

@@ -23,6 +23,9 @@ class SnapshotBatchTests(unittest.TestCase):
                 self.trace = ()
 
         class Forge:
+            def set_import_paths(self, paths):
+                self.import_paths = paths
+
             def configure_backend(self, backend):
                 self.backend = backend
 
@@ -40,9 +43,11 @@ class SnapshotBatchTests(unittest.TestCase):
             "cbpf.forge": types.SimpleNamespace(Forge=Forge),
         }
         with patch.dict(sys.modules, modules):
-            with SnapshotBatch(Path(".")) as batch:
+            with SnapshotBatch(Path("."), import_paths=("models/**/cbpf",)) as batch:
                 build = batch.session("build")
                 verify = batch.session("verify")
+                self.assertEqual(build[0].import_paths, ("models/**/cbpf",))
+                self.assertEqual(verify[0].import_paths, ("models/**/cbpf",))
                 for _ in range(5):
                     self.assertIs(batch.session("build"), build)
                     self.assertIs(batch.session("verify"), verify)

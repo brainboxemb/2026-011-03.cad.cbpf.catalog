@@ -500,7 +500,7 @@ def run_snapshot_batch(output_root: Path, plan: dict, report_root: Path,
     """Execute a serial shard; retain one independent session pair per worker."""
     from .snapshot_batch import SnapshotBatch
 
-    batch = SnapshotBatch(output_root)
+    batch = SnapshotBatch(output_root, import_paths=tuple(plan.get("execution", {}).get("import_paths", ())))
     started = perf_counter()
     completed = False
     profiles = []

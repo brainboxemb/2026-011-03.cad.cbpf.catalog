@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from hashlib import sha1
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -15,15 +16,68 @@ from cad_model_build.reference_verification import (
 class ReferenceVerificationTests(unittest.TestCase):
     def test_reference_hash_and_local_path(self):
         with TemporaryDirectory() as tmp:
-            source = Path(tmp) / "model.py"
+            root = Path(tmp)
+            (root / "ci.yml").touch()
+            source = root / "cbpf" / "model.py"
+            source.parent.mkdir()
+            reference = root / "reference"
+            reference.mkdir()
             data = b"ISO-10303-21;\n"
-            source.with_name("reference.step").write_bytes(data)
-            contract = {"file": "reference.step",
+            (reference / "reference.step").write_bytes(data)
+            contract = {"file": "reference/reference.step",
                         "git_blob": sha1(f"blob {len(data)}\0".encode() + data).hexdigest()}
             self.assertEqual(reference_bytes(source, contract), data)
-            for override in ({"file": "../reference.step"}, {"git_blob": "bad"}):
+            for override in ({"file": "../reference.step"}, {"file": "reference.step"}, {"git_blob": "bad"}):
                 with self.assertRaises(RuntimeError):
                     reference_bytes(source, {**contract, **override})
+
+    def test_owner_reference_paths_for_nested_sources_and_corrections(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp) / "owner"
+            source = root / "cbpf" / "variants" / "model.py"
+            source.parent.mkdir(parents=True)
+            source.touch()
+            (root / "ci.yml").touch()
+            reference = root / "reference" / "variants"
+            reference.mkdir(parents=True)
+            data = b"ISO-10303-21;\n"
+            (reference / "original.step").write_bytes(data)
+            (reference / "correction.step").write_bytes(data)
+            contract = {"git_blob": sha1(f"blob {len(data)}\0".encode() + data).hexdigest()}
+            for file in ("original.step", "correction.step"):
+                self.assertEqual(reference_bytes(source, {
+                    **contract, "file": f"reference/variants/{file}"}), data)
+            for path in ("../original.step", "reference/../../outside.step",
+                         "cbpf/variants/original.step", "/tmp/reference.step",
+                         "reference\\variants\\original.step"):
+                with self.assertRaises(RuntimeError):
+                    reference_bytes(source, {**contract, "file": path})
+            outside = Path(tmp) / "outside.step"
+            outside.write_bytes(data)
+            (reference / "escape.step").symlink_to(outside)
+            with self.assertRaisesRegex(RuntimeError, "escapes"):
+                reference_bytes(source, {**contract, "file": "reference/variants/escape.step"})
+            with self.assertRaisesRegex(RuntimeError, "blob mismatch"):
+                reference_bytes(source, {"file": "reference/variants/original.step", "git_blob": "bad"})
+
+    def test_catalog_reference_layout_and_pinned_bytes(self):
+        models = Path(__file__).resolve().parents[3] / "models"
+        for step in models.rglob("*"):
+            if not step.is_file() or step.suffix.lower() not in (".step", ".stp"):
+                continue
+            with self.subTest(asset=step.relative_to(models)):
+                owner = next(p for p in step.parents if (p / "ci.yml").is_file())
+                self.assertTrue(step.is_relative_to(owner / "reference"))
+                self.assertTrue((owner / "reference" / "README.md").is_file())
+        for expectation in models.rglob("*.expected.json"):
+            contract = json.loads(expectation.read_text(encoding="utf-8")).get("reference_step")
+            if contract is None:
+                continue
+            source = expectation.with_name(expectation.name.removesuffix(".expected.json") + ".py")
+            for ref in (contract, contract.get("source_correction")):
+                if ref is not None:
+                    with self.subTest(contract=expectation.relative_to(models), file=ref["file"]):
+                        self.assertTrue(reference_bytes(source, ref))
 
     def test_reference_translation_is_explicit_and_finite(self):
         self.assertEqual(reference_translation({}), (0, 0, 0))
