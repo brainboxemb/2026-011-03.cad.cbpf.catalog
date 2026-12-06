@@ -268,7 +268,7 @@ Generic model page adapter.
     {{ range $resource := slice
       (dict "source" (printf "cad-source/%s/model.yml" $modelRoot) "target" "model.yml" "media" "text/plain")
       (dict "source" (printf "cad-source/%s/ci.yml" $modelRoot) "target" "ci.yml" "media" "text/plain")
-      (dict "source" (printf "cad-source/%s/%s" $modelRoot $sourcePath) "target" "scpf-source.py" "media" "text/plain")
+      (dict "source" (printf "cad-source/%s/%s" $modelRoot $sourcePath) "target" "cbpf-source.py" "media" "text/plain")
     }}
       {{ with resources.Get (index $resource "source") }}
         {{ $.AddResource (dict
