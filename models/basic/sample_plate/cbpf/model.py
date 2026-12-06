@@ -30,3 +30,4 @@ class SamplePlate:
 
 
 model = SamplePlate.instance()
+model.with_drawing(name="SamplePlate")
