@@ -9,7 +9,10 @@ import shutil
 import subprocess
 import tempfile
 
+import yaml
+
 from .history import _json
+from .items import discover_models
 
 
 RECEIPT = "promotion-qualification.json"
@@ -61,12 +64,36 @@ def _read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def validate_bundle(repo, bundle, expected, stable_branch):
+def _expected_variants(repo, project, owners):
+    """Derive exact variant/source/qualification identities from checked-out configs."""
+    inventory = {}
+    observed_owners = set()
+    for model in discover_models(repo, project):
+        if model.id not in owners:
+            continue
+        observed_owners.add(model.id)
+        config = yaml.safe_load((model.root / "ci.yml").read_text(encoding="utf-8"))
+        variants = ([{"id": model.id, "source": config["source"]}]
+                    if "source" in config else config["variants"])
+        for qualification, entries in ((False, variants),
+                                       (True, config.get("qualifications", []))):
+            for entry in entries:
+                variant_id = entry["id"]
+                if variant_id in inventory:
+                    raise ValueError("Duplicate expected promotion variant")
+                source = (model.root / entry["source"]).relative_to(repo).as_posix()
+                inventory[variant_id] = (model.id, source, qualification)
+    if observed_owners != set(owners):
+        raise ValueError("Promotion owner configuration mismatch")
+    return inventory
+
+
+def validate_bundle(repo, bundle, expected, project):
     """Check that the receipt is accompanied by its full model evidence."""
     if _read_json(bundle / RECEIPT) != expected:
         raise ValueError("Promotion receipt mismatch")
     plan = _read_json(bundle / "build-plan.json")
-    if (plan.get("namespace") != stable_branch
+    if (plan.get("namespace") != project.stable_branch
             or plan.get("source_sha") != expected["source_sha"]
             or plan.get("verification") != "full"
             or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
@@ -74,8 +101,10 @@ def validate_bundle(repo, bundle, expected, stable_branch):
         raise ValueError("Promotion build plan mismatch")
     rows = plan["models"]
     ids = [row["id"] for row in rows]
-    if (not rows or len(set(ids)) != len(ids)
-            or {row["owner"] for row in rows} != set(expected["models"])):
+    inventory = _expected_variants(repo, project, expected["models"])
+    if (not rows or len(set(ids)) != len(ids) or set(ids) != set(inventory)
+            or any((row["owner"], row["source"], row.get("qualification_only", False))
+                   != inventory[row["id"]] for row in rows)):
         raise ValueError("Promotion model inventory mismatch")
     for row in rows:
         model_id = row["id"]
@@ -114,10 +143,13 @@ def validate_bundle(repo, bundle, expected, stable_branch):
 def stage_bundle(repo, project, expected):
     """Copy the successful full evidence into one attempt-scoped artifact."""
     output = repo / project.output_root
-    scope = output / project.stable_branch
-    bundle = output / BUNDLE
+    _copy_bundle(repo, project, expected, output / BUNDLE)
+
+
+def _copy_bundle(repo, project, expected, bundle):
+    scope = repo / project.output_root / project.stable_branch
     bundle.mkdir(parents=True, exist_ok=False)
-    shutil.copy2(output / RECEIPT, bundle / RECEIPT)
+    (bundle / RECEIPT).write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
     shutil.copy2(scope / "build-plan.json", bundle / "build-plan.json")
     for model_dir in (scope / "models").iterdir():
         if not model_dir.is_dir():
@@ -131,7 +163,20 @@ def stage_bundle(repo, project, expected):
     for filename in ("performance.json", "host-performance.json", "native-batch-sessions.json"):
         if (scope / filename).is_file():
             shutil.copy2(scope / filename, bundle / filename)
-    validate_bundle(repo, bundle, expected, project.stable_branch)
+    validate_bundle(repo, bundle, expected, project)
+
+
+def retain_full_publication(repo, project, branch, selection, modules, models):
+    """Archive fresh full stable evidence, including non-public qualification cases."""
+    if (branch != project.stable_branch or selection.verification != "full"
+            or os.environ.get("GITHUB_EVENT_NAME") not in {"push", "workflow_dispatch"}):
+        return
+    if not project.forge.snapshot:
+        return
+    data = receipt(project, git(repo, "rev-parse", "HEAD"),
+                   git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
+    _copy_bundle(repo, project, data,
+                 repo / project.output_root / project.stable_branch / "qualification")
 
 
 def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project, expected):
@@ -141,7 +186,7 @@ def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project
                         "--name", artifact, "--dir", directory], check=True,
                        capture_output=True, text=True)
         bundle = Path(directory)
-        validate_bundle(repo, bundle, expected, project.stable_branch)
+        validate_bundle(repo, bundle, expected, project)
         # Preserve evidence separately from the publication build's actual
         # baseline verification-scope.json; never relabel that build as full.
         destination = repo / project.output_root / project.stable_branch / "qualification"

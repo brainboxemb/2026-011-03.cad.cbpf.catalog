@@ -92,8 +92,10 @@ commit, or unavailable Actions history falls back to full verification.
 The main publication decision is retained as a CI artifact and in the durable
 `build/main/stable-publication-verification.json` scope. The successful promotion
 artifact also contains the full build plan and model verification evidence,
-archived under `build/main/qualification/` when reused. Missing, invalid or
-receipt-only evidence falls back to full verification. The model-local
+archived under `build/main/qualification/` when reused, with exact declared
+variant and qualification-case identities checked. Missing, invalid or
+receipt-only evidence falls back to full verification. Fresh full main builds
+archive their own evidence in the same location (no promotion PR receipt claim). The model-local
 verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
