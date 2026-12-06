@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
 import tomllib
+from urllib.parse import urlsplit
 
 import yaml
 
@@ -51,6 +53,48 @@ def _metadata_for_variant(model: dict, variant_id: str, path: Path) -> dict:
             f"{path}: no presentation metadata for build variant {variant_id!r}"
         )
     return value
+
+
+class _AliasRedirect(HTMLParser):
+    """Read Hugo's generated HTML refresh, including minified attributes."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.targets: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        fields = dict(attrs)
+        if tag != "meta" or (fields.get("http-equiv") or "").lower() != "refresh":
+            return
+        match = re.fullmatch(r"\s*0\s*;\s*url\s*=\s*(.+)", fields.get("content") or "", re.I)
+        if match:
+            self.targets.append(match.group(1).strip().strip("\"'"))
+
+
+def _verify_aliases(
+    site: Path,
+    metadata: dict,
+    model_path: Path,
+    variant_id: str,
+    reserved: set[str],
+) -> None:
+    """Verify unique model-local legacy slugs and their actual redirect target."""
+    aliases = metadata.get("aliases", [])
+    if not isinstance(aliases, list):
+        raise PagesVerificationError(f"{model_path}: aliases must be a list")
+    for alias in aliases:
+        if not isinstance(alias, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", alias):
+            raise PagesVerificationError(f"{model_path}: invalid model alias {alias!r}")
+        if alias in reserved:
+            raise PagesVerificationError(f"{model_path}: conflicting model alias {alias!r}")
+        reserved.add(alias)
+        path = site / "models" / alias / "index.html"
+        _require_file(path)
+        parser = _AliasRedirect()
+        parser.feed(path.read_text(encoding="utf-8"))
+        expected = f"/models/{variant_id}/"
+        if len(parser.targets) != 1 or not urlsplit(parser.targets[0]).path.endswith(expected):
+            raise PagesVerificationError(f"{path}: expected redirect to {expected}")
 
 
 def _extra_source_files(
@@ -228,6 +272,7 @@ def verify(
                 f"model catalog lacks section heading {heading!r}"
             )
 
+    reserved_aliases = set(source_by_id) | set(section_by_id) | {"owners"}
     seen: set[str] = set()
     for row in rows:
         if not isinstance(row, dict):
@@ -296,6 +341,7 @@ def verify(
                 )
 
         metadata = _metadata_for_variant(root_metadata, variant_id, model_path)
+        _verify_aliases(site, metadata, model_path, variant_id, reserved_aliases)
         title = metadata.get("title")
         parameters = metadata.get("parameters")
         if not isinstance(title, str) or not title:

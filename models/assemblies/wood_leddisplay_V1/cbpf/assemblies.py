@@ -1,8 +1,8 @@
 """Source cabinet subassemblies using the accepted S100 component factories."""
 from cbpf import assembly
 
-from models.assemblies.hub75_wood_frame.cbpf.parts import Board, GlassStrip
-from models.assemblies.hub75_wood_frame.cbpf.materials import (
+from models.assemblies.wood_leddisplay_V1.cbpf.parts import Board, GlassStrip
+from models.assemblies.wood_leddisplay_V1.cbpf.materials import (
     BOTTOM_PLY, SIDE_PLY, ROOF_PLY, REAR_PLY,
     GLAZING_HORIZONTAL, GLAZING_VERTICAL, PANEL_ENVELOPE,
 )
