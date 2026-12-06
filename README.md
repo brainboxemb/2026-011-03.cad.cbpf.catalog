@@ -1,5 +1,7 @@
 # CBPF / SolidCraft Catalog
 
+[Browse the catalog](https://brainboxemb.github.io/2026-011-04.cad.cbpf.catalog/) · [Development catalog](https://brainboxemb.github.io/2026-011-04.cad.cbpf.catalog/dev/)
+
 A catalog of parametric CAD models built with [CBPF (CAD-Bridge Python Forge)](https://github.com/brainboxemb/lib.py.cad.cbpf), a lightweight, kernel-less Python CAD library. The catalog currently qualifies its models with SolidCraft and contains reusable components, subassemblies and complete assemblies.
 
 The catalog was split from the fully qualified S107 `exp` lane of [the original SCPF catalog](https://github.com/brainboxemb/2026-011-02.cad.solidcraft). Git history and independent geometry references are retained. The original SCPF catalog remains a separate project.
