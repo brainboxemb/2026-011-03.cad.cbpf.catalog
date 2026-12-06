@@ -22,3 +22,7 @@ Exact source 660ea2205825d8892a775c946336e0a974219b7e, full CI
 [47687782274](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47687782274), passed on S110 / SolidCraft 0.54.1. Closed one-body envelope 20 x 24 x 10.5 mm; measured volume 966.4232651230436 mm³ versus 966.4232651268519 mm³ in the retained original STEP. Both 16 faces and 40 edges. Maximum surface deviation 2.4764895117362215e-10 mm, zero area outside 0.05 mm, spacing 0.25 mm, 413898 samples in both directions. The original two physical holes, one native cut, one fold and material contracts passed. Native 1.91 s; host 15.42 s; two sessions.
 
 This qualifies only the standalone hook. Component-local native sheet creation and linked occurrence placement remain tracked by CBPF #413; keep `process: false` until the component contract is decided and qualified.
+
+## S112 component qualification candidate
+
+Exact accepted upstream source 33de6e39 (archive snapshot/step0112 at 4bc0de06; identical source tree). Restore the reusable @component and keep material at the standalone entrypoint. Retain the proven fabrication geometry, independent STEP and existing design checks; require actual native component creation. Keep process:false until component evidence, catalog pin #87 and downstream acceptance are established. This branch's pin is temporary until #87 integrates.
