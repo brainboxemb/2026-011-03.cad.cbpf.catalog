@@ -89,7 +89,9 @@ baseline verification is permitted only for an identical promoted tree with
 an exact successful same-repository promotion receipt (source SHA, PR number,
 CBPF pin, owner inventory). A missing or mismatched receipt, non-promotion
 commit, or unavailable Actions history falls back to full verification.
-The main publication decision is retained separately. The former exp branch is historical and is not
+The main publication decision is retained as a CI artifact and in the durable
+`build/main/stable-publication-verification.json` scope. The model-local
+verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
 ## Branch integration

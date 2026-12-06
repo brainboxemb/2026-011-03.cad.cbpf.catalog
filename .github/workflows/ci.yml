@@ -253,6 +253,9 @@ jobs:
           publish_args=()
           if [ "$SOURCE_REF" = "main" ]; then
             publish_args+=(--full)
+            if [ -f build/stable-publication-verification.json ]; then
+              cp build/stable-publication-verification.json build/main/
+            fi
           fi
 
           python -m cad_model_build.publish \

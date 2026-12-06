@@ -117,6 +117,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("github.ref_name == 'main'", decision["if"])
         self.assertIn("always()", decision["if"])
         self.assertEqual(decision["with"]["path"], "build/stable-publication-verification.json")
+        publish = next(s for s in jobs["build"]["steps"] if s["name"] == "Publish build scope")
+        self.assertIn("cp build/stable-publication-verification.json build/main/", publish["run"])
 
     def test_pr_retains_verification_evidence_even_after_failure(self):
         import yaml
