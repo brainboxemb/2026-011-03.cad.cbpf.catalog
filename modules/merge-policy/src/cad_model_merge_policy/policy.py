@@ -11,14 +11,14 @@ def is_main_governance(*, head: str, base: str) -> bool:
 
 
 def merge_method(*, head: str, base: str) -> str:
-    permanent = {"main", "dev", "exp"}
-    if base in {"dev", "exp"} and head not in permanent:
+    permanent = {"main", "dev"}
+    if "exp" in (head, base):
+        raise MergePolicyError(f"obsolete exp integration: {head} -> {base}")
+    if base == "dev" and head not in permanent:
         return "squash"
     if (head, base) in {
         ("dev", "main"),
         ("main", "dev"),
-        ("dev", "exp"),
-        ("exp", "dev"),
     }:
         return "merge"
     if is_main_governance(head=head, base=base):

@@ -17,11 +17,10 @@ class CleanupConfig:
     stable: str
     development: str
     temporary_prefixes: tuple[str, ...]
-    experimental: str = "exp"
 
     @property
     def permanent(self) -> frozenset[str]:
-        return frozenset({self.stable, self.development, self.experimental})
+        return frozenset({self.stable, self.development})
 
 
 def load_config(repo: Path) -> CleanupConfig:
@@ -34,14 +33,13 @@ def load_config(repo: Path) -> CleanupConfig:
         raise CleanupConfigError(f"branches must be a mapping: {path}")
     stable = branches.get("stable")
     development = branches.get("development")
-    experimental = branches.get("experimental")
     prefixes = branches.get("temporary_prefixes")
     if not all(
         isinstance(value, str)
-        for value in (stable, development, experimental)
+        for value in (stable, development)
     ):
         raise CleanupConfigError(
-            f"stable/development/experimental branches must be strings: {path}"
+            f"stable/development branches must be strings: {path}"
         )
     if (
         not isinstance(prefixes, list)
@@ -53,5 +51,4 @@ def load_config(repo: Path) -> CleanupConfig:
         stable,
         development,
         tuple(prefixes),
-        experimental=experimental,
     )
