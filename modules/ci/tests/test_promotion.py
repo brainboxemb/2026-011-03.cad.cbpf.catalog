@@ -17,7 +17,7 @@ class PromotionEvidenceTests(unittest.TestCase):
     pr = {"number": 17, "merged_at": "date", "merge_commit_sha": "target",
           "head": {"ref": "dev", "sha": "source", "repo": {"full_name": "owner/repo"}},
           "base": {"ref": "main", "repo": {"full_name": "owner/repo"}}}
-    run = {"id": 123, "event": "pull_request", "head_sha": "source",
+    workflow_run = {"id": 123, "event": "pull_request", "head_sha": "source",
            "head_branch": "dev", "head_repository": {"full_name": "owner/repo"},
            "path": ".github/workflows/ci.yml", "display_title": "CI 17/merge",
            "status": "completed", "conclusion": "success"}
@@ -32,7 +32,7 @@ class PromotionEvidenceTests(unittest.TestCase):
                    side_effect=git_values or ["target", "parent source", "tree", "tree"]), \
              patch("cad_model_ci.promotion._json",
                    side_effect=[prs if prs is not None else [self.pr],
-                                {"workflow_runs": runs if runs is not None else [self.run]}]), \
+                                {"workflow_runs": runs if runs is not None else [self.workflow_run]}]), \
              patch("cad_model_ci.promotion._download_receipt",
                    return_value=self.expected() if observed is None else observed) as download:
             result = reusable_promotion(Path("."), self.project, MODULES, self.models)
@@ -62,10 +62,10 @@ class PromotionEvidenceTests(unittest.TestCase):
         self.assertIsNone(evidence)
         self.assertEqual(reason, "no-exact-merged-promotion")
         self.assertEqual(downloads, 0)
-        for run in ({**self.run, "display_title": "CI 18/merge"},
-                    {**self.run, "conclusion": "failure"},
-                    {**self.run, "head_sha": "other"},
-                    {**self.run, "path": ".github/workflows/pages.yml"}):
+        for run in ({**self.workflow_run, "display_title": "CI 18/merge"},
+                    {**self.workflow_run, "conclusion": "failure"},
+                    {**self.workflow_run, "head_sha": "other"},
+                    {**self.workflow_run, "path": ".github/workflows/pages.yml"}):
             (evidence, reason), downloads = self.reuse(runs=[run])
             self.assertIsNone(evidence)
             self.assertEqual(downloads, 0)
