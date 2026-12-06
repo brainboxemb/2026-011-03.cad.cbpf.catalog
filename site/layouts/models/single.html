@@ -146,7 +146,7 @@
       <h2 class="cad-section-title">Files</h2>
       <p>Source stays on the source branch; generated CAD artifacts stay on the durable build branch.</p>
       <div class="cad-links cad-file-links">
-        <a class="cad-file-primary" href="https://github.com/{{ $repo }}/blob/{{ $ref }}/{{ $root }}/{{ .Params.sourcePath }}">SCPF source</a>
+        <a class="cad-file-primary" href="https://github.com/{{ $repo }}/blob/{{ $ref }}/{{ $root }}/{{ .Params.sourcePath }}">CBPF source</a>
         {{ with $commandsPath }}<a href="{{ printf "%s%s" $blobBase . }}" target="_blank" rel="noopener noreferrer">Command JSON ↗</a>{{ end }}
         {{ with index $native "sc" }}<a href="{{ printf "%s%s" $blobBase . }}" target="_blank" rel="noopener noreferrer">SolidCraft .sc ↗</a>{{ end }}
         {{ with index $native "stl" }}
@@ -260,8 +260,8 @@
 
   <section class="cad-code-section cad-source-section">
     <p class="cad-section-label">Source</p>
-    <h2 class="cad-section-title">SCPF source</h2>
-    <p class="cad-section-help">The exact SCPF Python entry point declared by this build variant.{{ with .Params.sourceFiles }} Additional model-owned source files are shown below.{{ end }}</p>
+    <h2 class="cad-section-title">CBPF source</h2>
+    <p class="cad-section-help">The exact CBPF Python entry point declared by this build variant.{{ with .Params.sourceFiles }} Additional model-owned source files are shown below.{{ end }}</p>
     {{ with .Resources.Get "scpf-source.py" }}
       {{ partial "cad/codeblock.html" (dict "lang" "python" "content" .Content "label" $.Params.sourcePath) }}
     {{ end }}
@@ -312,9 +312,9 @@
       <dt>Build variant</dt><dd><code>{{ index $build "id" }}</code></dd>
       <dt>Physical owner</dt><dd><code>{{ index $build "owner" }}</code></dd>
       <dt>Built source</dt><dd><code>{{ index $build "built_source_sha" }}</code></dd>
-      <dt>Forge baseline</dt><dd><code>{{ index $forge "version" }}</code></dd>
-      {{ with index $forge "qualification_ref" }}<dt>Forge qualification</dt><dd><code>{{ . }}</code></dd>{{ end }}
-      {{ with index $forge "commit" }}<dt>Forge commit</dt><dd><code>{{ . }}</code></dd>{{ end }}
+      <dt>CBPF baseline</dt><dd><code>{{ index $forge "version" }}</code></dd>
+      {{ with index $forge "qualification_ref" }}<dt>CBPF qualification</dt><dd><code>{{ . }}</code></dd>{{ end }}
+      {{ with index $forge "commit" }}<dt>CBPF commit</dt><dd><code>{{ . }}</code></dd>{{ end }}
       <dt>SolidCraft</dt><dd><code>{{ index $solidcraft "version" }}</code></dd>
       <dt>Runtime</dt><dd><code>{{ index $solidcraft "image" }}</code></dd>
     </dl>

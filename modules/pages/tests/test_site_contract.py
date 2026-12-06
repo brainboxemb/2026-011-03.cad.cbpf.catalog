@@ -215,8 +215,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn('index $plan "namespace"', adapter)
         self.assertIn("Source branch", page)
         self.assertIn("Source SHA", page)
-        self.assertIn("Forge baseline", page)
-        self.assertIn("Forge qualification", page)
+        self.assertIn("CBPF baseline", page)
+        self.assertIn("CBPF qualification", page)
         self.assertIn('index $forge "qualification_ref"', page)
 
     def test_pages_build_passes_durable_scope_to_hugo(self):
@@ -299,10 +299,15 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "brainboxemb/2026-011-02.cad.solidcraft",
+            "brainboxemb/2026-011-03.cad.cbpf.catalog",
             config,
         )
         self.assertNotIn("2026-011-02.cad.solidcraft.NEW", config)
+        self.assertIn('title = "CBPF CAD Catalog"', config)
+        home = (SITE / "layouts/home.html").read_text(encoding="utf-8")
+        self.assertIn("CBPF CAD models", home)
+        self.assertIn("brainboxemb/lib.py.cad.cbpf", home)
+        self.assertNotIn("SCPF CAD models", home)
 
     def test_catalog_card_images_are_lazy_and_async_decoded(self):
         card = (SITE / "layouts/partials/cad/model-card.html").read_text(

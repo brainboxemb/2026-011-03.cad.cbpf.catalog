@@ -4,37 +4,25 @@ This file contains unfinished work only. Historical migration evidence is in
 [migration-history.md](migration-history.md); model-local verification files
 and exact CI/PR records remain the source of acceptance evidence.
 
-## Now — isolated Forge DEV consumer (#331)
+## Now — standalone CBPF catalog (#1)
 
-Current accepted exp baseline: Forge DEV Step0100
-`a9668ebd386b1858b1803d767fb71b290a026807`, SolidCraft 0.54.1 / runtime
-v0.3.11. Benchdog Clamp #470 squash 92f0bae5: full gate 47565259156,
-41 variants, 40 parameter contracts, 167 saved edits and 19 STEP contracts.
+The source SCPF catalog's PR #499 was qualified against accepted S107 source
+`bfc300f6c6aced8dbbc8c9f28967f5ee1e4928d0` (library primary run 47639554392,
+snapshot/step0107). Consumer full qualification
+[47640885711](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/47640885711)
+passed 42 variants. Imported source `4b5288eb8c54f0a6b47a20b4704e11a11d3142be`
+has the identical qualified tree `c79b71bfd163224102e1dc818c4cf8497c00ae42`.
 
-### Immediate priority — CBPF identity migration
+Complete repository identity, normal main/dev branch policy, CI and Pages
+bootstrap before declaring the first stable catalog release. Independent
+permanent source and destination qualification evidence must be retained.
+The upstream extended SimpleMFT old-namespace failure is tracked in
+[CBPF #530](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/530).
+The S107 pin, physical model folders (including `forge/`), independent
+references and model activation remain unchanged.
 
-The maintainer renamed the upstream repository to
-`brainboxemb/lib.py.cad.cbpf` and selected the Python library name `cbpf`.
-First update the source URL, CI/build validation and local bootstrap while
-retaining the exact S100 pin. Upstream CBPF #526 / PR #527 owns the package
-and namespace change; the current dev and historical S100/S106 revisions
-still use `forge-dev` / `forge`. Once the new namespace is accepted, switch
-wheel selection, runtime adapter imports, model imports and authoring
-documentation together on a separate exp branch; qualify all active models
-with unchanged independent contracts. Do not modify production SCPF
-sources or historical evidence. Draft Sheet Metal Bracket PR #497 stays
-parked until the identity migration is complete.
-
-The original namespace work branch qualified 42 active variants against S107
-candidate `563c549804609bbc6938af4a4f8c05769a8692bd` (run 47639008919).
-The pin now targets accepted S107 source `bfc300f6c6aced8dbbc8c9f28967f5ee1e4928d0`
-(primary qualification 47639554392, archive tag snapshot/step0107). Rerun the
-complete catalog at this exact pin before integration. Upstream extended run
-47639908233 failed because SimpleMFT was imported from the previous namespace;
-keep this distinct from primary acceptance and verify the consumer independently.
-Preserve the S100 rollback path. Model-owner `forge/` folders
-and the neutral existing CI schema are intentionally unchanged in this
-identity-only migration; Python imports and installed distribution change.
+Unmerged historical PRs and issues are linked in #1. Finish native sheet metal
+and drawing consumers in this repository, not in the original exp lane.
 
 ### Current delivery order
 
@@ -72,9 +60,9 @@ identity-only migration; Python imports and installed distribution change.
 - Use independent retained source geometry, native parameter/edit/reopen
   and ownership/fit checks; no tolerance relaxation or private Forge
   imports. Qualification-only cases never appear as published products.
-- Work only on exp-targeted branches, exact accepted Forge pin; no main/dev
-  or Forge DEV changes. Review genuine upstream blockers in existing
-  issues before creating any new issue. Do not activate unqualified owners.
+- Work on dev-targeted branches, using the exact accepted CBPF pin. Keep
+  the historical SCPF catalog unchanged. Review genuine upstream blockers in
+  existing issues before creating new ones. Do not activate unqualified owners.
 
 ## Mandatory integration rule
 
@@ -94,7 +82,7 @@ Direct merge API calls, auto-merge and UI/manual merge fallback are forbidden.
 - `process: false` keeps a model owner discoverable and explicitly selectable
   on a matching work branch while excluding it from automatic/full permanent-lane
   model selection and automatic dependent expansion;
-- production and experimental toolchain pins are owned by root ci.yml;
+- the CBPF source and CAD runtime pins are owned by root ci.yml;
 - generated `build` branch with permanent source scopes;
 - Basic / Components / Sub Assemblies / Assemblies taxonomy;
 - metadata-driven Display / MFT grouping.
