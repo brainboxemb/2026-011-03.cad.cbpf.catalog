@@ -20,6 +20,17 @@
   --cad-heading-weight:600;
 }
 
+/* Keep the navbar and every CAD page centered in the same viewport.
+ * Short category pages (notably Assemblies) must not shift horizontally
+ * when a classic desktop scrollbar disappears. Overlay scrollbars remain
+ * native; reserve no extra space on those platforms. */
+html {
+  scrollbar-gutter: stable;
+}
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
+}
+
 html,
 body,
 button,
