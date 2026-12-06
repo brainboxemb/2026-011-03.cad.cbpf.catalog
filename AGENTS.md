@@ -25,6 +25,32 @@ Before changing anything:
 5. select only the required tasks;
 6. keep generated output below `build/`.
 
+## Continuous work and reporting
+
+When the maintainer requests an uninterrupted work block, treat the requested
+duration (normally about 30 minutes) as an active-work target, not a reporting
+interval. Continue the agreed task through implementation, review,
+qualification, and integration wherever the available execution session allows.
+
+- Do not end a work block merely to report progress, a completed subtask, a
+  started CI run, or a pending result. Continue with useful independent work
+  while CI runs; do not restart CI without a technical reason.
+- Keep a concise work log for the final report: actual actions, timestamps
+  where available, changes, qualification results, interruptions and their
+  reasons, and unresolved blockers. Distinguish active work, elapsed time,
+  and automated CI time; never invent labor duration or count overlap twice.
+- Report at the end of the agreed work block or when the agreed deliverable is
+  complete. Interrupt earlier only for a decision genuinely requiring the
+  maintainer, a material blocker with no useful remaining work in scope, or
+  an actual execution/session limit. Do not send routine status-only updates
+  unless explicitly requested.
+- If the execution environment forces an early return, state the actual
+  limitation in the report. Do not confuse an active work block with
+  unattended background work or promise work beyond available execution.
+
+Do not widen the agreed scope or manufacture work just to fill the target
+duration. Maintain the normal qualification and merge gates throughout.
+
 ## Branch model
 
 Permanent source branches are `main` and `dev`. The imported S107 tree is the
