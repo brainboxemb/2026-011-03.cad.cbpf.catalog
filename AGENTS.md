@@ -139,8 +139,13 @@ model-owned Python checks, or `verification: full` in matching `build.yml`
 for model qualification (required for activation and new native capability).
 Explicit focused/full selections on temporary dev-targeted work branches
 are exact; select additional consumers when the change affects their design.
-Baseline, permanent integration and rolling test output still expand downstream
-dependencies.
+Baseline work selections and rolling test output expand downstream
+dependencies. Automatic permanent integration and regression propagate source
+and configuration changes to consumers; an owner-local `*.expected.json`,
+`*.verify.py`, `verification.md` or `qualification.md` change selects only that
+owner. These files are verification-only and must not be inputs to model
+geometry. Explicit external watches and all unclassified paths remain
+conservative.
 
 A separate catalog regression is dispatched after dev integration; it uses
 full model verification only for changed owners and their declared consumers

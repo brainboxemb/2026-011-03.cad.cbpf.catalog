@@ -31,6 +31,14 @@ class QualificationSelectionTests(unittest.TestCase):
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
+    @patch("cad_model_ci.__main__.changed_paths", return_value=("models/box/cbpf/model.expected.json",))
+    def test_model_test_only_qualifies_owner_not_consumers(self, diff, history):
+        selection, baseline, _ = self.choose()
+        self.assertEqual(selection.models, ("box",))
+        self.assertEqual(baseline, "a" * 40)
+
+    @patch.dict(os.environ, context, clear=True)
+    @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
     @patch("cad_model_ci.__main__.changed_paths", return_value=("ci.yml",))
     def test_toolchain_change_qualifies_all(self, diff, history):
         selection, baseline, _ = self.choose()

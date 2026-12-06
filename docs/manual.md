@@ -236,9 +236,13 @@ dependencies:
 Dependencies name physical owner ids, not build-variant ids. Unknown, self and
 cyclic dependencies are invalid.
 
-Any explicit or incremental model selection is closed transitively over
-downstream dependents. A change to a reusable component therefore also rebuilds
-every consuming assembly. The build plan orders selected dependencies before
+An ordinary explicit model selection or automatic source/configuration change
+is closed transitively over downstream dependents. A change to a reusable
+component therefore also rebuilds every consuming assembly. An automatic
+change to owner-local `*.expected.json`, `*.verify.py`, `verification.md` or
+`qualification.md` selects that owner without propagating to consumers.
+These are test-only inputs, not model source. External watches and unknown
+inputs remain conservative; explicit focused/full work selections are exact. The build plan orders selected dependencies before
 their consumers; directory priority and owner id remain the deterministic order
 among models that are otherwise ready.
 
