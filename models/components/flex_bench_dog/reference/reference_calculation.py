@@ -22,18 +22,20 @@ def edge_at(shape, point, kind=None):
     return edge
 
 
-def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5):
+def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5, installed=0):
     collar = cq.Solid.makeCylinder(rim / 2, 1.5)
     collar = collar.chamfer(
         1, 1, [edge_at(collar, (rim / 2, 0, 0), "CIRCLE")]
     )
     head = cq.Solid.makeCylinder(hole / 2, 18.5, cq.Vector(0, 0, 1.5))
-    taper = cq.Solid.makeCone(
-        (hole + interference) / 2, hole / 2, 20, cq.Vector(0, 0, -20)
-    )
+    stem_d = hole + interference * (1 - installed)
+    if installed:
+        taper = cq.Solid.makeCylinder(hole / 2, 20, cq.Vector(0, 0, -20))
+    else:
+        taper = cq.Solid.makeCone(stem_d / 2, hole / 2, 20, cq.Vector(0, 0, -20))
     dog = collar.fuse(head).fuse(taper).clean()
     dog = dog.chamfer(
-        1, 1, [edge_at(dog, ((hole + interference) / 2, 0, -20), "CIRCLE")]
+        1, 1, [edge_at(dog, (stem_d / 2, 0, -20), "CIRCLE")]
     )
     span = hole + interference + 2
     for width, depth in ((span, slot), (slot, span)):
@@ -78,6 +80,7 @@ def main():
              "slot_width_mm", "slot_corner_radius_mm")
     defaults = [20, 0.2, 22, 1.5, 0.5]
     print("default", json.dumps(measure(*defaults)))
+    print("installed", json.dumps(measure(*defaults, installed=1)))
     for index, value in enumerate((19.9, 0.3, 22.2, 1.6, 0.6)):
         params = defaults.copy()
         params[index] = value

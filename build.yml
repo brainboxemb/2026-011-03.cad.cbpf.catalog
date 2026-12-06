@@ -1,6 +1,8 @@
 schema: 1
-branch: issue/81-verify-directory
-modules: [build, ci]
-models: all
-tasks: [test, build]
+branch: issue/74-installed-qualification
+modules: []
+models: [flex-bench-dog]
+tasks: [build]
 verification: full
+output:
+  scope: test

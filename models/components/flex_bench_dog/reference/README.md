@@ -33,3 +33,33 @@ PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main
 Generated result: `build/main/models/flex-bench-dog/model.step`. Verify against the
 unchanged retained asset; do not overwrite or publish it. The archived bytes
 match the recorded blob. Fresh historical native replay is not yet demonstrated.
+
+### Optional independent Free / Installed numerical oracle
+
+CadQuery is a development-only reference calculation; it is not a CBPF
+model dependency, catalog build dependency or production CAD backend.
+The retained production STEP is still the separate Free geometry reference.
+The Installed state is an assembly-fit approximation, not a physical simulation.
+
+To reproduce the numerical expectations in a separate Python 3.13 environment,
+from the repository root:
+
+```bash
+python -m pip install cadquery==2.8.0 cadquery-ocp==7.9.3.1.1
+python models/components/flex_bench_dog/reference/reference_calculation.py
+```
+
+Local cross-check of the two default-state calculations from source revision
+`a0b5d8d1479839372671e2620a1480eb842fdffb` (2026-12-06):
+Python 3.13.5, CadQuery 2.8.0, cadquery-ocp 7.9.3.1.1.
+
+| State | Valid single solid | Volume (mm³) |
+| --- | --- | ---: |
+| Free (0) | Yes | 11711.202666879943 |
+| Installed (1) | Yes | 11654.235389204101 |
+
+Both bounds are nominally 22 × 22 × 40 mm. The independent results agree
+with the constants in the historical `cbpf/model.verify.py` at that revision
+(now `verify/model.verify.py`). This local
+check reproduces the default-state numerical oracle only; it is not a
+SolidCraft checkbox, persistence, native CAD or CI qualification result.
