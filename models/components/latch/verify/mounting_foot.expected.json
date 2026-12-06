@@ -1,0 +1,42 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        15.5,
+        -10.85,
+        0
+      ],
+      "maximum": [
+        58.5,
+        10.85,
+        11.5
+      ],
+      "volume_mm3": 1814.502438561411
+    }
+  ],
+  "parameters": {
+    "mounting_hole_diameter_mm": {
+      "unit": "mm",
+      "value": 4.2
+    }
+  },
+  "native_commands": {
+    "sheet.manage_rules": 1,
+    "sheet.flange": 1,
+    "solid.extrude": 1,
+    "sheet.fold": 4,
+    "sheet.perforate": 0,
+    "solid.combine": 0,
+    "material.create": 1,
+    "material.assign": 1
+  },
+  "presentation": {
+    "material": "Galvanized steel",
+    "density_g_cm3": 7.85,
+    "color": "#B7BDC2"
+  },
+  "model_checks": true
+}
