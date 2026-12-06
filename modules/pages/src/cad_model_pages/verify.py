@@ -393,11 +393,31 @@ def verify(
                 not isinstance(drawing, dict)
                 or not isinstance(drawing.get("name"), str)
                 or not drawing["name"]
-                or not isinstance(drawing.get("drawing"), str)
-                or not drawing["drawing"].startswith("$")
                 or not isinstance(drawing.get("path"), str)
                 or not drawing["path"].endswith(".pdf")
             ):
+                raise PagesVerificationError(
+                    f"{variant_id}: invalid drawing artifact declaration"
+                )
+            native_drawing = drawing.get("origin") == "cbpf-native"
+            if native_drawing:
+                if ("drawing" in drawing
+                        or not isinstance(drawing.get("preview"), str)
+                        or not isinstance(drawing.get("inspect"), str)):
+                    raise PagesVerificationError(
+                        f"{variant_id}: invalid CBPF native drawing evidence"
+                    )
+                expected_parent = Path(commands).parent / "drawings"
+                pdf_path = Path(drawing["path"])
+                if (pdf_path.parent != expected_parent
+                        or Path(drawing["preview"]) != pdf_path.with_suffix(".png")
+                        or Path(drawing["inspect"]) != pdf_path.with_suffix(".json")):
+                    raise PagesVerificationError(
+                        f"{variant_id}: invalid CBPF native drawing paths"
+                    )
+            elif (drawing.get("origin") is not None
+                  or not isinstance(drawing.get("drawing"), str)
+                  or not drawing["drawing"].startswith("$")):
                 raise PagesVerificationError(
                     f"{variant_id}: invalid drawing artifact declaration"
                 )
@@ -437,7 +457,12 @@ def verify(
                     raise PagesVerificationError(
                         f"{variant_id}: drawing preview is not a PNG"
                     )
-                _load_json(inspect_file)
+                inspection_data = _load_json(inspect_file)
+                if native_drawing and (not isinstance(inspection_data, dict)
+                                       or not inspection_data.get("sheets")):
+                    raise PagesVerificationError(
+                        f"{variant_id}: native drawing inspection has no sheets"
+                    )
                 if f"{raw_base}{preview}" not in html:
                     raise PagesVerificationError(
                         f"{variant_id}: page does not expose drawing preview"
