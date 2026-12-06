@@ -37,6 +37,10 @@
     "slot_corner_radius_mm": {
       "unit": "mm",
       "value": 0.5
+    },
+    "installed": {
+      "unit": "",
+      "value": 0
     }
   },
   "native_commands": {
@@ -44,7 +48,10 @@
     "solid.cone": 1,
     "solid.chamfer": 3,
     "solid.fillet": 1,
-    "solid.extrude": 11
+    "solid.extrude": 11,
+    "config.configure": 1,
+    "config.rule": 1,
+    "config.activate": 1
   },
   "reference_step": {
     "file": "reference/production-reference.step",
