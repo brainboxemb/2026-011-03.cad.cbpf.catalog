@@ -1,4 +1,4 @@
-"""Source cabinet materials, selected by assembly role."""
+"""Materials selected by Wood LED Display V1."""
 from cbpf import Material
 
 BOTTOM_PLY = Material("LIGHTPLY bottom", density_g_cm3=0.55, color="#CBA36B")

@@ -1,4 +1,4 @@
-"""Reusable geometry for the wooden HUB75 cabinet; no presentation policy."""
+"""Local part geometry of Wood LED Display V2; no presentation policy."""
 from cbpf import Anchor, Box, Direction, Edges, Plane, Polygon2D, Sketch, component
 
 

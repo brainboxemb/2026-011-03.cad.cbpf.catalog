@@ -61,6 +61,30 @@ class BuildConfigTests(unittest.TestCase):
                 with self.assertRaisesRegex(BuildConfigError, "native_workers"):
                     load_project(repo)
 
+    def test_import_paths_are_ordered_repository_relative_patterns(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            config = repo / "ci.yml"
+            accepted = PROJECT.replace("brainboxemb/lib.py.solidcraft.forge",
+                                       "brainboxemb/lib.py.cad.cbpf").replace(
+                "version: v0.14.0", "version: " + "a" * 40 + "\n    snapshot: step0110")
+            config.write_text(accepted, encoding="utf-8")
+            self.assertEqual(load_project(repo).import_paths, ())
+            suffix = "\nexecution:\n  import_paths: ['models/components/*/cbpf', 'models/**/cbpf']\n"
+            config.write_text(accepted + suffix, encoding="utf-8")
+            self.assertEqual(load_project(repo).import_paths,
+                             ("models/components/*/cbpf", "models/**/cbpf"))
+            for invalid in ("null", "models", "[true]", "['']", "['../outside']", "['/tmp']"):
+                config.write_text(accepted + f"\nexecution:\n  import_paths: {invalid}\n", encoding="utf-8")
+                with self.assertRaisesRegex(BuildConfigError, "import_paths"):
+                    load_project(repo)
+            config.write_text(PROJECT + suffix, encoding="utf-8")
+            with self.assertRaisesRegex(BuildConfigError, "S110"):
+                load_project(repo)
+            config.write_text(accepted.replace("step0110", "step0109") + suffix, encoding="utf-8")
+            with self.assertRaisesRegex(BuildConfigError, "S110"):
+                load_project(repo)
+
     def test_single_source_is_one_variant_with_owner_id(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
