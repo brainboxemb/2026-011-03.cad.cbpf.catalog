@@ -39,14 +39,19 @@ git hash-object /tmp/wood-display-v2-archived.step
 ### Regenerate from the original source
 
 Use a separate detached checkout of the historical repository, Python 3.12
-and Docker. The historical build runner installs the pinned Forge release
-and invokes the configured SolidCraft runtime.
+and Docker. The historical runner accepts an exact Forge commit with
+`--forge-ref`. In the detached checkout only, pin the existing runtime tag
+by appending the recorded digest; the runner pulls the configured image.
+Do not commit the checkout change.
 
 ```bash
 git checkout --detach f11194fff7f49c36d2eeecdca1a41e2384bd6cbe
 python -m pip install PyYAML==6.0.2
+# In this disposable checkout only, replace dependencies.solidcraft.image:
+# ghcr.io/brainboxemb/cad-solidcraft:v0.3.8@sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7
 PYTHONPATH=modules/build/src python -m cad_model_build \
-  --repo . --namespace main --model hub75-display2
+  --repo . --namespace main --model hub75-display2 \
+  --forge-ref cfb8979495adf4c98ae41aacda2ba2ddb3d154dd
 git hash-object build/main/models/hub75-display2/model.step
 ```
 

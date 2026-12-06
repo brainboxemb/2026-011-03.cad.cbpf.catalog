@@ -186,6 +186,13 @@ Generated builds remain under `build/`.
 For historical production output, use a separate checkout of the exact
 historical catalog revision, Python 3.12 and Docker. Use the model-local
 README's source and build revisions, model ID and pinned image digest.
+A recorded digest alone does not pin the replay: in the disposable checkout,
+set the historical runtime image to its original `tag@sha256:...` reference
+if supported by that runner (the V1/V2 production runner accepts this form).
+Where supported, pass the exact Forge commit via `--forge-ref` instead of
+relying on a release tag. Keep the original checkout changes uncommitted.
+If the runner does not support immutable references, verify the resolved
+commit and pulled image digest before accepting any replay evidence.
 Run the historical build runner (`PYTHONPATH=modules/build/src python -m
 cad_model_build --repo . --namespace main --model <id>`) without
 publishing. For diagnostic oracles, use the exact source revision and
