@@ -55,3 +55,26 @@ num(). The first baseline selection also expanded the downstream MFT
 corner bracket. Use exact full selection of mounting-rail-m8 (there is no
 product geometry acceptance contract for the incomplete probe), to avoid
 running any unrelated consumer. Neither failure proves a native fold defect.
+
+## Independent unperforated profile check
+
+Run 47661138201 at 4f3df055 passed exactly one model. Native 1.70 s, host
+20.75 s. Closed bounds [-13.5,0,0]..[13.5,250,18], volume
+20869.0538910617 mm³. This matches the independent analytic profile:
+
+- BA = pi/2*(1.25+0.4*1.25) = 2.748893571891069 mm.
+- Developed width = 65.99557428756428 mm; subtract four bend allowances
+  to obtain 55 mm of straight neutral-axis span.
+- Formed cross-section = 55*1.25 + pi*((1.25+1.25)^2-1.25^2)
+  = 83.47621556370217 mm²; length 250 gives 20869.05389092554 mm³.
+- The 4-feature repeat removes analytic area 411.504529243786 mm²
+  (two round R6.25, longitudinal slot width 6.4 and center span 3.6,
+  transverse slot width 8.4 and center span 6.6). Two repeats through
+  1.25 mm remove 1028.7613231094651 mm³, predicted perforated default
+  volume 19840.292567816075 mm³. This is a prediction, not a measured
+  CBPF or production STEP result.
+
+Add the independent profile envelope/volume and native command-count
+contract. Probe 250→1000→250 on the same saved sheet: the fixed numeric
+fold picks must not be assumed associative. The original perforated
+reference is not compared to this unperforated diagnostic.

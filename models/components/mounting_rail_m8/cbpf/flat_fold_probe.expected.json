@@ -1,0 +1,74 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        -13.5,
+        0,
+        0
+      ],
+      "maximum": [
+        13.5,
+        250,
+        18
+      ],
+      "volume_mm3": 20869.053890925537
+    }
+  ],
+  "parameters": {
+    "length_mm": {
+      "unit": "mm",
+      "value": 250
+    }
+  },
+  "native_commands": {
+    "sheet.manage_rules": 1,
+    "sheet.flange": 1,
+    "sheet.fold": 4,
+    "sheet.perforate": 0
+  },
+  "edits": [
+    {
+      "name": "length_mm",
+      "value": 1000,
+      "bodies": [
+        {
+          "closed": true,
+          "minimum": [
+            -13.5,
+            0,
+            0
+          ],
+          "maximum": [
+            13.5,
+            1000,
+            18
+          ],
+          "volume_mm3": 83476.21556370215
+        }
+      ]
+    },
+    {
+      "name": "length_mm",
+      "value": 250,
+      "bodies": [
+        {
+          "closed": true,
+          "minimum": [
+            -13.5,
+            0,
+            0
+          ],
+          "maximum": [
+            13.5,
+            250,
+            18
+          ],
+          "volume_mm3": 20869.053890925537
+        }
+      ]
+    }
+  ]
+}
