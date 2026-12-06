@@ -49,3 +49,20 @@ rather than the generic primitive name Cylinder; no geometry change.
 The independent source reconstruction is reproducible with optional
 CadQuery 2.8.0 via `python reference/independent_oracle.py` from the model
 owner directory. It is not imported by the Forge model or required by CI.
+
+## Issue #74 — authoring refactor candidate
+
+The Free model uses one symbolic cross contour in place of two rectangular
+cuts. The six outer logo strokes and three spokes are explicit native
+profiles rather than a segment table and procedural vector helper. The
+three vertical strokes are rectangles; the six diagonal strokes retain
+exact square-ended coordinates. Existing independent STEP, volume, five
+inputs and edit/restore assertions remain unchanged. The expected extrusion
+count changes from eleven to ten. Native qualification is pending.
+
+Installed is not yet a qualified representation: the stem must deflect
+inward while preserving material and the unsplit root. A smaller cone or
+bore cut is not elastic deformation. No Installed STL or claimed fit is
+introduced by this Free-only candidate. General nested polygon regions
+are outside the documented S108 native extrusion contract; keep the nine
+individual logo cuts until a simpler equivalent is demonstrated.
