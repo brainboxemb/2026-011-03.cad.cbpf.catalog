@@ -195,6 +195,22 @@ groups:
 
             verify(repo=repo, site=site, build_scope=build)
 
+            # CBPF exports an observed drawing, not a replayable $variable.
+            record = plan["models"][0]["drawings"][0]
+            for key in ("drawing", "sheet", "orientation"):
+                record.pop(key)
+            record["origin"] = "cbpf-native"
+            (build / "build-plan.json").write_text(json.dumps(plan), encoding="utf-8")
+            inspection = drawing.with_suffix(".json")
+            inspection.write_text(json.dumps({"name": "Variant A", "sheets": [{"name": "Sheet 1"}]}),
+                                  encoding="utf-8")
+            verify(repo=repo, site=site, build_scope=build)
+            inspection.write_text("{}", encoding="utf-8")
+            with self.assertRaisesRegex(PagesVerificationError, "no sheets"):
+                verify(repo=repo, site=site, build_scope=build)
+            inspection.write_text(json.dumps({"sheets": [{"name": "Sheet 1"}]}),
+                                  encoding="utf-8")
+
             detail = page / "index.html"
             full_html = detail.read_text(encoding="utf-8")
             detail.write_text(

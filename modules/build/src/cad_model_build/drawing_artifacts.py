@@ -50,7 +50,7 @@ def export_declared_drawings(engine, model, root: Path) -> None:
         drawing = engine.create_drawing(model, name=declaration.name)
         stem = declaration.artifact_stem
         inspection = engine.inspect_drawing(drawing)
-        row = {"name": declaration.name,
+        row = {"name": declaration.name, "origin": "cbpf-native",
                "path": f"drawings/{stem}.pdf",
                "preview": f"drawings/{stem}.png",
                "inspect": f"drawings/{stem}.json"}
