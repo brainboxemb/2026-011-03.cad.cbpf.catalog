@@ -1,12 +1,13 @@
 schema: 1
 id: hinge
 builder: forge
-source: scpf/model.py
+# Diagnostic branch only; restore canonical assembly entry before integration.
+source: cbpf/leaf_probe.py
 process: false
 
 snapshot:
   camera:
-    target: [0, 24, -8]
+    target: [20, 18, 4]
     yaw: -0.75
     pitch: 0.35
     distance: 125
@@ -15,7 +16,7 @@ snapshot:
 snapshots:
   - name: side.png
     camera:
-      target: [0, 24, -8]
+      target: [20, 18, 4]
       yaw: -1.57
       pitch: 0.0
       distance: 115
