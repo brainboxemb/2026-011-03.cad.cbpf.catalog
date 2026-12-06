@@ -321,10 +321,10 @@
     {
       "command": "drawing.sheet.set",
       "params": {
-        "sheet": "858dxf8n41pre",
+        "sheet": "4h59jsnrbs5xw",
         "orientation": "landscape",
         "documents": {
-          "source": "65dfpra19xew3",
+          "source": "ce7ezfv0q4z2a",
           "component": 1
         }
       }
@@ -332,7 +332,7 @@
     {
       "command": "drawing.view.standard",
       "params": {
-        "sheet": "858dxf8n41pre",
+        "sheet": "4h59jsnrbs5xw",
         "iso": true,
         "gap_mm": 20.0
       }
@@ -340,7 +340,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "5r0whmhm10r5t",
+        "view": "5yd38ja6gy5rh",
         "set": {
           "source": {
             "occurrences": [
@@ -355,7 +355,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "110ttzj6vvg54",
+        "view": "5v42jc0hryt47",
         "set": {
           "source": {
             "occurrences": [
@@ -370,25 +370,25 @@
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "5r0whmhm10r5t"
+        "view": "5yd38ja6gy5rh"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "e7tftm89qnthg"
+        "view": "0mpd2f8p5e2vz"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "fb71h5bhxt47b"
+        "view": "46ezc958chy1r"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "110ttzj6vvg54"
+        "view": "5v42jc0hryt47"
       }
     },
     {
@@ -402,7 +402,7 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ad7x4tcvvf7kn"
+        "drawing": "7bd7vr5ax2r8y"
       }
     },
     {
@@ -412,13 +412,13 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ad7x4tcvvf7kn"
+        "drawing": "7bd7vr5ax2r8y"
       }
     },
     {
       "command": "drawing.export",
       "params": {
-        "sheet": "858dxf8n41pre",
+        "sheet": "4h59jsnrbs5xw",
         "format": "pdf",
         "path": "/output/models/sample-plate/drawings/SamplePlate.pdf"
       }
@@ -430,13 +430,13 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ad7x4tcvvf7kn"
+        "drawing": "7bd7vr5ax2r8y"
       }
     },
     {
       "command": "drawing.export",
       "params": {
-        "sheet": "858dxf8n41pre",
+        "sheet": "4h59jsnrbs5xw",
         "format": "png",
         "path": "/output/models/sample-plate/drawings/SamplePlate.png",
         "dpi": 144
@@ -445,6 +445,107 @@
     {
       "command": "drawing.close",
       "params": {}
+    },
+    {
+      "command": "parameters.list",
+      "params": {
+        "filter": "user"
+      }
+    },
+    {
+      "command": "parameters.list",
+      "params": {
+        "filter": "all"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body1"
+      }
+    },
+    {
+      "command": "view.pick",
+      "params": {
+        "rays": [
+          {
+            "origin": [
+              -28,
+              0,
+              9
+            ],
+            "dir": [
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "origin": [
+              -28,
+              0,
+              -1
+            ],
+            "dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "origin": [
+              28,
+              0,
+              9
+            ],
+            "dir": [
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "origin": [
+              28,
+              0,
+              -1
+            ],
+            "dir": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "origin": [
+              0,
+              0,
+              23
+            ],
+            "dir": [
+              0,
+              0,
+              -1
+            ]
+          },
+          {
+            "origin": [
+              0,
+              0,
+              -1
+            ],
+            "dir": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        "bodies": [
+          "Body1"
+        ],
+        "clouds": false
+      }
     }
   ]
 }

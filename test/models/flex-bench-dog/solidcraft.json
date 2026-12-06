@@ -29,6 +29,14 @@
     {
       "command": "parameters.add",
       "params": {
+        "name": "installed",
+        "expression": 0.0,
+        "unit": ""
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
         "name": "slot_width_mm",
         "expression": 1.5,
         "unit": "mm"
@@ -111,12 +119,12 @@
     {
       "command": "solid.cone",
       "params": {
-        "diameter": "(hole_diameter_mm + interference_mm)",
+        "diameter": "(hole_diameter_mm + (interference_mm * (1 - installed)))",
         "height": 20.0,
         "top_diameter": "hole_diameter_mm",
         "base": [
-          "(-((min((-((hole_diameter_mm + interference_mm) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + interference_mm) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
-          "(-((min((-((hole_diameter_mm + interference_mm) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + interference_mm) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
+          "(-((min((-((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
+          "(-((min((-((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5)), (-(hole_diameter_mm * 0.5))) + max(((hole_diameter_mm + (interference_mm * (1 - installed))) * 0.5), (hole_diameter_mm * 0.5))) * 0.5))",
           -20.0
         ],
         "axis": "Z",
@@ -994,6 +1002,62 @@
       "params": {
         "component": 0
       }
+    },
+    {
+      "command": "config.configure",
+      "params": {
+        "params": [
+          "installed"
+        ]
+      }
+    },
+    {
+      "command": "config.table",
+      "params": {}
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Default",
+        "rename": "Normal"
+      }
+    },
+    {
+      "command": "config.row",
+      "params": {
+        "name": "Normal",
+        "values": {
+          "param:installed": "0"
+        }
+      }
+    },
+    {
+      "command": "config.rule",
+      "params": {
+        "rule": {
+          "id": "drive_0",
+          "name": "Installed",
+          "enabled": false,
+          "condition": {
+            "type": "always"
+          },
+          "effect": {
+            "type": "drive_parameter",
+            "parameter": "installed",
+            "expression": "1"
+          }
+        }
+      }
+    },
+    {
+      "command": "config.activate",
+      "params": {
+        "row": "Normal"
+      }
+    },
+    {
+      "command": "config.table",
+      "params": {}
     }
   ]
 }
