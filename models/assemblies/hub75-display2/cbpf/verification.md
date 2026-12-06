@@ -87,3 +87,7 @@ no exp merge or publication is implied.
 ## Standalone CBPF catalog transfer
 
 Retained model-only candidate from brainboxemb/2026-011-02.cad.solidcraft#472 (head 11dd5160876f528491e144a8425f8764b6a31dad). The new branch is parked. First establish baseline native ownership and geometry at S107. The old PR also changed generic assembly and reference comparators; those changes are not part of this model-only transfer and require separate reconciliation/review before full acceptance. The historical STEP and supplemental independently reconstructed rear reference remain byte-identical. No correction policy or activation is approved by this transfer.
+
+## S107 full diagnostic and current-dev reconciliation
+
+Run 47650884943 at 72168294670fe333894953ac062cc17693627879 passed the full selected V2 native build, all 166 build-module tests, the 28 existing edit/restore states and the historical discrepancy/correction contract. Native time 400.69 s; host pipeline 418.84 s. This run includes the separately transferred generic comparator/assembly checks, not just the model-only baseline. The original historical reference remains discrepant; the supplemental source correction is diagnostic until reviewed. The current dev qualification architecture is now incorporated without changing model geometry, parameters, tolerances or any STEP reference. All existing 28 edited reopens are retained for this reconciliation; process:false remains mandatory pending acceptance.

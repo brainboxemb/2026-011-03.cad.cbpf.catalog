@@ -48,6 +48,8 @@ class BuildSelection:
     forge_ref: str | None = None
     output_scope: str | None = None
     verification: str | None = None
+    # Internal automatic impact seeds; None retains explicit selection semantics.
+    propagate_models: tuple[str, ...] | None = None
 
 
 def full_selection(branch: str) -> BuildSelection:

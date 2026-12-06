@@ -27,3 +27,20 @@ Native wall 26.88 s; host pipeline 45.64 s.
 
 Final full active catalog qualification required before governed squash into exp.
 PR #461 must be reconciled with the new panel ownership, not the old hierarchy.
+
+## Representative persistence (#10)
+
+Retain all six independently verified native edit/restore states and strict
+counter, component, color and interference checks. Reopen only depth 15 mm
+(linked body geometry and placement), hole diameter 3.2 mm (feature edit),
+and hole diameter 3 mm (final restored design). Other states are verified in
+memory. The saved baseline is still independently reopened. This separates
+serialization coverage from design coverage; no expected geometry is changed.
+
+Accepted native evidence: focused PR #57 run 47654410735 and independent
+permanent regression 47655477141 at 26a72d8e. Detailed panel retained all
+6 edit/restore states and 3 explicitly selected edited reopens;
+all required independent geometry checks passed. The source and reference
+geometry are unchanged. Since #58 these model-local verification notes and
+contracts do not propagate native regression to consumers; changes to the
+shared model source still do.

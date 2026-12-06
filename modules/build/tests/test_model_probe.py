@@ -5,7 +5,7 @@ import tempfile
 from unittest.mock import Mock, patch
 
 from cad_model_build.model_probe import (
-    AssemblyState, NativeModelProbe, single_body, verify_model_checks,
+    AssemblyState, NativeModelProbe, SharedAssemblyEditChecks, single_body, verify_model_checks,
 )
 
 
@@ -21,6 +21,53 @@ class ModelProbeTests(unittest.TestCase):
 
     def state(self):
         return AssemblyState(self.measured, self.mass, self.labels, object(), 1e-4)
+
+    def shared(self, test, *, mapping=None, edits=None):
+        namespace = {"test_board": test, "REUSE_ASSEMBLY_EDITS":
+                     {"test_board": ("width", 2)} if mapping is None else mapping}
+        contract = {"tolerance_mm": 1e-4, "edits":
+                    [{"name": "width", "value": 2}] if edits is None else edits}
+        return SharedAssemblyEditChecks(namespace, contract, self.labels, Mock())
+
+    def observe_shared(self, checks):
+        checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
+                       {"mass": self.mass}, object(), 0)
+
+    def test_shared_assembly_edit_consumes_actual_state_without_native_mutation(self):
+        def test_board(model):
+            self.assertEqual(model.edit("width", 2).part("Board").size, (2, 3, 4))
+        checks = self.shared(test_board)
+        self.observe_shared(checks)
+        checks.finish()
+        checks.write()
+        self.assertEqual(checks.report["status"], "passed")
+        self.assertEqual(checks.report["tests"][0]["edits"][0]["edit_index"], 0)
+        self.assertEqual(checks.report["tests"][0]["edits"][0]["geometry"], self.measured)
+
+    def test_shared_assertions_reject_actual_geometry_regression(self):
+        def test_board(model):
+            self.assertEqual(model.edit("width", 2).part("Board").size[0], 2)
+        checks = self.shared(test_board)
+        self.measured[0]["maximum"][0] = 9
+        with self.assertRaises(AssertionError):
+            self.observe_shared(checks)
+        self.assertEqual(checks.report["tests"][0]["status"], "failed")
+
+    def test_shared_mapping_must_cover_every_test_and_unique_legacy_edit(self):
+        for mapping, edits in (({}, None),
+                               (None, []),
+                               (None, [{"name": "width", "value": 2}] * 2)):
+            with self.subTest(mapping=mapping, edits=edits):
+                with self.assertRaises(RuntimeError):
+                    self.shared(lambda model: None, mapping=mapping, edits=edits)
+
+    def test_shared_checks_cannot_consume_wrong_or_missing_edit(self):
+        for test in (lambda model: model.edit("width", 3), lambda model: None):
+            checks = self.shared(test)
+            with self.assertRaisesRegex(RuntimeError, "declared edit"):
+                self.observe_shared(checks)
+        with self.assertRaisesRegex(RuntimeError, "Not every"):
+            self.shared(lambda model: None).finish()
 
     def test_part_reads_observed_geometry(self):
         part = self.state().part("Board")
