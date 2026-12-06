@@ -9,6 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .measurements import verify_measurements
+from .verification_paths import verification_path
 from .drawing_artifacts import export_declared_drawings
 from .model_probe import load_shared_assembly_checks, verify_model_checks
 from .assembly_verification import observe_assembly
@@ -48,10 +49,10 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     measured = [asdict(body) for body in measurements]
     _write(commands.with_name("measurements.json"), measured)
     print(f"Native measurements for {source}: {json.dumps(measured)}", flush=True)
-    expectation = source.with_suffix(".expected.json")
-    has_model_checks = source.with_suffix(".verify.py").is_file()
+    expectation = verification_path(source, ".expected.json")
+    has_model_checks = verification_path(source, ".verify.py").is_file()
     run_model_checks = verification == "focused" or (verification == "full" and has_model_checks)
-    if run_model_checks and not expectation.is_file():
+    if (run_model_checks or has_model_checks) and not expectation.is_file():
         raise RuntimeError("Focused verification needs a model contract")
     shared_checks = None
     if expectation.is_file():
