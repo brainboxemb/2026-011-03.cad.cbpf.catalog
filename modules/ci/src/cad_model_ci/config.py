@@ -37,7 +37,6 @@ class ProjectConfig:
     modules_root: Path
     models_root: Path
     output_root: Path
-    experimental_branch: str = "exp"
 
 
 @dataclass(frozen=True)
@@ -105,10 +104,9 @@ def load_project(repo: Path) -> ProjectConfig:
 
     stable = branches.get("stable")
     development = branches.get("development")
-    experimental = branches.get("experimental")
     if not all(
         isinstance(value, str)
-        for value in (stable, development, experimental)
+        for value in (stable, development)
     ):
         raise ConfigError(f"branch names must be strings: {path}")
 
@@ -135,7 +133,6 @@ def load_project(repo: Path) -> ProjectConfig:
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
-        experimental_branch=experimental,
         forge=ForgeDependency(repository, version, snapshot),
         modules_root=_relative(roots.get("modules"), "roots.modules", path),
         models_root=_relative(roots.get("models"), "roots.models", path),

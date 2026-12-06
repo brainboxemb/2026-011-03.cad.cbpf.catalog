@@ -2,69 +2,44 @@
 
 ## Stable configuration
 
-Root `ci.yml` defines permanent source branches (`main`, `dev`, `exp`),
-the generated build branch, Forge/SolidCraft versions and repository roots. Forge is selected by its
-released Git tag, for example `version: v0.16.0`. Local bootstrap and CI use
-that same release version.
+Root `ci.yml` defines the source branches (`main`, `dev`), generated branches,
+the exact CBPF source commit and SolidCraft runtime version, and repository
+roots. `snapshot: stepXXXX` is the accepted milestone label, not a package
+subdirectory. Install the root `cbpf` distribution at the immutable pin.
 
 ## Local bootstrap
 
-Run the repository bootstrap after cloning or whenever the pinned Forge release
-changes:
+Run after cloning or whenever the pinned CBPF source changes:
 
 ```powershell
 .\bootstrap.ps1
+python -m cbpf --help
 ```
 
-The bootstrap reads `dependencies.forge.version` from root `ci.yml`,
-installs SCPF directly from that release tag's `cadlib/` package and checks the installed package
-version plus the SolidCraft version qualified by that Forge release.
-On exp, the CBPF S107 revision installs the root distribution `cbpf` directly
-from `brainboxemb/lib.py.cad.cbpf` at its exact commit SHA. Older consumer
-commits retain their original `forge-dev` distribution and `forge` import. `snapshot: stepXXXX` is a milestone label, not a
-subdirectory. Bootstrap checks the installed VCS commit; the pinned native
-runtime is checked in CI. Historical root snapshots use upstream
-`archive/steps` / `snapshot/stepXXXX` tags resolved to immutable commits.
+Bootstrap checks the installed VCS commit; the native runtime is separately
+verified in CI. Use the documented public API from the exact pinned CBPF
+revision. Historical catalog commits retain their original SCPF or Forge DEV
+distribution, source and verification.
 
-After bootstrap, models can be sent directly to an open SolidCraft GUI:
+## Qualifying a new CBPF pin
 
-```powershell
-python -m scpf models/assemblies/simple_mft_assembly/scpf/model.py --connect --new
-```
-
-No Forge SHA is part of the normal model-project workflow.
-
-## Temporary Forge qualification
-
-A temporary work branch may qualify the real catalog against one unreleased
-Forge commit without changing the released Forge baseline in `ci.yml`.
-
-Use an exact immutable commit SHA in a matching root `build.yml`:
+On a temporary dev-targeted branch, update `dependencies.forge.version` and
+the accepted milestone in root `ci.yml`. Use the immutable accepted upstream
+commit, not a moving branch. Select the complete catalog and full verification:
 
 ```yaml
 schema: 1
-branch: chore/forge-exp-qualification
-
+branch: chore/cbpf-pin-qualification
 modules: all
 models: all
 tasks: [test, build]
-
-qualification:
-  forge:
-    ref: 0123456789abcdef0123456789abcdef01234567
+verification: full
 ```
 
-The override is accepted only when `build.yml.branch` matches the current
-work branch. `ref` must be exactly 40 lowercase hexadecimal characters;
-branches and tags are rejected so qualification evidence cannot move.
-
-The normal `ci.yml.dependencies.forge.version` remains the released
-`vX.Y.Z` baseline. Generated `build-plan.json` records that version and
-adds `forge.qualification_ref` for the exact candidate used by the temporary
-run.
-
-Permanent `dev`, `exp` and `main` CI ignore work-branch `build.yml`, and
-`bootstrap.ps1` remains release-only.
+Keep the independent geometry and parameter contracts unchanged unless an
+approved model-design change explicitly requires different evidence. Record
+the exact upstream and consumer qualification before integration. The older
+SCPF release-only qualification override is not the active CBPF pin contract.
 
 ## Rolling test output
 
@@ -90,23 +65,21 @@ candidate rows replace only the models rebuilt by the PR. Nothing is retained
 under a PR-specific directory, so no PR-close cleanup process exists.
 
 The test `build-plan.json` records the exact source branch and source SHA plus
-the normal released Forge baseline and, when used, the exact
-`qualification.forge.ref`. This makes `/test/` suitable for visually
-reviewing an unreleased Forge candidate or a CAD work branch before integration.
+the exact CBPF source pin. This makes `/test/` suitable for visually
+reviewing a CAD work branch before integration.
 
 Ordinary PRs remain verification-only unless they explicitly request
 `output.scope: test`.
 
-## Experimental lane
+## Verification profiles
 
-`exp` is a permanent source lane, not a test-output alias. It has its own
-`build/exp` generated scope and Pages presentation at `/exp/`.
-
-Normal work branches may target `exp` for isolated experimental development.
-Permanent `dev -> exp` synchronization and `exp -> dev` integration use merge
-commits through the repository-local merge policy. `exp -> main` is not an
-allowed route; accepted experimental work returns through `dev` before any
-stable `dev -> main` promotion.
+Ordinary development uses the native baseline; matching work-branch
+`build.yml` may select `verification: focused` or `verification: full`
+for explicit model qualification. The full catalog is independently qualified
+after dev integration at the immutable source SHA. That job does not publish
+artifacts or advance the incremental baseline. Stable promotion and main
+always use full verification. The former exp branch is historical and is not
+a source or publication lane in this repository.
 
 ## Branch integration
 
@@ -126,11 +99,9 @@ merge button as a fallback, or manually choose squash/merge/rebase. If the
 
 The merge-policy owns:
 
-- short-lived branch -> `dev` or `exp`: squash;
-- `dev` <-> `exp`: merge commit;
+- short-lived branch -> `dev`: squash;
 - `dev` -> `main`: merge commit;
-- exceptional `main` -> `dev`: merge commit;
-- `exp` -> `main`: rejected.
+- exceptional `main` -> `dev`: merge commit.
 
 Promote accepted development with a merge-commit PR from `dev` to `main`.
 
@@ -162,9 +133,9 @@ tasks:
 If the branch field does not match the actual work branch, the file is ignored
 and CI falls back to full.
 
-### dev / exp
+### dev
 
-`build.yml` is ignored on both permanent development lanes.
+`build.yml` is ignored on permanent dev.
 
 CI finds the most recent successful push/workflow_dispatch run on the same lane
 and uses its SHA as the baseline. The current lane SHA is the target.
@@ -293,7 +264,7 @@ additional named snapshots:
 schema: 1
 id: simple-box
 builder: forge
-source: scpf/model.py
+source: forge/model.py
 process: true
 
 artifacts:
@@ -360,9 +331,9 @@ process: true
 
 variants:
   - id: guide-rail
-    source: scpf/model.py
+    source: forge/model.py
   - id: guide-rail-makita
-    source: scpf/makita.py
+    source: forge/makita.py
 ```
 
 `source` and `variants` are mutually exclusive. Owner-level `artifacts` and
@@ -400,9 +371,6 @@ build/
   dev/
     build-plan.json
     models/
-  exp/
-    build-plan.json
-    models/
   test/
     build-plan.json
     models/
@@ -418,9 +386,6 @@ main/
 dev/
   build-plan.json
   models/
-exp/
-  build-plan.json
-  models/
 test/
   build-plan.json
   models/
@@ -429,7 +394,7 @@ test/
 Ordinary PR/work-branch builds are verification-only. A PR that explicitly
 requests `output.scope: test` publishes a fresh rolling `test/` scope by
 copying the current durable `dev/` catalog and overlaying its selected
-candidate model outputs. Incremental `dev` and `exp` publication replace only
+candidate model outputs. Incremental `dev` publication replaces only
 selected model directories, preserve unselected active models, and remove model
 directories that are no longer active. A full `main` build replaces the
 complete `main/` scope.
@@ -437,7 +402,9 @@ complete `main/` scope.
 Publication uses normal non-force pushes and checks that the source branch still
 points at the source SHA being published.
 
-Forge v0.17.0 drawing artifacts follow the same ownership boundary. Forge
+Historical SCPF drawing artifacts follow the same ownership boundary. CBPF
+native drawing consumer migration is tracked separately; retained historical
+artifacts do not establish current CBPF drawing support. The SCPF compiler
 compiles drawing intent and declares safe relative PDF artifacts in
 `solidcraft.json`; the CAD build module projects those declarations into the
 build plan, then the pinned SolidCraft runtime exports the vector PDF from the
@@ -447,7 +414,7 @@ models may explicitly request `iso-a3-part` when a larger sheet is needed.
 
 ## Native performance and executor configuration
 
-Forge DEV on exp uses the root `ci.yml` setting:
+CBPF uses the root `ci.yml` setting:
 
 ```yaml
 execution:
@@ -494,7 +461,7 @@ verification inventory signatures and unchanged geometry criteria.
 
 Three workers reduce wall time by 45.5% relative to the serial mean.
 Four workers gain only another 1.70 s at increased CPU and memory cost.
-Therefore exp uses three workers, with the serial fallback retained.
+Therefore the CBPF catalog uses three workers, with the serial fallback retained.
 Batching independently reduced full-catalog view.pick calls from 637 to 65
 and model.faces calls from 163 to 96 without removing any rays or checks.
 Different CI runner timings do not establish an isolated batching speedup.
@@ -515,15 +482,14 @@ rolling review when present:
 ```text
 /        <- main source + build/main
 /dev/    <- dev source  + build/dev
-/exp/    <- exp source   + build/exp
 /test/   <- exact source SHA recorded by build/test + build/test
 ```
 
-Both scopes use the same Hugo/Hextra layouts. Each scope is verified against
+All published scopes use the same Hugo/Hextra layouts. Each scope is verified against
 its matching build plan before the combined generated site is published.
 
 `model.yml` owns presentation text. `ci.yml` owns source/variant identity.
-The generated `build/main` / `build/dev` / `build/exp` / `build/test`
+The generated `build/main` / `build/dev` / `build/test`
 scopes own JSON, SC, STEP, PNG,
 optional STL, model-owned snapshot images and native drawing PDFs declared by
 Forge.
@@ -567,7 +533,7 @@ image URL. Do not add model-name branches to shared Hugo templates.
 
 Pages runs in a separate workflow from CAD CI. After a successful permanent
 build publishes its build scope, CI sends a `workflow_dispatch` for
-`pages.yml` and then finishes. The Pages workflow independently rebuilds the stable root, `/dev/`, optional `/exp/`
+`pages.yml` and then finishes. The Pages workflow independently rebuilds the stable root, `/dev/`
 and current `/test/` when available, then publishes the complete tree atomically to the
 generated `gh-pages` branch.
 

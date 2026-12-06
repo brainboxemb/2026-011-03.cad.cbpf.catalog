@@ -13,8 +13,9 @@ snapshot/step0107). Consumer full qualification
 passed 42 variants. Imported source `4b5288eb8c54f0a6b47a20b4704e11a11d3142be`
 has the identical qualified tree `c79b71bfd163224102e1dc818c4cf8497c00ae42`.
 
-Complete repository identity, normal main/dev branch policy, CI and Pages
-bootstrap before declaring the first stable catalog release. Independent
+Repository identity was integrated in PR #2. Complete qualification of the
+normal main/dev policy, CI and Pages bootstrap before declaring the first
+stable catalog release. Independent
 permanent source and destination qualification evidence must be retained.
 The upstream extended SimpleMFT old-namespace failure is tracked in
 [CBPF #530](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/530).

@@ -236,7 +236,7 @@ class SiteContractTests(unittest.TestCase):
             verify,
         )
 
-    def test_pages_workflow_builds_main_dev_exp_and_test_scopes(self):
+    def test_pages_workflow_builds_main_dev_and_test_scopes(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
@@ -244,8 +244,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("--destination generated-site", workflow)
         self.assertIn("--build-scope prepared-build/dev", workflow)
         self.assertIn("--destination generated-site/dev", workflow)
-        self.assertIn("--build-scope prepared-build/exp", workflow)
-        self.assertIn("--destination generated-site/exp", workflow)
+        self.assertNotIn("--build-scope prepared-build/exp", workflow)
+        self.assertNotIn("--destination generated-site/exp", workflow)
         self.assertIn("--build-scope prepared-build/test", workflow)
         self.assertIn("--destination generated-site/test", workflow)
         self.assertIn("prepared-build/test/build-plan.json", workflow)
@@ -263,10 +263,8 @@ class SiteContractTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn('"${{ github.base_ref }}" = "exp"', workflow)
-        self.assertIn('"${{ github.head_ref }}" = "exp"', workflow)
-        self.assertIn("prepared-build/exp/build-plan.json", workflow)
-        self.assertIn("using dev for initial exp bootstrap verification", workflow)
+        self.assertNotIn('"${{ github.base_ref }}" = "exp"', workflow)
+        self.assertNotIn("prepared-build/exp/build-plan.json", workflow)
         self.assertIn('"${{ github.base_ref }}" = "dev"', workflow)
         self.assertIn("prepared-build/${{ steps.scope.outputs.scope }}", workflow)
         self.assertNotIn('"models/**/model.yml"', workflow)

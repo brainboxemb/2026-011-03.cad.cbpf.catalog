@@ -3,7 +3,6 @@ schema: 1
 branches:
   stable: main
   development: dev
-  experimental: exp
   temporary_prefixes:
     - issue/
     - fix/
@@ -24,7 +23,7 @@ dependencies:
     image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.11
     version: 0.54.1
 
-# Experimental native qualification: three isolated persistent executors.
+# CBPF native qualification: three isolated persistent executors.
 execution:
   native_workers: 3
 

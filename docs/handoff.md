@@ -12,7 +12,7 @@ The pinned S107 CBPF distribution is `cbpf`; normal models import public
 `cbpf` APIs. Preserve independent geometry evidence and parked model states.
 Do not add private API workarounds.
 
-During cutover the inherited branch-specific CI and manual still need conversion
-to normal main/dev CBPF policy. Do not create another permanent exp branch.
+Use ordinary main/dev CBPF policy: baseline development builds, separate exact-SHA
+full qualification, full stable promotion. Do not create another permanent exp branch.
 After the cutover, resume the parked sheet-metal bracket and rail work, then
 drawing integration.

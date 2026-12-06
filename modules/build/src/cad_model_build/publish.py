@@ -285,7 +285,6 @@ def publish(
     permanent = {
         project.stable_branch,
         project.development_branch,
-        project.experimental_branch,
     }
     if namespace == "test":
         if source_ref in permanent:
