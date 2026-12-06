@@ -1,5 +1,6 @@
 schema: 1
-branch: docs/72-replay-pin-clarification
-modules: [ci]
-models: []
-tasks: [test]
+branch: issue/81-verify-directory
+modules: [build, ci]
+models: all
+tasks: [test, build]
+verification: full
