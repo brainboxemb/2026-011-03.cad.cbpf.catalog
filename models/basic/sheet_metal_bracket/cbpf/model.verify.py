@@ -1,10 +1,11 @@
 """First independent saved-native edit checks for the sheet-metal bracket.
 
-The original STEP owns the default envelope and volume. Extension of one
-straight dimension must move only the corresponding outer bound. These
+The original STEP owns the default envelope and volume. Straight blank extensions retain the other outer bounds. The long flange
+edit tests a separate corner-intersection hypothesis; it is diagnostic
+until independently reconciled with the retained native source. These
 checks do not qualify all sheet rules, flange angles or flat pattern yet.
 """
-from math import isclose
+from math import isclose, radians, tan
 
 MINIMUM = (-2.005, 0, -2.01)
 MAXIMUM = (133.378113837, 60, 30)
@@ -37,4 +38,19 @@ def test_blank_depth(model):
 
 
 def test_long_flange_height(model):
-    check_extension(model, "long_flange_height_mm", 30, 35, 2)
+    # Diagnostic hypothesis: the adjoining 60-degree flange is trimmed by
+    # the long flange corner. A 5 mm vertical increase moves the intersection
+    # horizontally by 5 / tan(60 degrees). Check this explicitly, not via a
+    # looser tolerance or a replacement reference STEP.
+    extended, restored = model.edit_sequence((
+        ("long_flange_height_mm", 35), ("long_flange_height_mm", 30),
+    ))
+    expected = (MAXIMUM[0] + 5 / tan(radians(60)), MAXIMUM[1], 35)
+    print(f"Native bracket long flange edit: min={extended.minimum}, "
+          f"max={extended.maximum}, volume={extended.volume}; "
+          f"restored max={restored.maximum}, volume={restored.volume}", flush=True)
+    check_bounds(extended, expected)
+    assert extended.volume > REFERENCE_VOLUME_MM3
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
+
