@@ -27,3 +27,12 @@ Native wall 26.88 s; host pipeline 45.64 s.
 
 Final full active catalog qualification required before governed squash into exp.
 PR #461 must be reconciled with the new panel ownership, not the old hierarchy.
+
+## Representative persistence (#10)
+
+Retain all six independently verified native edit/restore states and strict
+counter, component, color and interference checks. Reopen only depth 15 mm
+(linked body geometry and placement), hole diameter 3.2 mm (feature edit),
+and hole diameter 3 mm (final restored design). Other states are verified in
+memory. The saved baseline is still independently reopened. This separates
+serialization coverage from design coverage; no expected geometry is changed.
