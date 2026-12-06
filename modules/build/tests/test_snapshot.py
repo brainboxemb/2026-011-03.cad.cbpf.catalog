@@ -24,6 +24,7 @@ class SnapshotVerificationTests(unittest.TestCase):
             engine, backend = Mock(), Mock(trace=[])
             engine.measure.return_value = []
             engine.load_file_model.return_value.to_dict.return_value = {}
+            engine.load_file_model.return_value.drawings = ()
             engine.execute.return_value.simulated = False
             batch = Mock(models=[])
             batch.session.return_value = (engine, backend)

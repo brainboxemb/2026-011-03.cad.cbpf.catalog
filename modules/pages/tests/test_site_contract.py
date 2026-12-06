@@ -270,6 +270,16 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn('"models/**/model.yml"', workflow)
         self.assertNotIn('"models/**/page.md"', workflow)
 
+    def test_rolling_candidate_uses_exact_published_pages_scope(self):
+        workflow = (ROOT / ".github/workflows/pages.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('load_build(Path("."), branch)', workflow)
+        self.assertIn('selection.output_scope == "test"', workflow)
+        self.assertIn('os.environ["PR_HEAD_REPO"] == os.environ["PR_REPO"]', workflow)
+        self.assertIn("if: steps.candidate.outputs.rolling != 'true'", workflow)
+        self.assertIn("steps.test.outputs.source_sha", workflow)
+
     def test_pages_publish_jobs_run_only_from_explicit_dispatch(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"

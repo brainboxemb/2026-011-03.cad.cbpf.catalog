@@ -1,11 +1,14 @@
 schema: 1
-id: hub75-display2
+id: wood-leddisplay-v2
 builder: forge
-source: scpf/model.py
-process: false
+source: cbpf/model.py
+process: true
 dependencies:
   - corner-bracket
   - hub75-panel
+
+# Dependencies import Python source; no generated artifacts are consumed.
+execution_dependencies: []
 
 snapshot:
   camera:

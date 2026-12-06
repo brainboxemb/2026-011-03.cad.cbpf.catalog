@@ -36,3 +36,11 @@ counter, component, color and interference checks. Reopen only depth 15 mm
 and hole diameter 3 mm (final restored design). Other states are verified in
 memory. The saved baseline is still independently reopened. This separates
 serialization coverage from design coverage; no expected geometry is changed.
+
+Accepted native evidence: focused PR #57 run 47654410735 and independent
+permanent regression 47655477141 at 26a72d8e. Detailed panel retained all
+6 edit/restore states and 3 explicitly selected edited reopens;
+all required independent geometry checks passed. The source and reference
+geometry are unchanged. Since #58 these model-local verification notes and
+contracts do not propagate native regression to consumers; changes to the
+shared model source still do.

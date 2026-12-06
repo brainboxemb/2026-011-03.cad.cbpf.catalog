@@ -7,6 +7,27 @@ the exact CBPF source commit and SolidCraft runtime version, and repository
 roots. `snapshot: stepXXXX` is the accepted milestone label, not a package
 subdirectory. Install the root `cbpf` distribution at the immutable pin.
 
+## Model import paths
+
+The root `ci.yml` owns the ordered model module search directories:
+
+```yaml
+execution:
+  native_workers: 3
+  import_paths:
+    - models/**/cbpf
+```
+
+These are repository-relative directory patterns, resolved by CBPF S110 in
+the existing native worker (repository working directory). `*` and `**`
+are supported. The build plan retains the patterns; each existing Forge
+session receives them once. Do not modify PYTHONPATH or add package wrappers.
+Reusable modules must have recognizable unique filenames. Ordinary model
+entrypoints remain `model.py` and are not imported as a library.
+For local CLI use from the repository root, pass
+`--import-path "models/**/cbpf"`. Keep dependency IDs in the model-local
+`ci.yml`; presentation-only `model.yml` is not a loader configuration.
+
 ## Local bootstrap
 
 Run after cloning or whenever the pinned CBPF source changes:
@@ -69,7 +90,12 @@ the exact CBPF source pin. This makes `/test/` suitable for visually
 reviewing a CAD work branch before integration.
 
 Ordinary PRs remain verification-only unless they explicitly request
-`output.scope: test`.
+`output.scope: test`. A matching same-repository rolling test request uses
+the existing CI candidate publication and Pages dispatch to verify the exact
+candidate source and build together. The standalone PR Pages check records
+that route instead of rendering new model IDs against the previous durable
+dev build. Before integration, require the central CI check and the actual
+rolling Pages publication/verification to succeed for the exact PR head.
 
 ## Verification profiles
 
@@ -124,6 +150,55 @@ promotion merge commit itself does not need to be copied back.
 Use `main` -> `dev` only when `main` contains real content that `dev`
 does not have, such as a stable-branch hotfix. That integration also uses a
 merge commit.
+
+## Model identity and legacy URLs
+
+For a public model rename, change its model-local `ci.yml` id, dependent
+owner ids, work-branch selections and native scheduling weights together.
+Generated build plans and artifact directories use the new id automatically;
+publication removes inactive ids from each rebuilt scope.
+
+Declare old public page slugs in the corresponding presentation metadata
+(`model.yml`, or its variant entry), for example:
+
+```yaml
+aliases: [old-model-id]
+```
+
+Aliases are sibling model slugs, not paths or build ids. Hugo creates a
+redirect in each published website scope, and Pages verification checks its
+target and rejects conflicting aliases. Historical commits and pinned
+geometry references keep their original identifiers. Old direct links to
+generated build-branch files are not redirects; use their immutable commit
+URLs for historical evidence or the new model page for current artifacts.
+
+## Independent STEP reference assets
+
+Each owner stores all retained STEP files in `reference/` (variant
+subdirectories are allowed). Its `reference/README.md` records the origin,
+exact Git blob, source and artifact revision or oracle run, toolchain,
+known timestamps and reproduction procedure. A model's
+`*.expected.json` references the file with an owner-relative path such as
+`reference/corner/left-reference.step`. The loader checks the path and
+pinned Git blob; no fallback to source-adjacent STEP files exists.
+Generated builds remain under `build/`.
+
+For historical production output, use a separate checkout of the exact
+historical catalog revision, Python 3.12 and Docker. Use the model-local
+README's source and build revisions, model ID and pinned image digest.
+A recorded digest alone does not pin the replay: in the disposable checkout,
+set the historical runtime image to its original `tag@sha256:...` reference
+if supported by that runner (the V1/V2 production runner accepts this form).
+Where supported, pass the exact Forge commit via `--forge-ref` instead of
+relying on a release tag. Keep the original checkout changes uncommitted.
+If the runner does not support immutable references, verify the resolved
+commit and pulled image digest before accepting any replay evidence.
+Run the historical build runner (`PYTHONPATH=modules/build/src python -m
+cad_model_build --repo . --namespace main --model <id>`) without
+publishing. For diagnostic oracles, use the exact source revision and
+historical run's selected build/entrypoint. Compare geometry against the
+unchanged retained asset. Never copy candidate output over the reference.
+Historical archive retrieval is distinct from a fresh native replay.
 
 ## CI modes
 

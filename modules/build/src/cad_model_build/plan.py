@@ -142,7 +142,8 @@ def resolve_plan(
         "source_ref": source_ref or namespace,
         "source_sha": built_source_sha,
         "verification": verification,
-        **({"execution": {"native_workers": project.native_workers}}
+        **({"execution": {"native_workers": project.native_workers,
+                          **({"import_paths": list(project.import_paths)} if project.import_paths else {})}}
            if project.forge.snapshot else {}),
         "forge": {
             "repository": project.forge.repository,
