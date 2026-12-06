@@ -126,6 +126,13 @@ owner remains parked for automatic selection, including its qualification cases.
 
 ### CBPF verification split
 
+Model tests own independent design assertions and reference geometry.
+Generic API, native engine and serialization mechanism qualification belong
+to CBPF/runtime. Do not duplicate those checks per model or repeat a native
+edit solely to evaluate another assertion on the same state. Keep model-local
+persistence checkpoints only where they protect a distinct design risk;
+preserve all independently required design-state checks.
+
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
 model-owned Python checks, or `verification: full` in matching `build.yml`
