@@ -54,3 +54,17 @@ def test_long_flange_height(model):
     check_bounds(restored, MAXIMUM)
     assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)
 
+
+
+def test_hem_length(model):
+    # An inward return grows in material, without moving the external bend
+    # or the other flanges. It must restore the original envelope and mass.
+    extended, restored = model.edit_sequence((
+        ("hem_length_mm", 10), ("hem_length_mm", 8),
+    ))
+    print(f"Native bracket hem edit: min={extended.minimum}, "
+          f"max={extended.maximum}, volume={extended.volume}", flush=True)
+    check_bounds(extended, MAXIMUM)
+    assert extended.volume > REFERENCE_VOLUME_MM3
+    check_bounds(restored, MAXIMUM)
+    assert isclose(restored.volume, REFERENCE_VOLUME_MM3, rel_tol=0, abs_tol=0.05)

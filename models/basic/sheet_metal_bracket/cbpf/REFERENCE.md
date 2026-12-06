@@ -11,3 +11,15 @@ This candidate remains process-disabled until native history, independent
 STEP parity, saved parameters and the complete consumer pin regression pass.
 
 Transferred from the historical diagnostic PR brainboxemb/2026-011-02.cad.solidcraft#497 at d05b06c2117a5ab3949d1f23ddc40b308e4357a4. Current S107 CBPF pin is retained. The source change is namespace-only; independent reference and parked status remain unchanged.
+
+## Current S107 evidence
+
+Reconciled branch e048702c, focused full run 47660380857: all ten native
+input parameters, three edit/restore pairs, closed baseline and unchanged
+original STEP passed. Maximum STEP surface deviation 3.0316726906676195e-10
+mm, volume delta 1.4588295016437769e-9 mm³. Native 5.77 s, host pipeline
+28.16 s. Long flange height 30→35 increases max X by 5·cot(60°) and max Z
+by 5 mm; restoration returns the original envelope and volume. The formula
+is a candidate corner-intersection contract, not evidence that the source
+model was independently edited. Additional hem edit and native command
+inventory checks are requested; keep process:false until reviewed.
