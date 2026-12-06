@@ -102,6 +102,8 @@ jobs:
             build/*/models/*/*verification*.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
+            build/*/models/*/drawing-artifacts.json
+            build/*/models/*/drawings/**
           if-no-files-found: warn
 
       - name: Detect rolling test output
