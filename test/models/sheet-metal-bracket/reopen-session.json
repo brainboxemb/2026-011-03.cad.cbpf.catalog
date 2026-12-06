@@ -1,0 +1,333 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 2,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"d65f46d110aacc68c1c171f1d231cf55-1\",\n  \"revision\": 672486156074345\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.new",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"name\": \"Untitled\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 4,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"d65f46d110aacc68c1c171f1d231cf55-2\",\n  \"revision\": 672486156074347\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 5,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [],\n  \"body_count\": 0,\n  \"total\": {\n    \"volume_mm3\": -0.0\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.list",
+          "params": {
+            "filter": "all"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 6,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 0,\n  \"cycles\": [],\n  \"parameters\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.inspect",
+          "params": {
+            "bodies": "names",
+            "timeline": "summary"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 7,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active_sketch\": null,\n  \"bodies\": [],\n  \"dirty\": false,\n  \"hidden_origin\": [],\n  \"marker\": 0,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 2,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [],\n  \"timeline_folders\": [],\n  \"undo\": 0,\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {
+            "compact": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 0,\n  \"active_path\": [],\n  \"components\": [\n    {\n      \"bodies\": 0,\n      \"children\": [],\n      \"construction\": 0,\n      \"features\": 0,\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": 0\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "doc.open",
+          "params": {
+            "path": "/output/models/sheet-metal-bracket/model.sc"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 9,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"errors\": 0,\n  \"features\": 5,\n  \"name\": \"model\",\n  \"path\": \"/output/models/sheet-metal-bracket/model.sc\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 10,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          133.378113837,\n          60.00000000000001,\n          29.9999999998307\n        ],\n        \"min\": [\n          -2.005,\n          -1.9984014443252818e-15,\n          -2.0100000000000007\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 40,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 30855.259738563425\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"volume_mm3\": 30855.259738563425\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.list",
+          "params": {
+            "filter": "user"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 11,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 10,\n  \"cycles\": [],\n  \"parameters\": [\n    {\n      \"comment\": \"\",\n      \"display_value\": 120.0,\n      \"error\": null,\n      \"expression\": \"120\",\n      \"favorite\": false,\n      \"name\": \"width_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:Base\"\n      ],\n      \"uses\": [],\n      \"value\": 120.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 60.0,\n      \"error\": null,\n      \"expression\": \"60\",\n      \"favorite\": false,\n      \"name\": \"depth_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:Base\"\n      ],\n      \"uses\": [],\n      \"value\": 60.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 2.0,\n      \"error\": null,\n      \"expression\": \"2\",\n      \"favorite\": false,\n      \"name\": \"thickness_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 2.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 2.0,\n      \"error\": null,\n      \"expression\": \"2\",\n      \"favorite\": false,\n      \"name\": \"bend_radius_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 2.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 0.44,\n      \"error\": null,\n      \"expression\": \"0.44\",\n      \"favorite\": false,\n      \"name\": \"k_factor\",\n      \"source\": \"user\",\n      \"unit\": \"\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 0.44\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 30.0,\n      \"error\": null,\n      \"expression\": \"30\",\n      \"favorite\": false,\n      \"name\": \"long_flange_height_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d1\"\n      ],\n      \"uses\": [],\n      \"value\": 30.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 90.0,\n      \"error\": null,\n      \"expression\": \"90\",\n      \"favorite\": false,\n      \"name\": \"long_flange_angle_deg\",\n      \"source\": \"user\",\n      \"unit\": \"deg\",\n      \"used_by\": [\n        \"d2\"\n      ],\n      \"uses\": [],\n      \"value\": 90.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 20.0,\n      \"error\": null,\n      \"expression\": \"20\",\n      \"favorite\": false,\n      \"name\": \"end_flange_height_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d3\"\n      ],\n      \"uses\": [],\n      \"value\": 20.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 60.0,\n      \"error\": null,\n      \"expression\": \"60\",\n      \"favorite\": false,\n      \"name\": \"end_flange_angle_deg\",\n      \"source\": \"user\",\n      \"unit\": \"deg\",\n      \"used_by\": [\n        \"d4\"\n      ],\n      \"uses\": [],\n      \"value\": 60.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 8.0,\n      \"error\": null,\n      \"expression\": \"8\",\n      \"favorite\": false,\n      \"name\": \"hem_length_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d5\"\n      ],\n      \"uses\": [],\n      \"value\": 8.0\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.list",
+          "params": {
+            "filter": "all"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 12,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 15,\n  \"cycles\": [],\n  \"parameters\": [\n    {\n      \"comment\": \"\",\n      \"display_value\": 120.0,\n      \"error\": null,\n      \"expression\": \"120\",\n      \"favorite\": false,\n      \"name\": \"width_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:Base\"\n      ],\n      \"uses\": [],\n      \"value\": 120.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 60.0,\n      \"error\": null,\n      \"expression\": \"60\",\n      \"favorite\": false,\n      \"name\": \"depth_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:Base\"\n      ],\n      \"uses\": [],\n      \"value\": 60.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 2.0,\n      \"error\": null,\n      \"expression\": \"2\",\n      \"favorite\": false,\n      \"name\": \"thickness_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 2.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 2.0,\n      \"error\": null,\n      \"expression\": \"2\",\n      \"favorite\": false,\n      \"name\": \"bend_radius_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 2.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 0.44,\n      \"error\": null,\n      \"expression\": \"0.44\",\n      \"favorite\": false,\n      \"name\": \"k_factor\",\n      \"source\": \"user\",\n      \"unit\": \"\",\n      \"used_by\": [\n        \"Feature:BaseFlange1\",\n        \"Feature:EdgeFlange1\",\n        \"Feature:EdgeFlange2\",\n        \"Feature:Hem1\"\n      ],\n      \"uses\": [],\n      \"value\": 0.44\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 30.0,\n      \"error\": null,\n      \"expression\": \"30\",\n      \"favorite\": false,\n      \"name\": \"long_flange_height_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d1\"\n      ],\n      \"uses\": [],\n      \"value\": 30.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 90.0,\n      \"error\": null,\n      \"expression\": \"90\",\n      \"favorite\": false,\n      \"name\": \"long_flange_angle_deg\",\n      \"source\": \"user\",\n      \"unit\": \"deg\",\n      \"used_by\": [\n        \"d2\"\n      ],\n      \"uses\": [],\n      \"value\": 90.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 20.0,\n      \"error\": null,\n      \"expression\": \"20\",\n      \"favorite\": false,\n      \"name\": \"end_flange_height_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d3\"\n      ],\n      \"uses\": [],\n      \"value\": 20.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 60.0,\n      \"error\": null,\n      \"expression\": \"60\",\n      \"favorite\": false,\n      \"name\": \"end_flange_angle_deg\",\n      \"source\": \"user\",\n      \"unit\": \"deg\",\n      \"used_by\": [\n        \"d4\"\n      ],\n      \"uses\": [],\n      \"value\": 60.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 8.0,\n      \"error\": null,\n      \"expression\": \"8\",\n      \"favorite\": false,\n      \"name\": \"hem_length_mm\",\n      \"source\": \"user\",\n      \"unit\": \"mm\",\n      \"used_by\": [\n        \"d5\"\n      ],\n      \"uses\": [],\n      \"value\": 8.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 30.0,\n      \"error\": null,\n      \"expression\": \"long_flange_height_mm\",\n      \"favorite\": false,\n      \"feature\": \"EdgeFlange1\",\n      \"input\": \"Height\",\n      \"name\": \"d1\",\n      \"source\": \"feature\",\n      \"unit\": \"mm\",\n      \"used_by\": [],\n      \"uses\": [\n        \"long_flange_height_mm\"\n      ],\n      \"value\": 30.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 90.0,\n      \"error\": null,\n      \"expression\": \"long_flange_angle_deg\",\n      \"favorite\": false,\n      \"feature\": \"EdgeFlange1\",\n      \"input\": \"Angle\",\n      \"name\": \"d2\",\n      \"source\": \"feature\",\n      \"unit\": \"deg\",\n      \"used_by\": [],\n      \"uses\": [\n        \"long_flange_angle_deg\"\n      ],\n      \"value\": 90.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 20.0,\n      \"error\": null,\n      \"expression\": \"end_flange_height_mm\",\n      \"favorite\": false,\n      \"feature\": \"EdgeFlange2\",\n      \"input\": \"Height\",\n      \"name\": \"d3\",\n      \"source\": \"feature\",\n      \"unit\": \"mm\",\n      \"used_by\": [],\n      \"uses\": [\n        \"end_flange_height_mm\"\n      ],\n      \"value\": 20.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 60.0,\n      \"error\": null,\n      \"expression\": \"end_flange_angle_deg\",\n      \"favorite\": false,\n      \"feature\": \"EdgeFlange2\",\n      \"input\": \"Angle\",\n      \"name\": \"d4\",\n      \"source\": \"feature\",\n      \"unit\": \"deg\",\n      \"used_by\": [],\n      \"uses\": [\n        \"end_flange_angle_deg\"\n      ],\n      \"value\": 60.0\n    },\n    {\n      \"comment\": \"\",\n      \"display_value\": 8.0,\n      \"error\": null,\n      \"expression\": \"hem_length_mm\",\n      \"favorite\": false,\n      \"feature\": \"Hem1\",\n      \"input\": \"Length\",\n      \"name\": \"d5\",\n      \"source\": \"feature\",\n      \"unit\": \"mm\",\n      \"used_by\": [],\n      \"uses\": [\n        \"hem_length_mm\"\n      ],\n      \"value\": 8.0\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]
