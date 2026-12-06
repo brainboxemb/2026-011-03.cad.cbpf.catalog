@@ -24,11 +24,16 @@ defects and retain the independent reference STEP.
   explicit targeted parameter cases during development.
 - Permanent dev/exp: incremental build and publication; no wait for exhaustive
   catalog checks.
-- Independent asynchronous full-catalog regression: exact source/toolchain
-  pins, source-SHA scoped concurrency, complete evidence, visible failure.
+- Independent asynchronous catalog regression: exact source/toolchain pins,
+  source-SHA scoped concurrency, complete selected-owner evidence, visible
+  failure. Automatic dev runs select changed owners and downstream consumers
+  from a successful qualification ancestor, never the successful build SHA.
+  Shared build/root/CI changes expand to all active owners; missing ancestry
+  falls back to full. Explicit manual qualification defaults to full.
   The dispatch ref may advance; checkout and artifacts use the requested
   promoted ancestor SHA, not the moving ref head. Build cancellation does not
-  cancel the scheduler or a distinct qualification.
+  cancel the scheduler or a distinct qualification. Failed or cancelled
+  regressions cannot become the next regression baseline.
 - Stable promotion: require qualification of the exact candidate source.
 - Avoid repetitive save/reopen, unchanged material/color and local component
   checks unless they protect a concrete consumer defect. Keep representative
@@ -152,3 +157,21 @@ plan, actual model-check observations and available baseline/STEP evidence,
 also after a failed verification. Failed model tests retain the error type
 and message rather than only a failed status. This is diagnostic evidence,
 not publication or a new qualification requirement.
+
+
+### One native edit sequence for HUB75 wood frame V1 (#10)
+
+The six focused Python assertions use the same changed values already present
+in the independent 24-state legacy assembly contract. Full qualification
+now evaluates those unchanged functions on the actual native state already
+observed by the legacy verifier, before any subsequent edit or reopen.
+`REUSE_ASSEMBLY_EDITS` must explicitly map every test to one unique exact
+single-parameter legacy state; unmapped, missing, repeated or mismatched
+requests fail closed. No synthetic expected state substitutes for measurement.
+The report links each assertion to its native parameter evidence and edit
+index. All 24 edit/restore states, five edited reopens, geometry, material,
+identity, interference and 23 independent STEP comparisons remain mandatory.
+The explicit focused profile still runs the six tests starting from separate
+saved baselines; full qualification no longer repeats those six native
+transactions. This is intentionally a change in fresh-baseline execution
+coverage, not a deletion of design assertions or tolerance relaxation.

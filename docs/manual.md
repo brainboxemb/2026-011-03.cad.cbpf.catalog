@@ -75,10 +75,23 @@ Ordinary PRs remain verification-only unless they explicitly request
 
 Ordinary development uses the native baseline; matching work-branch
 `build.yml` may select `verification: focused` or `verification: full`
-for explicit model qualification. The full catalog is independently qualified
-after dev integration at the immutable source SHA. That job does not publish
-artifacts or advance the incremental baseline. Stable promotion and main
-always use full verification. The former exp branch is historical and is not
+for explicit model qualification. After dev integration an independent regression
+qualifies changed owners and declared downstream consumers using full model
+verification. It selects from successful qualification history, not build
+history; root/toolchain/CI or shared build changes expand to all active models.
+No safe ancestor means full. Use workflow dispatch mode `qualification`,
+exact `source_sha`, and `qualification_scope: full` (default) for an explicit
+full catalog check. Each run retains `qualification-selection.json` with the
+source SHA, baseline SHA, selection and fallback reason. The job does not
+publish artifacts or advance the incremental baseline. Stable promotion uses full verification and uploads a successful
+`promotion-qualification.json` receipt. Main always rebuilds all active owners;
+baseline verification is permitted only for an identical promoted tree with
+an exact successful same-repository promotion receipt (source SHA, PR number,
+CBPF pin, owner inventory). A missing or mismatched receipt, non-promotion
+commit, or unavailable Actions history falls back to full verification.
+The main publication decision is retained as a CI artifact and in the durable
+`build/main/stable-publication-verification.json` scope. The model-local
+verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
 ## Branch integration
@@ -223,9 +236,13 @@ dependencies:
 Dependencies name physical owner ids, not build-variant ids. Unknown, self and
 cyclic dependencies are invalid.
 
-Any explicit or incremental model selection is closed transitively over
-downstream dependents. A change to a reusable component therefore also rebuilds
-every consuming assembly. The build plan orders selected dependencies before
+An ordinary explicit model selection or automatic source/configuration change
+is closed transitively over downstream dependents. A change to a reusable
+component therefore also rebuilds every consuming assembly. An automatic
+change to owner-local `*.expected.json`, `*.verify.py`, `verification.md` or
+`qualification.md` selects that owner without propagating to consumers.
+These are test-only inputs, not model source. External watches and unknown
+inputs remain conservative; explicit focused/full work selections are exact. The build plan orders selected dependencies before
 their consumers; directory priority and owner id remain the deterministic order
 among models that are otherwise ready.
 

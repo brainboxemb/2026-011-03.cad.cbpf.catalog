@@ -93,6 +93,19 @@ Presentation stays in model-local `model.yml`; source/build identity stays in
 model-local `ci.yml`. Add verification or dependencies through explicit
 supported contracts, not repository-local exceptions.
 
+## Completed model migration report
+
+After each model migration is accepted (including the permanent dev gate),
+write a retrospective in its model-local `cbpf/qualification.md`. This is
+separate from the pre-acceptance verification contract. Record exact PR,
+commit, upstream pin and CI evidence, actual native and host time per run,
+elapsed timestamps where available, changes required, errors and avoidable
+work, unresolved limitations, and concrete improvements for the next model.
+Never infer active labor from elapsed time or count overlapping tasks twice.
+Do not mark unfinished/parked diagnostics as completed. Keep reports concise,
+retain independent geometry evidence and consolidate product-specific checks
+before running CI; generic API mechanism tests belong upstream.
+
 ## CI selection modes
 
 CI has three modes.
@@ -126,21 +139,41 @@ owner remains parked for automatic selection, including its qualification cases.
 
 ### CBPF verification split
 
+Model tests own independent design assertions and reference geometry.
+Generic API, native engine and serialization mechanism qualification belong
+to CBPF/runtime. Do not duplicate those checks per model or repeat a native
+edit solely to evaluate another assertion on the same state. Keep model-local
+persistence checkpoints only where they protect a distinct design risk;
+preserve all independently required design-state checks.
+
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
 model-owned Python checks, or `verification: full` in matching `build.yml`
 for model qualification (required for activation and new native capability).
 Explicit focused/full selections on temporary dev-targeted work branches
 are exact; select additional consumers when the change affects their design.
-Baseline, permanent integration and rolling test output still expand downstream
-dependencies.
+Baseline work selections and rolling test output expand downstream
+dependencies. Automatic permanent integration and regression propagate source
+and configuration changes to consumers; an owner-local `*.expected.json`,
+`*.verify.py`, `verification.md` or `qualification.md` change selects only that
+owner. These files are verification-only and must not be inputs to model
+geometry. Explicit external watches and all unclassified paths remain
+conservative.
 
-A separate full catalog qualification is dispatched after dev integration;
-it does not publish artifacts or advance the incremental build baseline.
-Qualification uses the exact immutable requested dev source, even if dev
-advances. Different source SHAs do not cancel each other. Do not block unrelated
-work on this job; inspect its actual outcome and retain independent reference
-evidence. Main and dev-to-main promotion always use full verification.
+A separate catalog regression is dispatched after dev integration; it uses
+full model verification only for changed owners and their declared consumers
+since a successful qualified ancestor. Root toolchain/CI changes select the
+full catalog; shared build changes select all active models. Missing or unsafe
+qualification history falls back to full. An explicit manual qualification
+defaults to full. A successful build alone is never regression evidence.
+The job does not publish artifacts or advance the incremental build baseline.
+It qualifies the exact immutable requested dev source and retains the selection
+and baseline SHA, even if dev advances. Different source SHAs do not cancel
+each other. Do not block unrelated work on this job; inspect its actual outcome
+and retain independent reference evidence. Dev-to-main promotion retains full verification. Main publication builds all
+active owners and may use baseline verification only when the successful
+promotion PR's receipt matches the exact merged tree, pin and owner selection.
+A missing or mismatched receipt forces full main verification.
 
 ### dev
 
@@ -158,7 +191,9 @@ If no safe successful baseline exists, run full.
 
 ### main
 
-Ignore `build.yml` and run full.
+Ignore `build.yml` and build all active owners. Reuse an exact successful
+dev-to-main full qualification receipt only for a matching merge tree;
+otherwise run full verification. Retain the publication decision.
 
 ## Build output
 

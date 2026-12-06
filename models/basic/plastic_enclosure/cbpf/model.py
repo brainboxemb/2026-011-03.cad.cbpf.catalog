@@ -1,8 +1,7 @@
-"""Native baseline probe for the supplied four-parameter plastic enclosure.
+"""Native plastic-feature example, matching the original SCPF replay.
 
-The old SCPF source uses receiver-relative offsets for the five plastic
-features. These literal positions reproduce only the original design state;
-they are not an accepted replacement for the associative authoring contract.
+The four enclosure dimensions are editable; plastic feature positions are
+fixed in the XY plane, as in the original native production document.
 """
 from cbpf import Anchor, Boss, Box, Faces, Lip, Rest, SnapFit
 

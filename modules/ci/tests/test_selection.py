@@ -1,8 +1,9 @@
+from dataclasses import replace
 from pathlib import Path
 import unittest
 
-from cad_model_ci.items import CadModel, PythonModule
-from cad_model_ci.config import BuildSelection, ConfigError
+from cad_model_ci.items import CadModel, PythonModule, discover_models, discover_modules
+from cad_model_ci.config import BuildSelection, ConfigError, load_project
 from cad_model_ci.selection import changed_selection, expand_model_dependents
 
 
@@ -73,6 +74,64 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(result.modules, ())
         self.assertEqual(result.models, ("box",))
 
+
+    def test_owner_local_verification_does_not_expand_to_consumers(self):
+        for path in ("models/box/cbpf/model.expected.json",
+                     "models/box/cbpf/model.verify.py",
+                     "models/box/cbpf/verification.md",
+                     "models/box/cbpf/qualification.md"):
+            with self.subTest(path=path):
+                direct = changed_selection(branch="dev", paths=(path,),
+                                           modules=MODULES, models=MODELS)
+                self.assertEqual(direct.models, ("box",))
+                self.assertEqual(expand_model_dependents(direct, MODELS).models, ("box",))
+
+    def test_source_and_test_changes_still_expand_transitively(self):
+        direct = changed_selection(
+            branch="dev", paths=("models/box/cbpf/model.py",
+                                 "models/screen/cbpf/model.verify.py"),
+            modules=MODULES, models=MODELS)
+        self.assertEqual(direct.models, ("box", "screen"))
+        self.assertEqual(expand_model_dependents(direct, MODELS).models,
+                         ("box", "screen", "case"))
+
+    def test_external_watches_and_unclassified_inputs_remain_conservative(self):
+        for path in ("models/box/cbpf/production-reference.step",
+                     "models/box/cbpf/lookup.json", "models/box/ci.yml"):
+            with self.subTest(path=path):
+                direct = changed_selection(branch="dev", paths=(path,),
+                                           modules=MODULES, models=MODELS)
+                self.assertEqual(expand_model_dependents(direct, MODELS).models,
+                                 ("box", "screen", "case"))
+        watched = tuple(replace(model, watch=(*model.watch, "shared/model.expected.json"))
+                        if model.id == "box" else model for model in MODELS)
+        direct = changed_selection(branch="dev", paths=("shared/model.expected.json",),
+                                   modules=MODULES, models=watched)
+        self.assertEqual(expand_model_dependents(direct, watched).models,
+                         ("box", "screen", "case"))
+
+    def test_real_catalog_persistence_contract_change_replay(self):
+        # Reproduce the exact model-local change set of PR #57 against the
+        # discovered catalog, not a synthetic dependency graph.
+        repo = Path(__file__).resolve().parents[3]
+        project = load_project(repo)
+        modules = discover_modules(repo, project)
+        models = discover_models(repo, project)
+        paths = (
+            "models/components/hub75_panel/cbpf/detailed.expected.json",
+            "models/components/hub75_panel/cbpf/verification.md",
+            "models/subassemblies/benchdog_clamp/cbpf/model.expected.json",
+            "models/subassemblies/benchdog_clamp/cbpf/qualification.md",
+            "build.yml",
+        )
+        result = expand_model_dependents(changed_selection(
+            branch="dev", paths=paths, modules=modules, models=models), models)
+        self.assertEqual(set(result.models), {"hub75-panel", "benchdog-clamp"})
+        self.assertEqual(result.modules, ())
+        source_change = expand_model_dependents(changed_selection(
+            branch="dev", paths=("models/components/hub75_panel/cbpf/component.py",),
+            modules=modules, models=models), models)
+        self.assertTrue({"hub75-panel", "hub75-wood-frame"} <= set(source_change.models))
 
     def test_selected_component_expands_to_transitive_dependents(self):
         selection = BuildSelection(

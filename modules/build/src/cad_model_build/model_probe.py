@@ -231,3 +231,89 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
             for row in report["tests"]
         ]}
         print("Focused model verification: " + json.dumps(summary), flush=True)
+
+
+class _ObservedEditProbe:
+    """The same model assertion, using the current independently verified edit."""
+    def __init__(self, key, state):
+        self.key, self.state, self.used = key, state, False
+
+    def edit(self, name, value):
+        if self.used or (name, value) != self.key:
+            raise RuntimeError("Shared assembly check must consume its declared edit exactly once")
+        self.used = True
+        return self.state
+
+
+class SharedAssemblyEditChecks:
+    """Run named model assertions on existing native assembly edit states."""
+    def __init__(self, namespace, contract, labels, evidence):
+        self.labels, self.evidence = labels, evidence
+        self.tolerance = contract["tolerance_mm"]
+        mapping = namespace["REUSE_ASSEMBLY_EDITS"]
+        tests = {name: fn for name, fn in namespace.items()
+                 if name.startswith("test_") and callable(fn)}
+        if not isinstance(mapping, dict) or not tests or set(mapping) != set(tests):
+            raise RuntimeError("Shared assembly edits must identify every model test")
+        legacy = contract.get("edits", [contract["edit"]] if "edit" in contract else [])
+        self.by_edit = {}
+        for name, pair in mapping.items():
+            if (not isinstance(pair, (tuple, list)) or len(pair) != 2
+                    or not isinstance(pair[0], str) or type(pair[1]) not in (int, float)):
+                raise RuntimeError("Shared assembly check requires an exact single parameter edit")
+            key = tuple(pair)
+            matches = [e for e in legacy if "changes" not in e
+                       and (e.get("name"), e.get("value")) == key]
+            if len(matches) != 1 or key in self.by_edit:
+                raise RuntimeError("Shared assembly check must match one unique legacy edit")
+            self.by_edit[key] = (name, tests[name])
+        self.seen = set()
+        self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": []}
+
+    def observe(self, values, response, table, measured, assembly, backend, index):
+        if len(values) != 1:
+            return
+        key = next(iter(values.items()))
+        if key not in self.by_edit:
+            return
+        if key in self.seen:
+            raise RuntimeError("Shared assembly edit was observed twice")
+        name, test = self.by_edit[key]
+        edit = {"parameter": key[0], "value": key[1], "native_response": response,
+                "parameters": table, "geometry": measured, "body_count": len(measured),
+                "checks": [], "parameter_evidence": "parameter-verification.json",
+                "edit_index": index}
+        row = {"name": name, "status": "failed", "edits": [edit]}
+        self.report["tests"].append(row)
+        try:
+            state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance)
+            for part in state.parts.values():
+                part.observations = edit["checks"]
+            probe = _ObservedEditProbe(key, state)
+            test(probe)
+            if not probe.used:
+                raise RuntimeError("Shared assembly check did not consume its declared edit")
+            self.seen.add(key)
+            row["status"] = "passed"
+        except Exception as exc:
+            row["error"] = {"type": type(exc).__name__, "message": str(exc)}
+            raise
+
+    def finish(self):
+        if self.seen != set(self.by_edit):
+            raise RuntimeError("Not every shared assembly check was executed")
+        self.report["status"] = "passed"
+
+    def write(self):
+        self.evidence.write_text(json.dumps(self.report, indent=2) + "\n", encoding="utf-8")
+
+
+def load_shared_assembly_checks(source, contract, assembly_before, evidence):
+    """Opt in explicitly; other model sidecars keep their independent execution."""
+    namespace = runpy.run_path(str(source.with_suffix(".verify.py")))
+    if "REUSE_ASSEMBLY_EDITS" not in namespace:
+        return None
+    if not assembly_before or not assembly_before.get("placement_labels"):
+        raise RuntimeError("Shared assembly checks need labelled native placements")
+    return SharedAssemblyEditChecks(namespace, contract,
+                                    assembly_before["placement_labels"], evidence)

@@ -1,4 +1,16 @@
-# Native plastic enclosure — diagnostic, not activation
+# Native plastic enclosure — production parity
+
+**Current scope (maintainer decision 2026-12-06):** the original production
+native command plans on both main and dev register four parameters and use
+literal Point3 feature positions. The previous associative XY edit requirement
+was additional functionality, not migration parity. CBPF #210 is deferred at
+low priority. Preserve all eight edit/restore states, native feature history,
+original STEP and tolerances; expect fixed XY boss and snap positions on
+length/width changes, while preserving the demonstrated support-normal
+association. Activation candidate on S108; qualification pending.
+
+The following earlier diagnostics are retained as historical evidence, not
+current acceptance requirements.
 
 The original model has four editable dimensions and native Shell, Lip,
 SnapFit, two Boss features, and Rest. Its exact old replay is available in
