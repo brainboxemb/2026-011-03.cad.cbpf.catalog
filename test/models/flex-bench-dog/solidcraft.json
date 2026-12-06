@@ -164,7 +164,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Flex slot X",
+        "name": "Flex cross",
         "plane": {
           "origin": [
             0,
@@ -186,27 +186,64 @@
       }
     },
     {
-      "command": "sketch.rectangle.center",
+      "command": "sketch.line",
       "params": {
-        "center": [
-          0,
-          0
+        "points": [
+          [
+            "(-(((hole_diameter_mm + interference_mm) + 2 mm) / 2))",
+            "(-(slot_width_mm / 2))"
+          ],
+          [
+            "(-(slot_width_mm / 2))",
+            "(-(slot_width_mm / 2))"
+          ],
+          [
+            "(-(slot_width_mm / 2))",
+            "(-(((hole_diameter_mm + interference_mm) + 2 mm) / 2))"
+          ],
+          [
+            "(slot_width_mm / 2)",
+            "(-(((hole_diameter_mm + interference_mm) + 2 mm) / 2))"
+          ],
+          [
+            "(slot_width_mm / 2)",
+            "(-(slot_width_mm / 2))"
+          ],
+          [
+            "(((hole_diameter_mm + interference_mm) + 2 mm) / 2)",
+            "(-(slot_width_mm / 2))"
+          ],
+          [
+            "(((hole_diameter_mm + interference_mm) + 2 mm) / 2)",
+            "(slot_width_mm / 2)"
+          ],
+          [
+            "(slot_width_mm / 2)",
+            "(slot_width_mm / 2)"
+          ],
+          [
+            "(slot_width_mm / 2)",
+            "(((hole_diameter_mm + interference_mm) + 2 mm) / 2)"
+          ],
+          [
+            "(-(slot_width_mm / 2))",
+            "(((hole_diameter_mm + interference_mm) + 2 mm) / 2)"
+          ],
+          [
+            "(-(slot_width_mm / 2))",
+            "(slot_width_mm / 2)"
+          ],
+          [
+            "(-(((hole_diameter_mm + interference_mm) + 2 mm) / 2))",
+            "(slot_width_mm / 2)"
+          ]
         ],
-        "corner": [
-          "(0 mm + (((hole_diameter_mm + interference_mm) + 2 mm)) / 2)",
-          "(0 mm + (slot_width_mm) / 2)"
-        ]
+        "closed": true
       }
     },
     {
       "command": "sketch.finish",
       "params": {}
-    },
-    {
-      "command": "sketch.inspect",
-      "params": {
-        "sketch": 8
-      }
     },
     {
       "command": "solid.extrude",
@@ -224,73 +261,6 @@
         "target": "FlexBenchDog",
         "tools": [
           "Body1"
-        ],
-        "keep_tools": false
-      }
-    },
-    {
-      "command": "sketch.create",
-      "params": {
-        "name": "Flex slot Y",
-        "plane": {
-          "origin": [
-            0,
-            0,
-            -20.0
-          ],
-          "x_dir": [
-            1,
-            0,
-            0
-          ],
-          "y_dir": [
-            0,
-            1,
-            0
-          ]
-        },
-        "frame": "component"
-      }
-    },
-    {
-      "command": "sketch.rectangle.center",
-      "params": {
-        "center": [
-          0,
-          0
-        ],
-        "corner": [
-          "(0 mm + (slot_width_mm) / 2)",
-          "(0 mm + (((hole_diameter_mm + interference_mm) + 2 mm)) / 2)"
-        ]
-      }
-    },
-    {
-      "command": "sketch.finish",
-      "params": {}
-    },
-    {
-      "command": "sketch.inspect",
-      "params": {
-        "sketch": 11
-      }
-    },
-    {
-      "command": "solid.extrude",
-      "params": {
-        "sketch": 11,
-        "direction": "positive",
-        "operation": "new",
-        "distance": 16.0
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "cut",
-        "target": "FlexBenchDog",
-        "tools": [
-          "Body2"
         ],
         "keep_tools": false
       }
@@ -344,7 +314,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 1",
+        "name": "Logo Upper right",
         "plane": {
           "origin": [
             0,
@@ -370,11 +340,11 @@
       "params": {
         "points": [
           [
-            -0.11163126113028762,
+            -0.11163126113028761,
             4.409314624144388
           ],
           [
-            3.9093146241443884,
+            3.909314624144388,
             2.1116312611302877
           ],
           [
@@ -383,7 +353,7 @@
           ],
           [
             -0.4093146241443879,
-            3.888368738869712
+            3.8883687388697123
           ]
         ],
         "closed": true
@@ -392,6 +362,73 @@
     {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 13,
+        "direction": "negative",
+        "operation": "new",
+        "distance": 0.6
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "cut",
+        "target": "FlexBenchDog",
+        "tools": [
+          "Body2"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Logo Right side",
+        "plane": {
+          "origin": [
+            0,
+            0,
+            20.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "frame": "component"
+      }
+    },
+    {
+      "command": "sketch.rectangle.center",
+      "params": {
+        "center": [
+          3.5,
+          0
+        ],
+        "corner": [
+          3.8,
+          2.3
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 16
+      }
     },
     {
       "command": "solid.extrude",
@@ -416,7 +453,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 2",
+        "name": "Logo Lower right",
         "plane": {
           "origin": [
             0,
@@ -442,20 +479,20 @@
       "params": {
         "points": [
           [
-            3.8,
-            2.3
+            3.909314624144388,
+            -2.1116312611302877
           ],
           [
-            3.8,
-            -2.3
+            -0.11163126113028761,
+            -4.409314624144388
           ],
           [
-            3.2,
-            -2.3
+            -0.4093146241443879,
+            -3.8883687388697123
           ],
           [
-            3.2,
-            2.3
+            3.6116312611302877,
+            -1.590685375855612
           ]
         ],
         "closed": true
@@ -488,7 +525,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 3",
+        "name": "Logo Lower left",
         "plane": {
           "origin": [
             0,
@@ -514,20 +551,20 @@
       "params": {
         "points": [
           [
-            3.9093146241443884,
-            -2.1116312611302877
-          ],
-          [
-            -0.11163126113028762,
+            0.11163126113028761,
             -4.409314624144388
           ],
           [
-            -0.4093146241443879,
-            -3.888368738869712
+            -3.909314624144388,
+            -2.1116312611302877
           ],
           [
-            3.6116312611302877,
+            -3.6116312611302877,
             -1.590685375855612
+          ],
+          [
+            0.4093146241443879,
+            -3.8883687388697123
           ]
         ],
         "closed": true
@@ -560,7 +597,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 4",
+        "name": "Logo Left side",
         "plane": {
           "origin": [
             0,
@@ -582,32 +619,27 @@
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.rectangle.center",
       "params": {
-        "points": [
-          [
-            0.11163126113028762,
-            -4.409314624144388
-          ],
-          [
-            -3.9093146241443884,
-            -2.1116312611302877
-          ],
-          [
-            -3.6116312611302877,
-            -1.590685375855612
-          ],
-          [
-            0.4093146241443879,
-            -3.888368738869712
-          ]
+        "center": [
+          -3.5,
+          0
         ],
-        "closed": true
+        "corner": [
+          -3.2,
+          2.3
+        ]
       }
     },
     {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 25
+      }
     },
     {
       "command": "solid.extrude",
@@ -632,7 +664,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 5",
+        "name": "Logo Upper left",
         "plane": {
           "origin": [
             0,
@@ -658,20 +690,20 @@
       "params": {
         "points": [
           [
-            -3.8,
-            -2.3
+            -3.909314624144388,
+            2.1116312611302877
           ],
           [
-            -3.8,
-            2.3
+            0.11163126113028761,
+            4.409314624144388
           ],
           [
-            -3.2,
-            2.3
+            0.4093146241443879,
+            3.8883687388697123
           ],
           [
-            -3.2,
-            -2.3
+            -3.6116312611302877,
+            1.590685375855612
           ]
         ],
         "closed": true
@@ -704,7 +736,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 6",
+        "name": "Logo Center top",
         "plane": {
           "origin": [
             0,
@@ -726,32 +758,27 @@
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.rectangle.center",
       "params": {
-        "points": [
-          [
-            -3.9093146241443884,
-            2.1116312611302877
-          ],
-          [
-            0.11163126113028762,
-            4.409314624144388
-          ],
-          [
-            0.4093146241443879,
-            3.888368738869712
-          ],
-          [
-            -3.6116312611302877,
-            1.590685375855612
-          ]
+        "center": [
+          0,
+          2
         ],
-        "closed": true
+        "corner": [
+          0.3,
+          4.3
+        ]
       }
     },
     {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 31
+      }
     },
     {
       "command": "solid.extrude",
@@ -776,7 +803,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 7",
+        "name": "Logo Center right",
         "plane": {
           "origin": [
             0,
@@ -802,20 +829,20 @@
       "params": {
         "points": [
           [
-            -0.3,
-            -0.3
+            -0.11163126113028761,
+            0.4093146241443879
           ],
           [
-            -0.3,
-            4.3
+            3.909314624144388,
+            -1.8883687388697123
           ],
           [
-            0.3,
-            4.3
+            3.6116312611302877,
+            -2.409314624144388
           ],
           [
-            0.3,
-            -0.3
+            -0.4093146241443879,
+            -0.11163126113028761
           ]
         ],
         "closed": true
@@ -848,7 +875,7 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Top logo rib 8",
+        "name": "Logo Center left",
         "plane": {
           "origin": [
             0,
@@ -874,20 +901,20 @@
       "params": {
         "points": [
           [
-            -0.11163126113028762,
-            0.4093146241443879
+            0.4093146241443879,
+            -0.11163126113028761
           ],
           [
-            3.9093146241443884,
-            -1.8883687388697126
-          ],
-          [
-            3.6116312611302877,
+            -3.6116312611302877,
             -2.409314624144388
           ],
           [
-            -0.4093146241443879,
-            -0.11163126113028762
+            -3.909314624144388,
+            -1.8883687388697123
+          ],
+          [
+            0.11163126113028761,
+            0.4093146241443879
           ]
         ],
         "closed": true
@@ -918,93 +945,9 @@
       }
     },
     {
-      "command": "sketch.create",
-      "params": {
-        "name": "Top logo rib 9",
-        "plane": {
-          "origin": [
-            0,
-            0,
-            20.0
-          ],
-          "x_dir": [
-            1,
-            0,
-            0
-          ],
-          "y_dir": [
-            0,
-            1,
-            0
-          ]
-        },
-        "frame": "component"
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            0.4093146241443879,
-            -0.11163126113028762
-          ],
-          [
-            -3.6116312611302877,
-            -2.409314624144388
-          ],
-          [
-            -3.9093146241443884,
-            -1.8883687388697126
-          ],
-          [
-            0.11163126113028762,
-            0.4093146241443879
-          ]
-        ],
-        "closed": true
-      }
-    },
-    {
-      "command": "sketch.finish",
-      "params": {}
-    },
-    {
-      "command": "solid.extrude",
-      "params": {
-        "sketch": 40,
-        "direction": "negative",
-        "operation": "new",
-        "distance": 0.6
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "cut",
-        "target": "FlexBenchDog",
-        "tools": [
-          "Body11"
-        ],
-        "keep_tools": false
-      }
-    },
-    {
       "command": "component.activate",
       "params": {
         "component": 0
-      }
-    },
-    {
-      "command": "parameters.list",
-      "params": {
-        "filter": "user"
-      }
-    },
-    {
-      "command": "parameters.list",
-      "params": {
-        "filter": "all"
       }
     }
   ]

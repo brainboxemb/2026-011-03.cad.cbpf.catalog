@@ -1,5 +1,5 @@
 {
-  "parameters": {
+  "before": {
     "user": {
       "rim_diameter_mm": {
         "comment": "",
@@ -29,8 +29,7 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 20.0
@@ -46,8 +45,7 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 0.2
@@ -62,8 +60,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 1.5
@@ -78,7 +75,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 0.5
@@ -113,8 +110,7 @@
           "d4",
           "d6",
           "d7",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 20.0
@@ -130,8 +126,7 @@
         "unit": "mm",
         "used_by": [
           "d6",
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 0.2
@@ -146,8 +141,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flex slot X",
-          "Feature:Flex slot Y"
+          "Feature:Flex cross"
         ],
         "uses": [],
         "value": 1.5
@@ -162,7 +156,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 0.5
@@ -328,28 +322,13 @@
       },
       "d11": {
         "comment": "",
-        "display_value": 16.0,
-        "error": null,
-        "expression": "16",
-        "favorite": false,
-        "feature": "Extrude2",
-        "input": "Distance",
-        "name": "d11",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 16.0
-      },
-      "d12": {
-        "comment": "",
         "display_value": 0.5,
         "error": null,
         "expression": "slot_corner_radius_mm",
         "favorite": false,
         "feature": "Fillet1",
         "input": "Radius",
-        "name": "d12",
+        "name": "d11",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -358,13 +337,28 @@
         ],
         "value": 0.5
       },
-      "d13": {
+      "d12": {
         "comment": "",
         "display_value": 0.6,
         "error": null,
         "expression": "0.6",
         "favorite": false,
         "feature": "Chamfer3",
+        "input": "Distance",
+        "name": "d12",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.6
+      },
+      "d13": {
+        "comment": "",
+        "display_value": 0.6,
+        "error": null,
+        "expression": "0.6",
+        "favorite": false,
+        "feature": "Extrude2",
         "input": "Distance",
         "name": "d13",
         "source": "feature",
@@ -492,23 +486,26 @@
         "used_by": [],
         "uses": [],
         "value": 0.6
-      },
-      "d22": {
-        "comment": "",
-        "display_value": 0.6,
-        "error": null,
-        "expression": "0.6",
-        "favorite": false,
-        "feature": "Extrude11",
-        "input": "Distance",
-        "name": "d22",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.6
       }
     }
   },
+  "before_geometry": [
+    {
+      "name": "FlexBenchDog",
+      "closed": true,
+      "volume_mm3": 11711.202666878053,
+      "minimum": [
+        -11.0,
+        -11.000000000000002,
+        -20.000000000000014
+      ],
+      "maximum": [
+        11.000000000000002,
+        11.0,
+        20.000000000000018
+      ]
+    }
+  ],
+  "edits": [],
   "status": "passed"
 }
