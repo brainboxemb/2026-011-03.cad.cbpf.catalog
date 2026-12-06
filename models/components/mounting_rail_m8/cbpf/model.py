@@ -1,7 +1,10 @@
-"""Standalone galvanized steel presentation of the M8 rail."""
-from cbpf import Material
-from MountingRailM8 import MountingRailM8
+"""Standalone diagnostic; native sheet component ownership is not supported on S110."""
+from MountingRailM8 import build_rail
 
-GALVANIZED_STEEL = Material("Galvanized steel", density_g_cm3=7.85, color="#9EA6AA")
+length_mm = 250
+repeat_count = 2
+repeat_pitch_mm = 100
 
-model = MountingRailM8().with_material(GALVANIZED_STEEL)
+model = build_rail(length_mm, repeat_count, repeat_pitch_mm).with_material(
+    "Galvanized steel", density_g_cm3=7.85, color="#9EA6AA",
+)

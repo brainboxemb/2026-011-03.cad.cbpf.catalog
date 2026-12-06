@@ -22,3 +22,12 @@ native feature pattern, four folds, native material, saved length/count/pitch
 edits, actual cylindrical opening positions and a reopened 1000 mm / ten
 repeat state. The original source supports the same nominal 27/18 profile.
 No acceptance is asserted until CI passes. Keep process:false.
+
+## First candidate: component ownership blocker
+
+Run 47685699339 at 19f2417d failed before geometry execution:
+`INVALID_BODY_COPY: Sheet creation currently requires one standalone sheet root.`
+The S110 component candidate therefore cannot yet be accepted as a reusable
+native occurrence. Isolate the same public sheet geometry as one standalone
+root with the same material, parameters and independent reference. This is a
+diagnostic, not a component-ownership workaround to publish. Keep parked.
