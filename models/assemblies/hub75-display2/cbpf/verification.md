@@ -1,8 +1,8 @@
 # V2 migration verification
 
-Status: native parametric qualification passed; historical STEP comparison
-25/26 passed. The separately pinned source correction passed its strict
-native comparison; full catalog activation candidate remains under review.
+Status: maintainer accepted source correction and requested activation on
+2026-12-06. Historical STEP remains 25/26 passed; the independently pinned
+rear-board correction is required. S108 activation qualification pending.
 
 ## Independent design contract
 
@@ -116,3 +116,15 @@ thickness, lower compartment height (V2-specific layout), and final restored
 side panel depth. Previous full 28/28 persistence runs are retained as
 historical evidence. The new selection is a separate focused candidate;
 no reduction of STEP comparisons or geometry checks is proposed here.
+
+## Maintainer acceptance — 2026-12-06
+
+The maintainer explicitly accepted the source-backed rear-board correction
+and requested publication. Preserve both immutable STEP blobs, original
+failure signature, and strict corrected comparison. S107 run 47661448082
+passed all 28 physical edit/restore states and seven representative edited
+reopens (365.01 s native, 379.83 s host). Reconcile on accepted S108 dev
+without geometry or tolerance changes; activate only via successful full
+selected-owner qualification and permanent dev regression. Generic verifier
+changes retain existing strict default behavior. Report actual completion
+and timings only after integration.
