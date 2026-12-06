@@ -1,0 +1,340 @@
+{
+  "type": "model",
+  "objects": [
+    {
+      "geometry": {
+        "type": "sheet_hem",
+        "source": {
+          "geometry": {
+            "type": "sheet_edge_flange",
+            "source": {
+              "geometry": {
+                "type": "sheet_edge_flange",
+                "source": {
+                  "geometry": {
+                    "type": "sheet_base",
+                    "blank": {
+                      "type": "sketch",
+                      "name": "Base",
+                      "plane": "XY",
+                      "entities": [
+                        {
+                          "type": "contour",
+                          "vertices": [
+                            {
+                              "point": [
+                                0,
+                                0
+                              ],
+                              "name": "vertex1"
+                            },
+                            {
+                              "point": [
+                                {
+                                  "type": "parameter",
+                                  "name": "width_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 120.0
+                                  }
+                                },
+                                0
+                              ],
+                              "name": "vertex2"
+                            },
+                            {
+                              "point": [
+                                {
+                                  "type": "parameter",
+                                  "name": "width_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 120.0
+                                  }
+                                },
+                                {
+                                  "type": "parameter",
+                                  "name": "depth_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 60.0
+                                  }
+                                }
+                              ],
+                              "name": "vertex3"
+                            },
+                            {
+                              "point": [
+                                0,
+                                {
+                                  "type": "parameter",
+                                  "name": "depth_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 60.0
+                                  }
+                                }
+                              ],
+                              "name": "vertex4"
+                            }
+                          ],
+                          "segments": [
+                            {
+                              "type": "line",
+                              "name": "line1"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line2"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line3"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line4"
+                            }
+                          ],
+                          "position": [
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "name": "Steel 2mm",
+                      "thickness": {
+                        "type": "parameter",
+                        "name": "thickness_mm",
+                        "unit": "mm",
+                        "expression": {
+                          "type": "literal",
+                          "value": 2.0
+                        }
+                      },
+                      "bend_radius": {
+                        "type": "parameter",
+                        "name": "bend_radius_mm",
+                        "unit": "mm",
+                        "expression": {
+                          "type": "literal",
+                          "value": 2.0
+                        }
+                      },
+                      "k_factor": {
+                        "type": "parameter",
+                        "name": "k_factor",
+                        "unit": null,
+                        "expression": {
+                          "type": "literal",
+                          "value": 0.44
+                        }
+                      }
+                    }
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "edges": [
+                  [
+                    60.0,
+                    0.0,
+                    2.0
+                  ],
+                  [
+                    60.0,
+                    60.0,
+                    2.0
+                  ]
+                ],
+                "height": {
+                  "type": "parameter",
+                  "name": "long_flange_height_mm",
+                  "unit": "mm",
+                  "expression": {
+                    "type": "literal",
+                    "value": 30.0
+                  }
+                },
+                "angle": {
+                  "type": "parameter",
+                  "name": "long_flange_angle_deg",
+                  "unit": "deg",
+                  "expression": {
+                    "type": "literal",
+                    "value": 90.0
+                  }
+                },
+                "height_from": null,
+                "position": "inside",
+                "flip": false
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "edges": [
+              [
+                120.0,
+                30.0,
+                2.0
+              ]
+            ],
+            "height": {
+              "type": "parameter",
+              "name": "end_flange_height_mm",
+              "unit": "mm",
+              "expression": {
+                "type": "literal",
+                "value": 20.0
+              }
+            },
+            "angle": {
+              "type": "parameter",
+              "name": "end_flange_angle_deg",
+              "unit": "deg",
+              "expression": {
+                "type": "literal",
+                "value": 60.0
+              }
+            },
+            "height_from": null,
+            "position": "inside",
+            "flip": false
+          },
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "edges": [
+          [
+            0.0,
+            30.0,
+            2.0
+          ]
+        ],
+        "length": {
+          "type": "parameter",
+          "name": "hem_length_mm",
+          "unit": "mm",
+          "expression": {
+            "type": "literal",
+            "value": 8.0
+          }
+        },
+        "gap": null,
+        "flip": false
+      },
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "type": "parameter",
+      "name": "width_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 120.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "depth_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 60.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "thickness_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 2.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "bend_radius_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 2.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "k_factor",
+      "unit": "",
+      "expression": {
+        "type": "literal",
+        "value": 0.44
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "long_flange_height_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 30.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "long_flange_angle_deg",
+      "unit": "deg",
+      "expression": {
+        "type": "literal",
+        "value": 90.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "end_flange_height_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 20.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "end_flange_angle_deg",
+      "unit": "deg",
+      "expression": {
+        "type": "literal",
+        "value": 60.0
+      }
+    },
+    {
+      "type": "parameter",
+      "name": "hem_length_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 8.0
+      }
+    }
+  ]
+}
