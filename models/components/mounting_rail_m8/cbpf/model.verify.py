@@ -1,0 +1,77 @@
+"""Independent source-derived rail checks; no repeated edit transactions."""
+from math import isclose, pi
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from cad_model_build.snapshot_batch import query, reset_document
+
+# Independent outer section and punch geometry, not imported from the model.
+CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
+REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
+                   + 6.6 * 8.4 + pi * 4.2**2)
+FLAT_WIDTH_MM = 55 + 4 * pi / 2 * (1.25 + 0.4 * 1.25)
+
+
+def check_state(model, body_name, length, count, pitch):
+    (body,) = model.engine.measure()
+    assert body.closed
+    for actual, expected in ((body.minimum, (-13.5, 0, 0)),
+                             (body.maximum, (13.5, length, 18))):
+        assert all(isclose(a, e, rel_tol=0, abs_tol=0.0001)
+                   for a, e in zip(actual, expected, strict=True))
+    volume = CROSS_SECTION_MM2 * length - count * REPEAT_AREA_MM2 * 1.25
+    assert isclose(body.volume_mm3, volume, rel_tol=0, abs_tol=0.05)
+    flat = query(model.backend, "sheet.flat_pattern", {"body": body_name})
+    assert flat["rule"] == "Mounting Rail M8 Rule"
+    assert isclose(flat["thickness"], 1.25, rel_tol=0, abs_tol=0.0001)
+    assert isclose(flat["k_factor"], 0.4, rel_tol=0, abs_tol=0.0001)
+    assert len(flat["bends"]) == 4
+    for bend in flat["bends"]:
+        assert isclose(abs(bend["angle_deg"]), 90, rel_tol=0, abs_tol=0.0001)
+        assert isclose(bend["radius"], 1.25, rel_tol=0, abs_tol=0.0001)
+        assert isclose(bend["length"], length, rel_tol=0, abs_tol=0.0001)
+    assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
+               for a, b in zip(sorted(flat["flat_size_mm"][:2]),
+                               sorted((FLAT_WIDTH_MM, length)), strict=True))
+    faces = query(model.backend, "model.faces", {"body": body_name})["faces"]
+    cylinders = [face["cylinder"] for face in faces if face.get("cylinder")]
+    # The hole and slot radii are distinct from the sheet bend radii.
+    observed = {(round(c["origin"][0], 5), round(c["origin"][1], 5),
+                 round(c["radius"], 5))
+                for c in cylinders
+                if any(isclose(c["radius"], r, rel_tol=0, abs_tol=0.0001)
+                       for r in (6.25, 3.2, 4.2))}
+    expected = {(round(x, 5), round(y + station * pitch, 5), radius)
+                for station in range(count)
+                for x, y, radius in ((0, 12.5, 6.25), (0, 35.7, 3.2),
+                                      (0, 39.3, 3.2), (0, 62.5, 6.25),
+                                      (-3.3, 87.5, 4.2), (3.3, 87.5, 4.2))}
+    assert observed == expected, (observed, expected)
+    return {"kind": "rail_sheet_and_openings", "length_mm": length,
+            "repeat_count": count, "repeat_pitch_mm": pitch,
+            "physical_openings": 4 * count, "volume_mm3": body.volume_mm3}
+
+
+def test_saved_rail_edits(model):
+    cases = (
+        ("length_mm", 1000, 1000, 2, 100),
+        ("repeat_count", 10, 1000, 10, 100),
+        ("repeat_pitch_mm", 95, 1000, 10, 95),
+        ("repeat_pitch_mm", 100, 1000, 10, 100),
+        ("repeat_count", 2, 1000, 2, 100),
+        ("length_mm", 250, 250, 2, 100),
+    )
+    states = model.edit_sequence(tuple((name, value) for name, value, *_ in cases))
+    for (name, value, length, count, pitch), state in zip(cases, states, strict=True):
+        body_name = state.body["name"]
+        evidence = check_state(model, body_name, length, count, pitch)
+        model.edits[-1]["checks"].append(evidence)
+        if name == "repeat_count" and value == 10:
+            with TemporaryDirectory(prefix="rail-edit-", dir=model.saved.parent) as tmp:
+                checkpoint = Path(tmp) / "edited.sc"
+                model.engine.save(checkpoint)
+                reset_document(model.engine, model.backend)
+                query(model.backend, "doc.open", {"path": str(checkpoint.resolve())})
+                reopened = check_state(model, body_name, length, count, pitch)
+                model.edits[-1]["checks"].append(
+                    {**reopened, "kind": "edited_reopen"})

@@ -1,0 +1,24 @@
+# Mounting Rail M8 — S110 native candidate
+
+Status: parked until actual native qualification and downstream impact pass.
+The historical source and production references are unchanged. See
+[reference/README.md](../reference/README.md) for exact identities.
+
+S107 probe #63 established the 250→1000→250 four-fold blank without
+perforation. S109 upstream #413 now supports a receiver-preserving
+multi-profile physical cut, one applied feature pattern and subsequent
+native folds. Preserve the original four-opening product repeat and
+station at 12.5 mm; one sketch and one cut are sufficient on S110.
+Do not use metadata-only sheet.perforate.
+
+The independent analytic cross section is
+55 × 1.25 + pi × (2.5² − 1.25²) = 83.4762155637 mm².
+One repeat removes 411.504529244 mm² through 1.25 mm.
+The predicted default volume is 19840.292567816 mm³;
+the original full STEP is the independent surface oracle.
+
+Qualification requires the original 250 mm STEP, one native cut and one
+native feature pattern, four folds, native material, saved length/count/pitch
+edits, actual cylindrical opening positions and a reopened 1000 mm / ten
+repeat state. The original source supports the same nominal 27/18 profile.
+No acceptance is asserted until CI passes. Keep process:false.
