@@ -97,6 +97,21 @@ that route instead of rendering new model IDs against the previous durable
 dev build. Before integration, require the central CI check and the actual
 rolling Pages publication/verification to succeed for the exact PR head.
 
+## Model verification layout
+
+The model owner has sibling `cbpf/` (modeling source), `verify/` (expected
+results, Python checks and reports), `reference/` (independent reference
+assets) and, when retained, `scpf/` (historical source).
+
+For `cbpf/model.py`, use `verify/model.expected.json` and
+`verify/model.verify.py`. Mirror variant subdirectories exactly:
+`cbpf/edge/tube.py` maps to `verify/edge/tube.expected.json` and
+`verify/edge/tube.verify.py`. The loader rejects old source-adjacent
+sidecars; no compatibility fallback or duplicate test execution.
+Shared test helpers live in `verify/`, not the CAD import search path.
+Qualification reports live in `verify/qualification.md`. Reference STEP
+paths remain owner-relative and Git-blob pinned.
+
 ## Verification profiles
 
 Ordinary development uses the native baseline; matching work-branch
@@ -314,8 +329,8 @@ cyclic dependencies are invalid.
 An ordinary explicit model selection or automatic source/configuration change
 is closed transitively over downstream dependents. A change to a reusable
 component therefore also rebuilds every consuming assembly. An automatic
-change to owner-local `*.expected.json`, `*.verify.py`, `verification.md` or
-`qualification.md` selects that owner without propagating to consumers.
+change to the owner-local `verify/` directory selects that owner without
+propagating to consumers.
 These are test-only inputs, not model source. External watches and unknown
 inputs remain conservative; explicit focused/full work selections are exact. The build plan orders selected dependencies before
 their consumers; directory priority and owner id remain the deterministic order

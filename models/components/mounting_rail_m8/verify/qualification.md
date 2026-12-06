@@ -31,3 +31,7 @@ The S110 component candidate therefore cannot yet be accepted as a reusable
 native occurrence. Isolate the same public sheet geometry as one standalone
 root with the same material, parameters and independent reference. This is a
 diagnostic, not a component-ownership workaround to publish. Keep parked.
+
+## S110 standalone evidence and verification layout
+
+Full native run 47685865969 at 6aa68969 passed: one multi-profile cut, one pattern, four folds, exact original STEP within 4.9e-10 mm and saved length/count/pitch edits including reopened 1000 mm rail with 40 openings. This is not a reusable component qualification. Synchronize this draft with dev #82's model-local verify/ layout without changing geometry or retained reference bytes. Keep process:false until the accepted S112 pin and component/assembly checks are available.
