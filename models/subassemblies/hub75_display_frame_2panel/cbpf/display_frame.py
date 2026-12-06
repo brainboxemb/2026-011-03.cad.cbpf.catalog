@@ -1,6 +1,6 @@
 """Reusable fixed-Medium two-panel display layout."""
-from models.subassemblies.hub75_display_frame_2panel.forge.mechanical_frame import MechanicalFrame
-from models.components.hub75_panel.forge.component import Hub75Panel, RenderDetail
+from models.subassemblies.hub75_display_frame_2panel.cbpf.mechanical_frame import MechanicalFrame
+from models.components.hub75_panel.cbpf.component import Hub75Panel, RenderDetail
 
 
 class DisplayFrameGeometry:

@@ -1,15 +1,15 @@
 """Reusable fixed-Medium coupler frame and optional tube/Free-clamp hardware."""
 from cbpf import assembly
-from models.components.hub75_frame_coupler.forge.center.component import CenterCoupler
-from models.components.hub75_frame_coupler.forge.appearance import SOURCE_RED
-from models.components.hub75_frame_coupler.forge.edge.edge_geometry import EdgeCoupler
-from models.components.hub75_frame_coupler.forge.corner.corner_geometry import CornerCoupler
-from models.components.hub75_frame_coupler.forge.edge.tube_components import EdgeTubeRail, EdgeTubeReceiver
-from models.components.hub75_frame_coupler.forge.corner.tube_components import CornerTubeRail, CornerTubeReceiver
-from models.components.hub75_frame_tube.forge.component import Hub75FrameTube10mm
-from models.components.hub75_frame_tube.forge.materials import ALUMINIUM
-from models.components.hub75_tube_clamp.forge.female_component import Hub75TubeClampFree
-from models.components.hub75_tube_clamp.forge.male_component import Hub75TubeClampMaleFree
+from models.components.hub75_frame_coupler.cbpf.center.component import CenterCoupler
+from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
+from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeCoupler
+from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerCoupler
+from models.components.hub75_frame_coupler.cbpf.edge.tube_components import EdgeTubeRail, EdgeTubeReceiver
+from models.components.hub75_frame_coupler.cbpf.corner.tube_components import CornerTubeRail, CornerTubeReceiver
+from models.components.hub75_frame_tube.cbpf.component import Hub75FrameTube10mm
+from models.components.hub75_frame_tube.cbpf.materials import ALUMINIUM
+from models.components.hub75_tube_clamp.cbpf.female_component import Hub75TubeClampFree
+from models.components.hub75_tube_clamp.cbpf.male_component import Hub75TubeClampMaleFree
 
 # Fixed Medium source datum; no unsupported size/configuration claims.
 PANEL_PITCH_MM = 160
