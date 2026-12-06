@@ -25,7 +25,9 @@ git show e510a554cd7effb2f944bcf232b37a90fce4c2e0:main/models/plastic-enclosure-
 git hash-object /tmp/plastic-enclosure-pi-archived.step
 git checkout --detach f11194fff7f49c36d2eeecdca1a41e2384bd6cbe
 python -m pip install PyYAML==6.0.2
-PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main --model plastic-enclosure-pi
+# In this disposable checkout only, set dependencies.solidcraft.image:
+# ghcr.io/brainboxemb/cad-solidcraft:v0.3.8@sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7
+PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main --model plastic-enclosure-pi --forge-ref cfb8979495adf4c98ae41aacda2ba2ddb3d154dd
 ```
 
 Generated result: `build/main/models/plastic-enclosure-pi/model.step`. Verify against the
