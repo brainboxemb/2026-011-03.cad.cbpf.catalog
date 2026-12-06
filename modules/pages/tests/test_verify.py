@@ -174,7 +174,7 @@ groups:
                 encoding="utf-8",
             )
 
-            for name in ("scpf-source.py", "model.yml", "ci.yml"):
+            for name in ("cbpf-source.py", "model.yml", "ci.yml"):
                 (page / name).write_text("source", encoding="utf-8")
 
             blob = "https://github.com/example/cad/blob/build/dev/"
@@ -368,7 +368,7 @@ groups:
                     json.dumps({"commands": [{"command": "Part::Box"}]}),
                     encoding="utf-8",
                 )
-                for name in ("scpf-source.py", "model.yml", "ci.yml"):
+                for name in ("cbpf-source.py", "model.yml", "ci.yml"):
                     (page / name).write_text("source", encoding="utf-8")
 
                 blob = f"https://github.com/example/cad/blob/build/{namespace}/"
