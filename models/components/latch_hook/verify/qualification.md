@@ -26,3 +26,7 @@ This qualifies only the standalone hook. Component-local native sheet creation a
 ## S112 component qualification candidate
 
 Exact accepted upstream source 33de6e39 (archive snapshot/step0112 at 4bc0de06; identical source tree). Restore the reusable @component and keep material at the standalone entrypoint. Retain the proven fabrication geometry, independent STEP and existing design checks; require actual native component creation. Keep process:false until component evidence, catalog pin #87 and downstream acceptance are established. This branch's pin is temporary until #87 integrates.
+
+## S112 native reusable component
+
+Full [47694164464](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47694164464) at 689118d5983d8c81f1f7c40c6905f52cb222bedf passed on accepted S112 (33de6e39). One native component creation, one sheet base, one two-hole cut, one fold, and original STEP parity (max 2.4764895117362215e-10 mm). Same 16 faces/40 edges, 966.4232651230436 mm³. Native 1.92 s, host 16.00 s. #87 merged S112 pin b22b5f77 after full 45-case catalog qualification. Activate the complete independent Hook owner, subject to this exact branch qualification and permanent dev regression. No new geometry or reference changes; the full Latch owner remains parked separately.
