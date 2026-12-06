@@ -47,3 +47,11 @@ See upstream CBPF #413.
 4. Verify native saved length, repeat count and pitch; retain the
    1000 mm / 10-repeat consumer case without changing the product station.
 5. Keep process:false until these gates pass.
+
+First feasibility run 47660983879 failed during model loading: the fixed
+fold API rejected an unevaluated scalar x coordinate. The probe now
+explicitly evaluates only the constant fold-pick positions using public
+num(). The first baseline selection also expanded the downstream MFT
+corner bracket. Use exact full selection of mounting-rail-m8 (there is no
+product geometry acceptance contract for the incomplete probe), to avoid
+running any unrelated consumer. Neither failure proves a native fold defect.

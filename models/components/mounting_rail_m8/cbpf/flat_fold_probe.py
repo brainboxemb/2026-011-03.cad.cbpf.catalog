@@ -5,7 +5,7 @@ metadata perforation is equivalent to four physical cut features.
 """
 from math import pi
 
-from cbpf import Polygon2D, Sketch
+from cbpf import Polygon2D, Sketch, num
 
 length_mm = 250
 
@@ -43,7 +43,7 @@ rail = blank.sheet_metal(
 # Length edit/association remains unqualified, as does the missing cut/pattern.
 for x_mm in (-outer_fold_mm, outer_fold_mm, -inner_fold_mm, inner_fold_mm):
     rail = rail.fold(
-        line=((x_mm, 0, 0), (x_mm, 250, 0)),
+        line=((num(x_mm), 0, 0), (num(x_mm), 250, 0)),
         angle=90, fixed=(0, 125, 0), flip=False,
     )
 
