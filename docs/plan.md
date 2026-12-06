@@ -13,8 +13,8 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-Complete the first stable promotion, retaining exact permanent dev
-qualification and main publication evidence. Issue #72 remains open for
+The S110 stable promotion is complete; see [migration-history.md](migration-history.md)
+for the exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
 Keep the historical SCPF catalog unchanged.
@@ -23,9 +23,9 @@ Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. Complete #72: verify permanent dev qualification after reference layout
-   integration, record the remaining historical replay scope, and reproduce
-   retained references with their exact historical toolchain where feasible.
+1. Complete #72: reproduce retained references with their exact historical
+   toolchain where feasible. Archived bytes and historical native evidence
+   are verified; fresh full native regeneration remains open.
    Never overwrite an independent reference with candidate output.
 2. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
@@ -62,8 +62,6 @@ Unmerged historical PRs and issues are linked in #1.
 
 ## CI follow-up (#10)
 
-- Validate exact promotion receipt reuse through the next real dev-to-main
-  promotion; until then do not claim a main publication speedup.
 - Complete permanent dev qualification of model-local shared edit assertions
   and representative assembly persistence. Keep independent STEP evidence
   unchanged; investigate repeated definition comparisons only after the
