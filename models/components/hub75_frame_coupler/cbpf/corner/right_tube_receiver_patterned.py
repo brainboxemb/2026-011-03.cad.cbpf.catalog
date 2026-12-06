@@ -1,0 +1,5 @@
+"""Standalone tube-interface Corner Coupler."""
+from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
+from models.components.hub75_frame_coupler.cbpf.corner.tube_components import CornerTubeReceiver
+
+model = CornerTubeReceiver(right=True, reference_pattern=True).with_appearance(SOURCE_RED)

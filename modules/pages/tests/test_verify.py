@@ -17,8 +17,8 @@ class PagesVerifyTests(unittest.TestCase):
             (model / "model.yml").write_text("title: Box\n", encoding="utf-8")
             (model / "ci.yml").write_text(
                 "schema: 1\nid: box\nbuilder: forge\n"
-                "source: forge/model.py\nqualifications:\n"
-                "  - id: box-marked-check\n    source: forge/marked.py\n",
+                "source: cbpf/model.py\nqualifications:\n"
+                "  - id: box-marked-check\n    source: cbpf/marked.py\n",
                 encoding="utf-8")
             self.assertEqual(set(_source_metadata_by_id(repo)), {"box"})
 
@@ -174,7 +174,7 @@ groups:
                 encoding="utf-8",
             )
 
-            for name in ("scpf-source.py", "model.yml", "ci.yml"):
+            for name in ("cbpf-source.py", "model.yml", "ci.yml"):
                 (page / name).write_text("source", encoding="utf-8")
 
             blob = "https://github.com/example/cad/blob/build/dev/"
@@ -244,17 +244,17 @@ groups:
             root = Path(tmp)
             model = root / "model.yml"
             (root / "ci.yml").write_text(
-                "variants:\n  - id: sharp\n    source: forge/sharp.py\n",
+                "variants:\n  - id: sharp\n    source: cbpf/sharp.py\n",
                 encoding="utf-8",
             )
-            (root / "forge").mkdir()
+            (root / "cbpf").mkdir()
             for name in ("geometry.py", "helpers.py"):
-                (root / "forge" / name).write_text("# source\n", encoding="utf-8")
-            shared = {"source_files": ["forge/geometry.py", "forge/sharp.py"]}
-            variant = {"source_files": ["forge/geometry.py", "forge/helpers.py"]}
+                (root / "cbpf" / name).write_text("# source\n", encoding="utf-8")
+            shared = {"source_files": ["cbpf/geometry.py", "cbpf/sharp.py"]}
+            variant = {"source_files": ["cbpf/geometry.py", "cbpf/helpers.py"]}
             self.assertEqual(
                 _extra_source_files(model, shared, variant, "sharp"),
-                ("forge/geometry.py", "forge/helpers.py"),
+                ("cbpf/geometry.py", "cbpf/helpers.py"),
             )
             for invalid in ("../outside.py", "/absolute.py", "missing.py", 42):
                 with self.subTest(invalid=invalid), self.assertRaises(
@@ -262,7 +262,7 @@ groups:
                 ):
                     _extra_source_files(model, {"source_files": [invalid]}, {}, "sharp")
             with self.assertRaisesRegex(PagesVerificationError, "must be a list"):
-                _extra_source_files(model, {"source_files": "forge/geometry.py"}, {}, "sharp")
+                _extra_source_files(model, {"source_files": "cbpf/geometry.py"}, {}, "sharp")
 
     def test_accepts_main_and_test_build_namespaces(self):
         for namespace in ("main", "test"):
@@ -368,7 +368,7 @@ groups:
                     json.dumps({"commands": [{"command": "Part::Box"}]}),
                     encoding="utf-8",
                 )
-                for name in ("scpf-source.py", "model.yml", "ci.yml"):
+                for name in ("cbpf-source.py", "model.yml", "ci.yml"):
                     (page / name).write_text("source", encoding="utf-8")
 
                 blob = f"https://github.com/example/cad/blob/build/{namespace}/"

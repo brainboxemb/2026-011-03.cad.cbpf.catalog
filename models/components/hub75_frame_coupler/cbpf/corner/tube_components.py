@@ -1,0 +1,22 @@
+"""Reusable native Corner tube-interface components."""
+from cbpf import component
+from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerGeometry
+from models.components.hub75_frame_coupler.cbpf.edge.tube_interfaces import corner_tube_interface
+
+
+@component
+class CornerTubeRail(CornerGeometry):
+    def _tube_interface(self, body):
+        return corner_tube_interface(
+            body, receiver=False, fit_mm=0.2,
+        )
+
+
+@component
+class CornerTubeReceiver(CornerGeometry):
+    dovetail_fit_mm = 0.2
+
+    def _tube_interface(self, body):
+        return corner_tube_interface(
+            body, receiver=True, fit_mm=self.dovetail_fit_mm,
+        )

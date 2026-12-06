@@ -47,5 +47,5 @@ estimates.
 
 ## Reuse
 
-The worktop is a standalone reusable SCPF component. Assemblies should import
+The worktop is a standalone reusable CBPF component. Assemblies should import
 `SimpleMFT` from this owner rather than duplicating the worktop geometry.

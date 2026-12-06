@@ -262,7 +262,7 @@
     <p class="cad-section-label">Source</p>
     <h2 class="cad-section-title">CBPF source</h2>
     <p class="cad-section-help">The exact CBPF Python entry point declared by this build variant.{{ with .Params.sourceFiles }} Additional model-owned source files are shown below.{{ end }}</p>
-    {{ with .Resources.Get "scpf-source.py" }}
+    {{ with .Resources.Get "cbpf-source.py" }}
       {{ partial "cad/codeblock.html" (dict "lang" "python" "content" .Content "label" $.Params.sourcePath) }}
     {{ end }}
     {{ range $file := .Params.sourceFiles }}

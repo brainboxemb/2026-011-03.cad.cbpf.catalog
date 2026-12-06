@@ -332,7 +332,7 @@ def verify(
                     f"{page_path}: expected rendered text {expected!r}"
                 )
 
-        for source_name in ("scpf-source.py", "model.yml", "ci.yml"):
+        for source_name in ("cbpf-source.py", "model.yml", "ci.yml"):
             _require_file(page_root / source_name)
 
         for name in _extra_source_files(

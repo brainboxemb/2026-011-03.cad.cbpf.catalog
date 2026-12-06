@@ -55,7 +55,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn('eq $kind "url"', page)
         self.assertIn('eq $kind "asset"', page)
         self.assertNotIn('image_url', page)
-        self.assertIn('.Resources.Get "scpf-source.py"', page)
+        self.assertIn('.Resources.Get "cbpf-source.py"', page)
         self.assertIn('resources.Get (printf "build/%s" $commandsPath)', page)
         self.assertIn("raw.githubusercontent.com", page)
         self.assertIn("blob/build/%s/", page)
@@ -297,13 +297,16 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "brainboxemb/2026-011-03.cad.cbpf.catalog",
+            "brainboxemb/2026-011-04.cad.cbpf.catalog",
             config,
         )
         self.assertNotIn("2026-011-02.cad.solidcraft.NEW", config)
-        self.assertIn('title = "CBPF CAD Catalog"', config)
+        self.assertIn('title = "CBPF / SolidCraft Catalog"', config)
         home = (SITE / "layouts/home.html").read_text(encoding="utf-8")
-        self.assertIn("CBPF CAD models", home)
+        self.assertIn("CBPF / SolidCraft Catalog", home)
+        listing = (SITE / "layouts/models/list.html").read_text(encoding="utf-8")
+        self.assertIn("{{ site.Title }}", listing)
+        self.assertNotIn(">SolidCraft CAD<", listing)
         self.assertIn("brainboxemb/lib.py.cad.cbpf", home)
         self.assertNotIn("SCPF CAD models", home)
 

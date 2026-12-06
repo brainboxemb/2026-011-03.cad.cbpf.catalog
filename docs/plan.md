@@ -19,8 +19,9 @@ stable catalog release. Independent
 permanent source and destination qualification evidence must be retained.
 The upstream extended SimpleMFT old-namespace failure is tracked in
 [CBPF #530](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/530).
-The S107 pin, physical model folders (including `forge/`), independent
-references and model activation remain unchanged.
+The S107 pin, independent references and model activation remain unchanged.
+Model-local CBPF sources move from `forge/` to `cbpf/` under #22; retained
+SCPF source stays historical.
 
 Unmerged historical PRs and issues are linked in #1. Finish native sheet metal
 and drawing consumers in this repository, not in the original exp lane.
@@ -41,11 +42,11 @@ and drawing consumers in this repository, not in the original exp lane.
    (existing #210 placement scope); the current S100 plastic feature API
    documents literal support positions. Verify actual consumer before
    requesting a further upstream change.
-3. Remaining HUB75 design decisions: #408 Small Center and #411 Small/
+3. Remaining HUB75 design decisions: #11 Small Center and #12 Small/
    Large Edge/Corner tangent-domain corrections need explicit changed
    geometry/fit approval before new STEP reference or tolerance. Keep
    Installed/elastic preload and Small/Large tube configurations parked.
-   Reuse existing #17 for mechanically sourced rear/electrical integration.
+   Issue #39 tracks mechanically sourced rear/electrical integration (migrated from the original SCPF catalog).
 4. Native drawing generation parity for SamplePlate and Wall Hook remains
    a separate capability; retained production drawing references are not
    newly generated drawings.
