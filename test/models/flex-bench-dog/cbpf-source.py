@@ -1,30 +1,32 @@
-"""Native FlexBenchDog: worktop at Z=0, flex stem below, working head above."""
+"""Flex bench dog — free (manufacturing) geometry.
+
+Side view, not to scale:
+
+         +-------+   Z = +20 mm, working head
+         |       |
+       +-+       +-+ stop collar
+-------+-----------+------- Z = 0, worktop datum
+        /         \\
+       /     |     \\  tapered insertion stem
+      /      |      \\ four flexible legs
+      +------+------+ Z = -20 mm
+
+The slots stop 4 mm below the worktop. The free stem has diametral
+interference at its lower end; the Installed representation uses the nominal bore diameter.
+It is a geometric fit representation, not a mechanical simulation.
+"""
+
+from math import sqrt
 
 from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D, Rectangle2D,
+    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D, RegularPolygon2D,
     Sketch, component, num,
 )
 
 
-def _logo_strip_points(p0, p1, width):
-    """Fixed source logo: square-ended strips overlap at their junctions."""
-    x0, y0 = p0
-    x1, y1 = p1
-    dx, dy = x1 - x0, y1 - y0
-    length = (dx * dx + dy * dy) ** 0.5
-    ux, uy = dx / length, dy / length
-    px, py = -uy * width / 2, ux * width / 2
-    ex, ey = ux * width / 2, uy * width / 2
-    return (
-        (x0 - ex + px, y0 - ey + py),
-        (x1 + ex + px, y1 + ey + py),
-        (x1 + ex - px, y1 + ey - py),
-        (x0 - ex - px, y0 - ey - py),
-    )
-
-
 @component
 class FlexBenchDog:
+    # Editable dimensions (mm). Interference is diametral, not radial.
     hole_diameter_mm = 20.0
     interference_mm = 0.20
     rim_diameter_mm = 22.0
@@ -32,6 +34,7 @@ class FlexBenchDog:
     slot_corner_radius_mm = 0.5
     installed = 0  # 0 = Free, 1 = Installed
 
+    # Fixed design dimensions (mm).
     ABOVE_WORKTOP_MM = 20.0
     RIM_THICKNESS_MM = 1.5
     RIM_SEAT_CHAMFER_MM = 1.0
@@ -39,20 +42,9 @@ class FlexBenchDog:
     SLOT_LENGTH_MM = 16.0
     TOP_CHAMFER_MM = 0.6
     BOTTOM_CHAMFER_MM = 1.0
+    LOGO_RADIUS_MM = 4.0
     LOGO_LINE_WIDTH_MM = 0.6
     LOGO_DEPTH_MM = 0.6
-
-    LOGO_SEGMENTS = (
-        ((0.0, 4.0), (3.5, 2.0)),
-        ((3.5, 2.0), (3.5, -2.0)),
-        ((3.5, -2.0), (0.0, -4.0)),
-        ((0.0, -4.0), (-3.5, -2.0)),
-        ((-3.5, -2.0), (-3.5, 2.0)),
-        ((-3.5, 2.0), (0.0, 4.0)),
-        ((0.0, 0.0), (0.0, 4.0)),
-        ((0.0, 0.0), (3.5, -2.0)),
-        ((0.0, 0.0), (-3.5, -2.0)),
-    )
 
     def build(self):
         # Stop collar: 45 degree lower seat.
@@ -68,6 +60,7 @@ class FlexBenchDog:
 
         # Free: tapered stem with diametral interference.
         # Installed: nominal cylindrical envelope for assembly fit.
+        # The same feature history is used in both representations.
         stem_diameter_mm = (self.hole_diameter_mm
                             + self.interference_mm * (1 - self.installed))
         insert = Cone(d=stem_diameter_mm,
@@ -77,17 +70,38 @@ class FlexBenchDog:
         dog = dog.chamfer(self.BOTTOM_CHAMFER_MM,
                           edges=Edges.from_faces(Faces.BOTTOM))
 
-        # Two separate cuts; a 4 mm solid root remains below the worktop.
+        # Cross-slot profile viewed in XY; four material quadrants.
+        #
+        #                 +Y
+        #             .---|---.
+        #            / 2  |  1 \
+        #      -X   |-----+-----|   +X
+        #            \ 3  |  4 /
+        #             '---|---'
+        #                 -Y
+        #
+        # One closed cross contour avoids intersecting sketch loops.
+        # Cut upward from the free end, leaving a 4 mm solid root.
         slot_span_mm = self.hole_diameter_mm + self.interference_mm + 2.0
-        with Sketch("Flex slot X", plane=Plane.XY,
-                    offset=-self.INSERTION_LENGTH_MM) as slot_x:
-            Rectangle2D(slot_span_mm, self.slot_width_mm)
-        dog = dog - slot_x.extrude(self.SLOT_LENGTH_MM)
-
-        with Sketch("Flex slot Y", plane=Plane.XY,
-                    offset=-self.INSERTION_LENGTH_MM) as slot_y:
-            Rectangle2D(self.slot_width_mm, slot_span_mm)
-        dog = dog - slot_y.extrude(self.SLOT_LENGTH_MM)
+        half_span_mm = slot_span_mm / 2
+        half_width_mm = self.slot_width_mm / 2
+        with Sketch("Flex cross", plane=Plane.XY,
+                    offset=-self.INSERTION_LENGTH_MM) as slots:
+            Polygon2D((
+                (-half_span_mm, -half_width_mm),
+                (-half_width_mm, -half_width_mm),
+                (-half_width_mm, -half_span_mm),
+                (half_width_mm, -half_span_mm),
+                (half_width_mm, -half_width_mm),
+                (half_span_mm, -half_width_mm),
+                (half_span_mm, half_width_mm),
+                (half_width_mm, half_width_mm),
+                (half_width_mm, half_span_mm),
+                (-half_width_mm, half_span_mm),
+                (-half_width_mm, half_width_mm),
+                (-half_span_mm, half_width_mm),
+            ))
+        dog = dog - slots.extrude(self.SLOT_LENGTH_MM)
 
         # The four intersection edges are cut-created. Numeric initial
         # picks are limited to edge selection; saved edit persistence is
@@ -104,12 +118,45 @@ class FlexBenchDog:
                           edges=[(num(self.hole_diameter_mm / 2), 0,
                                   self.ABOVE_WORKTOP_MM)])
 
-        # Preserve the nine independently cut fixed source logo strips.
-        for index, (p0, p1) in enumerate(self.LOGO_SEGMENTS, start=1):
-            with Sketch(f"Top logo rib {index}", plane=Plane.XY,
-                        offset=self.ABOVE_WORKTOP_MM) as rib:
-                Polygon2D(_logo_strip_points(p0, p1, self.LOGO_LINE_WIDTH_MM))
-            dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
+        # BrainBox isometric cube: one hexagonal outline, three uncut
+        # rhombus faces. The 90 degree frame matches the supplied logo
+        # (two upper spokes and one downward spoke).
+        #
+        #              o
+        #            /   \
+        #           o     o
+        #           |\   /|
+        #           | \ / |
+        #           |  o  |
+        #           |  |  |
+        #           o  |  o
+        #            \ | /
+        #              o
+        #
+        # Work in the regular polygon's native flat-top XY frame.
+        radius_mm = self.LOGO_RADIUS_MM
+        width_mm = self.LOGO_LINE_WIDTH_MM
+        apothem_mm = radius_mm * sqrt(3) / 2
+        inset_mm = width_mm / sqrt(3)
+        with Sketch("BrainBox logo", plane=Plane.XY,
+                    origin=(0, 0, self.ABOVE_WORKTOP_MM),
+                    rotation=(0, 0, 90)) as logo:
+            RegularPolygon2D(sides=6, across_flats=2 * apothem_mm + width_mm)
+            # Right diamond, offset inwards by half the stroke width.
+            Polygon2D((
+                (inset_mm, 0), (radius_mm / 2, apothem_mm - width_mm),
+                (radius_mm - inset_mm, 0), (radius_mm / 2, -apothem_mm + width_mm),
+            ))
+            # Upper-left and lower-left diamonds are mirrored faces.
+            for sign in (1, -1):
+                Polygon2D((
+                    (-inset_mm / 2, sign * width_mm / 2),
+                    (radius_mm / 2 - 3 * inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
+                    (-radius_mm / 2 + inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
+                    (-radius_mm + 3 * inset_mm / 2, sign * width_mm / 2),
+                ))
+        dog = dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 0)])
+
         return dog
 
 
