@@ -1,5 +1,5 @@
 """Design envelope and retained independent complex-solid volumes."""
-from math import isclose
+from math import isclose, sqrt
 
 def test_parameter_sequence(model):
     changes = (("hole_diameter_mm", 19.9),
@@ -60,13 +60,22 @@ def test_installed_checkbox(model):
         # The supplied logo has a top face and two side faces; all three
         # diamond centres stay on the original Z=20 surface. Centre and
         # downward spoke are recessed to Z=19.4.
-        points = [(0, 2), (-1.7320508075688772, -1), (1.7320508075688772, -1),
-                  (0, 0), (0, -2)]
+        # Sample three island centres, all three spokes, the outer ring
+        # and a point outside the artwork in one native query.
+        points = [(0, 2), (-sqrt(3), -1), (sqrt(3), -1),
+                  (0, 0), (0, -2), (-sqrt(3), 1), (sqrt(3), 1),
+                  (0, 4), (2 * sqrt(3), 0), (-2 * sqrt(3), 0), (5, 0)]
+        heights = [20, 20, 20, 19.4, 19.4, 19.4, 19.4, 19.4, 19.4, 19.4, 20]
         hits = query(backend, "view.pick", {
             "rays": [{"origin": [x, y, 25], "dir": [0, 0, -1]} for x, y in points],
             "bodies": [body["name"]], "clouds": False,
         })
-        assert len(hits["hits"]) == 5 and all(hits["hits"]), hits
+        assert hits["frame"] == "rays" and not hits.get("warnings"), hits
+        assert len(hits["hits"]) == len(heights) and all(hits["hits"]), hits
+        assert all(isclose(hit["point"][2], z, abs_tol=0.0001, rel_tol=0)
+                   for hit, z in zip(hits["hits"], heights, strict=True)), hits
+        assert len({hit["face"] for hit in hits["hits"][:3]}) == 3, hits
+        assert len({hit["face"] for hit in hits["hits"][3:-1]}) == 1, hits
         return {"configuration": table, "parameters": parameters, "geometry": bodies,
                 "logo_picks": hits}
 

@@ -122,14 +122,16 @@ class FlexBenchDog:
         # rhombus faces. The 90 degree frame matches the supplied logo
         # (two upper spokes and one downward spoke).
         #
-        #                 /\\
-        #               /    \\
-        #              +------+
-        #              | \\  / |
-        #              |  +   |
-        #              |  |   |
-        #               \\ |  /
-        #                 \\|/
+        #              o
+        #            /   \
+        #           o     o
+        #           |\   /|
+        #           | \ / |
+        #           |  o  |
+        #           |  |  |
+        #           o  |  o
+        #            \ | /
+        #              o
         #
         # Work in the regular polygon's native flat-top XY frame.
         radius_mm = self.LOGO_RADIUS_MM
