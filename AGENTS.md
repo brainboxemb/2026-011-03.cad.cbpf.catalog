@@ -126,6 +126,13 @@ owner remains parked for automatic selection, including its qualification cases.
 
 ### CBPF verification split
 
+Model tests own independent design assertions and reference geometry.
+Generic API, native engine and serialization mechanism qualification belong
+to CBPF/runtime. Do not duplicate those checks per model or repeat a native
+edit solely to evaluate another assertion on the same state. Keep model-local
+persistence checkpoints only where they protect a distinct design risk;
+preserve all independently required design-state checks.
+
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
 model-owned Python checks, or `verification: full` in matching `build.yml`
@@ -145,8 +152,10 @@ The job does not publish artifacts or advance the incremental build baseline.
 It qualifies the exact immutable requested dev source and retains the selection
 and baseline SHA, even if dev advances. Different source SHAs do not cancel
 each other. Do not block unrelated work on this job; inspect its actual outcome
-and retain independent reference evidence. Main and dev-to-main promotion
-retain full verification until exact-candidate evidence reuse is qualified.
+and retain independent reference evidence. Dev-to-main promotion retains full verification. Main publication builds all
+active owners and may use baseline verification only when the successful
+promotion PR's receipt matches the exact merged tree, pin and owner selection.
+A missing or mismatched receipt forces full main verification.
 
 ### dev
 
@@ -164,7 +173,9 @@ If no safe successful baseline exists, run full.
 
 ### main
 
-Ignore `build.yml` and run full.
+Ignore `build.yml` and build all active owners. Reuse an exact successful
+dev-to-main full qualification receipt only for a matching merge tree;
+otherwise run full verification. Retain the publication decision.
 
 ## Build output
 

@@ -102,6 +102,24 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("cad_model_build.publish", steps)
         self.assertNotIn("pages.yml", steps)
 
+    def test_stable_receipt_requires_success_and_publication_retains_decision(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        step = next(s for s in jobs["verify"]["steps"]
+                    if s["name"] == "Retain successful stable promotion receipt")
+        self.assertIn("github.base_ref == 'main'", step["if"])
+        self.assertIn("github.head_ref == 'dev'", step["if"])
+        self.assertNotIn("always()", step["if"])
+        self.assertEqual(step["with"]["if-no-files-found"], "error")
+        self.assertEqual(step["with"]["path"], "build/promotion-qualification.json")
+        decision = next(s for s in jobs["build"]["steps"]
+                        if s["name"] == "Retain stable publication verification decision")
+        self.assertIn("github.ref_name == 'main'", decision["if"])
+        self.assertIn("always()", decision["if"])
+        self.assertEqual(decision["with"]["path"], "build/stable-publication-verification.json")
+        publish = next(s for s in jobs["build"]["steps"] if s["name"] == "Publish build scope")
+        self.assertIn("cp build/stable-publication-verification.json build/main/", publish["run"])
+
     def test_pr_retains_verification_evidence_even_after_failure(self):
         import yaml
 

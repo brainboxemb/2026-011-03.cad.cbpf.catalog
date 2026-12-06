@@ -83,8 +83,15 @@ No safe ancestor means full. Use workflow dispatch mode `qualification`,
 exact `source_sha`, and `qualification_scope: full` (default) for an explicit
 full catalog check. Each run retains `qualification-selection.json` with the
 source SHA, baseline SHA, selection and fallback reason. The job does not
-publish artifacts or advance the incremental baseline. Stable promotion and
-main retain full verification pending exact-candidate evidence reuse. The former exp branch is historical and is not
+publish artifacts or advance the incremental baseline. Stable promotion uses full verification and uploads a successful
+`promotion-qualification.json` receipt. Main always rebuilds all active owners;
+baseline verification is permitted only for an identical promoted tree with
+an exact successful same-repository promotion receipt (source SHA, PR number,
+CBPF pin, owner inventory). A missing or mismatched receipt, non-promotion
+commit, or unavailable Actions history falls back to full verification.
+The main publication decision is retained as a CI artifact and in the durable
+`build/main/stable-publication-verification.json` scope. The model-local
+verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
 ## Branch integration

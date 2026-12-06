@@ -12,6 +12,7 @@ from pathlib import Path
 from .config import current_branch, full_selection, load_build, load_project
 from .history import changed_paths, last_successful_dev_sha, successful_qualification_shas
 from .items import discover_models, discover_modules, select
+from .promotion import reusable_promotion, write_receipt
 from .runner import execute
 from .selection import changed_selection, expand_model_dependents
 
@@ -171,6 +172,18 @@ def main(argv=None) -> None:
 
     selected_modules = select(modules, selection.modules)
     selected_models = select(models, selection.models)
+    if (not args.qualification and project.forge.snapshot
+            and branch == project.stable_branch
+            and os.environ.get("GITHUB_EVENT_NAME") in {"push", "workflow_dispatch"}):
+        reused, reason = reusable_promotion(repo, project, selected_modules, selected_models)
+        if reused is not None:
+            selection = replace(selection, verification="baseline")
+        decision = {"verification": selection.verification, "reason": reason,
+                    "reused": reused}
+        path = repo / project.output_root / "stable-publication-verification.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(decision, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(decision, indent=2), flush=True)
     if args.qualification:
         evidence = {
             "source_sha": source_sha,
@@ -194,6 +207,8 @@ def main(argv=None) -> None:
         modules=selected_modules,
         models=selected_models,
     )
+    if not args.qualification:
+        write_receipt(repo, project, branch, selection, selected_modules, selected_models)
 
 
 if __name__ == "__main__":
