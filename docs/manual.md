@@ -69,7 +69,12 @@ the exact CBPF source pin. This makes `/test/` suitable for visually
 reviewing a CAD work branch before integration.
 
 Ordinary PRs remain verification-only unless they explicitly request
-`output.scope: test`.
+`output.scope: test`. A matching same-repository rolling test request uses
+the existing CI candidate publication and Pages dispatch to verify the exact
+candidate source and build together. The standalone PR Pages check records
+that route instead of rendering new model IDs against the previous durable
+dev build. Before integration, require the central CI check and the actual
+rolling Pages publication/verification to succeed for the exact PR head.
 
 ## Verification profiles
 
