@@ -355,7 +355,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1b781d8a0d67a160213be656956e1d31f950793a",
+      "built_source_sha": "7a4bd575a137697b16e0daba4be982a9f694446b",
       "commands": "models/flex-bench-dog/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -391,7 +391,7 @@
         }
       ],
       "source": "models/components/flex_bench_dog/cbpf/model.py",
-      "verification": "full"
+      "verification": "baseline"
     },
     {
       "artifact_options": {},
@@ -442,6 +442,57 @@
       "snapshots": [],
       "source": "models/components/guide_rail/cbpf/makita.py",
       "verification": "baseline"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
+      "built_source_sha": "f800877c5559d305204179507cab7c89bea09c0e",
+      "commands": "models/hinge/solidcraft.json",
+      "dependencies": [],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "hinge",
+      "native": {
+        "png": "models/hinge/model.png",
+        "sc": "models/hinge/model.sc",
+        "step": "models/hinge/model.step",
+        "stl": null
+      },
+      "owner": "hinge",
+      "priority": 10,
+      "root": "models/basic/hinge",
+      "snapshot": {
+        "camera": {
+          "distance": 125,
+          "fov": 0,
+          "pitch": 0.35,
+          "target": [
+            20,
+            18,
+            4
+          ],
+          "yaw": -0.75
+        }
+      },
+      "snapshots": [
+        {
+          "camera": {
+            "distance": 115,
+            "fov": 0,
+            "pitch": 0.0,
+            "target": [
+              20,
+              18,
+              4
+            ],
+            "yaw": -1.57
+          },
+          "name": "side.png",
+          "path": "models/hinge/side.png"
+        }
+      ],
+      "source": "models/basic/hinge/cbpf/leaf_probe.py",
+      "verification": "full"
     },
     {
       "artifact_options": {},
@@ -2578,7 +2629,7 @@
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.11",
     "version": "0.54.1"
   },
-  "source_ref": "issue/74-flex-bench-dog",
-  "source_sha": "1b781d8a0d67a160213be656956e1d31f950793a",
+  "source_ref": "feature/hinge-leaf-s112",
+  "source_sha": "f800877c5559d305204179507cab7c89bea09c0e",
   "verification": "full"
 }
