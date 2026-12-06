@@ -1,7 +1,7 @@
 """Native FlexBenchDog: worktop at Z=0, flex stem below, working head above."""
 
 from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Plane, Polygon2D, Rectangle2D,
+    Anchor, Cone, Cylinder, Edges, Faces, Parameter, Plane, Polygon2D, Rectangle2D,
     Sketch, component, num,
 )
 
@@ -30,6 +30,7 @@ class FlexBenchDog:
     rim_diameter_mm = 22.0
     slot_width_mm = 1.5
     slot_corner_radius_mm = 0.5
+    installed = 0  # 0 = Free, 1 = Installed
 
     ABOVE_WORKTOP_MM = 20.0
     RIM_THICKNESS_MM = 1.5
@@ -65,8 +66,11 @@ class FlexBenchDog:
                          anchor=Anchor.BOTTOM).at(z=self.RIM_THICKNESS_MM)
         dog = rim + upper
 
-        # One continuous native taper, not a series of steps.
-        insert = Cone(d=self.hole_diameter_mm + self.interference_mm,
+        # Free: tapered stem with diametral interference.
+        # Installed: nominal cylindrical envelope for assembly fit.
+        stem_diameter_mm = (self.hole_diameter_mm
+                            + self.interference_mm * (1 - self.installed))
+        insert = Cone(d=stem_diameter_mm,
                       top_d=self.hole_diameter_mm, h=self.INSERTION_LENGTH_MM,
                       anchor=Anchor.BOTTOM).at(z=-self.INSERTION_LENGTH_MM)
         dog = dog + insert
@@ -109,4 +113,12 @@ class FlexBenchDog:
         return dog
 
 
-model = FlexBenchDog.instance()
+# One independent Installed checkbox; unchecked means Free.
+installed = Parameter("installed", 0, unit="")
+model = FlexBenchDog.instance(installed=installed)
+model.configure(
+    active="Normal",
+    columns=(installed,),
+    rows={"Normal": (0,)},
+    drives={"Installed": (installed, 1)},
+)
