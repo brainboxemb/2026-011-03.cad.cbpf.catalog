@@ -16,3 +16,17 @@ operating handle (flipped sheet, two folds and locking opening), locking
 spring (native curved contour flange and rivet hole), three rivets and
 hinge pin. Full component occurrence ownership depends on upstream #413.
 Do not activate the partial diagnostic or publish it as Latch.
+
+## Pull bail — green first part
+
+Run 47688263649, exact a4e9543b: native 4.12 s, host 18.20 s,
+closed body 1315.1942882573012 mm³ in both candidate and original STEP,
+36 faces/96 edges in both, maximum surface deviation 6.2133460719775205e-12
+mm, zero area outside 0.05 mm, 0.25 mm spacing. Native hole diameter 4.1→4.3→4.1 and six folds passed.
+
+## Operating handle — next diagnostic
+
+Original 1.6 mm flipped sheet, six physical pivot holes, two native folds,
+and late rectangular cut. Reuse the same model-local full-STEP comparison
+in the original 180-degree occurrence pose. Qualify native K-factor edit
+and restore. No full-latch acceptance or activation.

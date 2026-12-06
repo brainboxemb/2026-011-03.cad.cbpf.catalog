@@ -2,6 +2,9 @@ schema: 1
 id: latch
 builder: forge
 source: cbpf/pull_bail.py
+qualifications:
+  - id: latch-handle-qualification
+    source: cbpf/handle.py
 process: false
 
 snapshot:
