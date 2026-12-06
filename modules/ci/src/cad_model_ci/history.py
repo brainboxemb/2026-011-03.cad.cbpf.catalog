@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from urllib import parse, request
 
@@ -74,3 +75,27 @@ def changed_paths(repo, baseline: str, target: str) -> tuple[str, ...] | None:
         for line in result.stdout.splitlines()
         if line.strip()
     )
+
+
+def successful_qualification_shas(
+    *, repository: str, branch: str, token: str, current_run_id: int,
+    workflow_file: str = "ci.yml",
+) -> tuple[str, ...]:
+    """Read immutable qualified sources, not the moving dispatch ref's SHA."""
+    url = (
+        f"https://api.github.com/repos/{repository}/actions/workflows/"
+        f"{parse.quote(workflow_file, safe='')}/runs?"
+        f"branch={parse.quote(branch, safe='')}&status=success&per_page=100"
+    )
+    result = []
+    for run in _json(url, token).get("workflow_runs", []):
+        if (run.get("id") == current_run_id
+                or run.get("event") != "workflow_dispatch"
+                or run.get("status") != "completed"
+                or run.get("conclusion") != "success"):
+            continue
+        match = re.fullmatch(r"Catalog qualification ([0-9a-f]{40})",
+                             str(run.get("display_title", "")))
+        if match and match[1] not in result:
+            result.append(match[1])
+    return tuple(result)

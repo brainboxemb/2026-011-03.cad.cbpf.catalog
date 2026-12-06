@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from fnmatch import fnmatchcase
 
 from .config import BuildSelection, ConfigError, full_selection
@@ -10,6 +11,19 @@ from .items import CadModel, PythonModule
 
 def _matches(path: str, patterns: tuple[str, ...]) -> bool:
     return any(fnmatchcase(path, pattern) for pattern in patterns)
+
+
+def _local_verification_change(path: str, model: CadModel) -> bool:
+    """Only owner-local test contracts and their documentation are non-exported.
+
+    The first watch pattern is always the discovered owner's directory.
+    An explicit watch outside that directory remains a conservative impact.
+    Unknown files, STEP artifacts and source/config changes also propagate.
+    """
+    if not model.watch or not _matches(path, (model.watch[0],)):
+        return False
+    return (path.endswith((".expected.json", ".verify.py"))
+            or path.rsplit("/", 1)[-1] in {"verification.md", "qualification.md"})
 
 
 def changed_selection(
@@ -24,6 +38,7 @@ def changed_selection(
 
     selected_modules: set[str] = set()
     selected_models: set[str] = set()
+    propagate_models: set[str] = set()
 
     for module in modules:
         if not any(_matches(path, module.watch) for path in paths):
@@ -35,18 +50,23 @@ def changed_selection(
             selected_models.update(
                 model.id for model in models if model.process
             )
+            propagate_models.update(selected_models)
 
     for model in models:
         if not model.process:
             continue
-        if any(_matches(path, model.watch) for path in paths):
+        matches = [path for path in paths if _matches(path, model.watch)]
+        if matches:
             selected_models.add(model.id)
+            if any(not _local_verification_change(path, model) for path in matches):
+                propagate_models.add(model.id)
 
     return BuildSelection(
         branch=branch,
         modules=tuple(sorted(selected_modules)),
         models=tuple(sorted(selected_models)),
         tasks=("test", "build"),
+        propagate_models=tuple(sorted(propagate_models)),
     )
 
 
@@ -62,23 +82,19 @@ def expand_model_dependents(
     unknown = selected - {model.id for model in models}
     if unknown:
         raise ConfigError(f"unknown model(s): {', '.join(sorted(unknown))}")
+    impacted = (set(selected) if selection.propagate_models is None
+                else set(selection.propagate_models))
+    if not impacted <= selected:
+        raise ConfigError("downstream impact seeds must be selected models")
     changed = True
     while changed:
         changed = False
         for model in models:
-            if model.id in selected or not model.process:
+            if model.id in impacted or not model.process:
                 continue
-            if any(dependency in selected for dependency in model.dependencies):
-                selected.add(model.id)
+            if any(dependency in impacted for dependency in model.dependencies):
+                impacted.add(model.id)
                 changed = True
 
-    ordered = tuple(model.id for model in models if model.id in selected)
-    return BuildSelection(
-        branch=selection.branch,
-        modules=selection.modules,
-        models=ordered,
-        tasks=selection.tasks,
-        forge_ref=selection.forge_ref,
-        output_scope=selection.output_scope,
-        verification=selection.verification,
-    )
+    ordered = tuple(model.id for model in models if model.id in selected | impacted)
+    return replace(selection, models=ordered)
