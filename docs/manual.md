@@ -97,6 +97,21 @@ that route instead of rendering new model IDs against the previous durable
 dev build. Before integration, require the central CI check and the actual
 rolling Pages publication/verification to succeed for the exact PR head.
 
+## Model verification layout
+
+The model owner has sibling `cbpf/` (modeling source), `verify/` (expected
+results, Python checks and reports), `reference/` (independent reference
+assets) and, when retained, `scpf/` (historical source).
+
+For `cbpf/model.py`, use `verify/model.expected.json` and
+`verify/model.verify.py`. Mirror variant subdirectories exactly:
+`cbpf/edge/tube.py` maps to `verify/edge/tube.expected.json` and
+`verify/edge/tube.verify.py`. The loader rejects old source-adjacent
+sidecars; no compatibility fallback or duplicate test execution.
+Shared test helpers live in `verify/`, not the CAD import search path.
+Qualification reports live in `verify/qualification.md`. Reference STEP
+paths remain owner-relative and Git-blob pinned.
+
 ## Verification profiles
 
 Ordinary development uses the native baseline; matching work-branch
@@ -186,6 +201,13 @@ Generated builds remain under `build/`.
 For historical production output, use a separate checkout of the exact
 historical catalog revision, Python 3.12 and Docker. Use the model-local
 README's source and build revisions, model ID and pinned image digest.
+A recorded digest alone does not pin the replay: in the disposable checkout,
+set the historical runtime image to its original `tag@sha256:...` reference
+if supported by that runner (the V1/V2 production runner accepts this form).
+Where supported, pass the exact Forge commit via `--forge-ref` instead of
+relying on a release tag. Keep the original checkout changes uncommitted.
+If the runner does not support immutable references, verify the resolved
+commit and pulled image digest before accepting any replay evidence.
 Run the historical build runner (`PYTHONPATH=modules/build/src python -m
 cad_model_build --repo . --namespace main --model <id>`) without
 publishing. For diagnostic oracles, use the exact source revision and
@@ -307,8 +329,8 @@ cyclic dependencies are invalid.
 An ordinary explicit model selection or automatic source/configuration change
 is closed transitively over downstream dependents. A change to a reusable
 component therefore also rebuilds every consuming assembly. An automatic
-change to owner-local `*.expected.json`, `*.verify.py`, `verification.md` or
-`qualification.md` selects that owner without propagating to consumers.
+change to the owner-local `verify/` directory selects that owner without
+propagating to consumers.
 These are test-only inputs, not model source. External watches and unknown
 inputs remain conservative; explicit focused/full work selections are exact. The build plan orders selected dependencies before
 their consumers; directory priority and owner id remain the deterministic order

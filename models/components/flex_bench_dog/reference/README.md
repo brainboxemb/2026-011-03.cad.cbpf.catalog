@@ -25,13 +25,14 @@ git show e510a554cd7effb2f944bcf232b37a90fce4c2e0:main/models/flex-bench-dog/mod
 git hash-object /tmp/flex-bench-dog-archived.step
 git checkout --detach f11194fff7f49c36d2eeecdca1a41e2384bd6cbe
 python -m pip install PyYAML==6.0.2
-PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main --model flex-bench-dog
+# In this disposable checkout only, set dependencies.solidcraft.image:
+# ghcr.io/brainboxemb/cad-solidcraft:v0.3.8@sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7
+PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main --model flex-bench-dog --forge-ref cfb8979495adf4c98ae41aacda2ba2ddb3d154dd
 ```
 
 Generated result: `build/main/models/flex-bench-dog/model.step`. Verify against the
 unchanged retained asset; do not overwrite or publish it. The archived bytes
 match the recorded blob. Fresh historical native replay is not yet demonstrated.
-
 
 ### Optional independent Free / Installed numerical oracle
 
@@ -45,7 +46,7 @@ from the repository root:
 
 ```bash
 python -m pip install cadquery==2.8.0 cadquery-ocp==7.9.3.1.1
-python models/components/flex_bench_dog/reference/independent_oracle.py
+python models/components/flex_bench_dog/reference/reference_calculation.py
 ```
 
 Local cross-check of the two default-state calculations from source revision
@@ -58,6 +59,7 @@ Python 3.13.5, CadQuery 2.8.0, cadquery-ocp 7.9.3.1.1.
 | Installed (1) | Yes | 11654.235389204101 |
 
 Both bounds are nominally 22 × 22 × 40 mm. The independent results agree
-with the constants in `cbpf/model.verify.py` at that revision. This local
+with the constants in the historical `cbpf/model.verify.py` at that revision
+(now `verify/model.verify.py`). This local
 check reproduces the default-state numerical oracle only; it is not a
 SolidCraft checkbox, persistence, native CAD or CI qualification result.

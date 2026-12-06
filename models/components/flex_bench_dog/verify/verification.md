@@ -47,9 +47,8 @@ and underside camera requirements. Name the initial body FlexBenchDog
 rather than the generic primitive name Cylinder; no geometry change.
 
 The independent source reconstruction is reproducible with optional
-CadQuery 2.8.0 via `python reference/independent_oracle.py` from the model
+CadQuery 2.8.0 via `python reference/reference_calculation.py` from the model
 owner directory. It is not imported by the Forge model or required by CI.
-
 
 ## Issue #74 — Installed checkbox qualification, isolated from logo
 

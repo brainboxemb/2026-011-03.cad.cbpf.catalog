@@ -18,6 +18,7 @@ from .parameter_verification import (
     verify_table,
 )
 from .snapshot_batch import query, reset_document
+from .verification_paths import verification_path
 
 
 @dataclass
@@ -186,7 +187,7 @@ class NativeModelProbe:
 def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
                         assembly_before: dict | None, evidence: Path):
     """Run explicit Python tests against saved native geometry, not model source."""
-    path = source.with_suffix(".verify.py")
+    path = verification_path(source, ".verify.py")
     if not path.is_file() or "parameters" not in contract:
         raise RuntimeError("Focused verification needs model.verify.py and native parameters")
     labels = None
@@ -310,7 +311,7 @@ class SharedAssemblyEditChecks:
 
 def load_shared_assembly_checks(source, contract, assembly_before, evidence):
     """Opt in explicitly; other model sidecars keep their independent execution."""
-    namespace = runpy.run_path(str(source.with_suffix(".verify.py")))
+    namespace = runpy.run_path(str(verification_path(source, ".verify.py")))
     if "REUSE_ASSEMBLY_EDITS" not in namespace:
         return None
     if not assembly_before or not assembly_before.get("placement_labels"):

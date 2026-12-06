@@ -25,7 +25,7 @@ six paired world-space solids, identical native surface comparisons,
 maximum deviation 3.881e-13 mm; maximum absolute volume difference
 7.276e-12 mm³. All eight edits/restores and reopened assembly checks
 remain green; focused native 11.93 s. The independent CadQuery reconstruction
-is reproducible from `reference/independent_oracle.py` (optional CadQuery,
+is reproducible from `reference/reference_calculation.py` (optional CadQuery,
 not a dependency of Forge or CI). Activate the original WIP model only after
 the full catalog gate; preserve the source camera metadata.
 
