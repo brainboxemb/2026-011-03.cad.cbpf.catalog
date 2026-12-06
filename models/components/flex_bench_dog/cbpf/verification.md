@@ -66,3 +66,22 @@ bore cut is not elastic deformation. No Installed STL or claimed fit is
 introduced by this Free-only candidate. General nested polygon regions
 are outside the documented S108 native extrusion contract; keep the nine
 individual logo cuts until a simpler equivalent is demonstrated.
+
+## Issue #74 — single-logo-sketch candidate (second revision)
+
+The first revision's CI 47675937445 reported success, but the nine separate
+logo sketches do not satisfy the maintainer's authoring requirement. This
+revision replaces them with one explicit sketch containing the outer artwork
+boundary and three inner islands; one region point selects the engraved
+wireframe. The fixed contours were obtained by planar union of the original
+nine square-ended 0.6 mm strips (Shapely, 1e-9 mm precision; area
+21.00493213396 mm²). No artwork design change is intended. Existing STEP
+and volume assertions remain mandatory. Expected extrusions: cross and logo,
+two total. General nested polygon regions are not currently documented as
+qualified, so this is a native feasibility candidate, not an accepted model.
+
+The global Free/Installed state must use a final suppressible deformation
+operation with material conservation and continuous roots. CBPF #572 tracks
+this missing public operation. The production Free model remains the sole
+root and STL source until the Installed feature is proven. No nominal cone
+substitution and no material-removing cut are introduced.

@@ -17,7 +17,7 @@ representation, not a smaller manufacturing cone.
 """
 
 from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Plane, Polygon2D, Rectangle2D,
+    Anchor, Cone, Cylinder, Edges, Faces, Plane, Polygon2D,
     Sketch, component, num,
 )
 
@@ -39,7 +39,6 @@ class FlexBenchDog:
     SLOT_LENGTH_MM = 16.0
     TOP_CHAMFER_MM = 0.6
     BOTTOM_CHAMFER_MM = 1.0
-    LOGO_LINE_WIDTH_MM = 0.6
     LOGO_DEPTH_MM = 0.6
 
     def build(self):
@@ -110,108 +109,70 @@ class FlexBenchDog:
                           edges=[(num(self.hole_diameter_mm / 2), 0,
                                   self.ABOVE_WORKTOP_MM)])
 
-        # Engrave the BrainBox wireframe on the top face (XY).
+        # BrainBox cube wireframe: one sketch, one engraved region.
         #
-        #                 A (0, 4)
+        #                 A
         #               / | \
         #              F  |  B
         #              |  G  |
         #              | / \ |
         #              E     C
         #               \   /
-        #                 D (0, -4)
+        #                 D
         #
-        # Six outer strokes and three spokes, each 0.6 mm wide, with
-        # square ends extending 0.3 mm past its centreline endpoints.
-        # Separate cuts preserve the historical overlapping strokes;
-        # general nested polygon regions are not qualified at S108.
-        half_stroke_mm = self.LOGO_LINE_WIDTH_MM / 2
-        # A diagonal stroke runs 3.5 mm in X and 2 mm in Y.
-        diagonal_length_mm = (3.5 ** 2 + 2.0 ** 2) ** 0.5
-        # The sum/difference of the two half-width projections gives the
-        # long/short coordinate extension at each square-ended corner.
-        diagonal_long_mm = half_stroke_mm * 5.5 / diagonal_length_mm
-        diagonal_short_mm = half_stroke_mm * 1.5 / diagonal_length_mm
-
-        with Sketch("Logo Upper right", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
+        # Four closed boundaries: the outer silhouette and three islands.
+        # The small outer notches preserve the original square-ended
+        # 0.6 mm strokes. Coordinates are fixed artwork in mm (XY),
+        # not adjustable mechanical dimensions or procedural geometry.
+        with Sketch("BrainBox logo", plane=Plane.XY,
+                    offset=self.ABOVE_WORKTOP_MM) as logo:
+            # Outer silhouette, starting at the right lower corner.
             Polygon2D((
-                (-diagonal_short_mm, 4.0 + diagonal_long_mm),
-                (3.5 + diagonal_long_mm, 2.0 + diagonal_short_mm),
-                (3.5 + diagonal_short_mm, 2.0 - diagonal_long_mm),
-                (-diagonal_long_mm, 4.0 - diagonal_short_mm),
+                (3.909314624, -1.888368739), (3.845525332, -2.0),
+                (3.909314624, -2.111631261), (3.8, -2.174096761),
+                (3.8, -2.3), (3.674096761, -2.3),
+                (3.611631261, -2.409314624), (3.5, -2.345525332),
+                (0.219879757, -4.219879757), (0.111631261, -4.409314624),
+                (0.0, -4.345525332),
+                (-0.111631261, -4.409314624), (-0.219879757, -4.219879757),
+                (-3.5, -2.345525332), (-3.611631261, -2.409314624),
+                (-3.674096761, -2.3), (-3.8, -2.3),
+                (-3.8, -2.174096761), (-3.909314624, -2.111631261),
+                (-3.845525332, -2.0), (-3.909314624, -1.888368739),
+                (-3.8, -1.825903239), (-3.8, 1.920330669),
+                (-3.909314624, 2.111631261), (-3.8, 2.174096761),
+                (-3.8, 2.3), (-3.579669331, 2.3),
+                (-0.3, 4.174096761), (-0.3, 4.3),
+                (-0.174096761, 4.3), (-0.111631261, 4.409314624),
+                (0.0, 4.345525332),
+                (0.111631261, 4.409314624), (0.174096761, 4.3),
+                (0.3, 4.3), (0.3, 4.174096761),
+                (3.579669331, 2.3), (3.8, 2.3),
+                (3.8, 2.174096761), (3.909314624, 2.111631261),
+                (3.8, 1.920330669), (3.8, -1.825903239),
             ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
 
-        with Sketch("Logo Right side", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
-            Rectangle2D(self.LOGO_LINE_WIDTH_MM,
-                        4.0 + self.LOGO_LINE_WIDTH_MM).move(x=3.5, y=0)
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Lower right", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
+            # Left, right and lower cube faces remain unengraved.
             Polygon2D((
-                (3.5 + diagonal_long_mm, -2.0 - diagonal_short_mm),
-                (-diagonal_short_mm, -4.0 - diagonal_long_mm),
-                (-diagonal_long_mm, -4.0 + diagonal_short_mm),
-                (3.5 + diagonal_short_mm, -2.0 + diagonal_long_mm),
+                (-0.3, 0.174096761), (-0.3, 3.483046097),
+                (-3.2, 1.825903239), (-3.2, -1.483046097),
             ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Lower left", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
             Polygon2D((
-                (diagonal_short_mm, -4.0 - diagonal_long_mm),
-                (-3.5 - diagonal_long_mm, -2.0 - diagonal_short_mm),
-                (-3.5 - diagonal_short_mm, -2.0 + diagonal_long_mm),
-                (diagonal_long_mm, -4.0 + diagonal_short_mm),
+                (0.3, 0.174096761), (3.2, -1.483046097),
+                (3.2, 1.825903239), (0.3, 3.483046097),
             ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Left side", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
-            Rectangle2D(self.LOGO_LINE_WIDTH_MM,
-                        4.0 + self.LOGO_LINE_WIDTH_MM).move(x=-3.5, y=0)
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Upper left", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
             Polygon2D((
-                (-3.5 - diagonal_long_mm, 2.0 + diagonal_short_mm),
-                (diagonal_short_mm, 4.0 + diagonal_long_mm),
-                (diagonal_long_mm, 4.0 - diagonal_short_mm),
-                (-3.5 - diagonal_short_mm, 2.0 - diagonal_long_mm),
+                (0.0, -0.345525332), (2.895330669, -2.0),
+                (0.0, -3.654474668), (-2.895330669, -2.0),
             ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
 
-        with Sketch("Logo Center top", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
-            Rectangle2D(self.LOGO_LINE_WIDTH_MM,
-                        4.0 + self.LOGO_LINE_WIDTH_MM).move(x=0, y=2)
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Center right", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
-            Polygon2D((
-                (-diagonal_short_mm, diagonal_long_mm),
-                (3.5 + diagonal_long_mm, -2.0 + diagonal_short_mm),
-                (3.5 + diagonal_short_mm, -2.0 - diagonal_long_mm),
-                (-diagonal_long_mm, -diagonal_short_mm),
-            ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
-
-        with Sketch("Logo Center left", plane=Plane.XY,
-                    offset=self.ABOVE_WORKTOP_MM) as rib:
-            Polygon2D((
-                (diagonal_long_mm, -diagonal_short_mm),
-                (-3.5 - diagonal_short_mm, -2.0 - diagonal_long_mm),
-                (-3.5 - diagonal_long_mm, -2.0 + diagonal_short_mm),
-                (diagonal_short_mm, diagonal_long_mm),
-            ))
-        dog = dog - rib.extrude(-self.LOGO_DEPTH_MM)
+        # Pick the connected wireframe at the centre of its vertical spoke.
+        dog = dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 2)])
 
         return dog
 
 
+# Manufacturing root: Free. The final Installed deformation must be a
+# suppressible history operation, not a cut or a different nominal part.
+# Blocked by CBPF #572; do not publish a second, misleading representation.
 model = FlexBenchDog.instance()
