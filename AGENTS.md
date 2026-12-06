@@ -29,8 +29,8 @@ Before changing anything:
 
 Permanent source branches are `main` and `dev`. The imported S107 tree is the
 initial baseline; there is no active `exp` branch in this repository. All
-unqualified model owners stay process-disabled. Issue #1 tracks removal of the
-inherited experimental-lane code and transition of its qualification policy to dev.
+unqualified model owners stay process-disabled. The former exp verification
+policy is now owned by the normal CBPF dev lane.
 
 Required integration:
 
@@ -119,32 +119,23 @@ evidence; they are not public product variants and never enter a generated
 build scope or Pages catalog. Keep public IDs under `variants` only. A parked
 owner remains parked for automatic selection, including its qualification cases.
 
-### Inherited verification split — transition tracked by #1
+### CBPF verification split
 
-The imported code implements the old exp lane's split verification policy.
-Until #1 completes the branch-policy conversion, ordinary dev uses the inherited
-full profile; do not create an exp branch to work around that transition. The
-following describes the policy to preserve from the original catalog. On the
-former exp lane, ordinary CI builds and verifies the native baseline. A work
-branch can explicitly use `verification: focused` for model-owned Python
-checks, or `verification: full` in matching `build.yml` for
-focused model qualification (required for activation and new native capability).
-On an exp-targeted work branch, explicit focused/full model selections are
-exact: choose additional consumers when the change affects their design.
-Ordinary baseline selection and permanent integration still expand downstream
-dependencies; rolling test publication keeps its existing impact expansion.
-This avoids requiring every downstream owner to have a focused sidecar or
-repeating full assembly qualification when editing one component's tests.
-A separate full catalog qualification run includes available model-owned
-Python tests alongside legacy full contracts and is dispatched after exp promotion;
+Ordinary dev and dev-targeted work-branch CI build and verify the native
+baseline. A work branch may explicitly use `verification: focused` for
+model-owned Python checks, or `verification: full` in matching `build.yml`
+for model qualification (required for activation and new native capability).
+Explicit focused/full selections on temporary dev-targeted work branches
+are exact; select additional consumers when the change affects their design.
+Baseline, permanent integration and rolling test output still expand downstream
+dependencies.
+
+A separate full catalog qualification is dispatched after dev integration;
 it does not publish artifacts or advance the incremental build baseline.
-Keep its exact source SHA and toolchain evidence distinct from build success.
-Qualification runs use the requested immutable exp commit, even if exp advances
-before dispatch. Different source SHAs do not cancel each other. Do not wait
-for an unrelated full qualification before continuing a work branch. Inspect
-its actual outcome and retain independent reference evidence; never infer
-qualification from Pages or baseline success. Production dev/main policy stays
-unchanged until separately promoted.
+Qualification uses the exact immutable requested dev source, even if dev
+advances. Different source SHAs do not cancel each other. Do not block unrelated
+work on this job; inspect its actual outcome and retain independent reference
+evidence. Main and dev-to-main promotion always use full verification.
 
 ### dev
 

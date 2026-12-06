@@ -264,8 +264,8 @@ groups:
             with self.assertRaisesRegex(PagesVerificationError, "must be a list"):
                 _extra_source_files(model, {"source_files": "forge/geometry.py"}, {}, "sharp")
 
-    def test_accepts_exp_and_test_build_namespaces(self):
-        for namespace in ("exp", "test"):
+    def test_accepts_main_and_test_build_namespaces(self):
+        for namespace in ("main", "test"):
             with self.subTest(namespace=namespace), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 repo = root / "repo"
@@ -344,7 +344,7 @@ groups:
                 plan = {
                     "schema": 1,
                     "namespace": namespace,
-                    "source_ref": "issue/review" if namespace == "test" else "exp",
+                    "source_ref": "issue/review" if namespace == "test" else "main",
                     "source_sha": "a" * 40,
                     "solidcraft": {"version": "0.50.0"},
                     "models": [{

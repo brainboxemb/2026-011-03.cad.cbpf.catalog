@@ -3,7 +3,7 @@
     Install the exact Forge revision pinned by this CAD repository.
 .DESCRIPTION
     Reads dependencies.forge.version and dependencies.solidcraft.version from
-    ci.yml. Production uses a release tag; exp uses an exact CBPF
+    ci.yml. Historical SCPF releases use a tag; this catalog uses an exact CBPF
     root-package commit with a milestone label.
 #>
 [CmdletBinding()]
