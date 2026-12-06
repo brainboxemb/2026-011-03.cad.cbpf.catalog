@@ -1,7 +1,7 @@
 """Reusable native Edge tube-interface components."""
 from cbpf import component
-from models.components.hub75_frame_coupler.forge.edge.edge_geometry import EdgeGeometry
-from models.components.hub75_frame_coupler.forge.edge.tube_interfaces import edge_tube_interface
+from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeGeometry
+from models.components.hub75_frame_coupler.cbpf.edge.tube_interfaces import edge_tube_interface
 
 
 @component
