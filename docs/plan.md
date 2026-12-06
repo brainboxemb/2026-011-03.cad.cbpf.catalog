@@ -6,34 +6,27 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Now — standalone CBPF catalog (#1)
 
-The source SCPF catalog's PR #499 was qualified against accepted S107 source
-`bfc300f6c6aced8dbbc8c9f28967f5ee1e4928d0` (library primary run 47639554392,
-snapshot/step0107). Consumer full qualification
-[47640885711](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/47640885711)
-passed 42 variants. Imported source `4b5288eb8c54f0a6b47a20b4704e11a11d3142be`
-has the identical qualified tree `c79b71bfd163224102e1dc818c4cf8497c00ae42`.
+The catalog uses CBPF Step0110, pinned in root `ci.yml`. PR #73
+qualified 43 published variants and made Wood LED Display V1 and V2
+independent designs. PR #76 moved retained STEP assets into their model
+owners' `reference/` directories without changing their bytes.
+See [manual.md](manual.md) for import paths and reference ownership;
+do not duplicate those contracts here.
 
-Repository identity was integrated in PR #2. Complete qualification of the
-normal main/dev policy, CI and Pages bootstrap before declaring the first
-stable catalog release. Independent
-permanent source and destination qualification evidence must be retained.
-The upstream extended SimpleMFT old-namespace failure is tracked in
-[CBPF #530](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/530).
-The S107 pin, independent references and model activation remain unchanged.
-Model-local CBPF sources move from `forge/` to `cbpf/` under #22; retained
-SCPF source stays historical.
+Complete the first stable promotion, retaining exact permanent dev
+qualification and main publication evidence. Issue #72 remains open for
+historical native reproduction: distinguish byte retrieval, independent
+oracle replay and fresh historical SolidCraft geometry regeneration.
+Keep the historical SCPF catalog unchanged.
 
-Unmerged historical PRs and issues are linked in #1. Finish native sheet metal
-and drawing consumers in this repository, not in the original exp lane.
+Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. Wooden HUB75 cabinet #471: corrected thickness binding and all 24 native
-   edit/restore states pass 47568537585, 23/23 independent STEP bodies and
-   four local bore axes per bracket verified at baseline, edits and reopen.
-   V1 is already active. Finish cabinet v2 using common subassemblies and
-   independently retained geometry; model-local full checks precede activation,
-   with separate changed/impacted dev regression.
+1. Complete #72: verify permanent dev qualification after reference layout
+   integration, record the remaining historical replay scope, and reproduce
+   retained references with their exact historical toolchain where feasible.
+   Never overwrite an independent reference with candidate output.
 2. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
    MFT assembly requires native MountingRailM8 sheet metal (Forge #413).
@@ -58,10 +51,10 @@ and drawing consumers in this repository, not in the original exp lane.
   variant IDs; no parallel duplicate owners.
 - The model owns reusable geometry, creation wrappers choose representation
   and physical material when applicable; ordinary Python enum options do
-  not need new Forge APIs. Use S100 public instance() for linked occurrences
+  not need new Forge APIs. Use documented public instance() for linked occurrences
   and immutable factory presentation variants where appropriate.
 - Use independent retained source geometry, native parameter/edit/reopen
-  and ownership/fit checks; no tolerance relaxation or private Forge
+  and ownership/fit checks; no tolerance relaxation or private CBPF
   imports. Qualification-only cases never appear as published products.
 - Work on dev-targeted branches, using the exact accepted CBPF pin. Keep
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
