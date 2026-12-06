@@ -78,7 +78,6 @@ class ProjectConfig:
     solidcraft: SolidCraftPin
     models_root: Path
     output_root: Path
-    experimental_branch: str = "exp"
     native_workers: int = 1
 
 
@@ -408,10 +407,9 @@ def load_project(repo: Path) -> ProjectConfig:
 
     stable = branches.get("stable")
     development = branches.get("development")
-    experimental = branches.get("experimental")
     if not all(
         isinstance(value, str)
-        for value in (stable, development, experimental)
+        for value in (stable, development)
     ):
         raise BuildConfigError(f"branch names must be strings: {path}")
     build_branch = generated.get("build_branch")
@@ -464,7 +462,6 @@ def load_project(repo: Path) -> ProjectConfig:
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
-        experimental_branch=experimental,
         native_workers=workers,
         build_branch=build_branch,
         forge=ForgePin(repository, version, snapshot),

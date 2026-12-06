@@ -1,33 +1,15 @@
-# 2026-011-02.cad.solidcraft.NEW
+# CBPF CAD Catalog
 
-SolidCraft CAD model repository rebuilt on the accepted self-contained CAD
-model-project architecture.
+A catalog of parametric CAD models built with [CBPF (CAD-Bridge Python Forge)](https://github.com/brainboxemb/lib.py.cad.cbpf), a lightweight, kernel-less Python CAD library. The catalog currently qualifies its models with SolidCraft and contains reusable components, subassemblies and complete assemblies.
 
-The repository is being migrated from
-`brainboxemb/2026-011-02.cad.solidcraft` in staged batches. The old repository
-remains the source for existing model geometry and open model-design issues
-until each model has been accepted here.
+The catalog was split from the fully qualified S107 `exp` lane of [the original SCPF catalog](https://github.com/brainboxemb/2026-011-02.cad.solidcraft). Git history and independent geometry references are retained. The original SCPF catalog remains a separate project.
 
 ## Architecture
 
-- permanent source branches: `dev` and `main`;
-- generated technical output: `build`;
-- generated site: `gh-pages`;
-- Forge and SolidCraft are pinned in root `ci.yml`;
-- every model owns its own `ci.yml`, `model.yml` and source;
-- directory group priority controls build ordering only;
-- Pages is rebuilt separately after successful permanent build publication.
+- `main`: stable source; `dev`: active CBPF development.
+- Root `ci.yml` pins the exact accepted CBPF source commit and CAD runtime.
+- Each physical model owner has its own `ci.yml`, `model.yml`, source and verification.
+- Generated CAD output is stored in the separate `build` branch; the generated site is stored in `gh-pages`.
+- Stable and development promotion follow the repository-local `/merge` policy.
 
-The template `simple-box` remains as an explicit example while real CAD models
-are migrated.
-
-## Migration
-
-Migration is tracked by #1 and expands only after each stage is green:
-
-1. one real model;
-2. five real models;
-3. ten real models;
-4. remaining catalog.
-
-The first real acceptance root is `models/basic/plate`.
+See [the repository plan](docs/plan.md), [agent guidance](AGENTS.md) and [model verification](docs/model-verification.md). Sheet-metal and drawing consumer work will continue here; unqualified models remain parked.

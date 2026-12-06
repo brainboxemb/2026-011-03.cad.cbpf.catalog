@@ -215,8 +215,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn('index $plan "namespace"', adapter)
         self.assertIn("Source branch", page)
         self.assertIn("Source SHA", page)
-        self.assertIn("Forge baseline", page)
-        self.assertIn("Forge qualification", page)
+        self.assertIn("CBPF baseline", page)
+        self.assertIn("CBPF qualification", page)
         self.assertIn('index $forge "qualification_ref"', page)
 
     def test_pages_build_passes_durable_scope_to_hugo(self):
@@ -236,7 +236,7 @@ class SiteContractTests(unittest.TestCase):
             verify,
         )
 
-    def test_pages_workflow_builds_main_dev_exp_and_test_scopes(self):
+    def test_pages_workflow_builds_main_dev_and_test_scopes(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
@@ -244,8 +244,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("--destination generated-site", workflow)
         self.assertIn("--build-scope prepared-build/dev", workflow)
         self.assertIn("--destination generated-site/dev", workflow)
-        self.assertIn("--build-scope prepared-build/exp", workflow)
-        self.assertIn("--destination generated-site/exp", workflow)
+        self.assertNotIn("--build-scope prepared-build/exp", workflow)
+        self.assertNotIn("--destination generated-site/exp", workflow)
         self.assertIn("--build-scope prepared-build/test", workflow)
         self.assertIn("--destination generated-site/test", workflow)
         self.assertIn("prepared-build/test/build-plan.json", workflow)
@@ -263,10 +263,8 @@ class SiteContractTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn('"${{ github.base_ref }}" = "exp"', workflow)
-        self.assertIn('"${{ github.head_ref }}" = "exp"', workflow)
-        self.assertIn("prepared-build/exp/build-plan.json", workflow)
-        self.assertIn("using dev for initial exp bootstrap verification", workflow)
+        self.assertNotIn('"${{ github.base_ref }}" = "exp"', workflow)
+        self.assertNotIn("prepared-build/exp/build-plan.json", workflow)
         self.assertIn('"${{ github.base_ref }}" = "dev"', workflow)
         self.assertIn("prepared-build/${{ steps.scope.outputs.scope }}", workflow)
         self.assertNotIn('"models/**/model.yml"', workflow)
@@ -299,10 +297,15 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "brainboxemb/2026-011-02.cad.solidcraft",
+            "brainboxemb/2026-011-03.cad.cbpf.catalog",
             config,
         )
         self.assertNotIn("2026-011-02.cad.solidcraft.NEW", config)
+        self.assertIn('title = "CBPF CAD Catalog"', config)
+        home = (SITE / "layouts/home.html").read_text(encoding="utf-8")
+        self.assertIn("CBPF CAD models", home)
+        self.assertIn("brainboxemb/lib.py.cad.cbpf", home)
+        self.assertNotIn("SCPF CAD models", home)
 
     def test_catalog_card_images_are_lazy_and_async_decoded(self):
         card = (SITE / "layouts/partials/cad/model-card.html").read_text(

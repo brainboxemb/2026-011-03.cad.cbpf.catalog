@@ -24,7 +24,6 @@ def _selection(repo, project, branch, modules, models):
     permanent = {
         project.stable_branch,
         project.development_branch,
-        project.experimental_branch,
     }
 
     if (
@@ -35,7 +34,7 @@ def _selection(repo, project, branch, modules, models):
         return full_selection(branch)
 
     if (
-        branch in {project.development_branch, project.experimental_branch}
+        branch == project.development_branch
         and event in {"push", "workflow_dispatch"}
     ):
         token = os.environ.get("GH_TOKEN", "")
@@ -76,7 +75,6 @@ def _output_namespace(project, branch: str, selection) -> str:
     permanent = {
         project.stable_branch,
         project.development_branch,
-        project.experimental_branch,
     }
     base = os.environ.get("GITHUB_BASE_REF", "").strip()
     if base in permanent:
@@ -87,30 +85,24 @@ def _output_namespace(project, branch: str, selection) -> str:
 
 
 def verification_mode(project, branch, selection, *, qualification=False):
-    """Only experimental Forge DEV uses the split build/qualification policy."""
+    """Split ordinary CBPF development from immutable full qualification."""
     if qualification:
         return "full"
-    experimental = project.forge.snapshot and branch not in {
-        project.stable_branch, project.development_branch,
-    } and os.environ.get("GITHUB_BASE_REF", "") not in {
-        project.stable_branch, project.development_branch,
-    }
-    if not experimental:
+    target = os.environ.get("GITHUB_BASE_REF", "").strip()
+    if not project.forge.snapshot or project.stable_branch in (branch, target):
         if selection.verification in ("baseline", "focused"):
-            raise ValueError("focused/baseline verification is restricted to Forge DEV exp")
+            raise ValueError("focused/baseline verification is restricted to CBPF development")
         return "full"
     return selection.verification or "baseline"
 
 
 def model_selection(project, branch, selection, models, *, qualification=False):
-    """Honor explicit experimental verification scopes; expand normal impacts."""
-    permanent = {
-        project.stable_branch, project.development_branch, project.experimental_branch,
-    }
+    """Honor explicit development verification scopes; expand normal impacts."""
+    permanent = {project.stable_branch, project.development_branch}
     target = os.environ.get("GITHUB_BASE_REF", "").strip()
     if (not qualification and project.forge.snapshot
             and branch not in permanent
-            and target in ("", project.experimental_branch)
+            and target in ("", project.development_branch)
             and selection.verification in ("focused", "full")
             and selection.output_scope is None):
         return selection

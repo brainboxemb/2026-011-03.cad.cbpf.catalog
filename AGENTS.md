@@ -2,7 +2,8 @@
 
 ## Purpose
 
-This repository owns the migrated SolidCraft CAD model catalog.
+This repository owns the standalone CBPF CAD model catalog. The original SCPF
+catalog is a separate repository and must not be changed by this project's work.
 
 It uses the accepted architecture from
 `brainboxemb/template.cad.model-project`. Do not reintroduce CI, build or Pages
@@ -17,8 +18,8 @@ its own directory, configuration and tests/verification.
 Before changing anything:
 
 1. read `docs/plan.md`;
-2. create/switch to a short-lived branch from `dev` for production work,
-   or from `exp` for the isolated Forge DEV migration;
+2. create/switch to a short-lived branch from `dev`; never target the former
+   SCPF repository's `exp` lane;
 3. update root `build.yml.branch` to the exact branch name;
 4. select only the modules/models this branch changes;
 5. select only the required tasks;
@@ -26,14 +27,14 @@ Before changing anything:
 
 ## Branch model
 
-Permanent production source branches are `main` and `dev`. The isolated `exp`
-branch qualifies Forge DEV (#331); issue branches targeting exp never merge
-into production. All unqualified model owners stay process-disabled.
+Permanent source branches are `main` and `dev`. The imported S107 tree is the
+initial baseline; there is no active `exp` branch in this repository. All
+unqualified model owners stay process-disabled. The former exp verification
+policy is now owned by the normal CBPF dev lane.
 
 Required integration:
 
 - short-lived branch -> `dev`: squash;
-- Forge DEV migration branch -> `exp`: squash; never integrate into production;
 - `dev` -> `main`: merge commit when promoting accepted development;
 - `main` -> `dev`: merge commit only when `main` contains actual content
   that is not already present on `dev`, for example a stable-branch hotfix.
@@ -76,30 +77,16 @@ published there after successful build publication.
 
 ## Migration discipline
 
-The historical repository
-`brainboxemb/2026-011-02.cad.solidcraft` is the source for model geometry and
-open design work while migration is incomplete.
+The former exp lane in `brainboxemb/2026-011-02.cad.solidcraft` is the historical
+source of migration evidence and independent production geometry. The standalone
+catalog owns all new CBPF model work. Preserve immutable reference blobs and
+original issue/PR links. Do not copy changes back to the SCPF catalog.
 
-Migration widens only through the staged sequence recorded in #1:
-
-1. one real model;
-2. five real models;
-3. ten real models;
-4. remaining catalog.
-
-Use directory groups for ordering:
-
-- basic: priority 10;
-- components: priority 20;
-- subassemblies: priority 30;
-- assemblies: priority 40.
-
-Priority is ordering only. Do not encode dependencies through priority.
-
-Do not copy the historical CAD-specific `model.yml` schema. Presentation stays
-in canonical `model.yml`; source/build identity stays in model-local `ci.yml`.
-Add verification, SCPC or dependencies only through an explicit supported
-contract rather than repository-local exceptions.
+Use directory groups for ordering: basic 10, components 20, subassemblies 30,
+assemblies 40. Priority is ordering only, not a dependency mechanism.
+Presentation stays in model-local `model.yml`; source/build identity stays in
+model-local `ci.yml`. Add verification or dependencies through explicit
+supported contracts, not repository-local exceptions.
 
 ## CI selection modes
 
@@ -132,28 +119,23 @@ evidence; they are not public product variants and never enter a generated
 build scope or Pages catalog. Keep public IDs under `variants` only. A parked
 owner remains parked for automatic selection, including its qualification cases.
 
-### Experimental verification split (#394)
+### CBPF verification split
 
-On Forge DEV exp, ordinary CI builds and verifies the native baseline. A work
-branch can explicitly use `verification: focused` for model-owned Python
-checks, or `verification: full` in matching `build.yml` for
-focused model qualification (required for activation and new native capability).
-On an exp-targeted work branch, explicit focused/full model selections are
-exact: choose additional consumers when the change affects their design.
-Ordinary baseline selection and permanent integration still expand downstream
-dependencies; rolling test publication keeps its existing impact expansion.
-This avoids requiring every downstream owner to have a focused sidecar or
-repeating full assembly qualification when editing one component's tests.
-A separate full catalog qualification run includes available model-owned
-Python tests alongside legacy full contracts and is dispatched after exp promotion;
+Ordinary dev and dev-targeted work-branch CI build and verify the native
+baseline. A work branch may explicitly use `verification: focused` for
+model-owned Python checks, or `verification: full` in matching `build.yml`
+for model qualification (required for activation and new native capability).
+Explicit focused/full selections on temporary dev-targeted work branches
+are exact; select additional consumers when the change affects their design.
+Baseline, permanent integration and rolling test output still expand downstream
+dependencies.
+
+A separate full catalog qualification is dispatched after dev integration;
 it does not publish artifacts or advance the incremental build baseline.
-Keep its exact source SHA and toolchain evidence distinct from build success.
-Qualification runs use the requested immutable exp commit, even if exp advances
-before dispatch. Different source SHAs do not cancel each other. Do not wait
-for an unrelated full qualification before continuing a work branch. Inspect
-its actual outcome and retain independent reference evidence; never infer
-qualification from Pages or baseline success. Production dev/main policy stays
-unchanged until separately promoted.
+Qualification uses the exact immutable requested dev source, even if dev
+advances. Different source SHAs do not cancel each other. Do not block unrelated
+work on this job; inspect its actual outcome and retain independent reference
+evidence. Main and dev-to-main promotion always use full verification.
 
 ### dev
 
@@ -246,7 +228,7 @@ Every CAD model is a standalone item below `models/`.
 
 Do not create a central model catalog in Python.
 
-For the isolated exp migration, the existing dev model-owner directory structure
+For the standalone catalog, the imported model-owner directory structure
 is authoritative. Move Forge sources and independent verification into the
 corresponding existing family; do not introduce separate owners for partially
 qualified variants or for a different modeling backend. Keep the existing
@@ -265,13 +247,13 @@ that concurrency group; full qualification is isolated by exact source SHA.
 
 ## External ownership
 
-Forge compiler/API behavior remains owned by
-`lib.py.solidcraft.forge`.
+CBPF compiler/API behavior remains owned by `brainboxemb/lib.py.cad.cbpf`.
+The SCPF production library is a separate historical reference.
 
 Normal repository CI/build/merge/cleanup behavior is inherited from the
 accepted template architecture and remains local to this repository.
 
-## CBPF consumer pin (exp only)
+## CBPF consumer pin
 
 The upstream repository is `brainboxemb/lib.py.cad.cbpf` (renamed from
 Forge DEV on 2026-12-06). The repository name does not determine the Python
@@ -282,15 +264,15 @@ commit in `dependencies.forge.version`, without a subdirectory. The
 selects the native DEV adapter; it is not a filesystem path. Historical
 standalone snapshots are archived upstream on `archive/steps` and tagged
 `snapshot/stepXXXX`; resolve an exact commit before pinning. Never use a
-moving branch as a consumer pin. Requalify all active exp owners when changing
-this pin. Production release installation from `cadlib/` is unchanged.
+moving branch as a consumer pin. Requalify all active catalog owners when changing this pin. Historical SCPF
+release installation from `cadlib/` is not the active CBPF toolchain.
 The S107 consumer uses distribution and public namespace `cbpf`.
 Promotion requires an accepted upstream CBPF namespace revision (#526/#527)
 and full catalog qualification at the exact pin. Previous consumer commits retain their
 original package and immutable upstream pins. Do not add a package alias,
 change an old snapshot, or mix the identity migration with geometry.
 
-## Forge model authoring boundary (exp)
+## CBPF model authoring boundary
 
 Normal model sources, including imported model helpers, use only documented
 public CBPF APIs. Do not import cbpf.frontend, cbpf.ir, cbpf.backend, or

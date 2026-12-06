@@ -67,7 +67,6 @@ def resolve_plan(
     allowed = {
         project.stable_branch,
         project.development_branch,
-        project.experimental_branch,
         "test",
     }
     if namespace not in allowed:
