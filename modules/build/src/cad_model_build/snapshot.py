@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .measurements import verify_measurements
-from .model_probe import verify_model_checks
+from .model_probe import load_shared_assembly_checks, verify_model_checks
 from .assembly_verification import observe_assembly
 from .performance import phase
 from .parameter_verification import verify_current_parameters, verify_saved_parameters
@@ -49,6 +49,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     run_model_checks = verification == "focused" or (verification == "full" and has_model_checks)
     if run_model_checks and not expectation.is_file():
         raise RuntimeError("Focused verification needs a model contract")
+    shared_checks = None
     if expectation.is_file():
         contract = json.loads(expectation.read_text(encoding="utf-8"))
         required_checks = contract.get("model_checks", False)
@@ -70,15 +71,25 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                 raise RuntimeError("Assembly contract requires explicit parameters (empty for fixed models)")
         if "parameters" in contract:
             if verification == "full":
-                with phase("parameter_verification"):
-                    verify_saved_parameters(saved=saved, batch=batch, contract=contract,
-                                            evidence=commands.with_name("parameter-verification.json"),
-                                            assembly_before=assembly_before)
+                if has_model_checks and assembly_before is not None:
+                    shared_checks = load_shared_assembly_checks(
+                        source, contract, assembly_before, commands.with_name("model-checks.json"))
+                extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
+                try:
+                    with phase("parameter_verification"):
+                        verify_saved_parameters(saved=saved, batch=batch, contract=contract,
+                                                evidence=commands.with_name("parameter-verification.json"),
+                                                assembly_before=assembly_before, **extra)
+                    if shared_checks:
+                        shared_checks.finish()
+                finally:
+                    if shared_checks:
+                        shared_checks.write()
             else:
                 with phase("baseline_parameter_verification"):
                     _write(commands.with_name("parameter-baseline.json"),
                            verify_current_parameters(backend, measured, contract))
-        if run_model_checks:
+        if run_model_checks and shared_checks is None:
             with phase("focused_model_checks"):
                 verify_model_checks(saved=saved, source=source, batch=batch,
                                     contract=contract, assembly_before=assembly_before,
@@ -107,6 +118,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         "profile": verification,
         "model_contract": expectation.is_file(),
         "model_checks": run_model_checks,
+        "model_checks_execution": ("shared-assembly-edits" if shared_checks else
+                                   "independent" if run_model_checks else "not_requested"),
         "qualification": ("deferred" if verification != "full" else
                           "performed" if expectation.is_file() else "no-contract"),
     })
