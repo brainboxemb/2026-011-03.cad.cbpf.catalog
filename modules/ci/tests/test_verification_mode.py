@@ -18,18 +18,25 @@ class VerificationModeTests(unittest.TestCase):
     def selection(self, mode=None):
         return BuildSelection("feature/test", None, None, ("build",), verification=mode)
 
-    @patch.dict(os.environ, {"GITHUB_BASE_REF": "exp"}, clear=True)
-    def test_exp_defaults_to_baseline_but_can_explicitly_request_full(self):
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_dev_defaults_to_baseline_but_can_explicitly_request_full(self):
         self.assertEqual(verification_mode(self.project(), "feature/test", self.selection()), "baseline")
         self.assertEqual(verification_mode(self.project(), "feature/test", self.selection("full")), "full")
-        self.assertEqual(verification_mode(self.project(), "exp", self.selection(), qualification=True), "full")
+        self.assertEqual(verification_mode(self.project(), "dev", self.selection()), "baseline")
+        self.assertEqual(verification_mode(self.project(), "dev", self.selection(), qualification=True), "full")
 
     @patch.dict(os.environ, {}, clear=True)
-    def test_production_and_stable_remain_full(self):
+    def test_legacy_release_and_stable_remain_full(self):
         self.assertEqual(verification_mode(self.project(), "main", self.selection()), "full")
         self.assertEqual(verification_mode(self.project(None), "dev", self.selection()), "full")
         with self.assertRaises(ValueError):
             verification_mode(self.project(None), "dev", self.selection("baseline"))
+
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "main"}, clear=True)
+    def test_stable_promotion_requires_full_verification(self):
+        self.assertEqual(verification_mode(self.project(), "dev", self.selection()), "full")
+        with self.assertRaises(ValueError):
+            verification_mode(self.project(), "feature/test", self.selection("focused"))
 
     def test_explicit_work_branch_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -51,14 +58,14 @@ class VerificationModeTests(unittest.TestCase):
         common = {"status": "completed", "conclusion": "success", "event": "workflow_dispatch"}
         get.return_value = {"workflow_runs": [
             {**common, "id": 2, "display_title": "Catalog qualification newer", "head_sha": "newer"},
-            {**common, "id": 1, "display_title": "CI exp", "head_sha": "published"},
+            {**common, "id": 1, "display_title": "CI dev", "head_sha": "published"},
         ]}
-        self.assertEqual(last_successful_dev_sha(repository="owner/repo", branch="exp",
+        self.assertEqual(last_successful_dev_sha(repository="owner/repo", branch="dev",
                                                  token="token", current_run_id=3,
                                                  target_sha="current"), "published")
 
 
-class ExperimentalModelScopeTests(unittest.TestCase):
+class DevelopmentModelScopeTests(unittest.TestCase):
     def setUp(self):
         self.project = ProjectConfig(
             "main", "dev", ForgeDependency("owner/forge", "pin", "step0100"),
@@ -73,30 +80,30 @@ class ExperimentalModelScopeTests(unittest.TestCase):
         return BuildSelection(branch, (), ("part",), ("build",),
                               output_scope=output, verification=mode)
 
-    @patch.dict(os.environ, {"GITHUB_BASE_REF": "exp"}, clear=True)
-    def test_explicit_focused_and_full_experimental_work_scope_is_exact(self):
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_explicit_focused_and_full_development_work_scope_is_exact(self):
         for mode in ("focused", "full"):
             with self.subTest(mode=mode):
                 selection = self.scope(mode)
                 self.assertIs(model_selection(self.project, selection.branch,
                                               selection, self.models), selection)
 
-    @patch.dict(os.environ, {"GITHUB_BASE_REF": "exp"}, clear=True)
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_baseline_and_preview_keep_downstream_impact(self):
         for selection in (self.scope(None), self.scope("baseline"),
                           self.scope("full", output="test")):
             result = model_selection(self.project, selection.branch, selection, self.models)
             self.assertEqual(result.models, ("part", "assembly"))
 
-    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
-    def test_production_target_keeps_downstream_impact(self):
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "main"}, clear=True)
+    def test_stable_target_keeps_downstream_impact(self):
         selection = self.scope("full")
         self.assertEqual(model_selection(self.project, selection.branch, selection,
                                          self.models).models, ("part", "assembly"))
 
     @patch.dict(os.environ, {}, clear=True)
-    def test_permanent_exp_and_qualification_keep_downstream_impact(self):
-        for branch, qualification in (("exp", False), ("feature/test", True)):
+    def test_permanent_dev_and_qualification_keep_downstream_impact(self):
+        for branch, qualification in (("dev", False), ("feature/test", True)):
             selection = self.scope("full", branch)
             self.assertEqual(model_selection(self.project, branch, selection, self.models,
                                              qualification=qualification).models,

@@ -17,7 +17,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("if: github.event_name == 'pull_request'", text)
         self.assertIn("contents: read", text)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
             text,
         )
         self.assertIn("publish-test:", text)
@@ -45,9 +45,9 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_pages_are_dispatched_after_build_without_blocking_ci(self):
         ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn("push:\n    branches: [dev, main, exp]", ci)
+        self.assertIn("push:\n    branches: [dev, main]", ci)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
             ci,
         )
         self.assertIn("actions: write", ci)
@@ -68,6 +68,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         schedule = jobs["schedule-qualification"]
         qualify = jobs["qualification"]
         self.assertNotIn("needs", schedule)
+        self.assertIn("github.ref_name == 'dev'", schedule["if"])
+        self.assertIn("--ref dev", str(schedule["steps"]))
         self.assertNotIn("needs", qualify)
         self.assertIn("inputs.mode != 'qualification'", jobs["build"]["if"])
         self.assertEqual(qualify["if"], "inputs.mode == 'qualification'")
@@ -77,11 +79,12 @@ class WorkflowBoundaryTests(unittest.TestCase):
             self.assertEqual(jobs[job]["concurrency"]["group"], "ci-${{ github.ref }}-build")
             self.assertTrue(jobs[job]["concurrency"]["cancel-in-progress"])
         self.assertEqual(qualify["concurrency"]["group"],
-                         "ci-exp-qualification-${{ inputs.source_sha }}")
+                         "ci-dev-qualification-${{ inputs.source_sha }}")
         self.assertFalse(qualify["concurrency"]["cancel-in-progress"])
         self.assertEqual(qualify["permissions"]["contents"], "read")
         steps = str(qualify["steps"])
         self.assertIn("python -m cad_model_ci --qualification", steps)
+        self.assertIn('test "$GITHUB_REF_NAME" = dev', steps)
         self.assertIn("GITHUB_SHA", steps)
         self.assertIn("inputs.source_sha", workflow["run-name"])
         checkout = next(step for step in qualify["steps"] if step.get("uses") == "actions/checkout@v7")
