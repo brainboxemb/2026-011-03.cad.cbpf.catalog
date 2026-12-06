@@ -24,3 +24,12 @@ limits 0–180°, matching local axis/clocking, native motion and save/reopen.
 Do not replace it with static transforms. Remove the temporary leaf entry
 selection and integrate the leaf in the genuine assembly only after native
 joint support is qualified.
+
+## Native baseline and saved edit candidate
+
+Run [47697119513](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47697119513)
+at f800877c passed with volume 5576.406766230666 mm³ and exact expected bounds.
+Native 1.132 s, host 15.059 s. Command counts show one component, one box,
+one cylinder and one union. The new focused verification independently derives
+volumes for each original dimension edit and restoration. Qualification of
+that new check is pending; the actual hinge joint is still not implemented.
