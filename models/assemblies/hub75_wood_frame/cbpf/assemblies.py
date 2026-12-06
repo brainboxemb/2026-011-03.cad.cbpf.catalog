@@ -1,13 +1,13 @@
 """Source cabinet subassemblies using the accepted S100 component factories."""
 from cbpf import assembly
 
-from models.assemblies.hub75_wood_frame.forge.parts import Board, GlassStrip
-from models.assemblies.hub75_wood_frame.forge.materials import (
+from models.assemblies.hub75_wood_frame.cbpf.parts import Board, GlassStrip
+from models.assemblies.hub75_wood_frame.cbpf.materials import (
     BOTTOM_PLY, SIDE_PLY, ROOF_PLY, REAR_PLY,
     GLAZING_HORIZONTAL, GLAZING_VERTICAL, PANEL_ENVELOPE,
 )
-from models.components.corner_bracket.forge.corner_bracket import CornerBracket
-from models.components.hub75_panel.forge.component import Hub75Panel, RenderDetail
+from models.components.corner_bracket.cbpf.corner_bracket import CornerBracket
+from models.components.hub75_panel.cbpf.component import Hub75Panel, RenderDetail
 
 PANEL_COUNT = 5
 PANEL_PITCH_MM = 160.0
