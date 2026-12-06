@@ -145,8 +145,10 @@ The job does not publish artifacts or advance the incremental build baseline.
 It qualifies the exact immutable requested dev source and retains the selection
 and baseline SHA, even if dev advances. Different source SHAs do not cancel
 each other. Do not block unrelated work on this job; inspect its actual outcome
-and retain independent reference evidence. Main and dev-to-main promotion
-retain full verification until exact-candidate evidence reuse is qualified.
+and retain independent reference evidence. Dev-to-main promotion retains full verification. Main publication builds all
+active owners and may use baseline verification only when the successful
+promotion PR's receipt matches the exact merged tree, pin and owner selection.
+A missing or mismatched receipt forces full main verification.
 
 ### dev
 
@@ -164,7 +166,9 @@ If no safe successful baseline exists, run full.
 
 ### main
 
-Ignore `build.yml` and run full.
+Ignore `build.yml` and build all active owners. Reuse an exact successful
+dev-to-main full qualification receipt only for a matching merge tree;
+otherwise run full verification. Retain the publication decision.
 
 ## Build output
 
