@@ -7,8 +7,9 @@ The original supplied SolidCraft JSON and SC are retained in ../reference.
 The fixed edge picks, sheet rule and feature sequence are copied from that
 source, not reverse-engineered from the new candidate.
 
-This candidate remains process-disabled until native history, independent
-STEP parity, saved parameters and the complete consumer pin regression pass.
+Accepted and activated on dev via PR #7. The earlier process-disabled
+notes below are historical evidence. See [migration report](qualification.md)
+for final qualification, timing and review.
 
 Transferred from the historical diagnostic PR brainboxemb/2026-011-02.cad.solidcraft#497 at d05b06c2117a5ab3949d1f23ddc40b308e4357a4. Current S107 CBPF pin is retained. The source change is namespace-only; independent reference and parked status remain unchanged.
 
