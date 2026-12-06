@@ -1,0 +1,49 @@
+# Mounting Rail M8 — retained source and native migration gate
+
+Status: **parked diagnostic only**. The production owner remains disabled.
+The temporary `flat_fold_probe.py` intentionally checks the original blank
+and four native folds without holes. It is not the finished rail, does not
+replace the retained SCPF source, and must not be published or integrated as
+an accepted product.
+
+## Independent production reference
+
+Historical SCPF main build source:
+`02cda9b13966053e248c0cd2316a713636918cd5` (Forge v0.27.0).
+Both historical build scopes contain the exact same 250 mm production STEP
+blob `8c382d51da3b1c5527d904ff881b5def628e8a7b`, retained byte-for-byte as
+`production-reference.step`. The original native command plan is retained
+as `production-commands.json`, blob
+`f521ae3c6fb116d11a8fea61a2571b8c6b1f4e01`. These files are references,
+not new CBPF output.
+
+The original command plan explicitly has four separate physical
+`solid.extrude` cuts of the flat sheet, one native
+`solid.pattern.rectangular` containing all four feature names, then four
+`sheet.fold` operations. The 12.5/37.5/62.5/87.5 mm centers and 100 mm
+repeat pitch are preserved. For two repeat units, there are four round holes
+and four slots. For the 1000 mm consumer rail, ten repeat units imply 40
+physical openings, with the same first center 12.5 mm from the start.
+
+## Current S107 constraint
+
+The accepted CBPF sheet IR at bfc300f6c6aced8dbbc8c9f28967f5ee1e4928d0
+explicitly defines sheet.perforate as manufacturing metadata, not physical
+Boolean holes. Sheet continuation currently accepts the native sheet base,
+contour flange, fold, edge flange, hem, path flange and perforate families;
+a general Boolean/pattern result is not in this sheet continuation list.
+The original mixed-hole native feature pattern and subsequent fold chain
+need a receiver-preserving physical-cut / feature-pattern path. Do not
+substitute metadata perforation or a generic solid approximation.
+See upstream CBPF #413.
+
+## Acceptance
+
+1. Independently validate the unperforated formed section against the
+   source-derived dimensions and native four-fold history.
+2. Restore the actual four physical source cuts and one repeated feature set
+   before folding, using supported public CBPF operations.
+3. Compare the full perforated default rail to the pinned original STEP.
+4. Verify native saved length, repeat count and pitch; retain the
+   1000 mm / 10-repeat consumer case without changing the product station.
+5. Keep process:false until these gates pass.
