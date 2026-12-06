@@ -75,3 +75,16 @@ Locking spring: native source flat length 34.62964534 mm, width 8.4 mm, thicknes
 ## Fabrication-first mounting foot result
 
 Full [47691597209](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47691597209), exact 08f342b5dd34d0aa5854d42955ca10f211bb7c4c, passed seven diagnostic cases on S110. Native 9.35 s, host 23.78 s, three workers/six sessions. The developed mounting foot before seat measured 1814.5024386017744 mm³ with exact 43 × 21.7 × 11.5 mm envelope. Four folds and seven native flat-stock holes, saved mounting diameter 4.2→4.4→4.2, and measured flat cutout centers passed. The verification-only Ø4 × 0.4 mm seat removed 1.8095573684668 mm³; resulting volume 1812.6928812333076 versus historical 1812.692881233503 mm³, 65 faces/155 edges on both, max sampled surface deviation 0.00789820986651658 mm with zero area beyond the unchanged 0.05 mm tolerance, spacing 0.25 mm. This confirms physical equivalence of the pre-cut/four-fold sequence apart from the precisely isolated shallow seat, which is not yet a CBPF authored feature. Do not mark the mounting foot as a fully qualified model. No reference changes.
+
+## Locking spring — native contour roll diagnostic
+
+Use the existing public open-chain contour-flange API for the exact four
+source segments: two straight legs and tangent arcs (90° and 262°). The
+original contour coordinates and rule are retained; only width is exposed
+for this saved-edit verification. Independent mid-surface developed length
+34.62964534011808 mm; unpunched volume 203.6223145998943 mm³. The pre-punch Ø3.2 is
+on the straight mounting leg, 2.5 mm from the flat start. S110 lacks a
+public native pre-punch on this contour-roll receiver; the comparison-only
+hole operation isolates that missing cut, not an accepted model workaround.
+Check the actual roll table, width edits and full historical STEP match.
+Do not replace native rolls by approximate solids or segmented folds.
