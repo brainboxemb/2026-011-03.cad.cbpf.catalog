@@ -85,3 +85,13 @@ The intended source-pose contract is therefore:
 - **no `flip=True` override**.
 
 No extra fixed occurrence rotation should be added in CAD.
+
+## CBPF S120/S121 source correction (2026-12-07)
+
+The supplied circle-centre snaps identify the bottom rims `F4:bottom` and
+`F8:bottom`. The cylinder extrusion direction is +X, but the outward normal
+of the selected bottom rim is -X. The accepted CBPF native frame is
+`AnchorFrame(origin=(0, 33, 4), z=(-1, 0, 0), x=(0, 0, -1))`,
+non-flipped, 60 degrees, limits 0..180. This corrects the earlier SCPF
+frame-axis inference above; the original JSON/SC and its 60 degree transform
+are unchanged. Upstream S120 native witness #628 verifies the source transform.
