@@ -1,5 +1,5 @@
 purpose: [example]
-source_files: [cbpf/LatchParts.py]
+source_files: [cbpf/Latch.py, cbpf/LatchParts.py]
 section: components
 group: display-case
 priority: 30
@@ -10,7 +10,7 @@ description: >
   design. The authoritative source is preserved at reference/latch.sc. The
   mechanism combines a 2 mm mounting foot, 1.6 mm operating handle, 2 mm pull
   bail, 0.7 mm locking spring/lip, hinge pins and revolved rivets. The retained production reconstruction uses native sheet-metal and revolve
-  primitives without fused-solid approximations. The CBPF reconstruction preserves all eight physical parts and the original source pose; it is not a driven joint or motion simulation.
+  primitives without fused-solid approximations. The CBPF reconstruction groups eight physical bodies into three functional components (Base, Handle, Bail) and preserves and the original source pose; it is not a driven joint or motion simulation.
 parameters: 73 mm overall; 43 × 16.5 × 2 mm mounting foot; Ø4.2 mounting holes; 16.5 mm handle; 23.5 mm pull bail; Ø3.8/Ø4 hinge and bail pins
 stages:
   - Reference — preserve byte-identical native SolidCraft latch.sc
