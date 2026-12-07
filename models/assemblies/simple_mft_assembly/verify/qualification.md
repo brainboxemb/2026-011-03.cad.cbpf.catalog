@@ -16,3 +16,12 @@ four openings; candidate has 20. Exact delta 2057.522646217956 mm³ and 16
 missing-cut regions. Keep command intent, no tolerance relaxation. Strengthen
 all three rails' independent local bore checks and explicitly account for the
 historical defect. Remaining reference checks must still run.
+
+Full run [47786483129](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47786483129)
+at 62c7e412 passed all seven bodies, six component definitions, linked rails,
+zero unwanted interference, four saved root edits, all 150 local cylindrical
+axes (100 openings), five unchanged historical STEP matches (max deviation
+0.000001345 mm), exact old left-rail missing-cut delta and current Installed
+bench dog/approved logo. Native 107.28 s, host 121.15 s. Activate canonical
+owner on current dev including Latch #86, then qualify the exact activation
+commit before merge. Partial 21st left-rail opening remains in #175/#594.
