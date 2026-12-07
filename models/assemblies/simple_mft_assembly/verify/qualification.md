@@ -57,3 +57,7 @@ qualification and permanent integration, not yet accepted DEV.
 ## Independent extension and guide verification
 
 Focused diagnostic #118 run 47882457668 passed all 11 bodies, four edits and both independent profiles; sampled comparisons reduced from seven to four. Native 67.025 s, host 84.468 s (different runner from 47880199845). Current dog retains its independently asserted installed/logo geometry and immutable historical signature. Exact reconciled candidate and permanent regression still required.
+
+## S121 accepted production and independent complete profiles
+
+#115 merged 46a5e6e on S121; permanent qualification 47883726507 passed. #118 merged 93e62241; permanent 47884843407 passed. #120 merged c6a52e6f, permanent 47889348500 passed; exact targeted run 47884948464 passed all 224 build tests and both models, all 11 edits, 87.73 s native / 108.51 s host. #121 merged 5a62fd01, permanent 47891712335 passed; three remaining rail comparisons replaced by independent folded section and complete opening geometry, exact historical left-rail subset and 17 added openings. #122 merged 8affd60e, permanent 47893469192 passed; reused owner-local independent folded rail drawing. No reference bytes or geometry tolerances changed. Final full DEV run 47894340275 passed all 64 cases, assembly 69.32 s native (not a controlled runner comparison). Four assembly edits, 11 closed bodies, original reference discrepancies, installed dog and approved logo checks remain. No sampled assembly comparison after #121. Actual active labor not measured.

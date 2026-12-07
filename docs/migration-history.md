@@ -2,6 +2,78 @@
 
 Archived from the previous repository plan to keep the live plan restricted to unfinished work. Historical baselines and statuses below are retained as evidence, not current instructions. Current execution order is in [plan.md](plan.md).
 
+## S121 DEV infrastructure consolidation — December 7, 2026
+
+- #127 retired nine Latch diagnostic cases; actual product checks remain.
+- #130 converted 65 expected-result contracts from JSON to YAML. Independent
+  value comparison found 65/65 equal (443873 to 304517 characters). Workflow
+  and verification documentation added; inline workflow Python moved into
+  existing modules and native console output made readable. First full run
+  47908660693 exposed one stale JSON consumer in the actual Simple MFT
+  assembly. It now uses the common YAML loader and has a host regression test.
+  Exact PR run 47910521368 passed 362 tests and all 55 native cases; Pages
+  47910521229 passed. Merged as `42c7b41ebc372eb907b5a77b5eddac1ccdc92ae0`.
+  Permanent DEV 47911882390 passed all 389 module tests, 55 cases, 110.15 s
+  native / 130.07 s host. Independent complete qualification 47911902725
+  passed 55/55, 285.97 s native / 300.84 s host.
+- #131 retired three obsolete explicit-repeat MFT model roots after auditing
+  all 106 active CBPF Python files and actual consumers. The 50 mm short-stock
+  creation variant remains under `cbpf/variants/short.py`; real rail geometry,
+  native edit checks and retained STEP bytes are unchanged. Exact focused
+  qualification 47912731207 passed four cases, 72.02 s native / 92.48 s host.
+  Merged as `a4d2952bd361f88a6f23acd0f0afa7c09f132b4c`.
+  Permanent impacted baseline 47913183194 passed five cases (16.45 s native /
+  36.76 s host); independent impacted full 47913204158 passed five cases
+  (74.71 s native / 95.69 s host), including the extra affected bracket.
+- Active inventory reduced from 64 to 52, with 49 public variants unchanged.
+  No upstream issue or new testing framework added. Timings are runner-specific,
+  not controlled performance comparisons. MAIN remains the prior stable release.
+
+## S121 catalog qualification — December 7, 2026
+
+- Immutable CBPF S121 `84e953381052c73319491a52aea43ddcc3c7234a`,
+  SolidCraft 0.57.0. #115 accepted the actual length-driven Simple MFT
+  consumer; #116 activated native Hinge. #118/#120/#121/#122 replaced
+  repeated sampled MFT geometry comparisons with independent complete
+  profiles, retaining original bytes, approved deltas and edit checks.
+  #123 refreshed both scheduling maps for all 64 cases.
+- Frozen DEV source `b5f7458fbdf00c10ba8d78b62e755420e6c492cb`.
+  Permanent baseline [47894318207](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47894318207)
+  passed all 64 cases, 164.04 s native / 181.69 s host, actual workers
+  161.65/161.77/163.60 s. Full [47894340275](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47894340275)
+  passed 224 build tests and all 64 cases, 309.81 s native / 331.75 s host,
+  actual workers 282.28/309.60/294.83 s; exact complete receipt artifact
+  16094257520. Published DEV inventory: 49 public variants, 33 owners,
+  15 internal-only qualification cases excluded from publication.
+- Full sampled comparison RPCs: 48, 67.51 summed seconds; parameter
+  change RPCs: 334, 258.26 summed seconds. These sums overlap across
+  workers and are not wall time. Runner variation prevents controlled
+  speedup claims. Baseline/full performance goals remain outstanding.
+- Promotion [#125](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/125)
+  passed [CI 47895627498](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47895627498)
+  on the exact frozen DEV source, tree `da2750e0cd28103829e430d5df2d02dfa66278b9`.
+  The gate selected `exact-dev-full-qualification` (run 47894340275),
+  ran all 381 module tests (9 + 224 + 98 + 18 + 32), and rebuilt 64 cases
+  with baseline verification: 118.14 s native, workers 116.99/116.19/117.81 s.
+  Promotion receipt artifact 16093552160; native verification artifact
+  16094506092. No extra full native run was required. The baseline time
+  varies between runners and is not a measured code improvement.
+- #125 merged through `/merge` at 19:46:01 UTC as
+  `b5ca145520428702b8f22c3f6d92d16237382d4d`; tree identical to frozen DEV.
+  [MAIN CI 47903143263](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47903143263)
+  passed all 381 module tests and 64 native cases, 91.33 s native /
+  110.57 s host; workers 87.87/90.66/91.08 s. Durable receipt in
+  `build/main/stable-publication-verification.json` records
+  `exact-promotion-receipt` for #125 (artifact 16096397588). All 49 public
+  entries from 33 owners carry that exact MAIN source SHA; 15 internal-only
+  cases are excluded. [Pages 47903637957](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47903637957)
+  passed all three generated scopes and published `gh-pages` commit
+  `b4ed14a526e58a83001d5f4302a2a4ca8af10199` at 19:49:17 UTC.
+  External browser delivery was not separately checked. S121 release
+  qualification and generated publication are complete; no S122 changes included.
+- #88 and #110 closed as superseded/completed diagnostics without merge;
+  #124 experiment and #69 layout follow-up are outside stable scope.
+
 ## S110 stable catalog promotion — December 6, 2026
 
 - #73 qualified 43 public variants and separated Wood LED Display V1/V2.

@@ -13,8 +13,11 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-The S110 stable promotion is complete; see [migration-history.md](migration-history.md)
-for the exact acceptance evidence. Issue #72 remains open for
+S121 is accepted and published on MAIN (64 native cases, 49 public variants).
+DEV now has 52 active native cases: the same 49 public variants and three real
+internal geometry variants (short M8 stock and two patterned HUB75 representations).
+The Latch and obsolete MFT diagnostic roots have been retired.
+See [migration-history.md](migration-history.md) for exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
 Keep the historical SCPF catalog unchanged.
@@ -23,25 +26,36 @@ Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. Complete #72: reproduce retained references with their exact historical
+1. Consolidate maintainable test infrastructure (#10/#117). Finish reducing
+   repetitive product expectations without losing independent geometry or native
+   edit/reopen checks. Review remaining workflow complexity against
+   [ci.md](ci.md) and [verification.md](verification.md); keep one orchestration
+   architecture. No new diagnostic model roots for generic library tests.
+2. #119: adopt owner-local Remote project descriptors, retain canonical variants,
+   and qualify actual cross-owner execution. Draft #128 adds descriptors; #129
+   migrates the MFT consumer to flat imports. Both are parked until infrastructure cleanup
+   is complete and must be reconciled with current DEV. Remote #285 tracks alternate-entry
+   execution. Remaining HUB75 legacy imports require the same audit.
+3. Integrate accepted S122 separately and qualify affected consumers; #5 applies
+   semantic sheet-metal selectors without changing independent references.
+4. Complete #72: reproduce retained references with their exact historical
    toolchain where feasible. Archived bytes and historical native evidence
    are verified; fresh full native regeneration remains open.
    Never overwrite an independent reference with candidate output.
-2. Continue remaining catalog owners by actual source dependency, not by
+5. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
-   MFT assembly requires native MountingRailM8 sheet metal (Forge #413).
-   Hinge needs native revolute joint parity (#412); do not substitute a
-   static pose as a qualified joint. Plastic enclosure needs associative
+   Native MFT rail/assembly and Hinge are accepted on S121; their historical
+   blockers are no longer delivery tasks. The remaining plastic enclosure needs associative
    native Lip/SnapFit/Boss/Rest positions for width/length/wall edits
    (existing #210 placement scope); the current S100 plastic feature API
    documents literal support positions. Verify actual consumer before
    requesting a further upstream change.
-3. Remaining HUB75 design decisions: #11 Small Center and #12 Small/
+6. Remaining HUB75 design decisions: #11 Small Center and #12 Small/
    Large Edge/Corner tangent-domain corrections need explicit changed
    geometry/fit approval before new STEP reference or tolerance. Keep
    Installed/elastic preload and Small/Large tube configurations parked.
    Issue #39 tracks mechanically sourced rear/electrical integration (migrated from the original SCPF catalog).
-4. Native drawing generation parity for SamplePlate and Wall Hook remains
+7. Native drawing generation parity for SamplePlate and Wall Hook remains
    a separate capability; retained production drawing references are not
    newly generated drawings.
 
@@ -62,15 +76,17 @@ Unmerged historical PRs and issues are linked in #1.
 
 ## CI follow-up (#10)
 
-- Continue direct independent model-owned profile verification (#111 and #112
-  accepted): extend to rounded boards and slotted V2 side boards; see
-  [change record](changes/issue-10-rounded-and-slotted-profiles.md).
-  Keep historical migration evidence and all remaining verification gates.
-
-- Complete permanent dev qualification of model-local shared edit assertions
-  and representative assembly persistence. Keep independent STEP evidence
-  unchanged; investigate repeated definition comparisons only after the
-  qualification architecture is accepted.
+- Preserve the accepted independent complete profiles, retained STEP blobs,
+  model-local edit/reopen assertions and exact qualification receipts.
+- S121 DEV measured 164.04 s baseline and 309.81 s full; MAIN measured
+  91.33 s baseline, all with 64/64 cases. Runner variation is significant. Goals remain <90 s baseline
+  and <240 s full, not correctness waivers or release blockers.
+- Review actual native creation and parameter
+  recomputation costs. Keep HUB75 grouping experiment #124 parked until
+  independent bore-location/depth and affected-consumer evidence passes.
+  Use controlled timing before claiming speedup; do not skip design checks.
+- #69 remains a separate Pages layout issue, not a CAD qualification task.
+- Keep S122 and further optimization in independent dev-targeted changes.
 
 ## Mandatory integration rule
 
