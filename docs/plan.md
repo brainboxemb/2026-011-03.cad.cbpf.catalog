@@ -74,6 +74,11 @@ Unmerged historical PRs and issues are linked in #1.
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
   existing issues before creating new ones. Do not activate unqualified owners.
 
+## Model authoring quality (#133)
+
+- Follow the [catalog authoring audit](audits/2026-12-07-cbpf-model-authoring.md): first separate reference replay tooling from active model code, then qualify semantic selection and existing public primitive replacements per owner.
+- Coordinate sheet-metal selection with #5 and S122; coordinate flat imports with #119. Preserve independent geometry evidence and do not duplicate generic verification or change public variant IDs.
+
 ## CI follow-up (#10)
 
 - Preserve the accepted independent complete profiles, retained STEP blobs,

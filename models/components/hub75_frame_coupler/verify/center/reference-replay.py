@@ -100,7 +100,7 @@ def _reference(backend, case):
 
 
 def generate_reference(path, batch):
-    data = json.loads(Path(__file__).with_name("reference-source.json").read_text())
+    data = json.loads((Path(__file__).resolve().parents[2] / "reference/center/reference-source.json").read_text())
     engine, backend = batch.session("reference")
     reset_document(engine, backend)
     case = data["case"]

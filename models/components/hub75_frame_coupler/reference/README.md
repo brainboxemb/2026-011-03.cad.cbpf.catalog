@@ -52,9 +52,9 @@ source commit. Fresh replay in this cleanup has not been executed.
 The rows above are ordered Center, Corner plain, Edge plain, Patterned,
 Tube interfaces. The retained original numerical state definitions, volumes,
 spacing/tolerances, transfer evidence and exceptions are in the model-local
-[center](../cbpf/center/verification.md),
-[corner](../cbpf/corner/verification.md) and
-[edge](../cbpf/edge/verification.md) verification contracts.
+[center](../verify/center/verification.md),
+[corner](../verify/corner/verification.md) and
+[edge](../verify/edge/verification.md) verification contracts.
 
 ## Retrieve and regenerate
 
@@ -73,10 +73,12 @@ diagnostic hook are the executable recipe; use Python 3.12 and the pinned
 Docker image digest above. The original diagnostic builds use namespace
 `exp` and the selected models recorded in the historical build file.
 Run the historical workflow's selected build locally without publication.
-The retained replay helpers in `../cbpf/center/reference-replay.py`,
-`../cbpf/corner/reference-replay.py`, `../cbpf/edge/reference-replay.py`
-and `../cbpf/edge/reference-pattern-replay.py` are independent numeric
+The retained replay helpers in `../verify/center/reference-replay.py`,
+`../verify/corner/reference-replay.py`, `../verify/edge/reference-replay.py`
+and `../verify/edge/reference-pattern-replay.py` are independent numeric
 source recipes; the exact tube oracle is preserved in its historical source
 tree, not a new candidate-derived generator. Compare freshly regenerated
 geometry against the corresponding immutable STEP using the existing
 contract. No physical Installed fit or new radius-design approval is implied.
+
+The Center numeric fixture is retained byte-for-byte in `center/reference-source.json` (Git blob `bd868082a3d1c8e378971e436dfb2db3fe68aa60`). Replay helpers are verification-only; the current model build does not use them as geometry inputs.

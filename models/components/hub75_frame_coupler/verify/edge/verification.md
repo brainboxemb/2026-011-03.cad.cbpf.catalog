@@ -9,7 +9,7 @@ the historical upload's documented hash differs, so no byte-identical upload
 claim is made. Source component 85, operations 88,89,98,99,102,112,114,116,118,
 120,138,141; source panel-pin feature 122 is excluded from all plain rows.
 
-The independent numeric replay (`forge/reference-replay.py`) reads original
+The independent numeric replay (`reference-replay.py`) reads original
 source expressions and original arc through points, uses the native lofts,
 and does not derive the reference STEP from the candidate model. It is an
 optional qualification utility, not imported by the model. The candidate uses

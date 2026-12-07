@@ -21,7 +21,7 @@ STATES = {
 }
 # Reuse the independent numeric expression evaluator, not any CAD candidate.
 spec = importlib.util.spec_from_file_location("edge_numeric_source",
-    OWNER.parent / "hub75_frame_coupler/cbpf/edge/reference-replay.py")
+    OWNER.parent / "hub75_frame_coupler/verify/edge/reference-replay.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 

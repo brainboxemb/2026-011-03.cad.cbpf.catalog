@@ -7,7 +7,7 @@
 
 Retained original authoring JSON and its source hashes are in
 [SOURCE.md](SOURCE.md) and the independent replay script
-[`../cbpf/reference-replay.py`](../cbpf/reference-replay.py).
+[`../verify/reference-replay.py`](../verify/reference-replay.py).
 These are the default Free female/male states, not Installed preload models.
 
 All native oracle runs below used SolidCraft 0.54.1 and runtime
@@ -26,7 +26,7 @@ Forge DEV S87 `abb0397c27a4c86a462d7445e0deb053665ab5f3`,
 The job failed its separate STL mesh acceptance after both default STEP blobs
 had been explicitly verified (female 112684 bytes, male 51345 bytes).
 Do not call that entire run green. Subsequent mesh acceptance and geometric
-contract are documented in [verification.md](../cbpf/verification.md).
+contract are documented in [verification.md](../verify/verification.md).
 
 Retrieve exact bytes with `git cat-file blob <git-blob> > /tmp/reference.step`
 (Bash), check with `git hash-object`. To regenerate, check out the exact

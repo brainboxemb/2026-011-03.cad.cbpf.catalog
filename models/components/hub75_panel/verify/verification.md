@@ -12,7 +12,7 @@ independent #460 source-derived oracle. All numerical tolerances, geometry,
 parameter edits, colors and interference checks remain. Ownership is now one
 physical component with eight directly owned bodies for Detailed, one for Basic,
 without child components. Artificial density/mass checks are removed on explicit
-maintainer direction. Retain the independent source replay under detailed/forge/.
+maintainer direction. Retain the independent source replay under verify/detailed/.
 
 Exact accepted S99 focused CI 47556795246 at 385ddb925 passed both variants,
 120 build tests and 28 Pages tests. Basic retains zero native user parameters;

@@ -14,6 +14,9 @@ variants:
   - id: hub75-panel-basic
     source: cbpf/basic.py
 process: true
+watch:
+  # Independent detailed replay shares the numeric source evaluator.
+  - models/components/hub75_frame_coupler/verify/edge/reference-replay.py
 
 snapshot:
   camera:
