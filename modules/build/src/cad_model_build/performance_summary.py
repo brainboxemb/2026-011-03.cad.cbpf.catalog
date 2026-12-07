@@ -41,8 +41,29 @@ def render(root: Path) -> str:
         lines.extend([f"Native status: **{native['status']}**; wall time: "
                       f"**{native['elapsed_seconds']:.2f} s**; workers: **{workers}**; "
                       f"native sessions: **{process_count}**; variants: **{len(models)}**.", "",
-                      f"Source: `{native['source_sha']}`", "",
-                      "| Model | Seconds | Edits | Ray RPCs | Rays | Face RPCs |",
+                      f"Source: `{native['source_sha']}`", ""])
+        weights = native.get("scheduling_weights")
+        if weights is not None:
+            missing = weights.get("missing_variants", [])
+            lines.extend([f"Scheduling weights: **{weights['covered_variants']}/{len(models)}** "
+                          "variants covered.", ""])
+            if missing:
+                lines.extend(["Missing scheduling hints: " + ", ".join(f"`{v}`" for v in missing), ""])
+        worker_rows = [row for row in native.get("workers", []) if "worker" in row]
+        if worker_rows:
+            lines.extend(["| Worker | Variants | Estimated s | Actual s | Result |",
+                          "|---|---:|---:|---:|---|"])
+            for row in worker_rows:
+                estimated = row.get("estimated_seconds")
+                actual = row.get("elapsed_seconds")
+                result = ("failed" if row.get("error") or row.get("returncode") not in (0, None)
+                          else "passed" if row.get("returncode") == 0 else "unknown")
+                estimated_text = f"{estimated:.2f}" if estimated is not None else "—"
+                actual_text = f"{actual:.2f}" if actual is not None else "—"
+                lines.append(f"| {row['worker']} | {len(row.get('variants', []))} | "
+                             f"{estimated_text} | {actual_text} | {result} |")
+            lines.append("")
+        lines.extend(["| Model | Seconds | Edits | Ray RPCs | Rays | Face RPCs |",
                       "|---|---:|---:|---:|---:|---:|"])
         totals = defaultdict(lambda: {"count": 0, "items": 0, "elapsed_seconds": 0.0})
         for model in sorted(models, key=lambda row: -row["elapsed_seconds"]):
