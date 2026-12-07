@@ -291,18 +291,51 @@ class SheetFlatPatternTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cutout_count"):
             verify_sheet_flat_pattern(flat, expected)
 
-    def test_queries_exact_matched_linked_body_names_not_component_names(self):
+    def linked_fixture(self):
         fixture = AssemblyVerificationTests()
         fixture.setUp()
         fixture.multi_body_fixture()
-        for placement in fixture.contract["placements"]:
-            placement["bodies"][1]["flat_pattern"] = {"rule": "Sheet rule", "bend_count": 2}
+        definition = fixture.tree["components"][1]
+        definition["occurrences"] = [{"id": 2, "name": "Part:1"},
+                                     {"id": 3, "name": "Part:2"}]
+        for index, row in enumerate(fixture.mass["occurrences"]):
+            suffix = "" if index == 0 else " (Part:2)"
+            for body, local in zip(row["bodies"], ("seed", "detail"), strict=True):
+                old = body["name"]
+                body["name"] = local + suffix
+                next(b for b in fixture.bodies if b["name"] == old)["name"] = body["name"]
+            fixture.contract["placements"][index]["bodies"][1]["flat_pattern"] = {
+                "rule": "Sheet rule", "bend_count": 2}
+        return fixture
+
+    def observe_linked(self, fixture):
         flat = {"rule": "Sheet rule", "bends": [{}, {}]}
         with patch("cad_model_build.assembly_verification.query",
-                   side_effect=[fixture.tree, fixture.mass, fixture.interference, flat, flat]) as rpc:
+                   side_effect=[fixture.tree, fixture.mass, fixture.interference, flat]) as rpc:
             report = observe_assembly(None, fixture.bodies, fixture.contract,
                                       tolerance_mm=0.0001, tolerance_mm3=0.05)
-        self.assertEqual([row["body"] for row in report["flat_patterns"]], ["detail-0", "detail-1"])
-        self.assertEqual([call.args[2] for call in rpc.call_args_list[-2:]],
-                         [{"body": "detail-0", "summary": True},
-                          {"body": "detail-1", "summary": True}])
+        return report, rpc
+
+    def test_queries_definition_once_and_records_both_placed_bodies(self):
+        report, rpc = self.observe_linked(self.linked_fixture())
+        (flat,) = report["flat_patterns"]
+        self.assertEqual(flat["body"], "detail")
+        self.assertEqual(flat["component"], 1)
+        self.assertEqual(flat["placements"], [
+            {"body": "detail", "path": [2]},
+            {"body": "detail (Part:2)", "path": [3]}])
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(rpc.call_args.args[2], {"body": "detail", "summary": True})
+
+    def test_rejects_mismatched_occurrence_suffix(self):
+        fixture = self.linked_fixture()
+        fixture.mass["occurrences"][1]["bodies"][1]["name"] = "detail (Part:9)"
+        next(b for b in fixture.bodies if b["name"] == "detail (Part:2)")["name"] = "detail (Part:9)"
+        with self.assertRaisesRegex(RuntimeError, "unique sheet definition"):
+            self.observe_linked(fixture)
+
+    def test_rejects_wrong_contract_on_linked_placement(self):
+        fixture = self.linked_fixture()
+        fixture.contract["placements"][1]["bodies"][1]["flat_pattern"]["bend_count"] = 3
+        with self.assertRaisesRegex(RuntimeError, "bend_count"):
+            self.observe_linked(fixture)

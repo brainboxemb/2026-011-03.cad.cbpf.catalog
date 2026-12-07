@@ -122,12 +122,8 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     )
     appearances = []
     cylinder_axes = []
-    flat_patterns = []
+    flat_patterns = observe_sheet_definitions(backend, tree, mass, matched)
     for expected, body in matched:
-        if "flat_pattern" in expected:
-            flat = query(backend, "sheet.flat_pattern", {"body": body["name"], "summary": True})
-            verify_sheet_flat_pattern(flat, expected["flat_pattern"])
-            flat_patterns.append({"body": body["name"], "observed": flat})
         if "local_cylinder_axes" in expected:
             faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
             axes = verify_local_cylinder_axes(faces, expected["frame"],
@@ -149,6 +145,53 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
             "interference": interference, "appearances": appearances,
             "cylinder_axes": cylinder_axes,
             "body_geometry": measured}
+
+
+def observe_sheet_definitions(backend, tree, mass, matched):
+    """Sheet development belongs to the definition, not the placed proxy.
+
+    Resolve the native occurrence-qualified body name against the reported
+    owner and exact occurrence path. Query each shared body once per document
+    observation and retain the evidence for every independently matched pose.
+    """
+    if not any("flat_pattern" in expected for expected, _ in matched):
+        return []
+    definitions = {c["id"]: c for c in tree["components"]}
+    occurrence_names = {o["id"]: o["name"] for c in definitions.values()
+                        for o in c.get("occurrences", [])}
+    rows = {b["name"]: o for o in mass["occurrences"] for b in o["bodies"]}
+    owned_names = Counter(name for c in definitions.values() for name in c["bodies"])
+    reports = {}
+    covered = set()
+    for expected, body in matched:
+        if "flat_pattern" not in expected:
+            continue
+        name = body["name"]
+        row = rows[name]
+        component = row["component"]
+        path = tuple(row["path"])
+        owned = definitions[component]["bodies"]
+        # The primary placement has an unqualified definition name. A linked
+        # placement uses the exact native path suffix, not an arbitrary prefix.
+        suffix = (" (" + "/".join(occurrence_names[i] for i in path) + ")"
+                  if all(i in occurrence_names for i in path) else None)
+        candidates = [local for local in owned
+                      if name == local or (suffix is not None and name == local + suffix)]
+        if len(candidates) != 1 or owned_names[candidates[0]] != 1:
+            raise RuntimeError(f"Cannot resolve unique sheet definition body: {name}")
+        local = candidates[0]
+        key = (component, local)
+        if (key, path) in covered:
+            raise RuntimeError("Duplicate sheet definition placement")
+        covered.add((key, path))
+        if key not in reports:
+            flat = query(backend, "sheet.flat_pattern", {"body": local, "summary": True})
+            reports[key] = {"component": component, "body": local,
+                            "observed": flat, "placements": []}
+        report = reports[key]
+        verify_sheet_flat_pattern(report["observed"], expected["flat_pattern"])
+        report["placements"].append({"body": name, "path": list(path)})
+    return list(reports.values())
 
 
 def verify_sheet_flat_pattern(flat, expected):

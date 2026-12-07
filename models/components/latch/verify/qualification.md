@@ -145,3 +145,11 @@ that already identifies each body by independent geometry and occurrence path.
 Query both linked occurrences of all four sheet parts before save/reopen and
 on the reopened native document. No model-specific runtime hook or fake edits.
 Retain all eight standalone edit and STEP witnesses unchanged in scope.
+
+Run 47861475443: 202 build tests and 32 Pages tests passed. Standalone grouped
+Latch and its STEP check passed; the linked case failed because native
+sheet.flat_pattern rejects an occurrence-qualified proxy. Native component.list
+and assembly.mass_properties identify the same four sheet definition bodies
+through both placement paths. Verify those definitions once per observation,
+record both matched placements, and repeat after reopen. Do not query or claim
+an independent flat pattern of each rigid occurrence. No geometry change.
