@@ -1,0 +1,6023 @@
+{
+  "profile": "focused",
+  "status": "passed",
+  "tests": [
+    {
+      "name": "test_installed_checkbox",
+      "status": "passed",
+      "edits": [
+        {
+          "configuration_drive": "Installed",
+          "enabled": true,
+          "native_response": {
+            "active": "Normal",
+            "columns": [
+              "param:installed"
+            ],
+            "errors": [],
+            "matches": true,
+            "rows": [
+              {
+                "id": 15,
+                "name": "Normal",
+                "values": {
+                  "param:installed": "0"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "condition": {
+                  "type": "always"
+                },
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "enabled": true,
+                "id": "drive_0",
+                "length_unit": "mm",
+                "name": "Installed"
+              }
+            ],
+            "style_error": null,
+            "style_status": [],
+            "styles": [],
+            "targets": [
+              {
+                "key": "param:installed",
+                "label": "param:installed",
+                "target": {
+                  "param": "installed"
+                }
+              }
+            ],
+            "trace": [
+              {
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "id": "drive_0",
+                "matched": true,
+                "name": "Installed"
+              }
+            ]
+          },
+          "configuration": {
+            "active": "Normal",
+            "columns": [
+              "param:installed"
+            ],
+            "matches": true,
+            "rows": [
+              {
+                "id": 15,
+                "name": "Normal",
+                "values": {
+                  "param:installed": "0"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "condition": {
+                  "type": "always"
+                },
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "enabled": true,
+                "id": "drive_0",
+                "length_unit": "mm",
+                "name": "Installed"
+              }
+            ],
+            "style_error": null,
+            "style_status": [],
+            "targets": [
+              {
+                "key": "param:installed",
+                "label": "param:installed",
+                "target": {
+                  "param": "installed"
+                }
+              }
+            ]
+          },
+          "parameters": {
+            "count": 6,
+            "cycles": [],
+            "parameters": [
+              {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 1.0
+              },
+              {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            ]
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11654.439532946019,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.00000000000003
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "logo_picks": {
+            "frame": "rays",
+            "hits": [
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 28,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    2,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  2.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 29,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -1.7320508075688772,
+                    -1,
+                    25
+                  ]
+                },
+                "point": [
+                  -1.7320508075688772,
+                  -1.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 30,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    1.7320508075688772,
+                    -1,
+                    25
+                  ]
+                },
+                "point": [
+                  1.7320508075688772,
+                  -1.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    -2,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  -2.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -1.7320508075688772,
+                    1,
+                    25
+                  ]
+                },
+                "point": [
+                  -1.7320508075688772,
+                  1.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    1.7320508075688772,
+                    1,
+                    25
+                  ]
+                },
+                "point": [
+                  1.7320508075688772,
+                  1.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    4,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  4.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    3.4641016151377544,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  3.4641016151377544,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -3.4641016151377544,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  -3.4641016151377544,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 27,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    5,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  5.0,
+                  0.0,
+                  20.0
+                ]
+              }
+            ]
+          },
+          "reopened": {
+            "configuration": {
+              "active": "Normal",
+              "columns": [
+                "param:installed"
+              ],
+              "matches": true,
+              "rows": [
+                {
+                  "id": 15,
+                  "name": "Normal",
+                  "values": {
+                    "param:installed": "0"
+                  }
+                }
+              ],
+              "rules": [
+                {
+                  "condition": {
+                    "type": "always"
+                  },
+                  "effect": {
+                    "expression": "1",
+                    "parameter": "installed",
+                    "type": "drive_parameter"
+                  },
+                  "enabled": true,
+                  "id": "drive_0",
+                  "length_unit": "mm",
+                  "name": "Installed"
+                }
+              ],
+              "style_error": null,
+              "style_status": [],
+              "targets": [
+                {
+                  "key": "param:installed",
+                  "label": "param:installed",
+                  "target": {
+                    "param": "installed"
+                  }
+                }
+              ]
+            },
+            "parameters": {
+              "count": 6,
+              "cycles": [],
+              "parameters": [
+                {
+                  "comment": "",
+                  "display_value": 22.0,
+                  "error": null,
+                  "expression": "22",
+                  "favorite": false,
+                  "name": "rim_diameter_mm",
+                  "source": "user",
+                  "unit": "mm",
+                  "used_by": [
+                    "d1"
+                  ],
+                  "uses": [],
+                  "value": 22.0
+                },
+                {
+                  "comment": "",
+                  "display_value": 20.0,
+                  "error": null,
+                  "expression": "20",
+                  "favorite": false,
+                  "name": "hole_diameter_mm",
+                  "source": "user",
+                  "unit": "mm",
+                  "used_by": [
+                    "d4",
+                    "d6",
+                    "d7",
+                    "Feature:Flex cross"
+                  ],
+                  "uses": [],
+                  "value": 20.0
+                },
+                {
+                  "comment": "",
+                  "display_value": 0.2,
+                  "error": null,
+                  "expression": "0.2",
+                  "favorite": false,
+                  "name": "interference_mm",
+                  "source": "user",
+                  "unit": "mm",
+                  "used_by": [
+                    "d6",
+                    "Feature:Flex cross"
+                  ],
+                  "uses": [],
+                  "value": 0.2
+                },
+                {
+                  "comment": "",
+                  "display_value": 1.0,
+                  "error": null,
+                  "expression": "1",
+                  "favorite": false,
+                  "name": "installed",
+                  "source": "user",
+                  "unit": "",
+                  "used_by": [
+                    "d6"
+                  ],
+                  "uses": [],
+                  "value": 1.0
+                },
+                {
+                  "comment": "",
+                  "display_value": 1.5,
+                  "error": null,
+                  "expression": "1.5",
+                  "favorite": false,
+                  "name": "slot_width_mm",
+                  "source": "user",
+                  "unit": "mm",
+                  "used_by": [
+                    "Feature:Flex cross"
+                  ],
+                  "uses": [],
+                  "value": 1.5
+                },
+                {
+                  "comment": "",
+                  "display_value": 0.5,
+                  "error": null,
+                  "expression": "0.5",
+                  "favorite": false,
+                  "name": "slot_corner_radius_mm",
+                  "source": "user",
+                  "unit": "mm",
+                  "used_by": [
+                    "d11"
+                  ],
+                  "uses": [],
+                  "value": 0.5
+                }
+              ]
+            },
+            "geometry": [
+              {
+                "name": "FlexBenchDog",
+                "closed": true,
+                "volume_mm3": 11654.439532946019,
+                "minimum": [
+                  -11.0,
+                  -11.000000000000002,
+                  -20.00000000000003
+                ],
+                "maximum": [
+                  11.000000000000002,
+                  11.0,
+                  20.000000000000018
+                ]
+              }
+            ],
+            "logo_picks": {
+              "frame": "rays",
+              "hits": [
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.0,
+                  "face": 28,
+                  "normal": [
+                    0.0,
+                    -1.639140016925226e-16,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      0,
+                      2,
+                      25
+                    ]
+                  },
+                  "point": [
+                    0.0,
+                    2.0,
+                    20.0
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.0,
+                  "face": 29,
+                  "normal": [
+                    0.0,
+                    -1.639140016925226e-16,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      -1.7320508075688772,
+                      -1,
+                      25
+                    ]
+                  },
+                  "point": [
+                    -1.7320508075688772,
+                    -1.0,
+                    20.0
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.0,
+                  "face": 30,
+                  "normal": [
+                    0.0,
+                    -1.639140016925226e-16,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      1.7320508075688772,
+                      -1,
+                      25
+                    ]
+                  },
+                  "point": [
+                    1.7320508075688772,
+                    -1.0,
+                    20.0
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      0,
+                      0,
+                      25
+                    ]
+                  },
+                  "point": [
+                    0.0,
+                    0.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      0,
+                      -2,
+                      25
+                    ]
+                  },
+                  "point": [
+                    0.0,
+                    -2.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      -1.7320508075688772,
+                      1,
+                      25
+                    ]
+                  },
+                  "point": [
+                    -1.7320508075688772,
+                    1.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      1.7320508075688772,
+                      1,
+                      25
+                    ]
+                  },
+                  "point": [
+                    1.7320508075688772,
+                    1.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      0,
+                      4,
+                      25
+                    ]
+                  },
+                  "point": [
+                    0.0,
+                    4.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      3.4641016151377544,
+                      0,
+                      25
+                    ]
+                  },
+                  "point": [
+                    3.4641016151377544,
+                    0.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.600000000000001,
+                  "face": 32,
+                  "normal": [
+                    0.0,
+                    0.0,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      -3.4641016151377544,
+                      0,
+                      25
+                    ]
+                  },
+                  "point": [
+                    -3.4641016151377544,
+                    0.0,
+                    19.4
+                  ]
+                },
+                {
+                  "body": "FlexBenchDog",
+                  "component": "FlexBenchDog",
+                  "depth": 5.0,
+                  "face": 27,
+                  "normal": [
+                    0.0,
+                    -1.639140016925226e-16,
+                    1.0
+                  ],
+                  "occurrence": [
+                    2
+                  ],
+                  "occurrence_name": "FlexBenchDog:1",
+                  "pixel": {
+                    "dir": [
+                      0,
+                      0,
+                      -1
+                    ],
+                    "origin": [
+                      5,
+                      0,
+                      25
+                    ]
+                  },
+                  "point": [
+                    5.0,
+                    0.0,
+                    20.0
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "configuration_drive": "Installed",
+          "enabled": false,
+          "native_response": {
+            "active": "Normal",
+            "columns": [
+              "param:installed"
+            ],
+            "errors": [],
+            "matches": true,
+            "rows": [
+              {
+                "id": 15,
+                "name": "Normal",
+                "values": {
+                  "param:installed": "0"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "condition": {
+                  "type": "always"
+                },
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "enabled": false,
+                "id": "drive_0",
+                "length_unit": "mm",
+                "name": "Installed"
+              }
+            ],
+            "style_error": null,
+            "style_status": [],
+            "styles": [],
+            "targets": [
+              {
+                "key": "param:installed",
+                "label": "param:installed",
+                "target": {
+                  "param": "installed"
+                }
+              }
+            ],
+            "trace": [
+              {
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "id": "drive_0",
+                "matched": false,
+                "name": "Installed"
+              }
+            ]
+          },
+          "configuration": {
+            "active": "Normal",
+            "columns": [
+              "param:installed"
+            ],
+            "matches": true,
+            "rows": [
+              {
+                "id": 15,
+                "name": "Normal",
+                "values": {
+                  "param:installed": "0"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "condition": {
+                  "type": "always"
+                },
+                "effect": {
+                  "expression": "1",
+                  "parameter": "installed",
+                  "type": "drive_parameter"
+                },
+                "enabled": false,
+                "id": "drive_0",
+                "length_unit": "mm",
+                "name": "Installed"
+              }
+            ],
+            "style_error": null,
+            "style_status": [],
+            "targets": [
+              {
+                "key": "param:installed",
+                "label": "param:installed",
+                "target": {
+                  "param": "installed"
+                }
+              }
+            ]
+          },
+          "parameters": {
+            "count": 6,
+            "cycles": [],
+            "parameters": [
+              {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            ]
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "logo_picks": {
+            "frame": "rays",
+            "hits": [
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 28,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    2,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  2.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 29,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -1.7320508075688772,
+                    -1,
+                    25
+                  ]
+                },
+                "point": [
+                  -1.7320508075688772,
+                  -1.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 30,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    1.7320508075688772,
+                    -1,
+                    25
+                  ]
+                },
+                "point": [
+                  1.7320508075688772,
+                  -1.0,
+                  20.0
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    -2,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  -2.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -1.7320508075688772,
+                    1,
+                    25
+                  ]
+                },
+                "point": [
+                  -1.7320508075688772,
+                  1.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    1.7320508075688772,
+                    1,
+                    25
+                  ]
+                },
+                "point": [
+                  1.7320508075688772,
+                  1.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    0,
+                    4,
+                    25
+                  ]
+                },
+                "point": [
+                  0.0,
+                  4.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    3.4641016151377544,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  3.4641016151377544,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.600000000000001,
+                "face": 32,
+                "normal": [
+                  0.0,
+                  0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -3.4641016151377544,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  -3.4641016151377544,
+                  0.0,
+                  19.4
+                ]
+              },
+              {
+                "body": "FlexBenchDog",
+                "component": "FlexBenchDog",
+                "depth": 5.0,
+                "face": 27,
+                "normal": [
+                  0.0,
+                  -1.639140016925226e-16,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "FlexBenchDog:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    5,
+                    0,
+                    25
+                  ]
+                },
+                "point": [
+                  5.0,
+                  0.0,
+                  20.0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "test_parameter_sequence",
+      "status": "passed",
+      "edits": [
+        {
+          "parameter": "hole_diameter_mm",
+          "value": 19.9,
+          "native_response": {
+            "display_value": 19.9,
+            "errors": [],
+            "expression": "19.9",
+            "name": "hole_diameter_mm",
+            "recomputed": 9,
+            "restored": 1,
+            "value": 19.9
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 19.9,
+                "error": null,
+                "expression": "19.9",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 19.9
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 19.9,
+                "error": null,
+                "expression": "19.9",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 19.9
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 9.95,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 9.95
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.05,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.05
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 9.95,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 9.95
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11595.461849567526,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.00000000000002
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "hole_diameter_mm",
+          "value": 20,
+          "native_response": {
+            "display_value": 20.0,
+            "errors": [],
+            "expression": "20",
+            "name": "hole_diameter_mm",
+            "recomputed": 7,
+            "restored": 3,
+            "value": 20.0
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "interference_mm",
+          "value": 0.3,
+          "native_response": {
+            "display_value": 0.3,
+            "errors": [],
+            "expression": "0.3",
+            "name": "interference_mm",
+            "recomputed": 8,
+            "restored": 1,
+            "value": 0.3
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.3,
+                "error": null,
+                "expression": "0.3",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.3
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.3,
+                "error": null,
+                "expression": "0.3",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.3
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.15,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.15
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11740.047820946578,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000004
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "interference_mm",
+          "value": 0.2,
+          "native_response": {
+            "display_value": 0.2,
+            "errors": [],
+            "expression": "0.2",
+            "name": "interference_mm",
+            "recomputed": 0,
+            "restored": 9,
+            "value": 0.2
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "rim_diameter_mm",
+          "value": 22.2,
+          "native_response": {
+            "display_value": 22.2,
+            "errors": [],
+            "expression": "22.2",
+            "name": "rim_diameter_mm",
+            "recomputed": 9,
+            "restored": 3,
+            "value": 22.2
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.2,
+                "error": null,
+                "expression": "22.2",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.2
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.2,
+                "error": null,
+                "expression": "22.2",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.2
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.1,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.1
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11721.507031001272,
+              "minimum": [
+                -11.100000000000001,
+                -11.100000000000001,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.100000000000001,
+                11.100000000000003,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "rim_diameter_mm",
+          "value": 22,
+          "native_response": {
+            "display_value": 22.0,
+            "errors": [],
+            "expression": "22",
+            "name": "rim_diameter_mm",
+            "recomputed": 0,
+            "restored": 12,
+            "value": 22.0
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "slot_width_mm",
+          "value": 1.6,
+          "native_response": {
+            "display_value": 1.6,
+            "errors": [],
+            "expression": "1.6",
+            "name": "slot_width_mm",
+            "recomputed": 6,
+            "restored": 1,
+            "value": 1.6
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.6,
+                "error": null,
+                "expression": "1.6",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.6
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.6,
+                "error": null,
+                "expression": "1.6",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.6
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11652.374848215373,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.00000000000002
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "slot_width_mm",
+          "value": 1.5,
+          "native_response": {
+            "display_value": 1.5,
+            "errors": [],
+            "expression": "1.5",
+            "name": "slot_width_mm",
+            "recomputed": 0,
+            "restored": 7,
+            "value": 1.5
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "slot_corner_radius_mm",
+          "value": 0.6,
+          "native_response": {
+            "display_value": 0.6,
+            "errors": [],
+            "expression": "0.6",
+            "name": "slot_corner_radius_mm",
+            "recomputed": 3,
+            "restored": 1,
+            "value": 0.6
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.6
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.6
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.6
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11709.896013690299,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        },
+        {
+          "parameter": "slot_corner_radius_mm",
+          "value": 0.5,
+          "native_response": {
+            "display_value": 0.5,
+            "errors": [],
+            "expression": "0.5",
+            "name": "slot_corner_radius_mm",
+            "recomputed": 0,
+            "restored": 4,
+            "value": 0.5
+          },
+          "checks": [],
+          "parameters": {
+            "user": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              }
+            },
+            "all": {
+              "rim_diameter_mm": {
+                "comment": "",
+                "display_value": 22.0,
+                "error": null,
+                "expression": "22",
+                "favorite": false,
+                "name": "rim_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d1"
+                ],
+                "uses": [],
+                "value": 22.0
+              },
+              "hole_diameter_mm": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "name": "hole_diameter_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d4",
+                  "d6",
+                  "d7",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 20.0
+              },
+              "interference_mm": {
+                "comment": "",
+                "display_value": 0.2,
+                "error": null,
+                "expression": "0.2",
+                "favorite": false,
+                "name": "interference_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d6",
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 0.2
+              },
+              "installed": {
+                "comment": "",
+                "display_value": 0.0,
+                "error": null,
+                "expression": "0",
+                "favorite": false,
+                "name": "installed",
+                "source": "user",
+                "unit": "",
+                "used_by": [
+                  "d6"
+                ],
+                "uses": [],
+                "value": 0.0
+              },
+              "slot_width_mm": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "name": "slot_width_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "Feature:Flex cross"
+                ],
+                "uses": [],
+                "value": 1.5
+              },
+              "slot_corner_radius_mm": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "0.5",
+                "favorite": false,
+                "name": "slot_corner_radius_mm",
+                "source": "user",
+                "unit": "mm",
+                "used_by": [
+                  "d11"
+                ],
+                "uses": [],
+                "value": 0.5
+              },
+              "d1": {
+                "comment": "",
+                "display_value": 11.0,
+                "error": null,
+                "expression": "(rim_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Radius",
+                "name": "d1",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "rim_diameter_mm"
+                ],
+                "value": 11.0
+              },
+              "d2": {
+                "comment": "",
+                "display_value": 1.5,
+                "error": null,
+                "expression": "1.5",
+                "favorite": false,
+                "feature": "Cylinder1",
+                "input": "Height",
+                "name": "d2",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.5
+              },
+              "d3": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer1",
+                "input": "Distance",
+                "name": "d3",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d4": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Radius",
+                "name": "d4",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d5": {
+                "comment": "",
+                "display_value": 18.5,
+                "error": null,
+                "expression": "18.5",
+                "favorite": false,
+                "feature": "Cylinder2",
+                "input": "Height",
+                "name": "d5",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 18.5
+              },
+              "d6": {
+                "comment": "",
+                "display_value": 10.1,
+                "error": null,
+                "expression": "((hole_diameter_mm + (interference_mm * (1 - installed)))) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Radius",
+                "name": "d6",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm",
+                  "interference_mm",
+                  "installed"
+                ],
+                "value": 10.1
+              },
+              "d7": {
+                "comment": "",
+                "display_value": 10.0,
+                "error": null,
+                "expression": "(hole_diameter_mm) / 2",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Top radius",
+                "name": "d7",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "hole_diameter_mm"
+                ],
+                "value": 10.0
+              },
+              "d8": {
+                "comment": "",
+                "display_value": 20.0,
+                "error": null,
+                "expression": "20",
+                "favorite": false,
+                "feature": "Cone1",
+                "input": "Height",
+                "name": "d8",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 20.0
+              },
+              "d9": {
+                "comment": "",
+                "display_value": 1.0,
+                "error": null,
+                "expression": "1",
+                "favorite": false,
+                "feature": "Chamfer2",
+                "input": "Distance",
+                "name": "d9",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 1.0
+              },
+              "d10": {
+                "comment": "",
+                "display_value": 16.0,
+                "error": null,
+                "expression": "16",
+                "favorite": false,
+                "feature": "Extrude1",
+                "input": "Distance",
+                "name": "d10",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 16.0
+              },
+              "d11": {
+                "comment": "",
+                "display_value": 0.5,
+                "error": null,
+                "expression": "slot_corner_radius_mm",
+                "favorite": false,
+                "feature": "Fillet1",
+                "input": "Radius",
+                "name": "d11",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [
+                  "slot_corner_radius_mm"
+                ],
+                "value": 0.5
+              },
+              "d12": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Chamfer3",
+                "input": "Distance",
+                "name": "d12",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              },
+              "d13": {
+                "comment": "",
+                "display_value": 0.6,
+                "error": null,
+                "expression": "0.6",
+                "favorite": false,
+                "feature": "Extrude2",
+                "input": "Distance",
+                "name": "d13",
+                "source": "feature",
+                "unit": "mm",
+                "used_by": [],
+                "uses": [],
+                "value": 0.6
+              }
+            }
+          },
+          "geometry": [
+            {
+              "name": "FlexBenchDog",
+              "closed": true,
+              "volume_mm3": 11711.40681061998,
+              "minimum": [
+                -11.0,
+                -11.000000000000002,
+                -20.000000000000014
+              ],
+              "maximum": [
+                11.000000000000002,
+                11.0,
+                20.000000000000018
+              ]
+            }
+          ],
+          "body_count": 1
+        }
+      ]
+    }
+  ]
+}

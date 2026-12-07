@@ -1,0 +1,115 @@
+{
+  "before": {
+    "user": {
+      "width_mm": {
+        "comment": "",
+        "display_value": 8.4,
+        "error": null,
+        "expression": "8.4",
+        "favorite": false,
+        "name": "width_mm",
+        "source": "user",
+        "unit": "mm",
+        "used_by": [
+          "d1"
+        ],
+        "uses": [],
+        "value": 8.4
+      }
+    },
+    "all": {
+      "width_mm": {
+        "comment": "",
+        "display_value": 8.4,
+        "error": null,
+        "expression": "8.4",
+        "favorite": false,
+        "name": "width_mm",
+        "source": "user",
+        "unit": "mm",
+        "used_by": [
+          "d1"
+        ],
+        "uses": [],
+        "value": 8.4
+      },
+      "d1": {
+        "comment": "",
+        "display_value": 8.4,
+        "error": null,
+        "expression": "width_mm",
+        "favorite": false,
+        "feature": "ContourFlange1",
+        "input": "Distance",
+        "name": "d1",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [
+          "width_mm"
+        ],
+        "value": 8.4
+      },
+      "d2": {
+        "comment": "",
+        "display_value": 3.2,
+        "error": null,
+        "expression": "3.2",
+        "favorite": false,
+        "feature": "Hole1",
+        "input": "Diameter",
+        "name": "d2",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 3.2
+      }
+    }
+  },
+  "before_geometry": [
+    {
+      "name": "Body1",
+      "closed": true,
+      "volume_mm3": 197.99258056396891,
+      "minimum": [
+        43.0,
+        -8.4,
+        -18.000000000000007
+      ],
+      "maximum": [
+        58.35000000000001,
+        0.0,
+        -1.9999999999999973
+      ]
+    }
+  ],
+  "before_presentation": {
+    "body": {
+      "closed": true,
+      "density_g_cm3": 7.85,
+      "mass_kg": 0.001554241757427156,
+      "material": "Spring steel",
+      "name": "Body1",
+      "volume_mm3": 197.99258056396891
+    },
+    "definition": {
+      "appearance": {
+        "color": "#9ea5ab",
+        "name": "Spring steel",
+        "opacity": 1.0
+      },
+      "density_g_cm3": 7.85,
+      "name": "Spring steel",
+      "physical_card": null,
+      "user": true
+    },
+    "appearance": {
+      "color": "#9ea5ab",
+      "name": "Spring steel",
+      "opacity": 1.0
+    }
+  },
+  "edits": [],
+  "status": "passed"
+}

@@ -1,0 +1,187 @@
+{
+  "status": "passed",
+  "reference_git_blob": "cb81b2c38c4b41e1f157286b97285809602c8407",
+  "reference_translation_mm": [
+    0,
+    0,
+    0
+  ],
+  "candidate": {
+    "name": "CornerBracket",
+    "closed": true,
+    "volume_mm3": 35136.38448349048,
+    "minimum": [
+      -12.0,
+      -12.0,
+      -60.0
+    ],
+    "maximum": [
+      60.0,
+      12.0,
+      12.0
+    ]
+  },
+  "reference": {
+    "name": "CornerBracket (2)",
+    "closed": true,
+    "volume_mm3": 35136.38448349045,
+    "minimum": [
+      -12.000000000000002,
+      -12.0,
+      -60.00000000000001
+    ],
+    "maximum": [
+      60.0,
+      12.0,
+      12.0
+    ]
+  },
+  "comparison": {
+    "a": {
+      "area_mm2": 9959.995887510773,
+      "bbox": {
+        "max": [
+          60.0,
+          12.0,
+          12.0
+        ],
+        "min": [
+          -12.0,
+          -12.0,
+          -60.0
+        ]
+      },
+      "center_of_mass": [
+        10.406819080037486,
+        1.7489763394612752e-15,
+        -10.406819080037481
+      ],
+      "closed": true,
+      "edges": 140,
+      "face_types": {
+        "cone": 6,
+        "cylinder": 17,
+        "plane": 43
+      },
+      "faces": 66,
+      "kernel": {
+        "edges": 140,
+        "faces": 66,
+        "shells": 1,
+        "vertices": 84
+      },
+      "measured_by": "smlib",
+      "name": "CornerBracket",
+      "notes": [],
+      "vertices": 84,
+      "volume_mm3": 35136.38448349048
+    },
+    "b": {
+      "area_mm2": 9959.995887510702,
+      "bbox": {
+        "max": [
+          60.0,
+          12.0,
+          12.0
+        ],
+        "min": [
+          -12.000000000000002,
+          -12.0,
+          -60.00000000000001
+        ]
+      },
+      "center_of_mass": [
+        10.40681908003747,
+        -2.4247036776147313e-16,
+        -10.406819080037485
+      ],
+      "closed": true,
+      "edges": 144,
+      "face_types": {
+        "cone": 6,
+        "cylinder": 17,
+        "plane": 43
+      },
+      "faces": 66,
+      "kernel": {
+        "edges": 144,
+        "faces": 66,
+        "shells": 1,
+        "vertices": 88
+      },
+      "measured_by": "smlib",
+      "name": "CornerBracket (2)",
+      "notes": [],
+      "vertices": 88,
+      "volume_mm3": 35136.38448349045
+    },
+    "deviation": {
+      "a_to_b": {
+        "area_beyond_mm2": 0.0,
+        "area_mm2": 9959.944886968962,
+        "at": [
+          -6.814062499999999,
+          -2.090790924937182,
+          -40.29162597248922
+        ],
+        "max_mm": 0.010774190397814262,
+        "mean_mm": 0.00020891290949961782,
+        "points": 1998210
+      },
+      "b_to_a": {
+        "area_beyond_mm2": 0.0,
+        "area_mm2": 9959.973448702563,
+        "at": [
+          -6.770833333333332,
+          -2.0819207653800773,
+          -22.297826349209668
+        ],
+        "max_mm": 0.010732544969625378,
+        "mean_mm": 0.00021113299643025303,
+        "points": 1962173
+      },
+      "max_mm": 0.010774190397814262
+    },
+    "difference": {
+      "area_mm2": -7.09405867382884e-11,
+      "bbox_max": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bbox_min": [
+        -1.7763568394002505e-15,
+        0.0,
+        -7.105427357601002e-15
+      ],
+      "center_of_mass": [
+        -1.5987211554602254e-14,
+        -1.9914467072227484e-15,
+        -3.552713678800501e-15
+      ],
+      "center_of_mass_distance_mm": 1.649783524474809e-14,
+      "volume_mm3": -2.9103830456733704e-11,
+      "volume_percent": -8.283103365518073e-14
+    },
+    "identical": true,
+    "only_in_a": {
+      "regions": 0,
+      "volume_mm3": 0.0
+    },
+    "only_in_b": {
+      "regions": 0,
+      "volume_mm3": 0.0
+    },
+    "regions": [],
+    "sampling": {
+      "chord_mm": 0.0125,
+      "spacing_mm": 0.25,
+      "triangles_a": 5310,
+      "triangles_b": 5150
+    },
+    "tolerance_mm": 0.05,
+    "unlisted_regions": 0,
+    "verdict": "identical within 0.05 mm (largest deviation 0.0108 mm)",
+    "warnings": []
+  }
+}

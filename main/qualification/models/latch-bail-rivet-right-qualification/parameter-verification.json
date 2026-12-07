@@ -1,0 +1,98 @@
+{
+  "before": {
+    "user": {
+      "shank_diameter_mm": {
+        "comment": "",
+        "display_value": 4.0,
+        "error": null,
+        "expression": "4",
+        "favorite": false,
+        "name": "shank_diameter_mm",
+        "source": "user",
+        "unit": "mm",
+        "used_by": [
+          "Feature:right bail rivet profile"
+        ],
+        "uses": [],
+        "value": 4.0
+      }
+    },
+    "all": {
+      "shank_diameter_mm": {
+        "comment": "",
+        "display_value": 4.0,
+        "error": null,
+        "expression": "4",
+        "favorite": false,
+        "name": "shank_diameter_mm",
+        "source": "user",
+        "unit": "mm",
+        "used_by": [
+          "Feature:right bail rivet profile"
+        ],
+        "uses": [],
+        "value": 4.0
+      },
+      "d1": {
+        "comment": "",
+        "display_value": 360.0,
+        "error": null,
+        "expression": "360",
+        "favorite": false,
+        "feature": "Revolve1",
+        "input": "Angle",
+        "name": "d1",
+        "source": "feature",
+        "unit": "deg",
+        "used_by": [],
+        "uses": [],
+        "value": 360.0
+      }
+    }
+  },
+  "before_geometry": [
+    {
+      "name": "Body1",
+      "closed": true,
+      "volume_mm3": 68.3069683885946,
+      "minimum": [
+        -2.6,
+        6.25,
+        -2.6
+      ],
+      "maximum": [
+        2.6,
+        11.12,
+        2.6
+      ]
+    }
+  ],
+  "before_presentation": {
+    "body": {
+      "closed": true,
+      "density_g_cm3": 7.85,
+      "mass_kg": 0.0005362097018504676,
+      "material": "Galvanized steel",
+      "name": "Body1",
+      "volume_mm3": 68.3069683885946
+    },
+    "definition": {
+      "appearance": {
+        "color": "#b7bdc2",
+        "name": "Galvanized steel",
+        "opacity": 1.0
+      },
+      "density_g_cm3": 7.85,
+      "name": "Galvanized steel",
+      "physical_card": null,
+      "user": true
+    },
+    "appearance": {
+      "color": "#b7bdc2",
+      "name": "Galvanized steel",
+      "opacity": 1.0
+    }
+  },
+  "edits": [],
+  "status": "passed"
+}
