@@ -1,0 +1,58 @@
+# Mounting Rail M8 — S110 native candidate
+
+Status: parked until actual native qualification and downstream impact pass.
+The historical source and production references are unchanged. See
+[reference/README.md](../reference/README.md) for exact identities.
+
+S107 probe #63 established the 250→1000→250 four-fold blank without
+perforation. S109 upstream #413 now supports a receiver-preserving
+multi-profile physical cut, one applied feature pattern and subsequent
+native folds. Preserve the original four-opening product repeat and
+station at 12.5 mm; one sketch and one cut are sufficient on S110.
+Do not use metadata-only sheet.perforate.
+
+The independent analytic cross section is
+55 × 1.25 + pi × (2.5² − 1.25²) = 83.4762155637 mm².
+One repeat removes 411.504529244 mm² through 1.25 mm.
+The predicted default volume is 19840.292567816 mm³;
+the original full STEP is the independent surface oracle.
+
+Qualification requires the original 250 mm STEP, one native cut and one
+native feature pattern, four folds, native material, saved length/count/pitch
+edits, actual cylindrical opening positions and a reopened 1000 mm / ten
+repeat state. The original source supports the same nominal 27/18 profile.
+No acceptance is asserted until CI passes. Keep process:false.
+
+## First candidate: component ownership blocker
+
+Run 47685699339 at 19f2417d failed before geometry execution:
+`INVALID_BODY_COPY: Sheet creation currently requires one standalone sheet root.`
+The S110 component candidate therefore cannot yet be accepted as a reusable
+native occurrence. Isolate the same public sheet geometry as one standalone
+root with the same material, parameters and independent reference. This is a
+diagnostic, not a component-ownership workaround to publish. Keep parked.
+
+## S110 standalone evidence and verification layout
+
+Full native run 47685865969 at 6aa68969 passed: one multi-profile cut, one pattern, four folds, exact original STEP within 4.9e-10 mm and saved length/count/pitch edits including reopened 1000 mm rail with 40 openings. This is not a reusable component qualification. Synchronize this draft with dev #82's model-local verify/ layout without changing geometry or retained reference bytes. Keep process:false until the accepted S112 pin and component/assembly checks are available.
+
+## S112 component qualification candidate
+
+Exact accepted upstream source 33de6e39 (archive snapshot/step0112 at 4bc0de06; identical source tree). Restore the reusable @component and keep material at the standalone entrypoint. Retain the proven fabrication geometry, independent STEP and existing design checks; require actual native component creation. Keep process:false until component evidence, catalog pin #87 and downstream acceptance are established. This branch's pin is temporary until #87 integrates.
+
+## S112 one-repeat boundary
+
+The standalone component at 6edb42fa passed full run 47694150645 (19.30 s native; 37.64 s host), exact original STEP, six saved edits and 1000 mm reopen. The downstream MFT corner at ae98fe0a fails before native execution: BodyPatternIR rejects original-inclusive count=(1,1). Historical production command JSON cb5db68f explicitly emits solid.pattern.rectangular with count1=rail_repeat_count=1. Add a saved 2→1→2 edit to the standalone native component to distinguish a CBPF validation boundary from a native engine limitation. No conditional skipped feature or artificial extra perforation.
+
+## S114 limited production acceptance candidate
+
+Run 47776675873 passed the original explicit-repeat rail and corner assembly.
+Maintainer approved publishing this bounded design on 2026-12-07 with the
+100 mm minimum documented in code and a link to existing CBPF #175/#594.
+Keep explicit repeat count and pitch; do not claim automatic partial repeats.
+Move the fixed fold pick to Y25, a material point inside the minimum blank.
+Require direct creation at 100 mm (one full repeat) and saved edits through
+100 and 2000 mm (20 full repeats, 80 openings), including long-state reopen.
+All original 250 mm reference bytes and tolerances remain unchanged. The new
+minimum-length expectation is independently calculated from the same analytic
+section and cut area; no new public product variant. Qualification pending.
