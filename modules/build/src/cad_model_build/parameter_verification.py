@@ -160,7 +160,8 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
         evidence.write_text(json.dumps(report, indent=2, default=str) + "\n", encoding="utf-8")
         evidence.with_name("reopen-session.json").write_text(
             json.dumps(list(backend.trace[trace_start:]), indent=2, default=str) + "\n", encoding="utf-8")
-    print(f"Native parameter verification: {json.dumps(report)}", flush=True)
+    print(f"Native parameter verification: passed; {len(report['edits'])} edits "
+          f"(details: {evidence.name})", flush=True)
 
 
 def _edited_reopen_flags(contract: dict, edits: list[dict]) -> tuple[bool, ...]:

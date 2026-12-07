@@ -49,7 +49,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         _write(commands.with_name("session.json"), list(backend.trace[trace_start:]))
     measured = [asdict(body) for body in measurements]
     _write(commands.with_name("measurements.json"), measured)
-    print(f"Native measurements for {source}: {json.dumps(measured)}", flush=True)
+    print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
     expectation = verification_path(source, ".expected.yml")
     has_model_checks = verification_path(source, ".verify.py").is_file()
     run_model_checks = verification == "focused" or (verification == "full" and has_model_checks)
@@ -128,7 +128,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         for name, count in contract["native_commands"].items():
             if counts[name] != count:
                 raise RuntimeError(f"Expected {count} native {name}, got {counts[name]}")
-        print(f"Native command counts verified: {dict(counts)}", flush=True)
+        print(f"Native command counts verified: {len(contract['native_commands'])} assertions", flush=True)
     _write(commands.with_name("verification-scope.json"), {
         "profile": verification,
         "model_contract": expectation.is_file(),

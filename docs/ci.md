@@ -55,7 +55,8 @@ PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 ```
 
 For native CAD checks see [Model verification](verification.md).
-CI prints readable scope and performance summaries. Detailed machine evidence
+CI prints readable scope and performance summaries, model assertion names,
+status and edit counts. Detailed machine evidence
 is retained as downloadable artifacts, not dumped into authored YAML.
 Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD

@@ -1,5 +1,7 @@
 from copy import deepcopy
 import math
+from pathlib import Path
+import runpy
 import unittest
 from unittest.mock import patch
 
@@ -35,6 +37,16 @@ def observed(profile=PROFILE):
 
 
 class ProfileVerificationTests(unittest.TestCase):
+    def test_actual_mft_assembly_reference_contract_loads_without_cad(self):
+        # Catch broken shared model expectations before starting native CI.
+        repo = Path(__file__).resolve().parents[3]
+        helper = repo / "models/assemblies/simple_mft_assembly/verify/mft_profiles.py"
+        profiles = runpy.run_path(str(helper))["profiles"]()
+        self.assertEqual(set(profiles), {"simple-mft-worktop", "right-extension", "festool-guide"})
+        self.assertAlmostEqual(profiles["simple-mft-worktop"]["volume_mm3"],
+                               7397527.729135619, delta=0.05)
+        self.assertEqual(tuple(profiles["simple-mft-worktop"]["minimum"]), (-402.5, -277.5, 0))
+
     def test_independent_mitre_volume_and_boundary(self):
         expected, body, faces, edges = observed()
         self.assertEqual(expected["volume_mm3"], 119808)

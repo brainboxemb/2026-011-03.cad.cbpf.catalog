@@ -224,14 +224,11 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
         report["status"] = "passed"
     finally:
         evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        # Keep console output compact; the artifact contains the measured evidence.
-        summary = {**report, "tests": [
-            {**row, "edits": [{k: v for k, v in edit.items()
-                               if k not in ("parameters", "geometry", "checks")}
-                              for edit in row["edits"]]}
-            for row in report["tests"]
-        ]}
-        print("Focused model verification: " + json.dumps(summary), flush=True)
+        for row in report["tests"]:
+            print(f"  {row['name']}: {row['status']} ({len(row['edits'])} edits)", flush=True)
+            if "error" in row:
+                print(f"    {row['error']['type']}: {row['error']['message']}", flush=True)
+        print(f"Model verification: {report['status']} (details: {evidence.name})", flush=True)
 
 
 class _ObservedEditProbe:
