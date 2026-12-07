@@ -13,8 +13,9 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-The S110 stable promotion is complete; see [migration-history.md](migration-history.md)
-for the exact acceptance evidence. Issue #72 remains open for
+The S121 DEV candidate is completely qualified (64 native cases); stable
+promotion #125 is tracked separately. See [migration-history.md](migration-history.md)
+for exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
 Keep the historical SCPF catalog unchanged.
@@ -29,9 +30,8 @@ Unmerged historical PRs and issues are linked in #1.
    Never overwrite an independent reference with candidate output.
 2. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
-   MFT assembly requires native MountingRailM8 sheet metal (Forge #413).
-   Hinge needs native revolute joint parity (#412); do not substitute a
-   static pose as a qualified joint. Plastic enclosure needs associative
+   Native MFT rail/assembly and Hinge are accepted on S121; their historical
+   blockers are no longer delivery tasks. The remaining plastic enclosure needs associative
    native Lip/SnapFit/Boss/Rest positions for width/length/wall edits
    (existing #210 placement scope); the current S100 plastic feature API
    documents literal support positions. Verify actual consumer before
@@ -60,17 +60,19 @@ Unmerged historical PRs and issues are linked in #1.
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
   existing issues before creating new ones. Do not activate unqualified owners.
 
-## CI follow-up (#10)
+## CI follow-up (#10) — after S121 stable release
 
-- Continue direct independent model-owned profile verification (#111 and #112
-  accepted): extend to rounded boards and slotted V2 side boards; see
-  [change record](changes/issue-10-rounded-and-slotted-profiles.md).
-  Keep historical migration evidence and all remaining verification gates.
-
-- Complete permanent dev qualification of model-local shared edit assertions
-  and representative assembly persistence. Keep independent STEP evidence
-  unchanged; investigate repeated definition comparisons only after the
-  qualification architecture is accepted.
+- Preserve the accepted independent complete profiles, retained STEP blobs,
+  model-local edit/reopen assertions and exact qualification receipts.
+- S121 DEV measured 164.04 s baseline and 309.81 s full, with 64/64 cases
+  covered by the refreshed scheduling hints. Goals remain <90 s baseline
+  and <240 s full, not correctness waivers or release blockers.
+- After stable publication, review actual native creation and parameter
+  recomputation costs. Keep HUB75 grouping experiment #124 parked until
+  independent bore-location/depth and affected-consumer evidence passes.
+  Use controlled timing before claiming speedup; do not skip design checks.
+- #69 remains a separate Pages layout issue, not a CAD qualification task.
+- Do not integrate S122 or further optimization into the S121 promotion.
 
 ## Mandatory integration rule
 

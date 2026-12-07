@@ -90,3 +90,7 @@ at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
 unlisted regions. Both 150 mm linked rails similarly have two complete
 additional cuts; original insert and intentional bracket delta unchanged.
 Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
+
+## Accepted S121 independent folded-rail verification
+
+The length-driven rail and historical explicit-repeat cases are active/retained under their established public/internal IDs on S121. #121 qualified the independent folded-section and opening geometry in the actual Simple MFT assembly; #122 moved the independent drawing to this owner and reused it for both current and historical reference checks, preserving all edits and reopen checkpoints. #122 merged 8affd60e; permanent regression 47893469192 passed. Final full DEV run 47894340275 passed all 64 cases, standalone length-driven rail 24.03 s with 28 edits; explicit-repeat case 18.96 s with 12 edits. Original STEP is unchanged and the two added stations remain explicitly checked. No tolerance relaxation. Runner variation prevents direct timing claims; active labor not measured.

@@ -39,3 +39,7 @@ at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
 unlisted regions. Both 150 mm linked rails similarly have two complete
 additional cuts; original insert and intentional bracket delta unchanged.
 Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
+
+## Accepted S121 independent folded rail reuse
+
+#122 merged 8affd60e; permanent DEV regression 47893469192 passed. Both length-driven and historical explicit-repeat corner cases reuse the component-owned independent folded section/opening drawing, retaining world placement, linked occurrence identity, exact historical subset and added stations, bracket driver-clearance discrepancy, insert reference checks and edit/reopen assertions. Final complete DEV run 47894340275 passed all 64 cases; current corner 21.74 s native (three edits), explicit-repeat corner 18.50 s (two edits). No altered reference bytes or tolerances. Runner variation prevents controlled performance claims; active labor not measured.

@@ -2,6 +2,32 @@
 
 Archived from the previous repository plan to keep the live plan restricted to unfinished work. Historical baselines and statuses below are retained as evidence, not current instructions. Current execution order is in [plan.md](plan.md).
 
+## S121 catalog qualification — December 7, 2026
+
+- Immutable CBPF S121 `84e953381052c73319491a52aea43ddcc3c7234a`,
+  SolidCraft 0.57.0. #115 accepted the actual length-driven Simple MFT
+  consumer; #116 activated native Hinge. #118/#120/#121/#122 replaced
+  repeated sampled MFT geometry comparisons with independent complete
+  profiles, retaining original bytes, approved deltas and edit checks.
+  #123 refreshed both scheduling maps for all 64 cases.
+- Frozen DEV source `b5f7458fbdf00c10ba8d78b62e755420e6c492cb`.
+  Permanent baseline [47894318207](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47894318207)
+  passed all 64 cases, 164.04 s native / 181.69 s host, actual workers
+  161.65/161.77/163.60 s. Full [47894340275](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47894340275)
+  passed 224 build tests and all 64 cases, 309.81 s native / 331.75 s host,
+  actual workers 282.28/309.60/294.83 s; exact complete receipt artifact
+  16094257520. Published DEV inventory: 49 public variants, 33 owners,
+  15 internal-only qualification cases excluded from publication.
+- Full sampled comparison RPCs: 48, 67.51 summed seconds; parameter
+  change RPCs: 334, 258.26 summed seconds. These sums overlap across
+  workers and are not wall time. Runner variation prevents controlled
+  speedup claims. Baseline/full performance goals remain outstanding.
+- Promotion #125 uses the exact frozen source and independent receipt
+  with the ordinary all-module promotion gate. Stable merge, publication
+  and Pages acceptance must be recorded only after the actual results.
+- #88 and #110 closed as superseded/completed diagnostics without merge;
+  #124 experiment and #69 layout follow-up are outside stable scope.
+
 ## S110 stable catalog promotion — December 6, 2026
 
 - #73 qualified 43 public variants and separated Wood LED Display V1/V2.
