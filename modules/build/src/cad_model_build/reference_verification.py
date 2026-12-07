@@ -450,7 +450,9 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
     if "source_correction" in contract and "body_count" not in contract:
         raise RuntimeError("Source correction requires an explicit multi-body reference")
     if "profile_prisms" in contract and "body_count" not in contract:
-        raise RuntimeError("Profile pairs require an explicit multi-body reference")
+        profiles = contract["profile_prisms"]
+        if not isinstance(profiles, list) or len(profiles) != 1:
+            raise RuntimeError("Single-body reference requires exactly one independent profile")
     data = reference_bytes(source, contract)
     translation = reference_translation(contract)
     engine, backend = batch.session("verify")
@@ -503,14 +505,27 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
                     if not reference.closed or not abs(candidate.volume_mm3 - reference.volume_mm3) <= contract["volume_tolerance_mm3"]:
                         raise RuntimeError("Translated reference volume mismatch")
                 report.update(candidate=asdict(candidate), reference=asdict(reference))
-                with phase("reference_compare"):
-                    comparison = query(backend, "inspect.compare", {
-                        "a": candidate.name, "b": reference.name,
-                        "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
-                        "measure_regions": False,
-                    })
-                report["comparison"] = comparison
-                verify_comparison(comparison, contract)
+                if "profile_prisms" in contract:
+                    key = (candidate.name, reference.name)
+                    row = {"candidate": report["candidate"], "reference": report["reference"]}
+                    report["pairs"] = [row]
+                    with phase("reference_profile"):
+                        verified = verify_profile_pairs(
+                            backend, {key: row}, contract["profile_prisms"],
+                            volume_tolerance=contract["volume_tolerance_mm3"])
+                    if verified != {key}:
+                        raise RuntimeError("Single-body independent profile not verified")
+                    report.update(comparison_mode="independent-profile", direct_comparisons=0,
+                                  profile_comparisons=1, passed_pairs=1)
+                else:
+                    with phase("reference_compare"):
+                        comparison = query(backend, "inspect.compare", {
+                            "a": candidate.name, "b": reference.name,
+                            "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
+                            "measure_regions": False,
+                        })
+                    report["comparison"] = comparison
+                    verify_comparison(comparison, contract)
                 report["status"] = "passed"
     finally:
         evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
