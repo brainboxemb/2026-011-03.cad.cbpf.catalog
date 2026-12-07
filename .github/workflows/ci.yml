@@ -63,6 +63,14 @@ jobs:
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci
 
+      - name: Retain complete full development candidate evidence
+        if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-candidate-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-candidate-evidence/
+          if-no-files-found: error
+
       - name: Retain successful stable promotion receipt
         if: github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@v7

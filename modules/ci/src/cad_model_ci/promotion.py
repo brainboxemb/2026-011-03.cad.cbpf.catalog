@@ -18,6 +18,7 @@ from .items import discover_models
 RECEIPT = "promotion-qualification.json"
 BUNDLE = "promotion-evidence"
 DEV_BUNDLE = "dev-qualification-evidence"
+CANDIDATE_BUNDLE = "dev-candidate-evidence"
 DEV_REUSED = "reused-dev-qualification"
 ORIGIN = "qualification-origin.json"
 EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
@@ -230,6 +231,39 @@ def retain_dev_qualification(repo, project, branch, selection, modules, models):
                    git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
     _copy_bundle(repo, project, data, repo / project.output_root / DEV_BUNDLE,
                  namespace=project.development_branch)
+
+
+
+def retain_full_dev_candidate(repo, project, branch, selection, modules, models, namespace):
+    """Archive real full PR evidence; not yet a substitute for independent DEV qualification."""
+    if (not project.forge.snapshot or selection.verification != "full"
+            or branch in (project.stable_branch, project.development_branch)
+            or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("GITHUB_BASE_REF") != project.development_branch
+            or namespace not in (project.development_branch, "test")
+            or "build" not in selection.tasks or selection.forge_ref is not None):
+        return
+    if {m.id for m in models} != {m.id for m in discover_models(repo, project) if m.process}:
+        return
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    match = re.fullmatch(r"refs/pull/([0-9]+)/merge", os.environ.get("GITHUB_REF", ""))
+    if not repository or not event_path or not match:
+        return
+    event = _read_json(Path(event_path))
+    pr = event["pull_request"]
+    source = git(repo, "rev-parse", "HEAD")
+    if (pr["head"]["repo"]["full_name"] != repository
+            or pr["base"]["repo"]["full_name"] != repository
+            or pr["head"]["ref"] != branch
+            or pr["base"]["ref"] != project.development_branch
+            or pr["head"]["sha"] != source
+            or pr["number"] != int(match[1])):
+        return
+    data = receipt(project, source, git(repo, "rev-parse", "HEAD^{tree}"),
+                   int(match[1]), modules, models)
+    _copy_bundle(repo, project, data, repo / project.output_root / CANDIDATE_BUNDLE,
+                 namespace=namespace)
 
 
 def _same_repository_promotion(repository, project, source):

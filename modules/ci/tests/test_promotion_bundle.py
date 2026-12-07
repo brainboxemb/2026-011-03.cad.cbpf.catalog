@@ -8,8 +8,9 @@ from unittest.mock import patch
 
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
 from cad_model_ci.items import discover_models
-from cad_model_ci.promotion import (BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
-                                    receipt, retain_dev_qualification, retain_full_publication,
+from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
+                                    receipt, retain_dev_qualification, retain_full_dev_candidate,
+                                    retain_full_publication,
                                     reusable_dev_qualification, stage_bundle, validate_bundle,
                                     write_receipt)
 
@@ -248,6 +249,49 @@ class PromotionBundleTests(unittest.TestCase):
         (origin, reason), calls = reuse(run)
         self.assertIsNone(origin)
         self.assertEqual(calls, 0)
+
+
+    def test_complete_full_pr_candidate_archive_preserves_test_namespace(self):
+        scope = self.output / "test"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        self.write(path, {**plan, "namespace": "test"})
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("feature/test", ("ci",), ("box",),
+                                   ("test", "build"), output_scope="test", verification="full")
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {"number": 17,
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "feature/test", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "dev"}}})
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev",
+                   "GITHUB_REPOSITORY": "owner/repo", "GITHUB_EVENT_PATH": str(event),
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_full_dev_candidate(self.root, self.project, "feature/test",
+                                      selection, (), models, "test")
+        bundle = self.output / CANDIDATE_BUNDLE
+        expected = receipt(self.project, "source", "tree", 17, (), models)
+        validate_bundle(self.root, bundle, expected, self.project, namespace="test")
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
+
+    def test_partial_or_fork_candidate_cannot_create_full_artifact(self):
+        selection = BuildSelection("feature/test", (), (), ("test", "build"), verification="full")
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {"number": 17,
+            "head": {"repo": {"full_name": "fork/repo"}, "ref": "feature/test", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "dev"}}})
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev",
+                   "GITHUB_REPOSITORY": "owner/repo", "GITHUB_EVENT_PATH": str(event),
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True):
+            retain_full_dev_candidate(self.root, self.project, "feature/test",
+                                      selection, (), (), "dev")
+            with patch("cad_model_ci.promotion.git", return_value="source"):
+                retain_full_dev_candidate(self.root, self.project, "feature/test", selection,
+                                          (), discover_models(self.root, self.project), "dev")
+        self.assertFalse((self.output / CANDIDATE_BUNDLE).exists())
 
 
 if __name__ == "__main__":

@@ -12,7 +12,7 @@ from pathlib import Path
 from .config import current_branch, full_selection, load_build, load_project
 from .history import changed_paths, last_successful_dev_sha, successful_qualification_shas
 from .items import discover_models, discover_modules, select
-from .promotion import (retain_dev_qualification, retain_full_publication,
+from .promotion import (retain_dev_qualification, retain_full_dev_candidate, retain_full_publication,
                         reusable_dev_qualification, reusable_promotion, write_receipt)
 from .runner import execute
 from .selection import changed_selection, expand_model_dependents
@@ -225,6 +225,8 @@ def main(argv=None) -> None:
         write_receipt(repo, project, branch, selection, selected_modules, selected_models,
                       reused_dev=reused_dev)
         retain_full_publication(repo, project, branch, selection, selected_modules, selected_models)
+        retain_full_dev_candidate(repo, project, branch, selection, selected_modules,
+                                  selected_models, _output_namespace(project, branch, selection))
 
 
 if __name__ == "__main__":

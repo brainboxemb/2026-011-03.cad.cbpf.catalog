@@ -126,6 +126,10 @@ full catalog check. Each run retains `qualification-selection.json` with the
 source SHA, baseline SHA, selection and fallback reason. The job does not
 publish artifacts or advance the incremental baseline. A complete independent
 qualification additionally retains a run-attempt-scoped full evidence bundle.
+A same-repository work PR that already ran full verification of every active
+owner retains a separate complete candidate bundle (including qualification-only
+cases). This is traceable source evidence only; it does not yet replace the
+independent DEV regression after squash integration.
 Stable promotion reuses it only for the exact same source/tree, pins and
 complete owner/module inventory; otherwise it runs full verification. The
 promotion still runs primary native baseline and module tests and uploads a successful
