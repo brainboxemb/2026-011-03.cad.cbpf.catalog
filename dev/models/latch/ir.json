@@ -7,7 +7,7 @@
       "objects": [
         {
           "type": "component",
-          "name": "LatchMountingFoot",
+          "name": "_LatchBase",
           "objects": [
             {
               "geometry": {
@@ -709,15 +709,298 @@
                 0.0,
                 0.0,
                 0.0
-              ]
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
+            },
+            {
+              "geometry": {
+                "type": "body_move",
+                "source": {
+                  "geometry": {
+                    "type": "body_rotate",
+                    "source": {
+                      "geometry": {
+                        "type": "hole",
+                        "source": {
+                          "geometry": {
+                            "type": "sheet_contour_flange",
+                            "contour": {
+                              "type": "sketch",
+                              "name": "Locking spring contour",
+                              "plane": "XZ",
+                              "entities": [],
+                              "open_chain": {
+                                "type": "open_chain",
+                                "points": [
+                                  [
+                                    43,
+                                    -2
+                                  ],
+                                  [
+                                    56.85,
+                                    -2
+                                  ],
+                                  [
+                                    58.35,
+                                    -3.5
+                                  ],
+                                  [
+                                    58.35,
+                                    -16.3
+                                  ],
+                                  [
+                                    56.41340572836789,
+                                    -14.61654428313933
+                                  ]
+                                ],
+                                "segments": [
+                                  {
+                                    "type": "line",
+                                    "name": "line1"
+                                  },
+                                  {
+                                    "type": "arc_tangent",
+                                    "name": "arc2"
+                                  },
+                                  {
+                                    "type": "line",
+                                    "name": "line3"
+                                  },
+                                  {
+                                    "type": "arc_tangent",
+                                    "name": "arc4"
+                                  }
+                                ]
+                              }
+                            },
+                            "rule": {
+                              "name": "Locking spring 0.7 mm",
+                              "thickness": 0.7,
+                              "bend_radius": 0.8,
+                              "k_factor": 0.42
+                            },
+                            "distance": 8.4,
+                            "flip": false,
+                            "reverse": false
+                          },
+                          "position": [
+                            0.0,
+                            0.0,
+                            0.0
+                          ]
+                        },
+                        "diameter": 3.2,
+                        "depth": "through_all",
+                        "entry": [
+                          45.5,
+                          -4.2,
+                          -2.0
+                        ],
+                        "direction": null,
+                        "options": null
+                      },
+                      "position": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ]
+                    },
+                    "angles": [
+                      180.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "offset": [
+                  0.0,
+                  -4.2,
+                  0.0
+                ]
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "material": {
+                "name": "Spring steel",
+                "density_g_cm3": 7.85,
+                "color": "#9EA5AB"
+              }
+            },
+            {
+              "geometry": {
+                "type": "body_move",
+                "source": {
+                  "geometry": {
+                    "type": "revolve",
+                    "source": {
+                      "type": "sketch",
+                      "name": "locking spring rivet profile",
+                      "plane": "XZ",
+                      "entities": [
+                        {
+                          "type": "contour",
+                          "vertices": [
+                            {
+                              "point": [
+                                0,
+                                0
+                              ],
+                              "name": "vertex1"
+                            },
+                            {
+                              "point": [
+                                1.95,
+                                0
+                              ],
+                              "name": "vertex2"
+                            },
+                            {
+                              "point": [
+                                1.95,
+                                0.37
+                              ],
+                              "name": "vertex3"
+                            },
+                            {
+                              "point": [
+                                1.55,
+                                0.37
+                              ],
+                              "name": "vertex4"
+                            },
+                            {
+                              "point": [
+                                1.55,
+                                2.72
+                              ],
+                              "name": "vertex5"
+                            },
+                            {
+                              "point": [
+                                2.15,
+                                2.72
+                              ],
+                              "name": "vertex6"
+                            },
+                            {
+                              "point": [
+                                2.15,
+                                3.04
+                              ],
+                              "name": "vertex7"
+                            },
+                            {
+                              "point": [
+                                1.85,
+                                3.24
+                              ],
+                              "name": "vertex8"
+                            },
+                            {
+                              "point": [
+                                0,
+                                3.24
+                              ],
+                              "name": "vertex9"
+                            }
+                          ],
+                          "segments": [
+                            {
+                              "type": "line",
+                              "name": "line1"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line2"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line3"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line4"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line5"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line6"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line7"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line8"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line9"
+                            }
+                          ],
+                          "position": [
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    "axis": {
+                      "origin": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ],
+                      "direction": [
+                        0.0,
+                        0.0,
+                        1.0
+                      ]
+                    },
+                    "angle": 360.0,
+                    "sym": false
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "offset": [
+                  45.5,
+                  0.0,
+                  0.0
+                ]
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
             }
           ],
-          "occurrence_name": "MountingFoot",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
+          "occurrence_name": "Base"
         },
         {
           "type": "placement",
@@ -731,7 +1014,7 @@
         },
         {
           "type": "component",
-          "name": "LatchHandle",
+          "name": "_LatchHandle",
           "objects": [
             {
               "geometry": {
@@ -1121,15 +1404,33 @@
                 0.0,
                 0.0,
                 0.0
-              ]
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
+            },
+            {
+              "geometry": {
+                "type": "cylinder",
+                "diameter": 3.8,
+                "height": 16.9,
+                "axis": "Y"
+              },
+              "position": [
+                20.5,
+                0.0,
+                7.2
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
             }
           ],
-          "occurrence_name": "Handle",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
+          "occurrence_name": "Handle"
         },
         {
           "type": "placement",
@@ -1148,7 +1449,7 @@
         },
         {
           "type": "component",
-          "name": "LatchPullBail",
+          "name": "_LatchBail",
           "objects": [
             {
               "geometry": {
@@ -1505,15 +1806,419 @@
                 0.0,
                 0.0,
                 0.0
-              ]
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
+            },
+            {
+              "geometry": {
+                "type": "body_move",
+                "source": {
+                  "geometry": {
+                    "type": "body_rotate",
+                    "source": {
+                      "geometry": {
+                        "type": "body_rotate",
+                        "source": {
+                          "geometry": {
+                            "type": "revolve",
+                            "source": {
+                              "type": "sketch",
+                              "name": "left bail rivet profile",
+                              "plane": "XY",
+                              "entities": [
+                                {
+                                  "type": "contour",
+                                  "vertices": [
+                                    {
+                                      "point": [
+                                        0,
+                                        -6.25
+                                      ],
+                                      "name": "vertex1"
+                                    },
+                                    {
+                                      "point": [
+                                        2.2,
+                                        -6.25
+                                      ],
+                                      "name": "vertex2"
+                                    },
+                                    {
+                                      "point": [
+                                        2.45,
+                                        -6.45
+                                      ],
+                                      "name": "vertex3"
+                                    },
+                                    {
+                                      "point": [
+                                        2.45,
+                                        -6.63
+                                      ],
+                                      "name": "vertex4"
+                                    },
+                                    {
+                                      "point": [
+                                        2.0,
+                                        -6.63
+                                      ],
+                                      "name": "vertex5"
+                                    },
+                                    {
+                                      "point": [
+                                        2.0,
+                                        -10.47
+                                      ],
+                                      "name": "vertex6"
+                                    },
+                                    {
+                                      "point": [
+                                        2.6,
+                                        -10.47
+                                      ],
+                                      "name": "vertex7"
+                                    },
+                                    {
+                                      "point": [
+                                        2.6,
+                                        -10.92
+                                      ],
+                                      "name": "vertex8"
+                                    },
+                                    {
+                                      "point": [
+                                        2.25,
+                                        -11.12
+                                      ],
+                                      "name": "vertex9"
+                                    },
+                                    {
+                                      "point": [
+                                        0,
+                                        -11.12
+                                      ],
+                                      "name": "vertex10"
+                                    }
+                                  ],
+                                  "segments": [
+                                    {
+                                      "type": "line",
+                                      "name": "line1"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line2"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line3"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line4"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line5"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line6"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line7"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line8"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line9"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line10"
+                                    }
+                                  ],
+                                  "position": [
+                                    0,
+                                    0
+                                  ]
+                                }
+                              ]
+                            },
+                            "axis": {
+                              "origin": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "direction": [
+                                0.0,
+                                1.0,
+                                0.0
+                              ]
+                            },
+                            "angle": 360.0,
+                            "sym": false
+                          },
+                          "position": [
+                            0.0,
+                            0.0,
+                            0.0
+                          ]
+                        },
+                        "angles": [
+                          0.0,
+                          0.0,
+                          -90.0
+                        ]
+                      },
+                      "position": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ]
+                    },
+                    "angles": [
+                      -90.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "offset": [
+                  0.0,
+                  6.0,
+                  33.5
+                ]
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
+            },
+            {
+              "geometry": {
+                "type": "body_move",
+                "source": {
+                  "geometry": {
+                    "type": "body_rotate",
+                    "source": {
+                      "geometry": {
+                        "type": "body_rotate",
+                        "source": {
+                          "geometry": {
+                            "type": "revolve",
+                            "source": {
+                              "type": "sketch",
+                              "name": "right bail rivet profile",
+                              "plane": "XY",
+                              "entities": [
+                                {
+                                  "type": "contour",
+                                  "vertices": [
+                                    {
+                                      "point": [
+                                        0,
+                                        6.25
+                                      ],
+                                      "name": "vertex1"
+                                    },
+                                    {
+                                      "point": [
+                                        2.2,
+                                        6.25
+                                      ],
+                                      "name": "vertex2"
+                                    },
+                                    {
+                                      "point": [
+                                        2.45,
+                                        6.45
+                                      ],
+                                      "name": "vertex3"
+                                    },
+                                    {
+                                      "point": [
+                                        2.45,
+                                        6.63
+                                      ],
+                                      "name": "vertex4"
+                                    },
+                                    {
+                                      "point": [
+                                        2.0,
+                                        6.63
+                                      ],
+                                      "name": "vertex5"
+                                    },
+                                    {
+                                      "point": [
+                                        2.0,
+                                        10.47
+                                      ],
+                                      "name": "vertex6"
+                                    },
+                                    {
+                                      "point": [
+                                        2.6,
+                                        10.47
+                                      ],
+                                      "name": "vertex7"
+                                    },
+                                    {
+                                      "point": [
+                                        2.6,
+                                        10.92
+                                      ],
+                                      "name": "vertex8"
+                                    },
+                                    {
+                                      "point": [
+                                        2.25,
+                                        11.12
+                                      ],
+                                      "name": "vertex9"
+                                    },
+                                    {
+                                      "point": [
+                                        0,
+                                        11.12
+                                      ],
+                                      "name": "vertex10"
+                                    }
+                                  ],
+                                  "segments": [
+                                    {
+                                      "type": "line",
+                                      "name": "line1"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line2"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line3"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line4"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line5"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line6"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line7"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line8"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line9"
+                                    },
+                                    {
+                                      "type": "line",
+                                      "name": "line10"
+                                    }
+                                  ],
+                                  "position": [
+                                    0,
+                                    0
+                                  ]
+                                }
+                              ]
+                            },
+                            "axis": {
+                              "origin": [
+                                0.0,
+                                0.0,
+                                0.0
+                              ],
+                              "direction": [
+                                0.0,
+                                1.0,
+                                0.0
+                              ]
+                            },
+                            "angle": 360.0,
+                            "sym": false
+                          },
+                          "position": [
+                            0.0,
+                            0.0,
+                            0.0
+                          ]
+                        },
+                        "angles": [
+                          0.0,
+                          0.0,
+                          -90.0
+                        ]
+                      },
+                      "position": [
+                        0.0,
+                        0.0,
+                        0.0
+                      ]
+                    },
+                    "angles": [
+                      -90.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "offset": [
+                  0.0,
+                  6.0,
+                  33.5
+                ]
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "material": {
+                "name": "Galvanized steel",
+                "density_g_cm3": 7.85,
+                "color": "#B7BDC2"
+              }
             }
           ],
-          "occurrence_name": "PullBail",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
+          "occurrence_name": "Bail"
         },
         {
           "type": "placement",
@@ -1528,666 +2233,6 @@
             90.0,
             0.0,
             90.0
-          ]
-        },
-        {
-          "type": "component",
-          "name": "LatchBailRivetLeft",
-          "objects": [
-            {
-              "geometry": {
-                "type": "revolve",
-                "source": {
-                  "type": "sketch",
-                  "name": "left bail rivet profile",
-                  "plane": "XY",
-                  "entities": [
-                    {
-                      "type": "contour",
-                      "vertices": [
-                        {
-                          "point": [
-                            0,
-                            -6.25
-                          ],
-                          "name": "vertex1"
-                        },
-                        {
-                          "point": [
-                            2.2,
-                            -6.25
-                          ],
-                          "name": "vertex2"
-                        },
-                        {
-                          "point": [
-                            2.45,
-                            -6.45
-                          ],
-                          "name": "vertex3"
-                        },
-                        {
-                          "point": [
-                            2.45,
-                            -6.63
-                          ],
-                          "name": "vertex4"
-                        },
-                        {
-                          "point": [
-                            2.0,
-                            -6.63
-                          ],
-                          "name": "vertex5"
-                        },
-                        {
-                          "point": [
-                            2.0,
-                            -10.47
-                          ],
-                          "name": "vertex6"
-                        },
-                        {
-                          "point": [
-                            2.6,
-                            -10.47
-                          ],
-                          "name": "vertex7"
-                        },
-                        {
-                          "point": [
-                            2.6,
-                            -10.92
-                          ],
-                          "name": "vertex8"
-                        },
-                        {
-                          "point": [
-                            2.25,
-                            -11.12
-                          ],
-                          "name": "vertex9"
-                        },
-                        {
-                          "point": [
-                            0,
-                            -11.12
-                          ],
-                          "name": "vertex10"
-                        }
-                      ],
-                      "segments": [
-                        {
-                          "type": "line",
-                          "name": "line1"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line2"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line3"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line4"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line5"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line6"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line7"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line8"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line9"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line10"
-                        }
-                      ],
-                      "position": [
-                        0,
-                        0
-                      ]
-                    }
-                  ]
-                },
-                "axis": {
-                  "origin": [
-                    0.0,
-                    0.0,
-                    0.0
-                  ],
-                  "direction": [
-                    0.0,
-                    1.0,
-                    0.0
-                  ]
-                },
-                "angle": 360.0,
-                "sym": false
-              },
-              "position": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            }
-          ],
-          "occurrence_name": "BailRivetLeft",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
-        },
-        {
-          "type": "placement",
-          "target": 6,
-          "operation": "at",
-          "xyz": [
-            -3,
-            0,
-            6
-          ]
-        },
-        {
-          "type": "component",
-          "name": "LatchBailRivetRight",
-          "objects": [
-            {
-              "geometry": {
-                "type": "revolve",
-                "source": {
-                  "type": "sketch",
-                  "name": "right bail rivet profile",
-                  "plane": "XY",
-                  "entities": [
-                    {
-                      "type": "contour",
-                      "vertices": [
-                        {
-                          "point": [
-                            0,
-                            6.25
-                          ],
-                          "name": "vertex1"
-                        },
-                        {
-                          "point": [
-                            2.2,
-                            6.25
-                          ],
-                          "name": "vertex2"
-                        },
-                        {
-                          "point": [
-                            2.45,
-                            6.45
-                          ],
-                          "name": "vertex3"
-                        },
-                        {
-                          "point": [
-                            2.45,
-                            6.63
-                          ],
-                          "name": "vertex4"
-                        },
-                        {
-                          "point": [
-                            2.0,
-                            6.63
-                          ],
-                          "name": "vertex5"
-                        },
-                        {
-                          "point": [
-                            2.0,
-                            10.47
-                          ],
-                          "name": "vertex6"
-                        },
-                        {
-                          "point": [
-                            2.6,
-                            10.47
-                          ],
-                          "name": "vertex7"
-                        },
-                        {
-                          "point": [
-                            2.6,
-                            10.92
-                          ],
-                          "name": "vertex8"
-                        },
-                        {
-                          "point": [
-                            2.25,
-                            11.12
-                          ],
-                          "name": "vertex9"
-                        },
-                        {
-                          "point": [
-                            0,
-                            11.12
-                          ],
-                          "name": "vertex10"
-                        }
-                      ],
-                      "segments": [
-                        {
-                          "type": "line",
-                          "name": "line1"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line2"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line3"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line4"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line5"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line6"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line7"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line8"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line9"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line10"
-                        }
-                      ],
-                      "position": [
-                        0,
-                        0
-                      ]
-                    }
-                  ]
-                },
-                "axis": {
-                  "origin": [
-                    0.0,
-                    0.0,
-                    0.0
-                  ],
-                  "direction": [
-                    0.0,
-                    1.0,
-                    0.0
-                  ]
-                },
-                "angle": 360.0,
-                "sym": false
-              },
-              "position": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            }
-          ],
-          "occurrence_name": "BailRivetRight",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
-        },
-        {
-          "type": "placement",
-          "target": 8,
-          "operation": "at",
-          "xyz": [
-            -3,
-            0,
-            6
-          ]
-        },
-        {
-          "type": "component",
-          "name": "LatchHingePin",
-          "objects": [
-            {
-              "geometry": {
-                "type": "cylinder",
-                "diameter": 3.8,
-                "height": 16.9,
-                "axis": "Y"
-              },
-              "position": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            }
-          ],
-          "occurrence_name": "HingePin",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
-        },
-        {
-          "type": "placement",
-          "target": 10,
-          "operation": "at",
-          "xyz": [
-            -16,
-            0,
-            7.3
-          ]
-        },
-        {
-          "type": "component",
-          "name": "LatchLockingSpring",
-          "objects": [
-            {
-              "geometry": {
-                "type": "hole",
-                "source": {
-                  "geometry": {
-                    "type": "sheet_contour_flange",
-                    "contour": {
-                      "type": "sketch",
-                      "name": "Locking spring contour",
-                      "plane": "XZ",
-                      "entities": [],
-                      "open_chain": {
-                        "type": "open_chain",
-                        "points": [
-                          [
-                            43,
-                            -2
-                          ],
-                          [
-                            56.85,
-                            -2
-                          ],
-                          [
-                            58.35,
-                            -3.5
-                          ],
-                          [
-                            58.35,
-                            -16.3
-                          ],
-                          [
-                            56.41340572836789,
-                            -14.61654428313933
-                          ]
-                        ],
-                        "segments": [
-                          {
-                            "type": "line",
-                            "name": "line1"
-                          },
-                          {
-                            "type": "arc_tangent",
-                            "name": "arc2"
-                          },
-                          {
-                            "type": "line",
-                            "name": "line3"
-                          },
-                          {
-                            "type": "arc_tangent",
-                            "name": "arc4"
-                          }
-                        ]
-                      }
-                    },
-                    "rule": {
-                      "name": "Locking spring 0.7 mm",
-                      "thickness": 0.7,
-                      "bend_radius": 0.8,
-                      "k_factor": 0.42
-                    },
-                    "distance": 8.4,
-                    "flip": false,
-                    "reverse": false
-                  },
-                  "position": [
-                    0.0,
-                    0.0,
-                    0.0
-                  ]
-                },
-                "diameter": 3.2,
-                "depth": "through_all",
-                "entry": [
-                  45.5,
-                  -4.2,
-                  -2.0
-                ],
-                "direction": null,
-                "options": null
-              },
-              "position": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            }
-          ],
-          "occurrence_name": "LockingSpring",
-          "material": {
-            "name": "Spring steel",
-            "density_g_cm3": 7.85,
-            "color": "#9EA5AB"
-          }
-        },
-        {
-          "type": "placement",
-          "target": 12,
-          "operation": "at",
-          "xyz": [
-            -36.5,
-            -4.2,
-            0
-          ],
-          "rotation": [
-            180.0,
-            0.0,
-            0.0
-          ]
-        },
-        {
-          "type": "component",
-          "name": "LatchLockingRivet",
-          "objects": [
-            {
-              "geometry": {
-                "type": "revolve",
-                "source": {
-                  "type": "sketch",
-                  "name": "locking spring rivet profile",
-                  "plane": "XZ",
-                  "entities": [
-                    {
-                      "type": "contour",
-                      "vertices": [
-                        {
-                          "point": [
-                            0,
-                            0
-                          ],
-                          "name": "vertex1"
-                        },
-                        {
-                          "point": [
-                            1.95,
-                            0
-                          ],
-                          "name": "vertex2"
-                        },
-                        {
-                          "point": [
-                            1.95,
-                            0.37
-                          ],
-                          "name": "vertex3"
-                        },
-                        {
-                          "point": [
-                            1.55,
-                            0.37
-                          ],
-                          "name": "vertex4"
-                        },
-                        {
-                          "point": [
-                            1.55,
-                            2.72
-                          ],
-                          "name": "vertex5"
-                        },
-                        {
-                          "point": [
-                            2.15,
-                            2.72
-                          ],
-                          "name": "vertex6"
-                        },
-                        {
-                          "point": [
-                            2.15,
-                            3.04
-                          ],
-                          "name": "vertex7"
-                        },
-                        {
-                          "point": [
-                            1.85,
-                            3.24
-                          ],
-                          "name": "vertex8"
-                        },
-                        {
-                          "point": [
-                            0,
-                            3.24
-                          ],
-                          "name": "vertex9"
-                        }
-                      ],
-                      "segments": [
-                        {
-                          "type": "line",
-                          "name": "line1"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line2"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line3"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line4"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line5"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line6"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line7"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line8"
-                        },
-                        {
-                          "type": "line",
-                          "name": "line9"
-                        }
-                      ],
-                      "position": [
-                        0,
-                        0
-                      ]
-                    }
-                  ]
-                },
-                "axis": {
-                  "origin": [
-                    0.0,
-                    0.0,
-                    0.0
-                  ],
-                  "direction": [
-                    0.0,
-                    0.0,
-                    1.0
-                  ]
-                },
-                "angle": 360.0,
-                "sym": false
-              },
-              "position": [
-                0.0,
-                0.0,
-                0.0
-              ]
-            }
-          ],
-          "occurrence_name": "LockingRivet",
-          "material": {
-            "name": "Galvanized steel",
-            "density_g_cm3": 7.85,
-            "color": "#B7BDC2"
-          }
-        },
-        {
-          "type": "placement",
-          "target": 14,
-          "operation": "at",
-          "xyz": [
-            9,
-            0,
-            0
           ]
         }
       ],
