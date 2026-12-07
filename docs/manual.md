@@ -658,3 +658,25 @@ changes, because unpublished model variants do not have durable build rows.
 Repository Pages uses the generated `gh-pages` branch as its publication source.
 The workflow itself updates that branch; no `github-pages` deployment environment
 or `actions/deploy-pages` path is part of the template contract.
+
+### Native scheduling weights
+
+`modules/build/native-weights.json` contains scheduling hints, not cached
+test results. Refresh both profiles using successful full and baseline
+native performance JSON for the same exact source, toolchain and complete
+case inventory. For example, from the downloaded Actions artifacts:
+
+```sh
+PYTHONPATH=modules/build/src python -m cad_model_build.native_weights \
+  --full full/performance.json --baseline baseline/performance.json \
+  --full-run 47793757958 --baseline-run 47793741351 \
+  --output modules/build/native-weights.json
+```
+
+Qualification-only cases are included. Missing weights are reported in
+parallel performance evidence; do not make a new variant's default weight
+permanent. The S115 refresh used the complete 59-case profiles. Replaying
+the previous full run's measured costs with the exact existing partition
+algorithm yields old worker sums 477.01/463.02/572.39 s and refreshed
+estimates 504.12/504.17/504.14 s; this is a scheduling simulation, not a
+measured speedup. Worker count and all verification gates stay unchanged.
