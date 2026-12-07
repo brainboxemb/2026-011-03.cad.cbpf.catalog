@@ -1,0 +1,25 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.05
+
+bodies:
+  - closed: true
+    minimum: [0, -300, 0]
+    maximum: [184.2, 300, 10.5]
+    volume_mm3: 268064.22
+
+parameters:
+  length_mm:
+    unit: "mm"
+    value: 600
+
+presentation:
+  material: "Aluminium"
+  density_g_cm3: 2.7
+  color: "#C4C8CB"
+
+native_commands:
+  "solid.extrude": 1
+
+model_checks: true

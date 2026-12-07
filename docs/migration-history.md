@@ -2,6 +2,33 @@
 
 Archived from the previous repository plan to keep the live plan restricted to unfinished work. Historical baselines and statuses below are retained as evidence, not current instructions. Current execution order is in [plan.md](plan.md).
 
+## S121 DEV infrastructure consolidation — December 7, 2026
+
+- #127 retired nine Latch diagnostic cases; actual product checks remain.
+- #130 converted 65 expected-result contracts from JSON to YAML. Independent
+  value comparison found 65/65 equal (443873 to 304517 characters). Workflow
+  and verification documentation added; inline workflow Python moved into
+  existing modules and native console output made readable. First full run
+  47908660693 exposed one stale JSON consumer in the actual Simple MFT
+  assembly. It now uses the common YAML loader and has a host regression test.
+  Exact PR run 47910521368 passed 362 tests and all 55 native cases; Pages
+  47910521229 passed. Merged as `42c7b41ebc372eb907b5a77b5eddac1ccdc92ae0`.
+  Permanent DEV 47911882390 passed all 389 module tests, 55 cases, 110.15 s
+  native / 130.07 s host. Independent complete qualification 47911902725
+  passed 55/55, 285.97 s native / 300.84 s host.
+- #131 retired three obsolete explicit-repeat MFT model roots after auditing
+  all 106 active CBPF Python files and actual consumers. The 50 mm short-stock
+  creation variant remains under `cbpf/variants/short.py`; real rail geometry,
+  native edit checks and retained STEP bytes are unchanged. Exact focused
+  qualification 47912731207 passed four cases, 72.02 s native / 92.48 s host.
+  Merged as `a4d2952bd361f88a6f23acd0f0afa7c09f132b4c`.
+  Permanent impacted baseline 47913183194 passed five cases (16.45 s native /
+  36.76 s host); independent impacted full 47913204158 passed five cases
+  (74.71 s native / 95.69 s host), including the extra affected bracket.
+- Active inventory reduced from 64 to 52, with 49 public variants unchanged.
+  No upstream issue or new testing framework added. Timings are runner-specific,
+  not controlled performance comparisons. MAIN remains the prior stable release.
+
 ## S121 catalog qualification — December 7, 2026
 
 - Immutable CBPF S121 `84e953381052c73319491a52aea43ddcc3c7234a`,

@@ -378,22 +378,40 @@ def publish(
     raise AssertionError("unreachable")
 
 
+def publish_permanent(*, repo: Path, namespace: str, source_ref: str,
+                      source_sha: str) -> str | None:
+    """Publish a permanent build if this CI run actually produced a plan."""
+    project = load_project(repo)
+    if namespace not in (project.stable_branch, project.development_branch) or source_ref != namespace:
+        raise PublishError("permanent publication needs a matching permanent source")
+    output = repo / project.output_root
+    scope = output / namespace
+    plan = scope / "build-plan.json"
+    if not plan.is_file() or not plan.stat().st_size:
+        return None
+    stable = namespace == project.stable_branch
+    decision = output / "stable-publication-verification.json"
+    if stable and decision.is_file():
+        shutil.copy2(decision, scope / decision.name)
+    return publish(repo=repo, namespace=namespace, source_ref=source_ref,
+                   source_sha=source_sha, full=stable)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--source-ref", required=True)
     parser.add_argument("--source-sha", required=True)
-    parser.add_argument("--full", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true")
+    mode.add_argument("--permanent", action="store_true")
     args = parser.parse_args(argv)
 
-    commit = publish(
-        repo=args.repo,
-        namespace=args.namespace,
-        source_ref=args.source_ref,
-        source_sha=args.source_sha,
-        full=args.full,
-    )
+    kwargs = dict(repo=args.repo, namespace=args.namespace,
+                  source_ref=args.source_ref, source_sha=args.source_sha)
+    commit = (publish_permanent(**kwargs) if args.permanent
+              else publish(**kwargs, full=args.full))
     if commit is None:
         print("No materialized model output; build branch unchanged")
     else:

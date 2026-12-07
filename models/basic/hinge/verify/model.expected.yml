@@ -1,0 +1,133 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.01
+
+unordered_bodies: true
+
+bodies:
+  - closed: true
+    minimum: [0, 0, 0]
+    maximum: [40, 37, 8]
+    volume_mm3: 5576.40676623066
+  - closed: true
+    minimum: [-40, 29, -26.578838324886473]
+    maximum: [0, 48.63397459621556, 8]
+    volume_mm3: 5576.40676623066
+
+parameters: {}
+
+native_commands:
+  "joint.create": 1
+  "occurrence.move": 0
+
+joint_motion:
+  name: "Hinge"
+  kind: "revolute"
+  limits_deg: [0, 180]
+  local_frame:
+    origin: [0, 33, 4]
+    z: [-1, 0, 0]
+    x: [0, 0, -1]
+  initial:
+    requested_deg: 60
+    value_deg: 60
+    fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+    moving_transform:
+      - [-1, 0, 0, 0]
+      - [0, -0.5000000000000001, 0.8660254037844386, 0]
+      - [0, 0.8660254037844386, 0.5000000000000001, 0]
+      - [0, 46.03589838486225, -26.578838324886473, 1]
+    bodies:
+      - closed: true
+        minimum: [0, 0, 0]
+        maximum: [40, 37, 8]
+        volume_mm3: 5576.40676623066
+      - closed: true
+        minimum: [-40, 29, -26.578838324886473]
+        maximum: [0, 48.63397459621556, 8]
+        volume_mm3: 5576.40676623066
+  states:
+    - requested_deg: 0
+      value_deg: 0
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform: [[-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 66, 0, 1]]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 29, 0]
+          maximum: [0, 66, 8]
+          volume_mm3: 5576.40676623066
+    - requested_deg: 90
+      value_deg: 90
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform: [[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 29, -29, 1]]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 28.999999999999996, -29]
+          maximum: [0, 37, 8]
+          volume_mm3: 5576.40676623066
+    - requested_deg: 180
+      value_deg: 180
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform: [[-1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 7.999999999999996, 1]]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 0, 0]
+          maximum: [0, 37, 8]
+          volume_mm3: 5576.40676623066
+    - requested_deg: 181
+      value_deg: 180
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform: [[-1, 0, 0, 0], [0, 1, 0, 0], [0, 0, -1, 0], [0, 0, 7.999999999999996, 1]]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 0, 0]
+          maximum: [0, 37, 8]
+          volume_mm3: 5576.40676623066
+    - requested_deg: -1
+      value_deg: 0
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform: [[-1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 66, 0, 1]]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 29, 0]
+          maximum: [0, 66, 8]
+          volume_mm3: 5576.40676623066
+    - requested_deg: 60
+      value_deg: 60
+      fixed_transform: [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]
+      moving_transform:
+        - [-1, 0, 0, 0]
+        - [0, -0.5000000000000001, 0.8660254037844386, 0]
+        - [0, 0.8660254037844386, 0.5000000000000001, 0]
+        - [0, 46.03589838486225, -26.578838324886473, 1]
+      bodies:
+        - closed: true
+          minimum: [0, 0, 0]
+          maximum: [40, 37, 8]
+          volume_mm3: 5576.40676623066
+        - closed: true
+          minimum: [-40, 29, -26.578838324886473]
+          maximum: [0, 48.63397459621556, 8]
+          volume_mm3: 5576.40676623066
+  reopen_after: 1

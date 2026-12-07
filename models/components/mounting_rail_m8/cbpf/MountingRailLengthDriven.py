@@ -3,10 +3,12 @@ from math import pi
 
 from cbpf import Axis, Circle2D, Plane, Polygon2D, Sketch, SlotCenterToCenter2D, cadmath, component, num
 
-from MountingRailM8 import (
-    PROFILE_WIDTH_MM, PROFILE_HEIGHT_MM, THICKNESS_MM, OPENING_MM,
-    BEND_RADIUS_MM, K_FACTOR,
-)
+PROFILE_WIDTH_MM = 27.0
+PROFILE_HEIGHT_MM = 18.0
+THICKNESS_MM = 1.25
+OPENING_MM = 15.0
+BEND_RADIUS_MM = 1.25
+K_FACTOR = 0.40
 
 
 @component

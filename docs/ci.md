@@ -1,0 +1,72 @@
+# CI and GitHub Actions
+
+The YAML is orchestration; the existing Python modules implement policy.
+There is one CAD runner, not one runner per workflow. Model configuration
+belongs in the owner-local `ci.yml`; branch work selection belongs in root
+`build.yml`. No model names, Python programs or publication policy in
+workflow steps. Generated output belongs on `build` and `gh-pages`, not source.
+
+## Workflow responsibilities
+
+| Workflow | Trigger | Responsibility | Writes |
+| --- | --- | --- | --- |
+| ci.yml / ci | PR to dev or main | Verify exact PR head using selected scope | Artifacts only |
+| ci.yml / test-output | Successful same-repo PR explicitly requesting test output | Publish rolling review candidate | build/test, dispatch Pages |
+| ci.yml / build | Permanent dev/main push or explicit ordinary dispatch | Build selected models and publish | build/dev or build/main, dispatch Pages |
+| ci.yml / schedule-qualification | Permanent DEV build event | Dispatch independent impacted qualification, without waiting for publication | Actions dispatch only |
+| ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full design verification at exact immutable source SHA | Artifacts only |
+| pages.yml | Site PR or explicit dispatch | Build and verify website from prepared CAD output | gh-pages on dispatch only |
+| merge-policy.yml | Maintainer merge command | Apply repository merge policy | Source branches as authorized |
+| branch-cleanup.yml | Merge or explicit cleanup | Remove merged temporary branches | Temporary branches only |
+
+The normal PR check remains named `ci`. Qualification has no dependency
+on publication and never runs Pages. DEV builds can be superseded, but
+qualifications of different immutable SHAs remain independent. MAIN promotion
+can reuse only the exact complete independent qualification evidence; this is
+implemented and tested in `cad_model_ci.promotion`, not guessed from a
+successful build. Existing job IDs, dispatch inputs, artifact names,
+permissions and concurrency semantics are preserved.
+
+## Read the code by responsibility
+
+| Module | Responsibility |
+| --- | --- |
+| modules/ci | Read config, choose items, history, qualification and promotion evidence |
+| modules/build | Native CAD execution, model verification, generated build publication |
+| modules/pages | Website generation, validation and publication |
+| modules/merge-policy | Source integration policy |
+| modules/branch-cleanup | Temporary branch cleanup |
+
+`cad_model_ci.workflow` provides small CLI adapters for workflow outputs:
+test output detection, Pages route, exact rolling source and readable
+qualification scope. Their behavior is covered by ordinary unit tests.
+`cad_model_build.publish --permanent` encapsulates the existing permanent
+publication rule, including the stable receipt and no-plan case.
+The workflow uses straightforward module commands, not inline programs.
+
+## Local verification
+
+From the repository root with Python 3.12 and PyYAML 6.0.2:
+
+```bash
+PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
+PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
+PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
+```
+
+For native CAD checks see [Model verification](verification.md).
+CI prints readable scope and performance summaries, model assertion names,
+status and edit counts. Detailed machine evidence
+is retained as downloadable artifacts, not dumped into authored YAML.
+Investigate the failed job and assertion before changing selection or
+tolerances. A qualification does not publish. A Pages failure is not a CAD
+qualification failure. Integrations use the normal `/merge` rule.
+
+## Maintenance standard
+
+Keep job permissions visible in YAML. Prefer explicit, stable job names and
+short, named steps. Put conditional domain logic in a tested module, not
+shell heredocs or copied scripts. Do not introduce a second runner, generated
+workflow files or a new job merely to reorganize code. Any further removal
+of workflow jobs or qualification gates requires a demonstrated equivalent
+policy, including exact-source evidence and independent qualification.

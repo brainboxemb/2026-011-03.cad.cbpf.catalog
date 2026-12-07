@@ -1,4 +1,6 @@
 name: Pages
+# Website only; never qualifies CAD or modifies source branches.
+# See docs/ci.md for permanent and rolling publication scopes.
 
 on:
   pull_request:
@@ -17,6 +19,7 @@ permissions:
   contents: read
 
 jobs:
+  # Verify site changes using the matching durable build scope.
   verify:
     name: pages
     if: github.event_name == 'pull_request'
@@ -51,38 +54,12 @@ jobs:
           hugo-version: "0.169.0"
           extended: true
 
-      - name: Resolve matching durable Pages scope
-        id: scope
-        run: |
-          scope=main
-          if [ "${{ github.base_ref }}" = "dev" ] || [ "${{ github.head_ref }}" = "dev" ]; then
-            scope=dev
-          fi
-          echo "scope=$scope" >> "$GITHUB_OUTPUT"
-
-      - name: Resolve rolling candidate Pages ownership
+      - name: Resolve Pages verification route
         id: candidate
         env:
           PYTHONPATH: modules/ci/src
-          PR_HEAD: ${{ github.head_ref }}
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          PR_REPO: ${{ github.repository }}
-        run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
-          import os
-          from pathlib import Path
-          from cad_model_ci.config import load_build
-
-          branch = os.environ["PR_HEAD"]
-          selection = load_build(Path("."), branch)
-          rolling = (
-              branch not in {"main", "dev"}
-              and os.environ["PR_HEAD_REPO"] == os.environ["PR_REPO"]
-              and selection is not None
-              and selection.output_scope == "test"
-          )
-          print(f"rolling={'true' if rolling else 'false'}")
-          PY
+        run: python -m cad_model_ci.workflow pages-route >> "$GITHUB_OUTPUT"
 
       - name: Record candidate verification route
         if: steps.candidate.outputs.rolling == 'true'
@@ -96,12 +73,13 @@ jobs:
         run: >-
           python -m cad_model_pages.build
           --source-root .
-          --build-scope prepared-build/${{ steps.scope.outputs.scope }}
+          --build-scope prepared-build/${{ steps.candidate.outputs.scope }}
           --destination generated-site
           --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
           --source-repository "${{ github.repository }}"
           --source-ref "${{ github.event.pull_request.head.sha }}"
 
+  # Rebuild and publish the three prepared site scopes.
   assemble:
     name: pages-build
     if: github.event_name == 'workflow_dispatch'
@@ -133,27 +111,19 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Pages runtime dependencies
+        run: python -m pip install PyYAML==6.0.2
+
       - name: Detect rolling test source
         id: test
-        run: |
-          if [ -s prepared-build/test/build-plan.json ]; then
-            python - <<'PY' >> "$GITHUB_OUTPUT"
-          import json
-          from pathlib import Path
-          plan = json.loads(Path("prepared-build/test/build-plan.json").read_text())
-          source_sha = plan.get("source_sha")
-          source_ref = plan.get("source_ref")
-          if not isinstance(source_sha, str) or len(source_sha) != 40:
-              raise SystemExit("test build plan has no exact source_sha")
-          if not isinstance(source_ref, str) or not source_ref:
-              raise SystemExit("test build plan has no source_ref")
-          print("exists=true")
-          print(f"source_sha={source_sha}")
-          print(f"source_ref={source_ref}")
-          PY
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
+        env:
+          PYTHONPATH: source-dev/modules/ci/src
+        run: python -m cad_model_ci.workflow rolling-source >> "$GITHUB_OUTPUT"
 
       - name: Check out rolling test source
         if: steps.test.outputs.exists == 'true'
@@ -163,14 +133,6 @@ jobs:
           path: source-test
           fetch-depth: 0
           persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      - name: Install Pages runtime dependencies
-        run: python -m pip install PyYAML==6.0.2
 
       - name: Set up Hugo
         uses: peaceiris/actions-hugo@v3

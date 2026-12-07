@@ -43,3 +43,7 @@ Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
 ## Accepted S121 independent folded rail reuse
 
 #122 merged 8affd60e; permanent DEV regression 47893469192 passed. Both length-driven and historical explicit-repeat corner cases reuse the component-owned independent folded section/opening drawing, retaining world placement, linked occurrence identity, exact historical subset and added stations, bracket driver-clearance discrepancy, insert reference checks and edit/reopen assertions. Final complete DEV run 47894340275 passed all 64 cases; current corner 21.74 s native (three edits), explicit-repeat corner 18.50 s (two edits). No altered reference bytes or tolerances. Runner variation prevents controlled performance claims; active labor not measured.
+
+## Obsolete diagnostic retirement
+
+The actual linked length-driven corner verifies its three native length states, linked ownership, bracket fit, initially absent transverse cut after edit, edited reopen and the immutable original assembly reference including the approved geometry differences. Retire the obsolete explicit-repeat wrapper and its duplicate test data; the old geometry and its evidence remain in Git. Neither the accepted corner nor the full Simple MFT source changes. Focused full qualification 47912731207 passed all four cases; permanent impacted full 47913204158 passed all five cases. #131 merged a4d2952b.

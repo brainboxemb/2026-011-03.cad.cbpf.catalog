@@ -14,6 +14,9 @@ See [manual.md](manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
 S121 is accepted and published on MAIN (64 native cases, 49 public variants).
+DEV now has 52 active native cases: the same 49 public variants and three real
+internal geometry variants (short M8 stock and two patterned HUB75 representations).
+The Latch and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](migration-history.md) for exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
@@ -23,12 +26,15 @@ Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. #117: consolidate Latch product verification and retire standalone diagnostics
-   only after equivalent product and upstream generic edit coverage is demonstrated.
-   Draft #127 adds direct product assertions; CBPF #642 tracks the generic coverage audit.
+1. Consolidate maintainable test infrastructure (#10/#117). Finish reducing
+   repetitive product expectations without losing independent geometry or native
+   edit/reopen checks. Review remaining workflow complexity against
+   [ci.md](ci.md) and [verification.md](verification.md); keep one orchestration
+   architecture. No new diagnostic model roots for generic library tests.
 2. #119: adopt owner-local Remote project descriptors, retain canonical variants,
    and qualify actual cross-owner execution. Draft #128 adds descriptors; #129
-   migrates the MFT consumer to flat imports. Remote #285 tracks alternate-entry
+   migrates the MFT consumer to flat imports. Both are parked until infrastructure cleanup
+   is complete and must be reconciled with current DEV. Remote #285 tracks alternate-entry
    execution. Remaining HUB75 legacy imports require the same audit.
 3. Integrate accepted S122 separately and qualify affected consumers; #5 applies
    semantic sheet-metal selectors without changing independent references.

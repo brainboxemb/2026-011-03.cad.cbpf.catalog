@@ -532,4 +532,5 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
         evidence.with_name("reference-comparison-session.json").write_text(
             json.dumps(list(backend.trace[trace_start:]), indent=2, default=str) + "\n",
             encoding="utf-8")
-        print(f"Native production STEP comparison: {json.dumps(report)}", flush=True)
+        print(f"Native production STEP comparison: {report['status']} "
+              f"(details: {evidence.name})", flush=True)

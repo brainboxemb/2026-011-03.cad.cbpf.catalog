@@ -162,13 +162,15 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
             raise ValueError("Promotion source is outside the owner CBPF directory")
         # Same owner-local mapping as the build verifier. Reject obsolete
         # adjacent files rather than accepting a missing migrated contract.
-        for suffix in (".expected.json", ".verify.py"):
+        for suffix in (".expected.json", ".expected.yml", ".verify.py"):
             if source.with_suffix(suffix).exists():
                 raise ValueError("Obsolete source-adjacent verification sidecar")
         verify_source = owner / "verify" / source.relative_to(cbpf)
-        expectation = verify_source.with_suffix(".expected.json")
+        if verify_source.with_suffix(".expected.json").exists():
+            raise ValueError("Obsolete JSON verification contract")
+        expectation = verify_source.with_suffix(".expected.yml")
         model_checks = verify_source.with_suffix(".verify.py").is_file()
-        contract = _read_json(expectation) if expectation.is_file() else {}
+        contract = yaml.safe_load(expectation.read_text(encoding="utf-8")) if expectation.is_file() else {}
         model_dir = bundle / "models" / model_id
         scope = _read_json(model_dir / "verification-scope.json")
         if (scope.get("profile") != "full"

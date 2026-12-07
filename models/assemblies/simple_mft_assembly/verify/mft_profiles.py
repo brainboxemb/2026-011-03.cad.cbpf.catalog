@@ -1,11 +1,11 @@
 """Independent retained MFT extension and measured GuideRail profile."""
 import ast
-import json
 from dataclasses import asdict
 from hashlib import sha1
 from math import isclose
 from pathlib import Path
 
+from cad_model_build.verification_paths import load_expectations
 from cad_model_build.profile_verification import (
     matches_profile_bounds, observe_profile, prism_expectation,
 )
@@ -39,8 +39,8 @@ def profiles():
     # Worktop is the declared shared SimpleMFT component at the identity pose.
     # Reuse its independently authored design contract, not the native output.
     worktop_contract = (Path(__file__).resolve().parents[3] / "components" /
-                        "simple_mft" / "verify" / "model.expected.json")
-    (worktop,) = json.loads(worktop_contract.read_text(encoding="utf-8"))["reference_step"]["profile_prisms"]
+                        "simple_mft" / "verify" / "model.expected.yml")
+    (worktop,) = load_expectations(worktop_contract)["reference_step"]["profile_prisms"]
     if worktop["id"] != "simple-mft-worktop" or worktop["axis"] != "z" or worktop["extent"] != [0, 18]:
         raise RuntimeError("Unexpected independent shared worktop profile")
     return {p["id"]: prism_expectation(p) for p in (

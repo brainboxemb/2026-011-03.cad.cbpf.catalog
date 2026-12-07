@@ -257,9 +257,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("--destination generated-site/exp", workflow)
         self.assertIn("--build-scope prepared-build/test", workflow)
         self.assertIn("--destination generated-site/test", workflow)
-        self.assertIn("prepared-build/test/build-plan.json", workflow)
-        self.assertIn('plan.get("source_sha")', workflow)
-        self.assertIn('plan.get("source_ref")', workflow)
+        self.assertIn("cad_model_ci.workflow rolling-source", workflow)
+        self.assertNotIn("python - <<", workflow)
         self.assertIn("github.repository_owner", workflow)
         self.assertIn("github.event.repository.name", workflow)
         self.assertIn('--source-repository "${{ github.repository }}"', workflow)
@@ -274,8 +273,8 @@ class SiteContractTests(unittest.TestCase):
         )
         self.assertNotIn('"${{ github.base_ref }}" = "exp"', workflow)
         self.assertNotIn("prepared-build/exp/build-plan.json", workflow)
-        self.assertIn('"${{ github.base_ref }}" = "dev"', workflow)
-        self.assertIn("prepared-build/${{ steps.scope.outputs.scope }}", workflow)
+        self.assertIn("cad_model_ci.workflow pages-route", workflow)
+        self.assertIn("prepared-build/${{ steps.candidate.outputs.scope }}", workflow)
         self.assertNotIn('"models/**/model.yml"', workflow)
         self.assertNotIn('"models/**/page.md"', workflow)
 
@@ -283,9 +282,8 @@ class SiteContractTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn('load_build(Path("."), branch)', workflow)
-        self.assertIn('selection.output_scope == "test"', workflow)
-        self.assertIn('os.environ["PR_HEAD_REPO"] == os.environ["PR_REPO"]', workflow)
+        self.assertIn("cad_model_ci.workflow pages-route", workflow)
+        self.assertIn("PR_HEAD_REPO:", workflow)
         self.assertIn("if: steps.candidate.outputs.rolling != 'true'", workflow)
         self.assertIn("steps.test.outputs.source_sha", workflow)
 
