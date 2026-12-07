@@ -1,6 +1,6 @@
 schema: 1
-branch: feature/s117-explicit-host-policy
-modules: all
-models: all
+branch: feature/latch-single-module
+modules: [build, pages]
+models: [latch]
 tasks: [test, build]
 verification: full
