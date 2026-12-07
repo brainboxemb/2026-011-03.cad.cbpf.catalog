@@ -36,6 +36,9 @@ class SimpleMFTRightExtension:
 class SimpleMFTLengthDrivenAssembly:
     worktop_thickness_mm = 18
     guide_rail_length_mm = 800
+    # Diagnostic only: bind two distinct editable drivers to isolate switch scope.
+    long_rail_length_mm = 1000
+    cross_rail_length_mm = 519
 
     def build(self):
         SimpleMFT.with_material(MDF).instance(
@@ -61,13 +64,13 @@ class SimpleMFTLengthDrivenAssembly:
         # Each independent definition derives its complete openings from length.
         rail = MountingRailLengthDriven.with_material(STEEL)
         rail.instance(
-            name="Upper rail", length_mm=SUPPORT_LENGTH_MM,
+            name="Upper rail", length_mm=self.long_rail_length_mm,
         ).at(x=rail_x_mm, y=rail_y_mm, z=rail_z_mm, rotation=(0, -90, -90))
         rail.instance(
-            name="Lower rail", length_mm=SUPPORT_LENGTH_MM,
+            name="Lower rail", length_mm=self.long_rail_length_mm,
         ).at(x=rail_x_mm, y=-rail_y_mm, z=rail_z_mm, rotation=(0, 90, -90))
         rail.instance(
-            name="Left rail", length_mm=WORKTOP_DEPTH_MM - 2 * PROFILE_DEPTH_MM,
+            name="Left rail", length_mm=self.cross_rail_length_mm,
         ).at(x=rail_x_mm, y=-rail_y_mm, z=rail_z_mm, rotation=(0, -90, 0))
 
         # Reuse the qualified two-rail corner interface, not the short test rails.

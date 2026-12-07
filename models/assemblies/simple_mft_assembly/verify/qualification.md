@@ -42,3 +42,10 @@ slot fit is a geometry check, not a physical load test. Candidate pending CI.
 ## S116 independent multiple-definition diagnostic
 
 Reuse the actual 1000 mm linked pair and independent 519 mm left rail with the same length-only component, no explicit repeat counts or temporary API. Preserve all original assembly checks; expect the final complete round at 512.5 mm on the 519 mm rail, 21 openings instead of 20, independently derived volume delta 153.3980787885641 mm³. Relative to historical STEP, exactly 17 old-only cut regions, no added material. This probe tests whether S116 permits two separate automatic switches in one document and fixed occurrence lengths, not merely two linked occurrences. Keep current published model untouched until it passes.
+
+First actual S116 run 47832628089 failed before native execution at fixed
+occurrence length: INVALID_CONFIGURATION: Expected an applied cut and editable
+Parameter. Existing public assembly continues to pass. For diagnosis only,
+bind two distinct editable root inputs at the original 1000/519 values to
+separate constant binding from the independent switch scope. This is not a
+proposed product parameter change or a consumer workaround.
