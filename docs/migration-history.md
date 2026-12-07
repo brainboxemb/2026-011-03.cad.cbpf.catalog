@@ -31,8 +31,19 @@ Archived from the previous repository plan to keep the live plan restricted to u
   Promotion receipt artifact 16093552160; native verification artifact
   16094506092. No extra full native run was required. The baseline time
   varies between runners and is not a measured code improvement.
-  Stable merge, publication and Pages acceptance are separate gates; record
-  those only after actual successful results.
+- #125 merged through `/merge` at 19:46:01 UTC as
+  `b5ca145520428702b8f22c3f6d92d16237382d4d`; tree identical to frozen DEV.
+  [MAIN CI 47903143263](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47903143263)
+  passed all 381 module tests and 64 native cases, 91.33 s native /
+  110.57 s host; workers 87.87/90.66/91.08 s. Durable receipt in
+  `build/main/stable-publication-verification.json` records
+  `exact-promotion-receipt` for #125 (artifact 16096397588). All 49 public
+  entries from 33 owners carry that exact MAIN source SHA; 15 internal-only
+  cases are excluded. [Pages 47903637957](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47903637957)
+  passed all three generated scopes and published `gh-pages` commit
+  `b4ed14a526e58a83001d5f4302a2a4ca8af10199` at 19:49:17 UTC.
+  External browser delivery was not separately checked. S121 release
+  qualification and generated publication are complete; no S122 changes included.
 - #88 and #110 closed as superseded/completed diagnostics without merge;
   #124 experiment and #69 layout follow-up are outside stable scope.
 

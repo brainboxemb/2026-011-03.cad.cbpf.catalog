@@ -13,9 +13,8 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-The S121 DEV candidate is completely qualified (64 native cases); stable
-promotion #125 is tracked separately. See [migration-history.md](migration-history.md)
-for exact acceptance evidence. Issue #72 remains open for
+S121 is accepted and published on MAIN (64 native cases, 49 public variants).
+See [migration-history.md](migration-history.md) for exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
 Keep the historical SCPF catalog unchanged.
@@ -24,11 +23,20 @@ Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. Complete #72: reproduce retained references with their exact historical
+1. #117: consolidate Latch product verification and retire standalone diagnostics
+   only after equivalent product and upstream generic edit coverage is demonstrated.
+   Draft #127 adds direct product assertions; CBPF #642 tracks the generic coverage audit.
+2. #119: adopt owner-local Remote project descriptors, retain canonical variants,
+   and qualify actual cross-owner execution. Draft #128 adds descriptors; #129
+   migrates the MFT consumer to flat imports. Remote #285 tracks alternate-entry
+   execution. Remaining HUB75 legacy imports require the same audit.
+3. Integrate accepted S122 separately and qualify affected consumers; #5 applies
+   semantic sheet-metal selectors without changing independent references.
+4. Complete #72: reproduce retained references with their exact historical
    toolchain where feasible. Archived bytes and historical native evidence
    are verified; fresh full native regeneration remains open.
    Never overwrite an independent reference with candidate output.
-2. Continue remaining catalog owners by actual source dependency, not by
+5. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
    Native MFT rail/assembly and Hinge are accepted on S121; their historical
    blockers are no longer delivery tasks. The remaining plastic enclosure needs associative
@@ -36,12 +44,12 @@ Unmerged historical PRs and issues are linked in #1.
    (existing #210 placement scope); the current S100 plastic feature API
    documents literal support positions. Verify actual consumer before
    requesting a further upstream change.
-3. Remaining HUB75 design decisions: #11 Small Center and #12 Small/
+6. Remaining HUB75 design decisions: #11 Small Center and #12 Small/
    Large Edge/Corner tangent-domain corrections need explicit changed
    geometry/fit approval before new STEP reference or tolerance. Keep
    Installed/elastic preload and Small/Large tube configurations parked.
    Issue #39 tracks mechanically sourced rear/electrical integration (migrated from the original SCPF catalog).
-4. Native drawing generation parity for SamplePlate and Wall Hook remains
+7. Native drawing generation parity for SamplePlate and Wall Hook remains
    a separate capability; retained production drawing references are not
    newly generated drawings.
 
@@ -60,19 +68,19 @@ Unmerged historical PRs and issues are linked in #1.
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
   existing issues before creating new ones. Do not activate unqualified owners.
 
-## CI follow-up (#10) — after S121 stable release
+## CI follow-up (#10)
 
 - Preserve the accepted independent complete profiles, retained STEP blobs,
   model-local edit/reopen assertions and exact qualification receipts.
-- S121 DEV measured 164.04 s baseline and 309.81 s full, with 64/64 cases
-  covered by the refreshed scheduling hints. Goals remain <90 s baseline
+- S121 DEV measured 164.04 s baseline and 309.81 s full; MAIN measured
+  91.33 s baseline, all with 64/64 cases. Runner variation is significant. Goals remain <90 s baseline
   and <240 s full, not correctness waivers or release blockers.
-- After stable publication, review actual native creation and parameter
+- Review actual native creation and parameter
   recomputation costs. Keep HUB75 grouping experiment #124 parked until
   independent bore-location/depth and affected-consumer evidence passes.
   Use controlled timing before claiming speedup; do not skip design checks.
 - #69 remains a separate Pages layout issue, not a CAD qualification task.
-- Do not integrate S122 or further optimization into the S121 promotion.
+- Keep S122 and further optimization in independent dev-targeted changes.
 
 ## Mandatory integration rule
 
