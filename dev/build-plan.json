@@ -2106,7 +2106,7 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "5dce81453038f0367c86773e6fed49eff1748ca1",
+      "built_source_sha": "595eb0f462da344b7a92192464d64e60c0326096",
       "commands": "models/mft-rail-corner-assembly/solidcraft.json",
       "dependencies": [
         "mounting-rail-m8",
@@ -2182,7 +2182,7 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "5dce81453038f0367c86773e6fed49eff1748ca1",
+      "built_source_sha": "595eb0f462da344b7a92192464d64e60c0326096",
       "commands": "models/mft-rail-corner-bracket/solidcraft.json",
       "dependencies": [
         "mounting-rail-m8"
@@ -2628,20 +2628,24 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "5dce81453038f0367c86773e6fed49eff1748ca1",
+      "built_source_sha": "595eb0f462da344b7a92192464d64e60c0326096",
       "commands": "models/simple-mft-assembly/solidcraft.json",
       "dependencies": [
         "simple-mft",
         "guide-rail",
         "mounting-rail-m8",
-        "flex-bench-dog"
+        "flex-bench-dog",
+        "mft-rail-corner-bracket",
+        "mft-rail-corner-insert"
       ],
       "drawings": [],
       "execution_dependencies": [
         "simple-mft",
         "guide-rail",
         "mounting-rail-m8",
-        "flex-bench-dog"
+        "flex-bench-dog",
+        "mft-rail-corner-bracket",
+        "mft-rail-corner-insert"
       ],
       "id": "simple-mft-assembly",
       "native": {
@@ -2696,6 +2700,21 @@
           },
           "name": "support-rails-right.png",
           "path": "models/simple-mft-assembly/support-rails-right.png"
+        },
+        {
+          "camera": {
+            "distance": 750,
+            "fov": 0,
+            "pitch": -0.55,
+            "target": [
+              -350,
+              0,
+              -13.5
+            ],
+            "yaw": -0.75
+          },
+          "name": "support-corners-underneath.png",
+          "path": "models/simple-mft-assembly/support-corners-underneath.png"
         }
       ],
       "source": "models/assemblies/simple_mft_assembly/cbpf/model.py",
@@ -2879,6 +2898,6 @@
     "version": "0.57.0"
   },
   "source_ref": "dev",
-  "source_sha": "5dce81453038f0367c86773e6fed49eff1748ca1",
+  "source_sha": "595eb0f462da344b7a92192464d64e60c0326096",
   "verification": "baseline"
 }

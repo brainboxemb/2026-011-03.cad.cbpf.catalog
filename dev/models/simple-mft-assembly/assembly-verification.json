@@ -34,10 +34,10 @@
     ],
     [
       18,
-      54,
+      125,
       [
         2,
-        54
+        125
       ]
     ],
     [
@@ -54,6 +54,38 @@
       [
         2,
         41
+      ]
+    ],
+    [
+      64,
+      65,
+      [
+        2,
+        65
+      ]
+    ],
+    [
+      64,
+      126,
+      [
+        2,
+        126
+      ]
+    ],
+    [
+      87,
+      88,
+      [
+        2,
+        88
+      ]
+    ],
+    [
+      111,
+      112,
+      [
+        2,
+        112
       ]
     ]
   ],
@@ -278,6 +310,105 @@
             "component": 40,
             "grounded": false,
             "id": 41,
+            "name": "MFTRailCornerBracket:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                -259.5,
+                -33.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 64,
+            "grounded": false,
+            "id": 65,
+            "name": "MFTRailCornerInsert:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                -259.5,
+                -26.8,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 87,
+            "grounded": false,
+            "id": 88,
+            "name": "MFTRailCornerBracket:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                -1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                259.5,
+                -33.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 111,
+            "grounded": false,
+            "id": 112,
             "name": "FlexBenchDog:1",
             "parent": 1,
             "transform": [
@@ -310,7 +441,7 @@
           {
             "component": 18,
             "grounded": false,
-            "id": 54,
+            "id": 125,
             "name": "MountingRailM8:3",
             "parent": 1,
             "transform": [
@@ -336,6 +467,39 @@
                 -384.5,
                 -259.5,
                 -13.5,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 64,
+            "grounded": false,
+            "id": 126,
+            "name": "MFTRailCornerInsert:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                -1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                259.5,
+                -26.8,
                 1.0
               ]
             ]
@@ -592,7 +756,7 @@
           {
             "component": 18,
             "grounded": false,
-            "id": 54,
+            "id": 125,
             "name": "MountingRailM8:3",
             "parent": 1,
             "transform": [
@@ -689,6 +853,251 @@
       },
       {
         "bodies": [
+          "Body5"
+        ],
+        "children": [],
+        "construction": [],
+        "features": [
+          "Extrude6",
+          "Extrude7",
+          "Hole1",
+          "Move1",
+          "Combine1",
+          "Extrude8",
+          "Hole2",
+          "Move2",
+          "Combine2",
+          "Extrude9",
+          "Fillet1",
+          "Combine3",
+          "Hole3",
+          "RectangularPattern3",
+          "Hole4",
+          "RectangularPattern4"
+        ],
+        "id": 40,
+        "name": "MFTRailCornerBracket",
+        "occurrences": [
+          {
+            "component": 40,
+            "grounded": false,
+            "id": 41,
+            "name": "MFTRailCornerBracket:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                -259.5,
+                -33.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 1,
+        "sketches": [
+          "Walls",
+          "Top gusset",
+          "HolePoint3",
+          "Bottom gusset",
+          "HolePoint7",
+          "Support feet"
+        ]
+      },
+      {
+        "bodies": [
+          "CornerInsert"
+        ],
+        "children": [],
+        "construction": [],
+        "features": [
+          "Extrude10",
+          "Extrude11",
+          "Move3",
+          "Move4",
+          "Combine4",
+          "Move5",
+          "Mirror1",
+          "Remove1",
+          "Combine5",
+          "Extrude12",
+          "Move6",
+          "Move7",
+          "Combine6",
+          "Move8",
+          "Mirror2",
+          "Remove2",
+          "Combine7",
+          "Fillet2"
+        ],
+        "id": 64,
+        "name": "MFTRailCornerInsert",
+        "occurrences": [
+          {
+            "component": 64,
+            "grounded": false,
+            "id": 65,
+            "name": "MFTRailCornerInsert:1",
+            "parent": 1,
+            "transform": [
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                1.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                -259.5,
+                -26.8,
+                1.0
+              ]
+            ]
+          },
+          {
+            "component": 64,
+            "grounded": false,
+            "id": 126,
+            "name": "MFTRailCornerInsert:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                -1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                259.5,
+                -26.8,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 1,
+        "sketches": [
+          "Corner outline",
+          "Retaining lip",
+          "Click lug"
+        ]
+      },
+      {
+        "bodies": [
+          "Body9"
+        ],
+        "children": [],
+        "construction": [],
+        "features": [
+          "Extrude13",
+          "Extrude14",
+          "Hole5",
+          "Move9",
+          "Combine8",
+          "Extrude15",
+          "Hole6",
+          "Move10",
+          "Combine9",
+          "Extrude16",
+          "Fillet3",
+          "Combine10",
+          "Hole7",
+          "RectangularPattern5",
+          "Hole8",
+          "RectangularPattern6"
+        ],
+        "id": 87,
+        "name": "MFTRailCornerBracket",
+        "occurrences": [
+          {
+            "component": 87,
+            "grounded": false,
+            "id": 88,
+            "name": "MFTRailCornerBracket:2",
+            "parent": 1,
+            "transform": [
+              [
+                0.0,
+                -1.0,
+                0.0,
+                0.0
+              ],
+              [
+                1.0,
+                0.0,
+                0.0,
+                0.0
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                0.0
+              ],
+              [
+                -384.5,
+                259.5,
+                -33.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "parent": 1,
+        "sketches": [
+          "Walls (2)",
+          "Top gusset (2)",
+          "HolePoint3 (2)",
+          "Bottom gusset (2)",
+          "HolePoint7 (2)",
+          "Support feet (2)"
+        ]
+      },
+      {
+        "bodies": [
           "FlexBenchDog"
         ],
         "children": [],
@@ -699,19 +1108,19 @@
           "Cylinder2",
           "Cone1",
           "Chamfer3",
-          "Extrude6",
-          "Combine1",
-          "Fillet1",
+          "Extrude17",
+          "Combine11",
+          "Fillet4",
           "Chamfer4",
-          "Extrude7"
+          "Extrude18"
         ],
-        "id": 40,
+        "id": 111,
         "name": "FlexBenchDog",
         "occurrences": [
           {
-            "component": 40,
+            "component": 111,
             "grounded": false,
-            "id": 41,
+            "id": 112,
             "name": "FlexBenchDog:1",
             "parent": 1,
             "transform": [
@@ -812,50 +1221,50 @@
         "group": 1,
         "mass": {
           "center_of_mass_local_mm": [
-            120.52135820555615,
-            -0.3588727629553655,
-            6.4976090579288295
+            112.9202739985574,
+            -0.3528021881045442,
+            6.08904608267746
           ],
           "center_of_mass_mm": [
-            120.52135820555615,
-            -0.3588727629553655,
-            6.4976090579288295
+            112.9202739985574,
+            -0.3528021881045442,
+            6.08904608267746
           ],
           "inertia_local_kg_mm2": [
             [
-              316554.7647178624,
-              716.0168536984696,
-              -7242.046536887517
+              325317.44558556605,
+              743.0808448193077,
+              -9060.374366525863
             ],
             [
-              716.0168536984696,
-              832719.694171387,
-              46.18247031095507
+              743.0808448193077,
+              866731.2455164203,
+              47.60451296176332
             ],
             [
-              -7242.046536887517,
-              46.18247031095507,
-              1146778.3848763728
+              -9060.374366525863,
+              47.60451296176332,
+              1189324.327472654
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              316554.7647178624,
-              716.0168536984696,
-              -7242.046536887517
+              325317.44558556605,
+              743.0808448193077,
+              -9060.374366525863
             ],
             [
-              716.0168536984696,
-              832719.694171387,
-              46.18247031095507
+              743.0808448193077,
+              866731.2455164203,
+              47.60451296176332
             ],
             [
-              -7242.046536887517,
-              46.18247031095507,
-              1146778.3848763728
+              -9060.374366525863,
+              47.60451296176332,
+              1189324.327472654
             ]
           ],
-          "mass_kg": 9.071693847606468
+          "mass_kg": 9.214510692416159
         },
         "occurrences": [
           2,
@@ -865,7 +1274,11 @@
           19,
           30,
           41,
-          54
+          65,
+          88,
+          112,
+          125,
+          126
         ]
       }
     ],
@@ -1397,6 +1810,279 @@
         "bodies": [
           {
             "closed": true,
+            "density_g_cm3": 1.27,
+            "mass_kg": 0.0630975032506656,
+            "material": "PETG prototype",
+            "name": "Body5",
+            "volume_mm3": 49683.07342572094
+          }
+        ],
+        "component": 40,
+        "fixed": false,
+        "frame": {
+          "origin": [
+            -384.5,
+            -259.5,
+            -33.0
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "group": 1,
+        "mass": {
+          "center_of_mass_local_mm": [
+            17.56631842082669,
+            17.56631842082669,
+            12.299140791847247
+          ],
+          "center_of_mass_mm": [
+            -366.9336815791733,
+            -241.9336815791733,
+            -20.700859208152753
+          ],
+          "inertia_local_kg_mm2": [
+            [
+              42.67605953807559,
+              19.578359368274317,
+              -1.6746217177100196
+            ],
+            [
+              19.578359368274317,
+              42.67609637483199,
+              -1.6746149040976808
+            ],
+            [
+              -1.6746217177100196,
+              -1.6746149040976785,
+              70.5817343747799
+            ]
+          ],
+          "inertia_world_kg_mm2": [
+            [
+              42.67605953807559,
+              19.578359368274317,
+              -1.6746217177100196
+            ],
+            [
+              19.578359368274317,
+              42.67609637483199,
+              -1.6746149040976808
+            ],
+            [
+              -1.6746217177100196,
+              -1.6746149040976785,
+              70.5817343747799
+            ]
+          ],
+          "mass_kg": 0.0630975032506656
+        },
+        "name": "MFTRailCornerBracket:1",
+        "occurrence": 41,
+        "open_bodies_skipped": 0,
+        "path": [
+          2,
+          41
+        ]
+      },
+      {
+        "bodies": [
+          {
+            "closed": true,
+            "density_g_cm3": 1.27,
+            "mass_kg": 0.008310919154179903,
+            "material": "PETG prototype",
+            "name": "CornerInsert",
+            "volume_mm3": 6544.030830062915
+          }
+        ],
+        "component": 64,
+        "fixed": false,
+        "frame": {
+          "origin": [
+            -384.5,
+            -259.5,
+            -26.8
+          ],
+          "x": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "y": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "group": 1,
+        "mass": {
+          "center_of_mass_local_mm": [
+            -7.911063975265847,
+            -7.911063975265847,
+            13.300000000000004
+          ],
+          "center_of_mass_mm": [
+            -392.41106397526585,
+            -267.41106397526585,
+            -13.499999999999996
+          ],
+          "inertia_local_kg_mm2": [
+            [
+              0.7090163086667001,
+              0.15223169844431403,
+              8.87387702198992e-16
+            ],
+            [
+              0.15223169844431403,
+              0.7090163086666996,
+              -2.070571305130981e-15
+            ],
+            [
+              7.394897518324933e-16,
+              -2.070571305130981e-15,
+              0.5062680402804726
+            ]
+          ],
+          "inertia_world_kg_mm2": [
+            [
+              0.7090163086667001,
+              0.15223169844431403,
+              8.87387702198992e-16
+            ],
+            [
+              0.15223169844431403,
+              0.7090163086666996,
+              -2.070571305130981e-15
+            ],
+            [
+              7.394897518324933e-16,
+              -2.070571305130981e-15,
+              0.5062680402804726
+            ]
+          ],
+          "mass_kg": 0.008310919154179903
+        },
+        "name": "MFTRailCornerInsert:1",
+        "occurrence": 65,
+        "open_bodies_skipped": 0,
+        "path": [
+          2,
+          65
+        ]
+      },
+      {
+        "bodies": [
+          {
+            "closed": true,
+            "density_g_cm3": 1.27,
+            "mass_kg": 0.0630975032506656,
+            "material": "PETG prototype",
+            "name": "Body9",
+            "volume_mm3": 49683.07342572094
+          }
+        ],
+        "component": 87,
+        "fixed": false,
+        "frame": {
+          "origin": [
+            -384.5,
+            259.5,
+            -33.0
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "group": 1,
+        "mass": {
+          "center_of_mass_local_mm": [
+            17.492079331524565,
+            17.56631842082669,
+            12.299140791847243
+          ],
+          "center_of_mass_mm": [
+            -366.9336815791733,
+            242.00792066847544,
+            -20.700859208152757
+          ],
+          "inertia_local_kg_mm2": [
+            [
+              42.6760678137963,
+              19.508115575764915,
+              -1.6410545518535145
+            ],
+            [
+              19.508115575764915,
+              42.79584455650825,
+              -1.6746225057296573
+            ],
+            [
+              -1.6410545518535145,
+              -1.6746225057296573,
+              70.70149465056957
+            ]
+          ],
+          "inertia_world_kg_mm2": [
+            [
+              42.79584455650825,
+              -19.508115575764915,
+              -1.6746225057296573
+            ],
+            [
+              -19.508115575764915,
+              42.6760678137963,
+              1.6410545518535145
+            ],
+            [
+              -1.6746225057296573,
+              1.6410545518535145,
+              70.70149465056957
+            ]
+          ],
+          "mass_kg": 0.0630975032506656
+        },
+        "name": "MFTRailCornerBracket:2",
+        "occurrence": 88,
+        "open_bodies_skipped": 0,
+        "path": [
+          2,
+          88
+        ]
+      },
+      {
+        "bodies": [
+          {
+            "closed": true,
             "density_g_cm3": 1.29,
             "mass_kg": 0.015034226997500363,
             "material": "Default",
@@ -1404,7 +2090,7 @@
             "volume_mm3": 11654.439532946019
           }
         ],
-        "component": 40,
+        "component": 111,
         "fixed": false,
         "frame": {
           "origin": [
@@ -1477,11 +2163,11 @@
           "mass_kg": 0.015034226997500363
         },
         "name": "FlexBenchDog:1",
-        "occurrence": 41,
+        "occurrence": 112,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          41
+          112
         ]
       },
       {
@@ -1568,11 +2254,102 @@
           "mass_kg": 0.6149094102472927
         },
         "name": "MountingRailM8:3",
-        "occurrence": 54,
+        "occurrence": 125,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          54
+          125
+        ]
+      },
+      {
+        "bodies": [
+          {
+            "closed": true,
+            "density_g_cm3": 1.27,
+            "mass_kg": 0.008310919154179903,
+            "material": "PETG prototype",
+            "name": "CornerInsert (SimpleMFTAssembly:1/MFTRailCornerInsert:2)",
+            "volume_mm3": 6544.030830062915
+          }
+        ],
+        "component": 64,
+        "fixed": false,
+        "frame": {
+          "origin": [
+            -384.5,
+            259.5,
+            -26.8
+          ],
+          "x": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "y": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "z": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "group": 1,
+        "mass": {
+          "center_of_mass_local_mm": [
+            -7.911063975265847,
+            -7.911063975265847,
+            13.300000000000004
+          ],
+          "center_of_mass_mm": [
+            -392.41106397526585,
+            267.41106397526585,
+            -13.499999999999996
+          ],
+          "inertia_local_kg_mm2": [
+            [
+              0.7090163086667001,
+              0.15223169844431403,
+              8.87387702198992e-16
+            ],
+            [
+              0.15223169844431403,
+              0.7090163086666996,
+              -2.070571305130981e-15
+            ],
+            [
+              7.394897518324933e-16,
+              -2.070571305130981e-15,
+              0.5062680402804726
+            ]
+          ],
+          "inertia_world_kg_mm2": [
+            [
+              0.7090163086666996,
+              -0.15223169844431403,
+              -2.070571305130981e-15
+            ],
+            [
+              -0.15223169844431403,
+              0.7090163086667001,
+              -8.87387702198992e-16
+            ],
+            [
+              -2.070571305130981e-15,
+              -7.394897518324933e-16,
+              0.5062680402804726
+            ]
+          ],
+          "mass_kg": 0.008310919154179903
+        },
+        "name": "MFTRailCornerInsert:2",
+        "occurrence": 126,
+        "open_bodies_skipped": 0,
+        "path": [
+          2,
+          126
         ]
       }
     ]
@@ -1609,7 +2386,7 @@
     "Lower rail": {
       "path": [
         2,
-        54
+        125
       ],
       "component": 18
     },
@@ -1623,80 +2400,108 @@
     "Bench dog": {
       "path": [
         2,
+        112
+      ],
+      "component": 111
+    },
+    "Lower left bracket": {
+      "path": [
+        2,
         41
       ],
       "component": 40
+    },
+    "Lower left insert": {
+      "path": [
+        2,
+        65
+      ],
+      "component": 64
+    },
+    "Upper left bracket": {
+      "path": [
+        2,
+        88
+      ],
+      "component": 87
+    },
+    "Upper left insert": {
+      "path": [
+        2,
+        126
+      ],
+      "component": 64
     }
   },
   "interference": {
-    "boolean_ms": 610.533,
+    "boolean_ms": 1356.714,
     "budget_exceeded": false,
     "budget_s": 120.0,
-    "checked": 7,
+    "checked": 11,
     "count": 0,
     "interferences": [],
-    "ms": 375.662,
-    "pairs_candidate": 11,
-    "pairs_cleared": 1,
+    "ms": 584.832,
+    "pairs_candidate": 23,
+    "pairs_cleared": 3,
     "pairs_excluded": 0,
-    "pairs_intersected": 10,
+    "pairs_intersected": 20,
     "pairs_not_checked": 0,
     "skipped_pairs": 0,
     "slowest": [
       {
         "a": "Box",
         "b": "FlexBenchDog",
-        "boolean_ms": 147.417,
-        "ms": 147.422,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Body4",
-        "boolean_ms": 77.073,
-        "ms": 77.079,
+        "boolean_ms": 238.001,
+        "ms": 238.008,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body3",
         "b": "Body4",
-        "boolean_ms": 76.138,
-        "ms": 76.144,
+        "boolean_ms": 95.304,
+        "ms": 95.309,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body4",
         "b": "Body3 (SimpleMFTAssembly:1/MountingRailM8:3)",
-        "boolean_ms": 75.032,
-        "ms": 75.038,
+        "boolean_ms": 90.339,
+        "ms": 90.344,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
-        "b": "Body3",
-        "boolean_ms": 57.551,
-        "ms": 57.556,
+        "b": "Body4",
+        "boolean_ms": 88.996,
+        "ms": 89.002,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Body4",
+        "b": "Body9",
+        "boolean_ms": 87.824,
+        "ms": 87.828,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Body4",
+        "b": "Body5",
+        "boolean_ms": 82.498,
+        "ms": 82.502,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
         "b": "Body3 (SimpleMFTAssembly:1/MountingRailM8:3)",
-        "boolean_ms": 53.226,
-        "ms": 53.231,
+        "boolean_ms": 66.254,
+        "ms": 66.259,
         "tessellate_ms": 0.0
       },
       {
-        "a": "Box",
-        "b": "Body2",
-        "boolean_ms": 39.261,
-        "ms": 39.266,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Body1",
-        "boolean_ms": 30.732,
-        "ms": 30.735,
+        "a": "Body3",
+        "b": "Body9",
+        "boolean_ms": 64.642,
+        "ms": 64.648,
         "tessellate_ms": 0.0
       }
     ],
@@ -1751,6 +2556,38 @@
       "appearance": {
         "color": "#9ea6aa",
         "name": "Galvanized steel",
+        "opacity": 1.0
+      }
+    },
+    {
+      "body": "Body5",
+      "appearance": {
+        "color": "#30343b",
+        "name": "PETG prototype",
+        "opacity": 1.0
+      }
+    },
+    {
+      "body": "CornerInsert",
+      "appearance": {
+        "color": "#30343b",
+        "name": "PETG prototype",
+        "opacity": 1.0
+      }
+    },
+    {
+      "body": "Body9",
+      "appearance": {
+        "color": "#30343b",
+        "name": "PETG prototype",
+        "opacity": 1.0
+      }
+    },
+    {
+      "body": "CornerInsert (SimpleMFTAssembly:1/MFTRailCornerInsert:2)",
+      "appearance": {
+        "color": "#30343b",
+        "name": "PETG prototype",
         "opacity": 1.0
       }
     }
@@ -1833,6 +2670,51 @@
       ]
     },
     {
+      "name": "Body5",
+      "closed": true,
+      "volume_mm3": 49683.07342572093,
+      "minimum": [
+        -402.5,
+        -277.5,
+        -33.0
+      ],
+      "maximum": [
+        -309.5,
+        -184.5,
+        0.0
+      ]
+    },
+    {
+      "name": "CornerInsert",
+      "closed": true,
+      "volume_mm3": 6544.030830062923,
+      "minimum": [
+        -402.75,
+        -277.75,
+        -26.8
+      ],
+      "maximum": [
+        -379.0,
+        -254.0,
+        -0.1999999999999993
+      ]
+    },
+    {
+      "name": "Body9",
+      "closed": true,
+      "volume_mm3": 49683.07342572092,
+      "minimum": [
+        -402.5,
+        184.5,
+        -33.0
+      ],
+      "maximum": [
+        -309.5,
+        277.5,
+        0.0
+      ]
+    },
+    {
       "name": "FlexBenchDog",
       "closed": true,
       "volume_mm3": 11654.439532946026,
@@ -1860,6 +2742,21 @@
         615.5,
         -259.5,
         1.7763568394002505e-15
+      ]
+    },
+    {
+      "name": "CornerInsert (SimpleMFTAssembly:1/MFTRailCornerInsert:2)",
+      "closed": true,
+      "volume_mm3": 6544.03083006292,
+      "minimum": [
+        -402.75,
+        254.0,
+        -26.8
+      ],
+      "maximum": [
+        -379.0,
+        277.75,
+        -0.1999999999999993
       ]
     }
   ]

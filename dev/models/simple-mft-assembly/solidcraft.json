@@ -15,6 +15,10 @@
       "params": {}
     },
     {
+      "command": "material.list",
+      "params": {}
+    },
+    {
       "command": "parameters.add",
       "params": {
         "name": "worktop_thickness_mm",
@@ -1864,6 +1868,1685 @@
     {
       "command": "component.create",
       "params": {
+        "name": "MFTRailCornerBracket",
+        "parent": 1,
+        "activate": true
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Walls",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            0
+          ],
+          [
+            75,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            75
+          ],
+          [
+            0,
+            75
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 42,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 33
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Top gusset",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            55,
+            0
+          ],
+          [
+            0,
+            55
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 44,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 5
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body6"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "HolePoint3",
+        "plane": {
+          "face": [
+            16.109127034739885,
+            16.109127034739885,
+            0.0
+          ],
+          "body": "Body6",
+          "index": 3
+        },
+        "project_edges": false
+      }
+    },
+    {
+      "command": "sketch.point",
+      "params": {
+        "point": [
+          20.0,
+          -20.0
+        ]
+      }
+    },
+    {
+      "command": "sketch.constraint.fix",
+      "params": {
+        "entities": [
+          "p1"
+        ],
+        "fixed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body6"
+        ],
+        "sketch": 46,
+        "points": [
+          "p1"
+        ],
+        "single": true,
+        "diameter": 5.5,
+        "type": "countersink",
+        "cs_diameter": 10.5,
+        "cs_angle": 90.0
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body6"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          28.0
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body5",
+        "tools": [
+          "Body6"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Bottom gusset",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            55,
+            0
+          ],
+          [
+            0,
+            55
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 50,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 5
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body7"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "HolePoint7",
+        "plane": {
+          "face": [
+            16.109127034739885,
+            16.10912703473989,
+            5.0
+          ],
+          "body": "Body7",
+          "index": 1
+        },
+        "project_edges": false
+      }
+    },
+    {
+      "command": "sketch.point",
+      "params": {
+        "point": [
+          20.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "command": "sketch.constraint.fix",
+      "params": {
+        "entities": [
+          "p1"
+        ],
+        "fixed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body7"
+        ],
+        "sketch": 52,
+        "points": [
+          "p1"
+        ],
+        "single": true,
+        "diameter": 14.0
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body7"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body5",
+        "tools": [
+          "Body7"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Support feet",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            0
+          ],
+          [
+            75,
+            -18
+          ],
+          [
+            -18,
+            -18
+          ],
+          [
+            -18,
+            75
+          ],
+          [
+            0,
+            75
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 56,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 6
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "Body8"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body8"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Body8",
+        "edges": [
+          {
+            "body": "Body8",
+            "index": 6
+          }
+        ],
+        "tangent_chain": false,
+        "radius": 18.0,
+        "fit": "exact"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body5",
+        "tools": [
+          "Body8"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body5"
+        ],
+        "position": [
+          12.5,
+          5.0,
+          19.5
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "diameter": 8.5,
+        "depth": 5.0
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": 60
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "alignment": "right",
+        "reversed": false,
+        "count1": 2,
+        "spacing1": 50.0,
+        "dir1": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "features": [
+          "Hole3"
+        ]
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body5"
+        ],
+        "position": [
+          5.0,
+          12.5,
+          19.5
+        ],
+        "direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "diameter": 8.5,
+        "depth": 5.0
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": 62
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "alignment": "right",
+        "reversed": false,
+        "count1": 2,
+        "spacing1": 50.0,
+        "dir1": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "features": [
+          "Hole4"
+        ]
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.create",
+      "params": {
+        "name": "PETG prototype",
+        "density_g_cm3": 1.27,
+        "color": "#30343B"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Body5"
+        ],
+        "material": "PETG prototype"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": 1
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "MFTRailCornerInsert",
+        "parent": 1,
+        "activate": true
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Corner outline",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -18,
+            0
+          ],
+          [
+            -4.525483399593904,
+            0
+          ],
+          [
+            -3.111269837220809,
+            -1.4142135623730951
+          ],
+          [
+            -10.182337649086284,
+            -8.48528137423857
+          ]
+        ],
+        "closed": false
+      }
+    },
+    {
+      "command": "sketch.arc.three_point",
+      "params": {
+        "start": [
+          -10.182337649086284,
+          -8.48528137423857
+        ],
+        "end": [
+          -8.48528137423857,
+          -10.182337649086284
+        ],
+        "through": [
+          -10.182337649086284,
+          -10.182337649086284
+        ],
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -8.48528137423857,
+            -10.182337649086284
+          ],
+          [
+            -1.4142135623730951,
+            -3.111269837220809
+          ],
+          [
+            0,
+            -4.525483399593904
+          ],
+          [
+            0,
+            -18
+          ]
+        ],
+        "closed": false
+      }
+    },
+    {
+      "command": "sketch.arc.three_point",
+      "params": {
+        "start": [
+          0,
+          -18
+        ],
+        "end": [
+          -18,
+          0
+        ],
+        "through": [
+          -12.727922061357855,
+          -12.727922061357855
+        ],
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 66
+      }
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 66,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 26.6,
+        "body_name": "CornerInsert"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Retaining lip",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            -1,
+            -16.5
+          ],
+          [
+            4.5,
+            -16.5
+          ],
+          [
+            5.5,
+            -15.5
+          ],
+          [
+            5.5,
+            -13.3
+          ],
+          [
+            -1.0,
+            -13.3
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 68,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 17.5,
+        "body_name": "LipY"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LipY"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          4.550000000000001
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LipY"
+        ],
+        "copy": true,
+        "translate": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "LipX"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "LipY"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "CornerInsert",
+        "tools": [
+          "LipY"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LipX"
+        ],
+        "matrix": [
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "body.rename",
+      "params": {
+        "body": "LipX",
+        "name": "__forge_mirror_6_LipX"
+      }
+    },
+    {
+      "command": "solid.mirror",
+      "params": {
+        "bodies": [
+          "__forge_mirror_6_LipX"
+        ],
+        "plane": "YZ",
+        "combine": false,
+        "body_name": "LipX"
+      }
+    },
+    {
+      "command": "solid.remove",
+      "params": {
+        "bodies": [
+          "__forge_mirror_6_LipX"
+        ]
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "LipX"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "CornerInsert",
+        "tools": [
+          "LipX"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Click lug",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0.5,
+            -16
+          ],
+          [
+            0.5,
+            -18.25
+          ],
+          [
+            3.3,
+            -18.25
+          ],
+          [
+            4.5,
+            -16.5
+          ],
+          [
+            4.5,
+            -16.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 77,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 12,
+        "body_name": "LugY"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LugY"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          7.300000000000001
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LugY"
+        ],
+        "copy": true,
+        "translate": [
+          0,
+          0,
+          0
+        ],
+        "body_name": "LugX"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "LugY"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "CornerInsert",
+        "tools": [
+          "LugY"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "LugX"
+        ],
+        "matrix": [
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "body.rename",
+      "params": {
+        "body": "LugX",
+        "name": "__forge_mirror_15_LugX"
+      }
+    },
+    {
+      "command": "solid.mirror",
+      "params": {
+        "bodies": [
+          "__forge_mirror_15_LugX"
+        ],
+        "plane": "YZ",
+        "combine": false,
+        "body_name": "LugX"
+      }
+    },
+    {
+      "command": "solid.remove",
+      "params": {
+        "bodies": [
+          "__forge_mirror_15_LugX"
+        ]
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "LugX"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "CornerInsert",
+        "tools": [
+          "LugX"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "CornerInsert",
+        "edges": [
+          {
+            "body": "CornerInsert",
+            "index": 26
+          },
+          {
+            "body": "CornerInsert",
+            "index": 16
+          }
+        ],
+        "tangent_chain": false,
+        "radius": 0.8,
+        "fit": "exact"
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.inspect",
+      "params": {
+        "material": "PETG prototype"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "CornerInsert"
+        ],
+        "material": "PETG prototype"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": 1
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
+        "name": "MFTRailCornerBracket",
+        "parent": 1,
+        "activate": true
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Walls (2)",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            0
+          ],
+          [
+            75,
+            5
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            5,
+            75
+          ],
+          [
+            0,
+            75
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 89,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 33
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Top gusset (2)",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            55,
+            0
+          ],
+          [
+            0,
+            55
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 91,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 5
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body10"
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "HolePoint3 (2)",
+        "plane": {
+          "face": [
+            16.109127034739885,
+            16.109127034739885,
+            0.0
+          ],
+          "body": "Body10",
+          "index": 3
+        },
+        "project_edges": false
+      }
+    },
+    {
+      "command": "sketch.point",
+      "params": {
+        "point": [
+          20.0,
+          -20.0
+        ]
+      }
+    },
+    {
+      "command": "sketch.constraint.fix",
+      "params": {
+        "entities": [
+          "p1"
+        ],
+        "fixed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body10"
+        ],
+        "sketch": 93,
+        "points": [
+          "p1"
+        ],
+        "single": true,
+        "diameter": 5.5,
+        "type": "countersink",
+        "cs_diameter": 10.5,
+        "cs_angle": 90.0
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body10"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          28.0
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body9",
+        "tools": [
+          "Body10"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Bottom gusset (2)",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            55,
+            0
+          ],
+          [
+            0,
+            55
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 97,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 5
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body11"
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "HolePoint7 (2)",
+        "plane": {
+          "face": [
+            16.109127034739885,
+            16.10912703473989,
+            5.0
+          ],
+          "body": "Body11",
+          "index": 1
+        },
+        "project_edges": false
+      }
+    },
+    {
+      "command": "sketch.point",
+      "params": {
+        "point": [
+          20.0,
+          20.0
+        ]
+      }
+    },
+    {
+      "command": "sketch.constraint.fix",
+      "params": {
+        "entities": [
+          "p1"
+        ],
+        "fixed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body11"
+        ],
+        "sketch": 99,
+        "points": [
+          "p1"
+        ],
+        "single": true,
+        "diameter": 14.0
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body11"
+        ],
+        "translate": [
+          0.0,
+          0.0,
+          6.0
+        ]
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body9",
+        "tools": [
+          "Body11"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Support feet (2)",
+        "plane": "XY"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            75,
+            0
+          ],
+          [
+            75,
+            -18
+          ],
+          [
+            -18,
+            -18
+          ],
+          [
+            -18,
+            75
+          ],
+          [
+            0,
+            75
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": 103,
+        "direction": "positive",
+        "operation": "new",
+        "distance": 6
+      }
+    },
+    {
+      "command": "model.edges",
+      "params": {
+        "body": "Body12"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body12"
+      }
+    },
+    {
+      "command": "solid.fillet",
+      "params": {
+        "body": "Body12",
+        "edges": [
+          {
+            "body": "Body12",
+            "index": 6
+          }
+        ],
+        "tangent_chain": false,
+        "radius": 18.0,
+        "fit": "exact"
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "operation": "join",
+        "target": "Body9",
+        "tools": [
+          "Body12"
+        ],
+        "keep_tools": false
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body9"
+        ],
+        "position": [
+          "((555 mm - (2 * 18 mm)) - 487.5 mm)",
+          5.0,
+          19.5
+        ],
+        "direction": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "diameter": 8.5,
+        "depth": 5.0
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": 107
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "alignment": "right",
+        "reversed": false,
+        "count1": 2,
+        "spacing1": "(((555 mm - (2 * 18 mm)) - 462.5 mm) - ((555 mm - (2 * 18 mm)) - 487.5 mm))",
+        "dir1": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "features": [
+          "Hole7"
+        ]
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body9"
+        ],
+        "position": [
+          5.0,
+          12.5,
+          19.5
+        ],
+        "direction": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "diameter": 8.5,
+        "depth": 5.0
+      }
+    },
+    {
+      "command": "timeline.inspect",
+      "params": {
+        "feature": 109
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "alignment": "right",
+        "reversed": false,
+        "count1": 2,
+        "spacing1": 50.0,
+        "dir1": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "features": [
+          "Hole8"
+        ]
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.inspect",
+      "params": {
+        "material": "PETG prototype"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Body9"
+        ],
+        "material": "PETG prototype"
+      }
+    },
+    {
+      "command": "component.activate",
+      "params": {
+        "component": 1
+      }
+    },
+    {
+      "command": "component.create",
+      "params": {
         "name": "FlexBenchDog",
         "parent": 1,
         "activate": true
@@ -2067,7 +3750,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 47,
+        "sketch": 118,
         "direction": "positive",
         "operation": "new",
         "distance": 16.0
@@ -2079,7 +3762,7 @@
         "operation": "cut",
         "target": "FlexBenchDog",
         "tools": [
-          "Body5"
+          "Body13"
         ],
         "keep_tools": false
       }
@@ -2244,13 +3927,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 52
+        "sketch": 123
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 52,
+        "sketch": 123,
         "direction": "negative",
         "operation": "cut",
         "distance": 0.6,
@@ -2283,6 +3966,12 @@
       "command": "occurrence.copy",
       "params": {
         "occurrence": 19
+      }
+    },
+    {
+      "command": "occurrence.copy",
+      "params": {
+        "occurrence": 65
       }
     },
     {
@@ -2429,7 +4118,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 54,
+        "occurrence": 125,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -2498,6 +4187,142 @@
       "command": "occurrence.move",
       "params": {
         "occurrence": 41,
+        "capture": true,
+        "move_grounded": true,
+        "to_matrix": [
+          [
+            1,
+            0,
+            0,
+            -384.5
+          ],
+          [
+            0,
+            1,
+            0,
+            -259.5
+          ],
+          [
+            0,
+            0,
+            1,
+            -33
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 65,
+        "capture": true,
+        "move_grounded": true,
+        "to_matrix": [
+          [
+            1,
+            0,
+            0,
+            -384.5
+          ],
+          [
+            0,
+            1,
+            0,
+            -259.5
+          ],
+          [
+            0,
+            0,
+            1,
+            -26.8
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 88,
+        "capture": true,
+        "move_grounded": true,
+        "to_matrix": [
+          [
+            0.0,
+            1.0,
+            0.0,
+            -384.5
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            259.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -33
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 126,
+        "capture": true,
+        "move_grounded": true,
+        "to_matrix": [
+          [
+            0.0,
+            1.0,
+            0.0,
+            -384.5
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            259.5
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -26.8
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "occurrence.move",
+      "params": {
+        "occurrence": 112,
         "capture": true,
         "move_grounded": true,
         "matrix": [
@@ -2583,6 +4408,30 @@
       "command": "appearance.list",
       "params": {
         "body": "Body4"
+      }
+    },
+    {
+      "command": "appearance.list",
+      "params": {
+        "body": "Body5"
+      }
+    },
+    {
+      "command": "appearance.list",
+      "params": {
+        "body": "CornerInsert"
+      }
+    },
+    {
+      "command": "appearance.list",
+      "params": {
+        "body": "Body9"
+      }
+    },
+    {
+      "command": "appearance.list",
+      "params": {
+        "body": "CornerInsert (SimpleMFTAssembly:1/MFTRailCornerInsert:2)"
       }
     },
     {
