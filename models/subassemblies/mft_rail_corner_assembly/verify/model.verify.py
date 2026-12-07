@@ -51,8 +51,10 @@ def test_rail_length_and_fit(model):
             for axis, point in (("x", [0, p, 19.5]), ("y", [p, 0, 19.5]))
         ])
 
+    _check_original_assembly_reference(model)
 
-def test_original_assembly_reference(model):
+
+def _check_original_assembly_reference(model):
     # Original SCPF assembly has no lower gusset screwdriver clearance
     # (catalog #28 is the intentional subsequent design change).
     # All other bodies must independently match the old world-space STEP.
@@ -92,4 +94,5 @@ def test_original_assembly_reference(model):
             else:
                 verify_comparison(comparison, REFERENCE)
                 kind = "original_unchanged_assembly_body"
+            model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
             print(f"MFT corner {kind}: {comparison}", flush=True)
