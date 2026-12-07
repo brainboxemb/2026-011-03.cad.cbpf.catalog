@@ -6,8 +6,8 @@ Separate assembly owner for continued Simple MFT system development.
 
 - owner id: `simple-mft-assembly`;
 - catalog section: `advanced`;
-- source: `scpf/model.py`;
-- depends on `simple-mft`, `guide-rail` and `mounting-rail-m8`.
+- source: `cbpf/model.py`;
+- depends on `simple-mft`, `guide-rail`, `mounting-rail-m8`, `flex-bench-dog`, `mft-rail-corner-bracket` and `mft-rail-corner-insert`.
 
 The perforated worktop geometry remains owned exclusively by
 `models/components/simple_mft`. The plain right-hand extension plank is an
@@ -27,7 +27,7 @@ The system is 1000 mm wide overall:
   column at X=+304 mm, Y=-228 mm.
 
 The extension starts at the MFT right edge (X=+402.5 mm) and ends at
-X=+597.5 mm, exactly matching the right ends of the 1000 mm support rails.
+X=+597.5 mm, 18 mm short of the right ends of the shifted 1000 mm support rails.
 
 The support-rail openings remain outward and their upper edges remain at Z=0,
 so both top sections can rest on the rails.
@@ -70,3 +70,10 @@ MFT dog-hole column:
 
 The dog therefore keeps its own 20 mm insertion depth below the top surface and
 20 mm working height above it.
+
+## Installed corner sets
+
+Two corner brackets and two inserts are installed at the left intersections.
+The upper bracket has independent X-arm bolt centres at 31.5 and 56.5 mm to
+match the final transverse slot and round hole in the 519 mm cross rail.
+Both original C-profile orientations and the original seven bodies remain.

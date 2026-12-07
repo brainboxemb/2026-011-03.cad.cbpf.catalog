@@ -100,6 +100,62 @@
         38
       ],
       "volume_mm3": 11654.439532946024
+    },
+    {
+      "closed": true,
+      "minimum": [
+        -402.5,
+        -277.5,
+        -33
+      ],
+      "maximum": [
+        -309.5,
+        -184.5,
+        0
+      ],
+      "volume_mm3": 49683.07342572093
+    },
+    {
+      "closed": true,
+      "minimum": [
+        -402.75,
+        -277.75,
+        -26.8
+      ],
+      "maximum": [
+        -379,
+        -254,
+        -0.2
+      ],
+      "volume_mm3": 6544.030830062914
+    },
+    {
+      "closed": true,
+      "minimum": [
+        -402.5,
+        184.5,
+        -33
+      ],
+      "maximum": [
+        -309.5,
+        277.5,
+        0
+      ],
+      "volume_mm3": 49683.07342572093
+    },
+    {
+      "closed": true,
+      "minimum": [
+        -402.75,
+        254,
+        -26.8
+      ],
+      "maximum": [
+        -379,
+        277.75,
+        -0.2
+      ],
+      "volume_mm3": 6544.030830062914
     }
   ],
   "assembly": {
@@ -408,6 +464,182 @@
         ],
         "volume_mm3": 11654.439532946024,
         "closed": true
+      },
+      {
+        "label": "Lower left bracket",
+        "definition": "MFTRailCornerBracket",
+        "definition_key": "lower_bracket",
+        "frame": {
+          "origin": [
+            -384.5,
+            -259.5,
+            -33
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "minimum": [
+          -402.5,
+          -277.5,
+          -33
+        ],
+        "maximum": [
+          -309.5,
+          -184.5,
+          0
+        ],
+        "volume_mm3": 49683.07342572093,
+        "material": "PETG prototype",
+        "density_g_cm3": 1.27,
+        "color": "#30343B",
+        "closed": true,
+        "parent_definition": "SimpleMFTAssembly",
+        "no_children": true
+      },
+      {
+        "label": "Lower left insert",
+        "definition": "MFTRailCornerInsert",
+        "definition_key": "corner_insert",
+        "frame": {
+          "origin": [
+            -384.5,
+            -259.5,
+            -26.8
+          ],
+          "x": [
+            1,
+            0,
+            0
+          ],
+          "y": [
+            0,
+            1,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "minimum": [
+          -402.75,
+          -277.75,
+          -26.8
+        ],
+        "maximum": [
+          -379,
+          -254,
+          -0.2
+        ],
+        "volume_mm3": 6544.030830062914,
+        "material": "PETG prototype",
+        "density_g_cm3": 1.27,
+        "color": "#30343B",
+        "closed": true,
+        "parent_definition": "SimpleMFTAssembly",
+        "no_children": true
+      },
+      {
+        "label": "Upper left bracket",
+        "definition": "MFTRailCornerBracket",
+        "definition_key": "upper_bracket",
+        "frame": {
+          "origin": [
+            -384.5,
+            259.5,
+            -33
+          ],
+          "x": [
+            0,
+            -1,
+            0
+          ],
+          "y": [
+            1,
+            0,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "minimum": [
+          -402.5,
+          184.5,
+          -33
+        ],
+        "maximum": [
+          -309.5,
+          277.5,
+          0
+        ],
+        "volume_mm3": 49683.07342572093,
+        "material": "PETG prototype",
+        "density_g_cm3": 1.27,
+        "color": "#30343B",
+        "closed": true,
+        "parent_definition": "SimpleMFTAssembly",
+        "no_children": true
+      },
+      {
+        "label": "Upper left insert",
+        "definition": "MFTRailCornerInsert",
+        "definition_key": "corner_insert",
+        "frame": {
+          "origin": [
+            -384.5,
+            259.5,
+            -26.8
+          ],
+          "x": [
+            0,
+            -1,
+            0
+          ],
+          "y": [
+            1,
+            0,
+            0
+          ],
+          "z": [
+            0,
+            0,
+            1
+          ]
+        },
+        "minimum": [
+          -402.75,
+          254,
+          -26.8
+        ],
+        "maximum": [
+          -379,
+          277.75,
+          -0.2
+        ],
+        "volume_mm3": 6544.030830062914,
+        "material": "PETG prototype",
+        "density_g_cm3": 1.27,
+        "color": "#30343B",
+        "closed": true,
+        "parent_definition": "SimpleMFTAssembly",
+        "no_children": true
       }
     ],
     "contacts": []

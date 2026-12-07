@@ -27,6 +27,11 @@ class MFTRailCornerBracket:
     rail_hole_first_mm = 12.5
     rail_hole_second_mm = 62.5
 
+    # Optional independent X-arm centres for a cut-to-length rail end.
+    # None preserves the standard symmetric hole layout.
+    rail_hole_first_x_mm = None
+    rail_hole_second_x_mm = None
+
     mft_screw_diameter_mm = 5.5
     mft_screw_head_diameter_mm = 10.5
     screwdriver_clearance_diameter_mm = 14
@@ -140,15 +145,19 @@ class MFTRailCornerBracket:
         # Two holes per rail, repeated along the respective arm.
         hole_z_mm = self.foot_thickness_mm + half(RAIL_HEIGHT_MM)
         hole_spacing_mm = self.rail_hole_second_mm - self.rail_hole_first_mm
+        first_x_mm = (self.rail_hole_first_mm if self.rail_hole_first_x_mm is None
+                      else self.rail_hole_first_x_mm)
+        second_x_mm = (self.rail_hole_second_mm if self.rail_hole_second_x_mm is None
+                       else self.rail_hole_second_x_mm)
 
         hole = Hole(
             d=self.rail_bolt_diameter_mm,
             depth=wall_mm,
             direction=Vector(0, -1, 0),
-        ).at(self.rail_hole_first_mm, wall_mm, hole_z_mm)
+        ).at(first_x_mm, wall_mm, hole_z_mm)
         body = body + hole
         body = body.linear_pattern(
-            hole, count=2, spacing=hole_spacing_mm, direction=Axis.X
+            hole, count=2, spacing=second_x_mm - first_x_mm, direction=Axis.X
         )
 
         hole = Hole(

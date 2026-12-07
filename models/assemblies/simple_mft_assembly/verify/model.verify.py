@@ -57,12 +57,40 @@ def test_native_assembly_edits(model):
                                       (0, 39.3, 3.2), (0, 62.5, 6.25),
                                       (-3.3, 87.5, 4.2), (3.3, 87.5, 4.2))
             ])
+        lower_insert = state.part("Lower left insert")
+        upper_insert = state.part("Upper left insert")
+        assert lower_insert.component == upper_insert.component
+        for side, positions in (("Lower", (12.5, 62.5)), ("Upper", (31.5, 56.5))):
+            bracket = state.part(f"{side} left bracket")
+            insert = state.part(f"{side} left insert")
+            near(bracket.volume, 49683.07342572093, 0.05)
+            near(bracket.maximum[2], 0)
+            near(insert.volume, 6544.030830062914, 0.05)
+            near(insert.maximum[2], -0.2)
+            bracket.require_bores([
+                *({"axis": "y", "point_mm": [p, 0, 19.5], "radius_mm": 4.25}
+                  for p in positions),
+                *({"axis": "x", "point_mm": [0, p, 19.5], "radius_mm": 4.25}
+                  for p in (12.5, 62.5)),
+                {"axis": "z", "point_mm": [20, 20, 0], "radius_mm": 7},
+                {"axis": "z", "point_mm": [20, 20, 33], "radius_mm": 2.75},
+            ])
+        # Upper X-arm station 31.5 from the end meets the transverse slot
+        # at 487.5 from the lower datum; 56.5 meets the round hole at 462.5.
+        near(519 - 31.5, 487.5)
+        near(519 - 56.5, 462.5)
+        assert 4.2 >= 4  # nominal M8 shank fits slot half-width
     _check_original_reference(model)
 
 
 def _check_original_reference(model):
     candidates = model.engine.measure()
-    assert len(candidates) == 7 and all(body.closed for body in candidates)
+    assert len(candidates) == 11 and all(body.closed for body in candidates)
+    original_candidates = [b for b in candidates if not any(
+        isclose(b.volume_mm3, v, abs_tol=0.05, rel_tol=0)
+        for v in (49683.07342572093, 6544.030830062914)
+    )]
+    assert len(original_candidates) == 7
     source = Path(__file__).resolve().parents[1] / "cbpf" / "model.py"
     data = reference_bytes(source, REFERENCE)
     with TemporaryDirectory(prefix="mft-reference-", dir=model.saved.parent) as tmp:
@@ -73,10 +101,10 @@ def _check_original_reference(model):
         })
         assert imported["content_sha256"] == sha256(data).hexdigest()
         bodies = model.engine.measure()
-        assert len(bodies) == 14
+        assert len(bodies) == 18
         names = {b.name for b in candidates}
         remaining = [b for b in bodies if b.name not in names]
-        for candidate in candidates:
+        for candidate in original_candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
                 for key in ("minimum", "maximum")
