@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 
 from cad_model_build.reference_verification import reference_bytes, verify_comparison
 from cad_model_build.snapshot_batch import query
+from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, verify_corner_rail
 
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
@@ -72,6 +73,7 @@ def _check_original_assembly_reference(model):
         bodies = model.engine.measure()
         assert len(bodies) == 8
         remaining = [body for body in bodies if body.name not in {b.name for b in candidates}]
+        used_rails = set()
         for candidate in candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
@@ -80,6 +82,11 @@ def _check_original_assembly_reference(model):
             )]
             remaining.remove(reference)
             assert reference.closed
+            rail = verify_corner_rail(model.backend, candidate, reference, used_rails,
+                                      length_driven=False)
+            if rail is not None:
+                model.edits[-1]["checks"].append(rail)
+                continue
             comparison = query(model.backend, "inspect.compare", {
                 "a": candidate.name, "b": reference.name,
                 "tolerance": 0.05, "spacing": 0.25,
@@ -96,3 +103,6 @@ def _check_original_assembly_reference(model):
                 kind = "original_unchanged_assembly_body"
             model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
             print(f"MFT corner {kind}: {comparison}", flush=True)
+
+        assert used_rails == set(RAIL_PLACEMENTS)
+        assert not remaining

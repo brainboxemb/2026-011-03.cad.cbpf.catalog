@@ -123,6 +123,25 @@
     "file": "reference/production-reference.step",
     "git_blob": "065d5cdc5837b798c5f762ad589c09982b2a584c",
     "body_count": 26,
+    "profile_prisms": [
+      {"id":"GlassBottom","xz":[[-422,94],[422,94],[410,106],[-410,106]],"y":[0,12]},
+      {"id":"GlassTop","xz":[[-410,444],[410,444],[422,456],[-422,456]],"y":[0,12]},
+      {"id":"GlassLeft","xz":[[-422,94],[-410,106],[-410,444],[-422,456]],"y":[0,12]},
+      {"id":"GlassRight","xz":[[410,106],[422,94],[422,456],[410,444]],"y":[0,12]},
+      {"id":"Window","xz":[[-420,95],[420,95],[420,455],[-420,455]],"y":[12,16]},
+      {"id":"Shelf","xz":[[-422,82],[422,82],[422,94],[-422,94]],"y":[0,110]},
+      {"id":"DividerLeft","xz":[[-176,12],[-164,12],[-164,82],[-176,82]],"y":[0,110]},
+      {"id":"DividerRight","xz":[[164,12],[176,12],[176,82],[164,82]],"y":[0,110]},
+      {"id":"Panel-1","xz":[[-399.85,115.145],[-240.15,115.145],[-240.15,434.855],[-399.85,434.855]],"y":[25,39.5]},
+      {"id":"Panel-2","xz":[[-239.85,115.145],[-80.15,115.145],[-80.15,434.855],[-239.85,434.855]],"y":[25,39.5]},
+      {"id":"Panel-3","xz":[[-79.85,115.145],[79.85,115.145],[79.85,434.855],[-79.85,434.855]],"y":[25,39.5]},
+      {"id":"Panel-4","xz":[[80.15,115.145],[239.85,115.145],[239.85,434.855],[80.15,434.855]],"y":[25,39.5]},
+      {"id":"Panel-5","xz":[[240.15,115.145],[399.85,115.145],[399.85,434.855],[240.15,434.855]],"y":[25,39.5]},
+      {"id":"Bottom","axis":"y","extent":[0,120],"loops":[{"start":[-430,0],"segments":[{"line":[430,0]},{"arc":{"end":[434,4],"center":[430,4],"sweep_deg":90}},{"line":[434,12]},{"line":[-434,12]},{"line":[-434,4]},{"arc":{"end":[-430,0],"center":[-430,4],"sweep_deg":90}}]}]},
+      {"id":"Roof","axis":"y","extent":[-10,121],"loops":[{"start":[-434,456],"segments":[{"line":[434,456]},{"line":[434,464]},{"arc":{"end":[430,468],"center":[430,464],"sweep_deg":90}},{"line":[-430,468]},{"arc":{"end":[-434,464],"center":[-430,464],"sweep_deg":90}},{"line":[-434,456]}]}]},
+      {"id":"Left","axis":"x","extent":[-434,-422],"loops":[{"start":[0,12],"segments":[{"line":[120,12]},{"line":[120,456]},{"line":[0,456]},{"line":[0,12]}]},{"start":[70,189],"segments":[{"line":[70,361]},{"arc":{"end":[100,361],"center":[85,361],"sweep_deg":-180}},{"line":[100,189]},{"arc":{"end":[70,189],"center":[85,189],"sweep_deg":-180}}]}]},
+      {"id":"Right","axis":"x","extent":[422,434],"loops":[{"start":[0,12],"segments":[{"line":[120,12]},{"line":[120,456]},{"line":[0,456]},{"line":[0,12]}]},{"start":[70,189],"segments":[{"line":[70,361]},{"arc":{"end":[100,361],"center":[85,361],"sweep_deg":-180}},{"line":[100,189]},{"arc":{"end":[70,189],"center":[85,189],"sweep_deg":-180}}]}]}
+    ],
     "reuse_linked_definitions": true,
     "tolerance_mm": 0.05,
     "volume_tolerance_mm3": 0.05,
@@ -144,6 +163,176 @@
       "corrected_volume_mm3": 2662194.266447077,
       "historical_deviation_mm": 50,
       "missing_cut_regions": 2,
+      "profiles": {
+        "corrected": {
+          "id": "Rear",
+          "axis": "y",
+          "extent": [
+            111,
+            120
+          ],
+          "loops": [
+            {
+              "start": [
+                -422,
+                82
+              ],
+              "segments": [
+                {
+                  "line": [
+                    422,
+                    82
+                  ]
+                },
+                {
+                  "line": [
+                    422,
+                    174
+                  ]
+                },
+                {
+                  "line": [
+                    392,
+                    174
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      372,
+                      194
+                    ],
+                    "center": [
+                      392,
+                      194
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    372,
+                    356
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      392,
+                      376
+                    ],
+                    "center": [
+                      392,
+                      356
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    422,
+                    376
+                  ]
+                },
+                {
+                  "line": [
+                    422,
+                    456
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    456
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    376
+                  ]
+                },
+                {
+                  "line": [
+                    -392,
+                    376
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      -372,
+                      356
+                    ],
+                    "center": [
+                      -392,
+                      356
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    -372,
+                    194
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      -392,
+                      174
+                    ],
+                    "center": [
+                      -392,
+                      194
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    -422,
+                    174
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    82
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "historical": {
+          "id": "HistoricalRear",
+          "xz": [
+            [
+              -422,
+              82
+            ],
+            [
+              422,
+              82
+            ],
+            [
+              422,
+              456
+            ],
+            [
+              -422,
+              456
+            ]
+          ],
+          "y": [
+            111,
+            120
+          ]
+        },
+        "migration_evidence": "https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47573712942"
+      },
       "historical_faces": 6,
       "corrected_faces": 18,
       "provenance": "Original production source 02cda9b13966053e248c0cd2316a713636918cd5, rear_board.py blob f71fa5277cebc368e5d85b71545f97caaa08a936; independently reconstructed with CadQuery 2.8.0 / OpenCASCADE by reference/hand_opening_oracle.py; original STEP unchanged. Diagnostic run 47573712942 identified exactly two material regions missing from the source-intended cuts."

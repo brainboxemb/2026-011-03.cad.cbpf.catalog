@@ -1,6 +1,6 @@
 schema: 1
-branch: feature/s116-latch-linked-reuse
-modules: []
-models: [latch]
-tasks: [build]
-verification: full
+branch: chore/s121-native-weights
+modules: [build]
+models: all
+tasks: [test, build]
+verification: baseline

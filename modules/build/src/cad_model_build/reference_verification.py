@@ -11,6 +11,8 @@ from tempfile import TemporaryDirectory
 
 from .snapshot_batch import SnapshotBatch, query, reset_document
 from .performance import phase
+from .profile_verification import verify_profile_pairs
+from .profile_correction import verify_historical_profile_pair, verify_corrected_profile
 from .reference_occurrence_audit import ROT_TOL, audit_occurrences
 
 
@@ -118,8 +120,8 @@ def match_reference_bodies(candidates, references, contract):
     return pairs
 
 
-def _verify_historical_correction(row, correction, contract):
-    """Require the exact documented original defect, not an arbitrary mismatch."""
+def _verify_historical_signature(row, correction, contract):
+    """Require the exact documented original body identities."""
     if not isinstance(correction.get("provenance"), str) or not correction["provenance"]:
         raise RuntimeError("Reference correction requires source provenance")
     for role, volume_key in (("candidate", "corrected_volume_mm3"),
@@ -132,6 +134,11 @@ def _verify_historical_correction(row, correction, contract):
                        for limit in ("minimum", "maximum")
                        for a, b in zip(body[limit], correction[limit], strict=True))):
             raise RuntimeError("Historical correction body signature mismatch")
+
+
+def _verify_historical_correction(row, correction, contract):
+    """Require the exact documented original defect, not an arbitrary mismatch."""
+    _verify_historical_signature(row, correction, contract)
     comparison = row["comparison"]
     # This contract covers a documented missing subtraction in an old export.
     # Require exactly the original missing material, never accept additions.
@@ -152,7 +159,13 @@ def _verify_historical_correction(row, correction, contract):
 
 def _compare_source_correction(engine, backend, source, target, row, correction, contract):
     """Strictly compare the one corrected body against independent pinned STEP."""
-    _verify_historical_correction(row, correction, contract)
+    if "profiles" in correction:
+        _verify_historical_signature(row, correction, contract)
+        if (row.get("verification") != "independent-profile-correction"
+                or row.get("correction_profile", {}).get("status") != "passed"):
+            raise RuntimeError("Historical profile correction proof is missing")
+    else:
+        _verify_historical_correction(row, correction, contract)
     data = reference_bytes(source, correction)
     target.write_bytes(data)
     before = {body.name: body for body in engine.measure()}
@@ -171,6 +184,13 @@ def _compare_source_correction(engine, backend, source, target, row, correction,
             or not math.isclose(candidate.volume_mm3, reference.volume_mm3, rel_tol=0,
                                 abs_tol=contract["volume_tolerance_mm3"])):
         raise RuntimeError("Independent source correction body mismatch")
+    if "profiles" in correction:
+        with phase("reference_profile_correction"):
+            proof = verify_corrected_profile(backend, asdict(reference), correction, contract)
+        return {"status": "passed", "git_blob": correction["git_blob"],
+                "provenance": correction["provenance"], "reference": asdict(reference),
+                "candidate": asdict(candidate), "verification": "independent-profile",
+                "profile_verification": proof}
     with phase("reference_compare"):
         comparison = query(backend, "inspect.compare", {
             "a": candidate.name, "b": reference.name,
@@ -315,8 +335,31 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
             report["occurrence_audit"] = {
                 "status": "unsupported", "error": f"{type(exc).__name__}: {exc}"}
 
+    # A model-owned independent profile proves these physical pairs directly.
+    # Do not silently fall back to a passing sampled result on a profile mismatch.
+    with phase("reference_profile"):
+        profile_keys = verify_profile_pairs(
+            backend, rows, contract.get("profile_prisms", []),
+            volume_tolerance=contract["volume_tolerance_mm3"],
+        )
+    if correction_key in profile_keys:
+        raise RuntimeError("Historical correction must remain a direct comparison")
+
+    correction = contract.get("source_correction")
+    profile_correction = correction is not None and "profiles" in correction
+    if profile_correction and correction_key is None:
+        raise RuntimeError("Historical profile correction requires a unique proved discrepancy")
+
     def compare(key):
         row = rows[key]
+        if profile_correction and key == correction_key:
+            _verify_historical_signature(row, correction, contract)
+            with phase("reference_profile_correction"):
+                row["correction_profile"] = verify_historical_profile_pair(
+                    backend, row, correction, contract)
+            row.update(status="failed", verification="independent-profile-correction")
+            failures.append(key[0])
+            return None
         with phase("reference_compare"):
             comparison = query(backend, "inspect.compare", {
                 "a": key[0], "b": key[1],
@@ -336,11 +379,15 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
 
     if not groups:
         for key in rows:
-            compare(key)
+            if key not in profile_keys:
+                compare(key)
     else:
         candidate_by_name = {c.name: c for c in candidates}
         for group in groups:
-            keys = [(m["candidate"], m["reference"]) for m in group["members"]]
+            keys = [(m["candidate"], m["reference"]) for m in group["members"]
+                    if (m["candidate"], m["reference"]) not in profile_keys]
+            if not keys:
+                continue
             first = keys[0]
             comparison = compare(first)
             bound = _pose_error_bound(group, candidate_by_name)
@@ -358,14 +405,18 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
                         "representative_max_deviation_mm": comparison["deviation"]["max_mm"],
                         "pose_error_bound_mm": bound,
                     })
-    if correction_key and rows[correction_key].get("verification") != "direct":
+    required = "independent-profile-correction" if profile_correction else "direct"
+    if correction_key and rows[correction_key].get("verification") != required:
         raise RuntimeError("Historical correction must remain a direct comparison")
-    if any(row.get("verification") not in {"direct", "linked-definition"}
+    if any(row.get("verification") not in {"direct", "linked-definition", "independent-profile", "independent-profile-correction"}
            for row in rows.values()):
         raise RuntimeError("Unverified physical reference pair")
     report["direct_comparisons"] = sum(row["verification"] == "direct" for row in rows.values())
-    report["linked_occurrences"] = len(rows) - report["direct_comparisons"]
-    report["comparison_mode"] = ("linked-definitions" if report["linked_occurrences"]
+    report["profile_comparisons"] = len(profile_keys)
+    report["correction_profile_comparisons"] = int(profile_correction)
+    report["linked_occurrences"] = sum(row["verification"] == "linked-definition" for row in rows.values())
+    report["comparison_mode"] = ("profile-and-step" if profile_keys else
+                                 "linked-definitions" if report["linked_occurrences"]
                                  else "physical-bodies")
     report["passed_pairs"] = sum(row["status"] == "passed" for row in report["pairs"])
     correction = contract.get("source_correction")
@@ -398,6 +449,10 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
     """Compare the default saved body in an isolated reopened native document."""
     if "source_correction" in contract and "body_count" not in contract:
         raise RuntimeError("Source correction requires an explicit multi-body reference")
+    if "profile_prisms" in contract and "body_count" not in contract:
+        profiles = contract["profile_prisms"]
+        if not isinstance(profiles, list) or len(profiles) != 1:
+            raise RuntimeError("Single-body reference requires exactly one independent profile")
     data = reference_bytes(source, contract)
     translation = reference_translation(contract)
     engine, backend = batch.session("verify")
@@ -450,14 +505,27 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
                     if not reference.closed or not abs(candidate.volume_mm3 - reference.volume_mm3) <= contract["volume_tolerance_mm3"]:
                         raise RuntimeError("Translated reference volume mismatch")
                 report.update(candidate=asdict(candidate), reference=asdict(reference))
-                with phase("reference_compare"):
-                    comparison = query(backend, "inspect.compare", {
-                        "a": candidate.name, "b": reference.name,
-                        "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
-                        "measure_regions": False,
-                    })
-                report["comparison"] = comparison
-                verify_comparison(comparison, contract)
+                if "profile_prisms" in contract:
+                    key = (candidate.name, reference.name)
+                    row = {"candidate": report["candidate"], "reference": report["reference"]}
+                    report["pairs"] = [row]
+                    with phase("reference_profile"):
+                        verified = verify_profile_pairs(
+                            backend, {key: row}, contract["profile_prisms"],
+                            volume_tolerance=contract["volume_tolerance_mm3"])
+                    if verified != {key}:
+                        raise RuntimeError("Single-body independent profile not verified")
+                    report.update(comparison_mode="independent-profile", direct_comparisons=0,
+                                  profile_comparisons=1, passed_pairs=1)
+                else:
+                    with phase("reference_compare"):
+                        comparison = query(backend, "inspect.compare", {
+                            "a": candidate.name, "b": reference.name,
+                            "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
+                            "measure_regions": False,
+                        })
+                    report["comparison"] = comparison
+                    verify_comparison(comparison, contract)
                 report["status"] = "passed"
     finally:
         evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

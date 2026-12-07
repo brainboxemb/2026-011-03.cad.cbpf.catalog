@@ -1,9 +1,18 @@
 """Independent source-derived rail checks; no repeated edit transactions."""
+from hashlib import sha256
 from math import isclose, pi
+from runpy import run_path
+from cad_model_build.reference_verification import reference_bytes
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from cad_model_build.snapshot_batch import query, reset_document
+
+
+_profile = run_path(str(Path(__file__).with_name("folded_rail_profile.py")))
+observe_rail = _profile["observe_rail"]
+length_stations = _profile["length_stations"]
+repeat_stations = _profile["repeat_stations"]
 
 # Independent outer section and punch geometry, not imported from the model.
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
@@ -52,7 +61,33 @@ def check_state(model, body_name, length, count, pitch):
             "physical_openings": 4 * count, "volume_mm3": body.volume_mm3}
 
 
+def _baseline_reference(model):
+    reset_document(model.engine, model.backend)
+    query(model.backend, "doc.open", {"path": str(model.saved.resolve())})
+    (candidate,) = model.engine.measure()
+    source = Path(__file__).resolve().parents[1] / "cbpf" / "explicit_repeat.py"
+    data = reference_bytes(source, {
+        "file": "reference/production-reference.step",
+        "git_blob": "8c382d51da3b1c5527d904ff881b5def628e8a7b",
+    })
+    stations = repeat_stations(2)
+    with TemporaryDirectory(prefix="rail-reference-", dir=model.saved.parent) as tmp:
+        target = Path(tmp) / "production-reference.step"
+        target.write_bytes(data)
+        imported = query(model.backend, "file.insert_step", {
+            "path": str(target.resolve()), "name": "OriginalExplicitRepeat", "link": False,
+        })
+        assert imported["content_sha256"] == sha256(data).hexdigest()
+        bodies = model.engine.measure()
+        assert len(bodies) == 2
+        (original,) = [b for b in bodies if b.name != candidate.name]
+        return {"kind": "saved_baseline_reference",
+                "candidate": observe_rail(model.backend, candidate, length=250, stations=stations),
+                "reference": observe_rail(model.backend, original, length=250, stations=stations)}
+
+
 def test_saved_rail_edits(model):
+    baseline = _baseline_reference(model)
     cases = (
         ("length_mm", 1000, 1000, 2, 100),
         ("repeat_count", 10, 1000, 10, 100),
@@ -73,6 +108,8 @@ def test_saved_rail_edits(model):
         body_name = state.body["name"]
         evidence = check_state(model, body_name, length, count, pitch)
         model.edits[-1]["checks"].append(evidence)
+        if (name, value) == ("length_mm", 1000):
+            model.edits[-1]["checks"].append(baseline)
         if name == "repeat_count" and value in (10, 20):
             with TemporaryDirectory(prefix="rail-edit-", dir=model.saved.parent) as tmp:
                 checkpoint = Path(tmp) / "edited.sc"

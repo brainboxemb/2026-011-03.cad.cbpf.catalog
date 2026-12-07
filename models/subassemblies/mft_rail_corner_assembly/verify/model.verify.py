@@ -1,4 +1,5 @@
 """S116: linked length-driven corner rails and independent source delta."""
+from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, verify_corner_rail
 from hashlib import sha256
 from math import isclose, pi
 from pathlib import Path
@@ -123,6 +124,7 @@ def _check_original_assembly_reference(model):
         bodies = model.engine.measure()
         assert len(bodies) == 8
         remaining = [body for body in bodies if body.name not in {b.name for b in candidates}]
+        used_rails = set()
         for candidate in candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
@@ -131,6 +133,11 @@ def _check_original_assembly_reference(model):
             )]
             remaining.remove(reference)
             assert reference.closed
+            rail = verify_corner_rail(model.backend, candidate, reference, used_rails,
+                                      length_driven=True)
+            if rail is not None:
+                model.edits[-1]["checks"].append(rail)
+                continue
             comparison = query(model.backend, "inspect.compare", {
                 "a": candidate.name, "b": reference.name,
                 "tolerance": 0.05, "spacing": 0.25,
@@ -142,20 +149,11 @@ def _check_original_assembly_reference(model):
                 near(reference.volume_mm3 - candidate.volume_mm3, pi * 7**2 * 5, 0.05)
                 assert comparison["identical"] is False
                 kind = "approved_bracket_driver_access_delta"
-            elif isclose(candidate.volume_mm3,
-                         CROSS_SECTION_MM2 * 150 - openings(150)[0] * 1.25,
-                         abs_tol=0.05, rel_tol=0):
-                near(reference.volume_mm3, CROSS_SECTION_MM2 * 150
-                     - REPEAT_AREA_MM2 * 1.25, 0.05)
-                near(reference.volume_mm3 - candidate.volume_mm3,
-                     (pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2) * 1.25, 0.05)
-                assert comparison["identical"] is False
-                assert comparison["only_in_a"]["regions"] == 0
-                assert comparison["only_in_b"]["regions"] == 2
-                assert comparison.get("unlisted_regions") == 0
-                kind = "two_complete_additional_rail_openings"
             else:
                 verify_comparison(comparison, REFERENCE)
                 kind = "original_unchanged_assembly_body"
             model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
             print(f"MFT corner {kind}: {comparison}", flush=True)
+
+        assert used_rails == set(RAIL_PLACEMENTS)
+        assert not remaining

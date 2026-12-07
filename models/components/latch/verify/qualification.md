@@ -132,3 +132,24 @@ Keep the static assembly/reopen contract; the independent eight part cases
 continue to check the four sheet histories and original STEP. Direct grouped
 flat-pattern observation in the linked context was not executed, and is not
 claimed as passed. The failed sidecar is retained in #104 history.
+
+## S119 source layout consolidation
+
+Move all geometry into Latch.py; keep part parameter/edit/STEP witnesses as
+private qualification roots and move their existing contracts without changing
+case IDs, geometry or tolerance. No new production parameters. All ten latch
+cases require native qualification.
+
+Add generic body-owned flat-pattern expectations to the assembly observation
+that already identifies each body by independent geometry and occurrence path.
+Query both linked occurrences of all four sheet parts before save/reopen and
+on the reopened native document. No model-specific runtime hook or fake edits.
+Retain all eight standalone edit and STEP witnesses unchanged in scope.
+
+Run 47861475443: 202 build tests and 32 Pages tests passed. Standalone grouped
+Latch and its STEP check passed; the linked case failed because native
+sheet.flat_pattern rejects an occurrence-qualified proxy. Native component.list
+and assembly.mass_properties identify the same four sheet definition bodies
+through both placement paths. Verify those definitions once per observation,
+record both matched placements, and repeat after reopen. Do not query or claim
+an independent flat pattern of each rigid occurrence. No geometry change.

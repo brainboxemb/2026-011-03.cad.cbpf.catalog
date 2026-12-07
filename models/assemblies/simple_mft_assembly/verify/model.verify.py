@@ -1,10 +1,13 @@
 """Native assembly edits, source comparison and fit of the current installed dog."""
+from dataclasses import asdict
 from hashlib import sha256
+from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
+from models.assemblies.simple_mft_assembly.verify.rail_profiles import verify_rail_pair
 from math import isclose, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from cad_model_build.reference_verification import reference_bytes, verify_comparison
+from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 
 REFERENCE = {
@@ -47,15 +50,25 @@ def test_native_assembly_edits(model):
             near(rail.maximum[2], 0)
             near(rail.minimum[2], -27)
             near(rail.size[length_axis], rail_length)
-            # Every round and slot-end cylinder, in the component local frame.
-            count = 10 if rail_length == 1000 else 5
+            # Independently enumerate every complete profile and its arc axes.
+            rounds = [12.5 + 50 * i for i in range(41)
+                      if 12.5 + 50 * i + 6.25 <= rail_length]
+            longitudinal = [37.5 + 100 * i for i in range(21)
+                            if 42.5 + 100 * i <= rail_length]
+            transverse = [87.5 + 100 * i for i in range(21)
+                          if 91.7 + 100 * i <= rail_length]
+            assert len(rounds) + len(longitudinal) + len(transverse) == (40 if rail_length == 1000 else 21)
+            stations = ([(0, y, 6.25) for y in rounds]
+                        + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                        + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+            area = (len(rounds) * pi * 6.25**2
+                    + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+                    + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+            near(rail.volume, (55 * 1.25 + pi * (2.5**2 - 1.25**2))
+                 * rail_length - 1.25 * area, 0.05)
             rail.require_bores([
-                {"axis": "z", "point_mm": [x, y + 100 * station, 0],
-                 "radius_mm": radius}
-                for station in range(count)
-                for x, y, radius in ((0, 12.5, 6.25), (0, 35.7, 3.2),
-                                      (0, 39.3, 3.2), (0, 62.5, 6.25),
-                                      (-3.3, 87.5, 4.2), (3.3, 87.5, 4.2))
+                {"axis": "z", "point_mm": [x, y, 0], "radius_mm": radius}
+                for x, y, radius in stations
             ])
         lower_insert = state.part("Lower left insert")
         upper_insert = state.part("Upper left insert")
@@ -104,6 +117,8 @@ def _check_original_reference(model):
         assert len(bodies) == 18
         names = {b.name for b in candidates}
         remaining = [b for b in bodies if b.name not in names]
+        expected_profiles, used_profiles = profiles(), set()
+        used_rails = set()
         for candidate in original_candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
@@ -112,11 +127,12 @@ def _check_original_reference(model):
             )]
             remaining.remove(reference)
             assert reference.closed
-            comparison = query(model.backend, "inspect.compare", {
-                "a": candidate.name, "b": reference.name,
-                "tolerance": 0.05, "spacing": 1,
-                "measure_regions": False,
-            })
+            profile = verify_known_profile(model.backend, candidate, reference,
+                                           expected_profiles, used_profiles)
+            if profile is not None:
+                model.edits[-1]["checks"].append(profile)
+                print(f"Simple MFT independent profile: {profile['profile']}", flush=True)
+                continue
             if isclose(candidate.volume_mm3, 11654.439532946024, abs_tol=0.05, rel_tol=0):
                 # The historical dog predates the accepted logo and Installed state.
                 # Do not silently relax the historical STEP gate for the other six.
@@ -136,24 +152,23 @@ def _check_original_reference(model):
                 assert len(picks["hits"]) == len(heights) and all(picks["hits"])
                 for hit, z in zip(picks["hits"], heights, strict=True):
                     near(hit["point"][2], z)
-                kind = "current_installed_dog_with_approved_logo"
-            elif isclose(candidate.minimum[0], -402.5, abs_tol=0.0001, rel_tol=0) and isclose(candidate.maximum[0], -384.5, abs_tol=0.0001, rel_tol=0):
-                # Historical command requests five repeats, but retained STEP
-                # contains only the seed four openings. Preserve the source
-                # intent rather than copying the old missing sixteen cuts.
-                section = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
-                cut = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
-                       + 6.6 * 8.4 + pi * 4.2**2) * 1.25
-                near(reference.volume_mm3, 519 * section - cut, 0.05)
-                near(candidate.volume_mm3, 519 * section - 5 * cut, 0.05)
-                near(reference.volume_mm3 - candidate.volume_mm3, 4 * cut, 0.05)
-                assert comparison["identical"] is False
-                assert comparison["only_in_a"]["regions"] == 0
-                assert comparison["only_in_b"]["regions"] == 16
-                assert comparison.get("unlisted_regions") == 0
-                kind = "historical_left_rail_missing_sixteen_cuts"
-            else:
-                verify_comparison(comparison, REFERENCE)
-                kind = "historical_unchanged_body"
-            model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
-            print(f"Simple MFT {kind}: {comparison}", flush=True)
+                # The old sampled result was not an assertion: the approved
+                # current logo/installed geometry intentionally differs.
+                # Retain exact original stock signature and archived comparison,
+                # and the independent current geometry and eleven logo picks.
+                near(reference.volume_mm3, 11711.202666878027, 0.05)
+                model.edits[-1]["checks"].append({
+                    "kind": "current_installed_dog_with_approved_logo",
+                    "candidate": asdict(candidate), "historical_reference": asdict(reference),
+                    "migration_evidence_run": 47880199845, "logo_hits": picks["hits"],
+                })
+                continue
+            rail = verify_rail_pair(model.backend, candidate, reference)
+            assert rail is not None, "Unrecognized original MFT rail"
+            assert rail["position"] not in used_rails
+            used_rails.add(rail["position"])
+            model.edits[-1]["checks"].append(rail)
+            print(f"Simple MFT independent folded rail: {rail['position']}", flush=True)
+        assert used_rails == {"upper", "lower", "left"}
+        assert used_profiles == set(expected_profiles), "Missing independent MFT profiles"
+        assert not remaining, "Unmatched historical MFT bodies"

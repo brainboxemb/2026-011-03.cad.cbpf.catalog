@@ -17,6 +17,7 @@ from .performance import phase
 from .parameter_verification import verify_current_parameters, verify_saved_parameters
 from .snapshot_batch import SnapshotBatch, reset_document
 from .reference_verification import verify_saved_reference
+from .joint_verification import verify_current_joint, verify_saved_joint
 
 
 def execute_model(*, source: Path, saved: Path, commands: Path,
@@ -64,6 +65,15 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             raise RuntimeError("Model contract requires its model-owned Python tests")
         verify_measurements(measured, contract)
         print(f"Native geometry verified: {expectation}", flush=True)
+        if "joint_motion" in contract:
+            with phase("joint_baseline"):
+                joint_baseline = verify_current_joint(backend, measured, contract)
+                _write(commands.with_name("joint-baseline.json"), joint_baseline)
+            if verification == "full":
+                with phase("joint_motion"):
+                    verify_saved_joint(saved=saved, batch=batch, contract=contract,
+                                       baseline=joint_baseline,
+                                       evidence=commands.with_name("joint-verification.json"))
         assembly_before = None
         if "assembly" in contract:
             assembly_before = observe_assembly(
