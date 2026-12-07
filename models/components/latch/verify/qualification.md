@@ -114,3 +114,21 @@ Full [47776947719](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/a
 ## Functional grouping candidate (2026-12-07)
 
 Maintainer approved one reusable Latch with three functional groups. Retain all eight independently verified bodies, material assignments, sheet/revolve history, placements, original reference and tolerances. Base owns foot, spring and its rivet; Handle owns handle and hinge pin; Bail owns bail and both pivot rivets. Pin allocation is a rigid-group modeling convention, not a claim about a qualified joint. Individual part wrappers remain diagnostic-only. S114's _validate_sheet_owner and plan_model in translators/shape.py currently require exactly one unshifted linear sheet per owner, so this draft is a deliberate consumer witness, not eligible to merge until genuine native mixed/multiple-sheet roots and final rigid sheet placement qualify.
+
+## S116 actual linked nested reuse
+
+Grouped Latch accepted in #99 at cfd2b45c with full 59-case qualification
+47832354070 (499.65 s native / 517.59 s host), permanent build 47834744431.
+Independent linked case #104 exercises two instances of the actual Latch at
+X=0/100, 16 physical bodies and six group placements, using independent
+original body geometry/frames/materials. First run 47835663351 passed native
+geometry, ownership, interference and saved/reopened assembly verification:
+Latch definition id 3, occurrence ids 4/55; child ids 6/25/34 shared through
+both parent paths. The subsequent focused sidecar failed because that local
+verifier assumes one body per labelled placement and requires at least one
+native parameter edit. Latch is intentionally a fixed bought-in assembly;
+do not invent editable inputs or body labels to satisfy an edit-only harness.
+Keep the static assembly/reopen contract; the independent eight part cases
+continue to check the four sheet histories and original STEP. Direct grouped
+flat-pattern observation in the linked context was not executed, and is not
+claimed as passed. The failed sidecar is retained in #104 history.
