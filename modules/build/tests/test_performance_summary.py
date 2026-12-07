@@ -33,6 +33,28 @@ class PerformanceSummaryTests(unittest.TestCase):
             self.assertIn("| docker_pull | 2.00 |", text)
             self.assertIn("| view.pick | 2 | 0.50 |", text)
 
+    def test_worker_estimates_actuals_missing_weights_and_failure_are_visible(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = root / "dev"
+            scope.mkdir()
+            (scope / "performance.json").write_text(json.dumps({
+                "status": "failed", "source_sha": "abc", "elapsed_seconds": 4,
+                "scheduling_weights": {"covered_variants": 1, "missing_variants": ["new"]},
+                "workers": [
+                    {"worker": 1, "variants": ["box"], "estimated_seconds": 3.5,
+                     "elapsed_seconds": 4.25, "returncode": 0},
+                    {"worker": 2, "variants": ["new"], "estimated_seconds": 1,
+                     "error": "failed"},
+                ],
+                "models": [{"id": "box", "elapsed_seconds": 1, "direct_rpc": {}}],
+            }))
+            text = render(root)
+            self.assertIn("Scheduling weights: **1/2**", text)
+            self.assertIn("Missing scheduling hints: `new`", text)
+            self.assertIn("| 1 | 1 | 3.50 | 4.25 | passed |", text)
+            self.assertIn("| 2 | 1 | 1.00 | — | failed |", text)
+
     def test_host_failure_without_native_report_is_visible(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

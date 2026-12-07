@@ -1,8 +1,6 @@
 schema: 1
-branch: feature/43-mft-installed-corners
-modules: []
-models: [mft-rail-corner-bracket, mft-rail-corner-assembly, simple-mft-assembly]
-tasks: [build]
+branch: issue/10-production-performance
+modules: [ci, build]
+models: all
+tasks: [test, build]
 verification: full
-output:
-  scope: test
