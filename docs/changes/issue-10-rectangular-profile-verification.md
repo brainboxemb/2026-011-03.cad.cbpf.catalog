@@ -29,9 +29,21 @@ rectangular solids; all passed the exact accepted profile verifier locally.
 No claim of native qualification from this diagnostic.
 
 ## Acceptance
-- [ ] Both complete native display qualifications pass, all 26 physical
+- [x] Both complete native display qualifications pass, all 26 physical
   profile pairs pass with both actual and immutable reference evidence.
-- [ ] Remaining sampled checks and historical correction pass; all 52 native
+- [x] Remaining sampled checks and historical correction pass; all 52 native
   edits and 12 edited reopens retained.
-- [ ] Check sample counts and profile timings, report comparable scope.
-- [ ] Merge by policy only after the actual qualification.
+- [x] Check sample counts and profile timings, report comparable scope.
+- [x] Merge by policy only after the actual qualification.
+
+## Accepted evidence — 2026-12-07
+
+PR [#112](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/112),
+exact head `7008fbe53711246d24438073fa7a36dfc8c43135`, full focused
+[CI 47876494358](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47876494358)
+passed both owners: 26/26 profile pairs, 49/49 bodies, 52 edits, 12 edited
+reopens, historical correction passed. Remaining sampled RPCs 9 vs original
+21; 108262968 samples vs original 246960528 (56.16% eliminated).
+Profile phase 0.1473s; remaining compare 102.69s; native wall 213.60s.
+Independent runner/scope, not a controlled wall-time gain. Merged by policy
+into DEV `5cc56a3ea776293b521c5839669922185efebfb9`.
