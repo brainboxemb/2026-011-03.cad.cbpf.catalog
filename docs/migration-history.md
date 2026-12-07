@@ -1,6 +1,34 @@
-# Historical migration evidence (through S100 pin preparation)
+# Historical migration evidence
 
 Archived from the previous repository plan to keep the live plan restricted to unfinished work. Historical baselines and statuses below are retained as evidence, not current instructions. Current execution order is in [plan.md](plan.md).
+
+## S110 stable catalog promotion — December 6, 2026
+
+- #73 qualified 43 public variants and separated Wood LED Display V1/V2.
+  #76 integrated all 36 owner-local STEP references without changing their
+  bytes; #77 reconciled the plan and #78 pinned historical replay inputs.
+- Accepted dev source `cee0b3fd783a735110cadd4f85f1e6994e9a45d9`
+  and CBPF S110 `a77105bfe7f81c0ecb9ad80f1365255fe07bf8d1`.
+- [Promotion #80](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/80):
+  full [qualification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47682899412)
+  passed 312 module tests and 45 native cases (43 public variants and two
+  internal cases). Native 351.08 s, host pipeline 368.49 s.
+  Independent [dev qualification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47682885458)
+  also passed all 45 cases; native 520.44 s.
+- Stable merge commit `19cd0c020ff456ba14108818dabb1c135af9f507`.
+  [Main CI](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47684101685)
+  passed, rebuilt all 45 cases with baseline verification, and published
+  43 variants from that exact stable commit. Native 108.02 s, host
+  128.45 s. The durable `build/main/stable-publication-verification.json`
+  records `exact-promotion-receipt` for #80 and its exact full run, source
+  tree, pin and owner selection. This is a second demonstrated receipt
+  reuse after #59, not a controlled performance comparison.
+- [Pages](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47684386999)
+  verified and published the stable, dev and rolling test scopes.
+- All 36 retained STEP Git identities were rechecked against archived
+  production paths or historical native/oracle evidence. Fresh historical
+  SolidCraft regeneration remains open in #72; the existing independent
+  V1 bracket and V2 rear-board oracle replays are not full historical builds.
 
 ## S100 catalog activation — December 5, 2026
 

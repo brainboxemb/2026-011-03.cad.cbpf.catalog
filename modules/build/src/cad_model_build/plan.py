@@ -142,7 +142,8 @@ def resolve_plan(
         "source_ref": source_ref or namespace,
         "source_sha": built_source_sha,
         "verification": verification,
-        **({"execution": {"native_workers": project.native_workers}}
+        **({"execution": {"native_workers": project.native_workers,
+                          **({"import_paths": list(project.import_paths)} if project.import_paths else {})}}
            if project.forge.snapshot else {}),
         "forge": {
             "repository": project.forge.repository,
@@ -157,6 +158,8 @@ def resolve_plan(
         "solidcraft": {
             "image": project.solidcraft.image,
             "version": project.solidcraft.version,
+            **({"allowed_paths": list(project.solidcraft.allowed_paths)}
+               if project.solidcraft.allowed_paths else {}),
         },
         "models": rows,
     }

@@ -36,6 +36,7 @@ class ForgePin:
 class SolidCraftPin:
     image: str
     version: str
+    allowed_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -79,6 +80,7 @@ class ProjectConfig:
     models_root: Path
     output_root: Path
     native_workers: int = 1
+    import_paths: tuple[str, ...] = ()
 
 
 def _mapping(path: Path) -> dict[str, Any]:
@@ -450,8 +452,16 @@ def load_project(repo: Path) -> ProjectConfig:
     if not isinstance(solidcraft_version, str) or not solidcraft_version:
         raise BuildConfigError(f"invalid SolidCraft version: {path}")
 
+    # Only the managed image's system-installed fonts are approved. Native
+    # allow-path is general file access, not a read-only font permission.
+    allowed_paths = solidcraft.get("allowed_paths", [])
+    if allowed_paths not in ([], ["/usr/share/fonts"]):
+        raise BuildConfigError(f"invalid SolidCraft allowed_paths: {path}")
+    if allowed_paths and (snapshot is None or int(snapshot[4:]) < 115):
+        raise BuildConfigError(f"SolidCraft allowed_paths requires CBPF S115 or later: {path}")
+
     execution = data.get("execution", {})
-    if not isinstance(execution, dict) or set(execution) - {"native_workers"}:
+    if not isinstance(execution, dict) or set(execution) - {"native_workers", "import_paths"}:
         raise BuildConfigError(f"invalid execution configuration: {path}")
     workers = execution.get("native_workers", 1)
     if type(workers) is not int or not 1 <= workers <= 4:
@@ -459,13 +469,25 @@ def load_project(repo: Path) -> ProjectConfig:
     if workers != 1 and snapshot is None:
         raise BuildConfigError(f"parallel native execution requires Forge DEV: {path}")
 
+    import_paths = execution.get("import_paths", [])
+    if not isinstance(import_paths, list) or not all(
+        isinstance(value, str) and value.strip() == value and value
+        and not value.startswith(("~", "/")) and "\\" not in value and ":" not in value
+        and ".." not in Path(value).parts
+        for value in import_paths
+    ):
+        raise BuildConfigError(f"execution.import_paths must be repository-relative directory patterns: {path}")
+    if import_paths and (snapshot is None or int(snapshot[4:]) < 110):
+        raise BuildConfigError(f"execution.import_paths requires CBPF S110 or later: {path}")
+
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
         native_workers=workers,
+        import_paths=tuple(import_paths),
         build_branch=build_branch,
         forge=ForgePin(repository, version, snapshot),
-        solidcraft=SolidCraftPin(image, solidcraft_version),
+        solidcraft=SolidCraftPin(image, solidcraft_version, tuple(allowed_paths)),
         models_root=_relative(roots.get("models"), "roots.models", path),
         output_root=_relative(roots.get("output"), "roots.output", path),
     )

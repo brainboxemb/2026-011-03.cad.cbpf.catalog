@@ -1,6 +1,7 @@
 """Diagnostic only: test whether linked STEP occurrences admit definition reuse.
 
-No result from this module authorizes skipping a geometric comparison.
+The audit itself does not authorize reuse; the caller must explicitly opt in,
+check the comparison result and retain independently matched world bodies.
 """
 from collections import defaultdict
 from math import isfinite, isclose
