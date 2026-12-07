@@ -34,7 +34,7 @@ def rolling_source(plan: Path) -> dict[str, str]:
     sha, ref = data.get("source_sha"), data.get("source_ref")
     if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("test build plan has no exact source_sha")
-    if not isinstance(ref, str) or not ref or "\\n" in ref or "\\r" in ref:
+    if not isinstance(ref, str) or not ref or "\n" in ref or "\r" in ref:
         raise ValueError("test build plan has no valid source_ref")
     return {"exists": "true", "source_sha": sha, "source_ref": ref}
 
