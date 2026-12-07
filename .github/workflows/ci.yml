@@ -121,6 +121,41 @@ jobs:
           print("Restored archive validates; diagnostic only, no promotion or publication")
           PY
 
+      - name: Replay scheduling using measured optimized model costs
+        env:
+          PYTHONPATH: modules/build/src
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from cad_model_build.native_parallel import load_weights, partition
+
+          archive = Path(os.environ["RUNNER_TEMP"]) / "native-archive"
+          plan = json.loads((archive / "build-plan.json").read_text())
+          performance = json.loads((archive / "performance.json").read_text())
+          rows = plan["models"]
+          costs = {row["id"]: row["elapsed_seconds"] for row in performance["models"]}
+          assert len(rows) == len(costs) == 59
+          old = load_weights(Path("diagnostic-source/modules/build/native-weights.json"), "full")
+          def assignment(candidate, weights):
+              return [[row["id"] for row in shard] for shard in partition(candidate, 3, weights)]
+          previous = assignment(rows, old)
+          assert previous == [worker["variants"] for worker in performance["workers"]]
+          def report(name, candidate, weights):
+              shards = assignment(candidate, weights)
+              totals = [sum(costs[v] for v in group) for group in shards]
+              print(json.dumps({"scenario": name, "measured_cost_sums": totals,
+                                "max_seconds": max(totals), "assignments": shards}))
+          report("actual combined assignments", rows, old)
+          report("refreshed full weights (simulation)", rows, costs)
+          source_only = {"simple-mft-assembly", "mft-rail-corner-assembly", "mft-rail-corner-bracket"}
+          relaxed = [{**row, "execution_dependencies": []} if row["owner"] in source_only else row
+                     for row in rows]
+          report("refreshed + MFT source-only dependency hypothesis (simulation)", relaxed, costs)
+          print("No changes to scheduling configuration; no controlled wall-time claims")
+          PY
+
       - name: Retain complete full development candidate evidence
         if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
         uses: actions/upload-artifact@v7
