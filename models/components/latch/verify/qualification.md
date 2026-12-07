@@ -153,3 +153,7 @@ and assembly.mass_properties identify the same four sheet definition bodies
 through both placement paths. Verify those definitions once per observation,
 record both matched placements, and repeat after reopen. Do not query or claim
 an independent flat pattern of each rigid occurrence. No geometry change.
+
+## S121 diagnostic retirement — issue #117
+
+The direct product assembly now verifies all eight physical bodies against the unchanged production STEP, their ownership, placements, materials, nominal volumes and body-owned sheet patterns after reopen. Additive run 47903327875 passed all ten cases, with exact mounting-foot hole/bend/seat and spring-hole checks, 225 build tests, 26.22 s native / 50.43 s host. The eight standalone cases existed for historical feasibility; their artificial edit inputs were never product requirements. Retire the wrappers, synthetic parameters and redundant sidecars without transferring the artificial edit tests to CBPF. The linked reuse witness remains provisionally because it checks the actual nested fixed product twice, not alternate part definitions. Historical source and evidence remain in Git. Final two-case qualification is pending.

@@ -3,22 +3,6 @@ id: latch
 builder: forge
 source: cbpf/model.py
 qualifications:
-  - id: latch-pull-bail-qualification
-    source: cbpf/qualification/pull_bail.py
-  - id: latch-handle-qualification
-    source: cbpf/qualification/handle.py
-  - id: latch-bail-rivet-left-qualification
-    source: cbpf/qualification/bail_rivet_left.py
-  - id: latch-bail-rivet-right-qualification
-    source: cbpf/qualification/bail_rivet_right.py
-  - id: latch-locking-rivet-qualification
-    source: cbpf/qualification/locking_rivet.py
-  - id: latch-hinge-pin-qualification
-    source: cbpf/qualification/hinge_pin.py
-  - id: latch-mounting-foot-qualification
-    source: cbpf/qualification/mounting_foot.py
-  - id: latch-locking-spring-qualification
-    source: cbpf/qualification/locking_spring.py
   - id: latch-linked-qualification
     source: cbpf/qualification/linked.py
 process: true
