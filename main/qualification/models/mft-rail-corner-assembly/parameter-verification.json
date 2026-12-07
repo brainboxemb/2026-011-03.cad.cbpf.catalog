@@ -5,46 +5,18 @@
         "comment": "",
         "display_value": 150.0,
         "error": null,
-        "expression": "150",
+        "expression": "150.0 mm",
         "favorite": false,
         "name": "rail_length_mm",
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flat rail blank"
+          "Feature:Flat rail blank",
+          "Feature:Round and longitudinal openings",
+          "Feature:Optional transverse openings"
         ],
         "uses": [],
         "value": 150.0
-      },
-      "rail_repeat_count": {
-        "comment": "",
-        "display_value": 1.0,
-        "error": null,
-        "expression": "1",
-        "favorite": false,
-        "name": "rail_repeat_count",
-        "source": "user",
-        "unit": "",
-        "used_by": [
-          "d12"
-        ],
-        "uses": [],
-        "value": 1.0
-      },
-      "rail_repeat_pitch_mm": {
-        "comment": "",
-        "display_value": 100.0,
-        "error": null,
-        "expression": "100",
-        "favorite": false,
-        "name": "rail_repeat_pitch_mm",
-        "source": "user",
-        "unit": "mm",
-        "used_by": [
-          "d13"
-        ],
-        "uses": [],
-        "value": 100.0
       }
     },
     "all": {
@@ -52,46 +24,18 @@
         "comment": "",
         "display_value": 150.0,
         "error": null,
-        "expression": "150",
+        "expression": "150.0 mm",
         "favorite": false,
         "name": "rail_length_mm",
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flat rail blank"
+          "Feature:Flat rail blank",
+          "Feature:Round and longitudinal openings",
+          "Feature:Optional transverse openings"
         ],
         "uses": [],
         "value": 150.0
-      },
-      "rail_repeat_count": {
-        "comment": "",
-        "display_value": 1.0,
-        "error": null,
-        "expression": "1",
-        "favorite": false,
-        "name": "rail_repeat_count",
-        "source": "user",
-        "unit": "",
-        "used_by": [
-          "d12"
-        ],
-        "uses": [],
-        "value": 1.0
-      },
-      "rail_repeat_pitch_mm": {
-        "comment": "",
-        "display_value": 100.0,
-        "error": null,
-        "expression": "100",
-        "favorite": false,
-        "name": "rail_repeat_pitch_mm",
-        "source": "user",
-        "unit": "mm",
-        "used_by": [
-          "d13"
-        ],
-        "uses": [],
-        "value": 100.0
       },
       "d1": {
         "comment": "",
@@ -132,44 +76,31 @@
         "uses": [],
         "value": 3.2
       },
-      "d4": {
+      "d5": {
         "comment": "",
         "display_value": 6.6,
         "error": null,
         "expression": "6.6",
-        "favorite": false,
-        "name": "d4",
-        "source": "sketch",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 6.6
-      },
-      "d5": {
-        "comment": "",
-        "display_value": 3.3,
-        "error": null,
-        "expression": "3.3 mm",
         "favorite": false,
         "name": "d5",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 3.3
+        "value": 6.6
       },
       "d6": {
         "comment": "",
-        "display_value": 87.5,
+        "display_value": 3.3,
         "error": null,
-        "expression": "87.5 mm",
+        "expression": "3.3 mm",
         "favorite": false,
         "name": "d6",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 87.5
+        "value": 3.3
       },
       "d7": {
         "comment": "",
@@ -186,18 +117,31 @@
       },
       "d8": {
         "comment": "",
-        "display_value": 83.3,
+        "display_value": 87.5,
         "error": null,
-        "expression": "83.3 mm",
+        "expression": "87.5 mm",
         "favorite": false,
         "name": "d8",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 83.3
+        "value": 87.5
       },
       "d9": {
+        "comment": "",
+        "display_value": 83.3,
+        "error": null,
+        "expression": "83.3 mm",
+        "favorite": false,
+        "name": "d9",
+        "source": "sketch",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 83.3
+      },
+      "d4": {
         "comment": "",
         "display_value": 2.5,
         "error": null,
@@ -205,7 +149,7 @@
         "favorite": false,
         "feature": "Extrude1",
         "input": "Distance",
-        "name": "d9",
+        "name": "d4",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -214,67 +158,63 @@
       },
       "d10": {
         "comment": "",
-        "display_value": 1.0,
+        "display_value": 2.5,
         "error": null,
-        "expression": "1",
+        "expression": "2.5",
         "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Quantity",
+        "feature": "Extrude2",
+        "input": "Distance",
         "name": "d10",
         "source": "feature",
-        "unit": "",
+        "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 1.0
+        "value": 2.5
       },
       "d11": {
         "comment": "",
-        "display_value": 25.0,
+        "display_value": 90.0,
         "error": null,
-        "expression": "25",
+        "expression": "90",
         "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Spacing",
+        "feature": "Fold1",
+        "input": "Angle",
         "name": "d11",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": 25.0
+        "value": 90.0
       },
       "d12": {
         "comment": "",
-        "display_value": 1.0,
+        "display_value": 90.0,
         "error": null,
-        "expression": "rail_repeat_count",
+        "expression": "90",
         "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Quantity 2",
+        "feature": "Fold2",
+        "input": "Angle",
         "name": "d12",
         "source": "feature",
-        "unit": "",
+        "unit": "deg",
         "used_by": [],
-        "uses": [
-          "rail_repeat_count"
-        ],
-        "value": 1.0
+        "uses": [],
+        "value": 90.0
       },
       "d13": {
         "comment": "",
-        "display_value": 100.0,
+        "display_value": 90.0,
         "error": null,
-        "expression": "rail_repeat_pitch_mm",
+        "expression": "90",
         "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Spacing 2",
+        "feature": "Fold3",
+        "input": "Angle",
         "name": "d13",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
-        "uses": [
-          "rail_repeat_pitch_mm"
-        ],
-        "value": 100.0
+        "uses": [],
+        "value": 90.0
       },
       "d14": {
         "comment": "",
@@ -282,7 +222,7 @@
         "error": null,
         "expression": "90",
         "favorite": false,
-        "feature": "Fold1",
+        "feature": "Fold4",
         "input": "Angle",
         "name": "d14",
         "source": "feature",
@@ -293,170 +233,20 @@
       },
       "d15": {
         "comment": "",
-        "display_value": 90.0,
-        "error": null,
-        "expression": "90",
-        "favorite": false,
-        "feature": "Fold2",
-        "input": "Angle",
-        "name": "d15",
-        "source": "feature",
-        "unit": "deg",
-        "used_by": [],
-        "uses": [],
-        "value": 90.0
-      },
-      "d16": {
-        "comment": "",
-        "display_value": 90.0,
-        "error": null,
-        "expression": "90",
-        "favorite": false,
-        "feature": "Fold3",
-        "input": "Angle",
-        "name": "d16",
-        "source": "feature",
-        "unit": "deg",
-        "used_by": [],
-        "uses": [],
-        "value": 90.0
-      },
-      "d17": {
-        "comment": "",
-        "display_value": 90.0,
-        "error": null,
-        "expression": "90",
-        "favorite": false,
-        "feature": "Fold4",
-        "input": "Angle",
-        "name": "d17",
-        "source": "feature",
-        "unit": "deg",
-        "used_by": [],
-        "uses": [],
-        "value": 90.0
-      },
-      "d18": {
-        "comment": "",
         "display_value": 33.0,
         "error": null,
         "expression": "33",
         "favorite": false,
-        "feature": "Extrude2",
+        "feature": "Extrude3",
         "input": "Distance",
-        "name": "d18",
+        "name": "d15",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 33.0
       },
-      "d19": {
-        "comment": "",
-        "display_value": 5.0,
-        "error": null,
-        "expression": "5",
-        "favorite": false,
-        "feature": "Extrude3",
-        "input": "Distance",
-        "name": "d19",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 5.0
-      },
-      "d20": {
-        "comment": "",
-        "display_value": 5.5,
-        "error": null,
-        "expression": "5.5",
-        "favorite": false,
-        "feature": "Hole1",
-        "input": "Diameter",
-        "name": "d20",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 5.5
-      },
-      "d21": {
-        "comment": "",
-        "display_value": 10.5,
-        "error": null,
-        "expression": "10.5",
-        "favorite": false,
-        "feature": "Hole1",
-        "input": "Countersink diameter",
-        "name": "d21",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 10.5
-      },
-      "d22": {
-        "comment": "",
-        "display_value": 90.0,
-        "error": null,
-        "expression": "90",
-        "favorite": false,
-        "feature": "Hole1",
-        "input": "Countersink angle",
-        "name": "d22",
-        "source": "feature",
-        "unit": "deg",
-        "used_by": [],
-        "uses": [],
-        "value": 90.0
-      },
-      "d23": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move1",
-        "input": "X distance",
-        "name": "d23",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d24": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move1",
-        "input": "Y distance",
-        "name": "d24",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d25": {
-        "comment": "",
-        "display_value": 28.0,
-        "error": null,
-        "expression": "28",
-        "favorite": false,
-        "feature": "Move1",
-        "input": "Z distance",
-        "name": "d25",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 28.0
-      },
-      "d26": {
+      "d16": {
         "comment": "",
         "display_value": 5.0,
         "error": null,
@@ -464,14 +254,119 @@
         "favorite": false,
         "feature": "Extrude4",
         "input": "Distance",
-        "name": "d26",
+        "name": "d16",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 5.0
       },
-      "d27": {
+      "d17": {
+        "comment": "",
+        "display_value": 5.5,
+        "error": null,
+        "expression": "5.5",
+        "favorite": false,
+        "feature": "Hole1",
+        "input": "Diameter",
+        "name": "d17",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 5.5
+      },
+      "d18": {
+        "comment": "",
+        "display_value": 10.5,
+        "error": null,
+        "expression": "10.5",
+        "favorite": false,
+        "feature": "Hole1",
+        "input": "Countersink diameter",
+        "name": "d18",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 10.5
+      },
+      "d19": {
+        "comment": "",
+        "display_value": 90.0,
+        "error": null,
+        "expression": "90",
+        "favorite": false,
+        "feature": "Hole1",
+        "input": "Countersink angle",
+        "name": "d19",
+        "source": "feature",
+        "unit": "deg",
+        "used_by": [],
+        "uses": [],
+        "value": 90.0
+      },
+      "d20": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "feature": "Move1",
+        "input": "X distance",
+        "name": "d20",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.0
+      },
+      "d21": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "feature": "Move1",
+        "input": "Y distance",
+        "name": "d21",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.0
+      },
+      "d22": {
+        "comment": "",
+        "display_value": 28.0,
+        "error": null,
+        "expression": "28",
+        "favorite": false,
+        "feature": "Move1",
+        "input": "Z distance",
+        "name": "d22",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 28.0
+      },
+      "d23": {
+        "comment": "",
+        "display_value": 5.0,
+        "error": null,
+        "expression": "5",
+        "favorite": false,
+        "feature": "Extrude5",
+        "input": "Distance",
+        "name": "d23",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 5.0
+      },
+      "d24": {
         "comment": "",
         "display_value": 14.0,
         "error": null,
@@ -479,14 +374,14 @@
         "favorite": false,
         "feature": "Hole2",
         "input": "Diameter",
-        "name": "d27",
+        "name": "d24",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 14.0
       },
-      "d28": {
+      "d25": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
@@ -494,14 +389,14 @@
         "favorite": false,
         "feature": "Move2",
         "input": "X distance",
-        "name": "d28",
+        "name": "d25",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 0.0
       },
-      "d29": {
+      "d26": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
@@ -509,14 +404,14 @@
         "favorite": false,
         "feature": "Move2",
         "input": "Y distance",
-        "name": "d29",
+        "name": "d26",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 0.0
       },
-      "d30": {
+      "d27": {
         "comment": "",
         "display_value": 6.0,
         "error": null,
@@ -524,29 +419,29 @@
         "favorite": false,
         "feature": "Move2",
         "input": "Z distance",
-        "name": "d30",
+        "name": "d27",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 6.0
       },
-      "d31": {
+      "d28": {
         "comment": "",
         "display_value": 6.0,
         "error": null,
         "expression": "6",
         "favorite": false,
-        "feature": "Extrude5",
+        "feature": "Extrude6",
         "input": "Distance",
-        "name": "d31",
+        "name": "d28",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 6.0
       },
-      "d32": {
+      "d29": {
         "comment": "",
         "display_value": 18.0,
         "error": null,
@@ -554,14 +449,14 @@
         "favorite": false,
         "feature": "Fillet1",
         "input": "Radius",
-        "name": "d32",
+        "name": "d29",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 18.0
       },
-      "d33": {
+      "d30": {
         "comment": "",
         "display_value": 8.5,
         "error": null,
@@ -569,59 +464,59 @@
         "favorite": false,
         "feature": "Hole3",
         "input": "Diameter",
+        "name": "d30",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 8.5
+      },
+      "d31": {
+        "comment": "",
+        "display_value": 5.0,
+        "error": null,
+        "expression": "5",
+        "favorite": false,
+        "feature": "Hole3",
+        "input": "Depth",
+        "name": "d31",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 5.0
+      },
+      "d32": {
+        "comment": "",
+        "display_value": 2.0,
+        "error": null,
+        "expression": "2",
+        "favorite": false,
+        "feature": "RectangularPattern1",
+        "input": "Quantity",
+        "name": "d32",
+        "source": "feature",
+        "unit": "",
+        "used_by": [],
+        "uses": [],
+        "value": 2.0
+      },
+      "d33": {
+        "comment": "",
+        "display_value": 50.0,
+        "error": null,
+        "expression": "50",
+        "favorite": false,
+        "feature": "RectangularPattern1",
+        "input": "Spacing",
         "name": "d33",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 8.5
-      },
-      "d34": {
-        "comment": "",
-        "display_value": 5.0,
-        "error": null,
-        "expression": "5",
-        "favorite": false,
-        "feature": "Hole3",
-        "input": "Depth",
-        "name": "d34",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 5.0
-      },
-      "d35": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "2",
-        "favorite": false,
-        "feature": "RectangularPattern2",
-        "input": "Quantity",
-        "name": "d35",
-        "source": "feature",
-        "unit": "",
-        "used_by": [],
-        "uses": [],
-        "value": 2.0
-      },
-      "d36": {
-        "comment": "",
-        "display_value": 50.0,
-        "error": null,
-        "expression": "50",
-        "favorite": false,
-        "feature": "RectangularPattern2",
-        "input": "Spacing",
-        "name": "d36",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
         "value": 50.0
       },
-      "d37": {
+      "d34": {
         "comment": "",
         "display_value": 8.5,
         "error": null,
@@ -629,14 +524,14 @@
         "favorite": false,
         "feature": "Hole4",
         "input": "Diameter",
-        "name": "d37",
+        "name": "d34",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 8.5
       },
-      "d38": {
+      "d35": {
         "comment": "",
         "display_value": 5.0,
         "error": null,
@@ -644,72 +539,117 @@
         "favorite": false,
         "feature": "Hole4",
         "input": "Depth",
-        "name": "d38",
+        "name": "d35",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 5.0
       },
-      "d39": {
+      "d36": {
         "comment": "",
         "display_value": 2.0,
         "error": null,
         "expression": "2",
         "favorite": false,
-        "feature": "RectangularPattern3",
+        "feature": "RectangularPattern2",
         "input": "Quantity",
-        "name": "d39",
+        "name": "d36",
         "source": "feature",
         "unit": "",
         "used_by": [],
         "uses": [],
         "value": 2.0
       },
-      "d40": {
+      "d37": {
         "comment": "",
         "display_value": 50.0,
         "error": null,
         "expression": "50",
         "favorite": false,
-        "feature": "RectangularPattern3",
+        "feature": "RectangularPattern2",
         "input": "Spacing",
-        "name": "d40",
+        "name": "d37",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 50.0
       },
-      "d41": {
+      "d38": {
         "comment": "",
         "display_value": 26.6,
         "error": null,
         "expression": "26.6",
         "favorite": false,
-        "feature": "Extrude6",
+        "feature": "Extrude7",
         "input": "Distance",
-        "name": "d41",
+        "name": "d38",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 26.6
       },
-      "d42": {
+      "d39": {
         "comment": "",
         "display_value": 17.5,
         "error": null,
         "expression": "17.5",
         "favorite": false,
-        "feature": "Extrude7",
+        "feature": "Extrude8",
         "input": "Distance",
-        "name": "d42",
+        "name": "d39",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 17.5
+      },
+      "d40": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "feature": "Move3",
+        "input": "X distance",
+        "name": "d40",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.0
+      },
+      "d41": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "feature": "Move3",
+        "input": "Y distance",
+        "name": "d41",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.0
+      },
+      "d42": {
+        "comment": "",
+        "display_value": 4.55,
+        "error": null,
+        "expression": "4.550000000000001",
+        "favorite": false,
+        "feature": "Move3",
+        "input": "Z distance",
+        "name": "d42",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 4.55
       },
       "d43": {
         "comment": "",
@@ -717,7 +657,7 @@
         "error": null,
         "expression": "0",
         "favorite": false,
-        "feature": "Move3",
+        "feature": "Move4",
         "input": "X distance",
         "name": "d43",
         "source": "feature",
@@ -732,7 +672,7 @@
         "error": null,
         "expression": "0",
         "favorite": false,
-        "feature": "Move3",
+        "feature": "Move4",
         "input": "Y distance",
         "name": "d44",
         "source": "feature",
@@ -743,26 +683,26 @@
       },
       "d45": {
         "comment": "",
-        "display_value": 4.55,
+        "display_value": 0.0,
         "error": null,
-        "expression": "4.550000000000001",
+        "expression": "0",
         "favorite": false,
-        "feature": "Move3",
+        "feature": "Move4",
         "input": "Z distance",
         "name": "d45",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 4.55
+        "value": 0.0
       },
       "d46": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move4",
+        "feature": "Move5",
         "input": "X distance",
         "name": "d46",
         "source": "feature",
@@ -775,9 +715,9 @@
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move4",
+        "feature": "Move5",
         "input": "Y distance",
         "name": "d47",
         "source": "feature",
@@ -790,9 +730,9 @@
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move4",
+        "feature": "Move5",
         "input": "Z distance",
         "name": "d48",
         "source": "feature",
@@ -803,42 +743,42 @@
       },
       "d49": {
         "comment": "",
-        "display_value": 0.0,
+        "display_value": 90.0,
         "error": null,
-        "expression": "0 mm",
+        "expression": "1.5707963267948966 rad",
         "favorite": false,
         "feature": "Move5",
-        "input": "X distance",
+        "input": "Angle",
         "name": "d49",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": 0.0
+        "value": 90.0
       },
       "d50": {
         "comment": "",
-        "display_value": 0.0,
+        "display_value": 12.0,
         "error": null,
-        "expression": "0 mm",
+        "expression": "12",
         "favorite": false,
-        "feature": "Move5",
-        "input": "Y distance",
+        "feature": "Extrude9",
+        "input": "Distance",
         "name": "d50",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 0.0
+        "value": 12.0
       },
       "d51": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0 mm",
+        "expression": "0",
         "favorite": false,
-        "feature": "Move5",
-        "input": "Z distance",
+        "feature": "Move6",
+        "input": "X distance",
         "name": "d51",
         "source": "feature",
         "unit": "mm",
@@ -848,33 +788,33 @@
       },
       "d52": {
         "comment": "",
-        "display_value": 90.0,
+        "display_value": 0.0,
         "error": null,
-        "expression": "1.5707963267948966 rad",
+        "expression": "0",
         "favorite": false,
-        "feature": "Move5",
-        "input": "Angle",
+        "feature": "Move6",
+        "input": "Y distance",
         "name": "d52",
         "source": "feature",
-        "unit": "deg",
+        "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 90.0
+        "value": 0.0
       },
       "d53": {
         "comment": "",
-        "display_value": 12.0,
+        "display_value": 7.3,
         "error": null,
-        "expression": "12",
+        "expression": "7.300000000000001",
         "favorite": false,
-        "feature": "Extrude8",
-        "input": "Distance",
+        "feature": "Move6",
+        "input": "Z distance",
         "name": "d53",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 12.0
+        "value": 7.3
       },
       "d54": {
         "comment": "",
@@ -882,7 +822,7 @@
         "error": null,
         "expression": "0",
         "favorite": false,
-        "feature": "Move6",
+        "feature": "Move7",
         "input": "X distance",
         "name": "d54",
         "source": "feature",
@@ -897,7 +837,7 @@
         "error": null,
         "expression": "0",
         "favorite": false,
-        "feature": "Move6",
+        "feature": "Move7",
         "input": "Y distance",
         "name": "d55",
         "source": "feature",
@@ -908,26 +848,26 @@
       },
       "d56": {
         "comment": "",
-        "display_value": 7.3,
+        "display_value": 0.0,
         "error": null,
-        "expression": "7.300000000000001",
+        "expression": "0",
         "favorite": false,
-        "feature": "Move6",
+        "feature": "Move7",
         "input": "Z distance",
         "name": "d56",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 7.3
+        "value": 0.0
       },
       "d57": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move7",
+        "feature": "Move8",
         "input": "X distance",
         "name": "d57",
         "source": "feature",
@@ -940,9 +880,9 @@
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move7",
+        "feature": "Move8",
         "input": "Y distance",
         "name": "d58",
         "source": "feature",
@@ -955,9 +895,9 @@
         "comment": "",
         "display_value": 0.0,
         "error": null,
-        "expression": "0",
+        "expression": "0 mm",
         "favorite": false,
-        "feature": "Move7",
+        "feature": "Move8",
         "input": "Z distance",
         "name": "d59",
         "source": "feature",
@@ -968,65 +908,20 @@
       },
       "d60": {
         "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0 mm",
-        "favorite": false,
-        "feature": "Move8",
-        "input": "X distance",
-        "name": "d60",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d61": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0 mm",
-        "favorite": false,
-        "feature": "Move8",
-        "input": "Y distance",
-        "name": "d61",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d62": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0 mm",
-        "favorite": false,
-        "feature": "Move8",
-        "input": "Z distance",
-        "name": "d62",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d63": {
-        "comment": "",
         "display_value": 90.0,
         "error": null,
         "expression": "1.5707963267948966 rad",
         "favorite": false,
         "feature": "Move8",
         "input": "Angle",
-        "name": "d63",
+        "name": "d60",
         "source": "feature",
         "unit": "deg",
         "used_by": [],
         "uses": [],
         "value": 90.0
       },
-      "d64": {
+      "d61": {
         "comment": "",
         "display_value": 0.8,
         "error": null,
@@ -1034,7 +929,7 @@
         "favorite": false,
         "feature": "Fillet2",
         "input": "Radius",
-        "name": "d64",
+        "name": "d61",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -1047,7 +942,7 @@
     {
       "name": "Body1",
       "closed": true,
-      "volume_mm3": 12007.051673082295,
+      "volume_mm3": 11784.641208327781,
       "minimum": [
         0.0,
         -18.000000000000004,
@@ -1090,9 +985,9 @@
       ]
     },
     {
-      "name": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
+      "name": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
       "closed": true,
-      "volume_mm3": 12007.051673082295,
+      "volume_mm3": 11784.641208327781,
       "minimum": [
         -18.000000000000004,
         0.0,
@@ -1117,26 +1012,26 @@
       ],
       [
         3,
-        61,
+        62,
         [
           2,
-          61
+          62
         ]
       ],
       [
-        14,
         15,
+        16,
         [
           2,
-          15
+          16
         ]
       ],
       [
-        38,
         39,
+        40,
         [
           2,
-          39
+          40
         ]
       ]
     ],
@@ -1151,7 +1046,7 @@
               "component": 1,
               "grounded": false,
               "id": 2,
-              "name": "MFTRailCornerAssembly:1",
+              "name": "MFTRailCornerLengthDriven:1",
               "parent": 0,
               "transform": [
                 [
@@ -1196,7 +1091,7 @@
               "component": 3,
               "grounded": false,
               "id": 4,
-              "name": "MountingRailM8:1",
+              "name": "MountingRailLengthDriven:1",
               "parent": 1,
               "transform": [
                 [
@@ -1226,9 +1121,9 @@
               ]
             },
             {
-              "component": 14,
+              "component": 15,
               "grounded": false,
-              "id": 15,
+              "id": 16,
               "name": "MFTRailCornerBracket:1",
               "parent": 1,
               "transform": [
@@ -1259,9 +1154,9 @@
               ]
             },
             {
-              "component": 38,
+              "component": 39,
               "grounded": false,
-              "id": 39,
+              "id": 40,
               "name": "MFTRailCornerInsert:1",
               "parent": 1,
               "transform": [
@@ -1294,8 +1189,8 @@
             {
               "component": 3,
               "grounded": false,
-              "id": 61,
-              "name": "MountingRailM8:2",
+              "id": 62,
+              "name": "MountingRailLengthDriven:2",
               "parent": 1,
               "transform": [
                 [
@@ -1328,13 +1223,13 @@
           "construction": [],
           "features": [],
           "id": 1,
-          "name": "MFTRailCornerAssembly",
+          "name": "MFTRailCornerLengthDriven",
           "occurrences": [
             {
               "component": 1,
               "grounded": false,
               "id": 2,
-              "name": "MFTRailCornerAssembly:1",
+              "name": "MFTRailCornerLengthDriven:1",
               "parent": 0,
               "transform": [
                 [
@@ -1376,20 +1271,20 @@
           "features": [
             "BaseFlange1",
             "Extrude1",
-            "RectangularPattern1",
+            "Extrude2",
             "Fold1",
             "Fold2",
             "Fold3",
             "Fold4"
           ],
           "id": 3,
-          "name": "MountingRailM8",
+          "name": "MountingRailLengthDriven",
           "occurrences": [
             {
               "component": 3,
               "grounded": false,
               "id": 4,
-              "name": "MountingRailM8:1",
+              "name": "MountingRailLengthDriven:1",
               "parent": 1,
               "transform": [
                 [
@@ -1421,8 +1316,8 @@
             {
               "component": 3,
               "grounded": false,
-              "id": 61,
-              "name": "MountingRailM8:2",
+              "id": 62,
+              "name": "MountingRailLengthDriven:2",
               "parent": 1,
               "transform": [
                 [
@@ -1455,7 +1350,8 @@
           "parent": 1,
           "sketches": [
             "Flat rail blank",
-            "Repeat openings"
+            "Round and longitudinal openings",
+            "Optional transverse openings"
           ]
         },
         {
@@ -1465,30 +1361,30 @@
           "children": [],
           "construction": [],
           "features": [
-            "Extrude2",
             "Extrude3",
+            "Extrude4",
             "Hole1",
             "Move1",
             "Combine1",
-            "Extrude4",
+            "Extrude5",
             "Hole2",
             "Move2",
             "Combine2",
-            "Extrude5",
+            "Extrude6",
             "Fillet1",
             "Combine3",
             "Hole3",
-            "RectangularPattern2",
+            "RectangularPattern1",
             "Hole4",
-            "RectangularPattern3"
+            "RectangularPattern2"
           ],
-          "id": 14,
+          "id": 15,
           "name": "MFTRailCornerBracket",
           "occurrences": [
             {
-              "component": 14,
+              "component": 15,
               "grounded": false,
-              "id": 15,
+              "id": 16,
               "name": "MFTRailCornerBracket:1",
               "parent": 1,
               "transform": [
@@ -1536,8 +1432,8 @@
           "children": [],
           "construction": [],
           "features": [
-            "Extrude6",
             "Extrude7",
+            "Extrude8",
             "Move3",
             "Move4",
             "Combine4",
@@ -1545,7 +1441,7 @@
             "Mirror1",
             "Remove1",
             "Combine5",
-            "Extrude8",
+            "Extrude9",
             "Move6",
             "Move7",
             "Combine6",
@@ -1555,13 +1451,13 @@
             "Combine7",
             "Fillet2"
           ],
-          "id": 38,
+          "id": 39,
           "name": "MFTRailCornerInsert",
           "occurrences": [
             {
-              "component": 38,
+              "component": 39,
               "grounded": false,
-              "id": 39,
+              "id": 40,
               "name": "MFTRailCornerInsert:1",
               "parent": 1,
               "transform": [
@@ -1663,57 +1559,57 @@
           "group": 1,
           "mass": {
             "center_of_mass_local_mm": [
-              28.899812877999615,
-              28.899812877999615,
-              -15.248067681184855
+              28.478816054377027,
+              28.478816054377035,
+              -15.271871622557708
             ],
             "center_of_mass_mm": [
-              28.899812877999615,
-              28.899812877999615,
-              -15.248067681184855
+              28.478816054377027,
+              28.478816054377035,
+              -15.271871622557708
             ],
             "inertia_local_kg_mm2": [
               [
-                603.372063235493,
-                321.53313146614664,
-                -6.824115272346494
+                586.946237325955,
+                312.1557021594102,
+                -6.632832739652587
               ],
               [
-                321.53313146614664,
-                603.3722121353053,
-                -6.8241716886508295
+                312.1557021594102,
+                586.9463862257674,
+                -6.632889155956976
               ],
               [
-                -6.824115272346494,
-                -6.824171688650831,
-                1141.6880642019285
+                -6.632832739652587,
+                -6.6328891559569785,
+                1108.9142602357788
               ]
             ],
             "inertia_world_kg_mm2": [
               [
-                603.372063235493,
-                321.53313146614664,
-                -6.824115272346494
+                586.946237325955,
+                312.1557021594102,
+                -6.632832739652587
               ],
               [
-                321.53313146614664,
-                603.3722121353053,
-                -6.8241716886508295
+                312.1557021594102,
+                586.9463862257674,
+                -6.632889155956976
               ],
               [
-                -6.824115272346494,
-                -6.824171688650831,
-                1141.6880642019285
+                -6.632832739652587,
+                -6.6328891559569785,
+                1108.9142602357788
               ]
             ],
-            "mass_kg": 0.2599191336722373
+            "mass_kg": 0.25642728937559145
           },
           "occurrences": [
             2,
             4,
-            15,
-            39,
-            61
+            16,
+            40,
+            62
           ]
         }
       ],
@@ -1779,7 +1675,7 @@
           },
           "group": 1,
           "mass": null,
-          "name": "MFTRailCornerAssembly:1",
+          "name": "MFTRailCornerLengthDriven:1",
           "occurrence": 2,
           "open_bodies_skipped": 0,
           "path": [
@@ -1791,10 +1687,10 @@
             {
               "closed": true,
               "density_g_cm3": 7.85,
-              "mass_kg": 0.0942553556336959,
+              "mass_kg": 0.09250943348537297,
               "material": "Galvanized steel",
               "name": "Body1",
-              "volume_mm3": 12007.05167308228
+              "volume_mm3": 11784.641208327766
             }
           ],
           "component": 3,
@@ -1825,51 +1721,51 @@
           "mass": {
             "center_of_mass_local_mm": [
               0.0,
-              76.0294507964374,
-              7.397046170631325
+              75.19474218940621,
+              7.52485438384063
             ],
             "center_of_mass_mm": [
-              76.0294507964374,
-              -7.397046170631325,
+              75.19474218940621,
+              -7.52485438384063,
               -13.5
             ],
             "inertia_local_kg_mm2": [
               [
-                182.39479249152996,
-                -2.253251808783075e-15,
-                7.891414053038305e-15
+                178.58584946371934,
+                -3.1840859065018663e-14,
+                9.84084315839299e-15
               ],
               [
-                -2.253251808783075e-15,
-                15.160924031361311,
-                0.6543911861330631
+                -3.1840859065018663e-14,
+                15.065120278774392,
+                0.12373520214931018
               ],
               [
-                7.891414053038305e-15,
-                0.6543911861330559,
-                189.44344815890827
+                9.84084315839299e-15,
+                0.12373520214931018,
+                185.70220042645636
               ]
             ],
             "inertia_world_kg_mm2": [
               [
-                15.160924031361311,
-                -0.6543911861330631,
-                2.253251808783075e-15
+                15.065120278774392,
+                -0.12373520214931018,
+                3.1840859065018663e-14
               ],
               [
-                -0.6543911861330559,
-                189.44344815890827,
-                7.891414053038305e-15
+                -0.12373520214931018,
+                185.70220042645636,
+                9.84084315839299e-15
               ],
               [
-                2.253251808783075e-15,
-                7.891414053038305e-15,
-                182.39479249152996
+                3.1840859065018663e-14,
+                9.84084315839299e-15,
+                178.58584946371934
               ]
             ],
-            "mass_kg": 0.0942553556336959
+            "mass_kg": 0.09250943348537297
           },
-          "name": "MountingRailM8:1",
+          "name": "MountingRailLengthDriven:1",
           "occurrence": 4,
           "open_bodies_skipped": 0,
           "path": [
@@ -1888,7 +1784,7 @@
               "volume_mm3": 49683.07342572094
             }
           ],
-          "component": 14,
+          "component": 15,
           "fixed": false,
           "frame": {
             "origin": [
@@ -1961,11 +1857,11 @@
             "mass_kg": 0.0630975032506656
           },
           "name": "MFTRailCornerBracket:1",
-          "occurrence": 15,
+          "occurrence": 16,
           "open_bodies_skipped": 0,
           "path": [
             2,
-            15
+            16
           ]
         },
         {
@@ -1979,7 +1875,7 @@
               "volume_mm3": 6544.030830062915
             }
           ],
-          "component": 38,
+          "component": 39,
           "fixed": false,
           "frame": {
             "origin": [
@@ -2052,11 +1948,11 @@
             "mass_kg": 0.008310919154179903
           },
           "name": "MFTRailCornerInsert:1",
-          "occurrence": 39,
+          "occurrence": 40,
           "open_bodies_skipped": 0,
           "path": [
             2,
-            39
+            40
           ]
         },
         {
@@ -2064,10 +1960,10 @@
             {
               "closed": true,
               "density_g_cm3": 7.85,
-              "mass_kg": 0.0942553556336959,
+              "mass_kg": 0.09250943348537297,
               "material": "Galvanized steel",
-              "name": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-              "volume_mm3": 12007.05167308228
+              "name": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+              "volume_mm3": 11784.641208327766
             }
           ],
           "component": 3,
@@ -2098,56 +1994,56 @@
           "mass": {
             "center_of_mass_local_mm": [
               0.0,
-              76.0294507964374,
-              7.397046170631325
+              75.19474218940621,
+              7.52485438384063
             ],
             "center_of_mass_mm": [
-              -7.397046170631325,
-              76.0294507964374,
+              -7.52485438384063,
+              75.19474218940621,
               -13.5
             ],
             "inertia_local_kg_mm2": [
               [
-                182.39479249152996,
-                -2.253251808783075e-15,
-                7.891414053038305e-15
+                178.58584946371934,
+                -3.1840859065018663e-14,
+                9.84084315839299e-15
               ],
               [
-                -2.253251808783075e-15,
-                15.160924031361311,
-                0.6543911861330631
+                -3.1840859065018663e-14,
+                15.065120278774392,
+                0.12373520214931018
               ],
               [
-                7.891414053038305e-15,
-                0.6543911861330559,
-                189.44344815890827
+                9.84084315839299e-15,
+                0.12373520214931018,
+                185.70220042645636
               ]
             ],
             "inertia_world_kg_mm2": [
               [
-                189.44344815890827,
-                -0.6543911861330559,
-                -7.891414053038305e-15
+                185.70220042645636,
+                -0.12373520214931018,
+                -9.84084315839299e-15
               ],
               [
-                -0.6543911861330631,
-                15.160924031361311,
-                -2.253251808783075e-15
+                -0.12373520214931018,
+                15.065120278774392,
+                -3.1840859065018663e-14
               ],
               [
-                -7.891414053038305e-15,
-                -2.253251808783075e-15,
-                182.39479249152996
+                -9.84084315839299e-15,
+                -3.1840859065018663e-14,
+                178.58584946371934
               ]
             ],
-            "mass_kg": 0.0942553556336959
+            "mass_kg": 0.09250943348537297
           },
-          "name": "MountingRailM8:2",
-          "occurrence": 61,
+          "name": "MountingRailLengthDriven:2",
+          "occurrence": 62,
           "open_bodies_skipped": 0,
           "path": [
             2,
-            61
+            62
           ]
         }
       ]
@@ -2163,33 +2059,33 @@
       "Y rail": {
         "path": [
           2,
-          61
+          62
         ],
         "component": 3
       },
       "Corner bracket": {
         "path": [
           2,
-          15
+          16
         ],
-        "component": 14
+        "component": 15
       },
       "Corner insert": {
         "path": [
           2,
-          39
+          40
         ],
-        "component": 38
+        "component": 39
       }
     },
     "interference": {
-      "boolean_ms": 328.943,
+      "boolean_ms": 322.865,
       "budget_exceeded": false,
       "budget_s": 120.0,
       "checked": 4,
       "count": 0,
       "interferences": [],
-      "ms": 204.846,
+      "ms": 190.921,
       "pairs_candidate": 6,
       "pairs_cleared": 1,
       "pairs_excluded": 0,
@@ -2199,37 +2095,37 @@
       "slowest": [
         {
           "a": "Body2",
-          "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-          "boolean_ms": 81.648,
-          "ms": 81.65,
+          "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+          "boolean_ms": 79.842,
+          "ms": 79.851,
+          "tessellate_ms": 0.0
+        },
+        {
+          "a": "Body1",
+          "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+          "boolean_ms": 65.31,
+          "ms": 65.315,
           "tessellate_ms": 0.0
         },
         {
           "a": "Body1",
           "b": "Body2",
-          "boolean_ms": 74.302,
-          "ms": 74.306,
-          "tessellate_ms": 0.0
-        },
-        {
-          "a": "Body1",
-          "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-          "boolean_ms": 73.02,
-          "ms": 73.025,
+          "boolean_ms": 63.501,
+          "ms": 63.505,
           "tessellate_ms": 0.0
         },
         {
           "a": "CornerInsert",
-          "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-          "boolean_ms": 65.14,
-          "ms": 65.143,
+          "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+          "boolean_ms": 61.798,
+          "ms": 61.801,
           "tessellate_ms": 0.0
         },
         {
           "a": "Body1",
           "b": "CornerInsert",
-          "boolean_ms": 34.834,
-          "ms": 34.84,
+          "boolean_ms": 52.414,
+          "ms": 52.421,
           "tessellate_ms": 0.0
         }
       ],
@@ -2248,7 +2144,7 @@
         }
       },
       {
-        "body": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
+        "body": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
         "appearance": {
           "color": "#9ea6aa",
           "name": "Galvanized steel",
@@ -2277,7 +2173,7 @@
       {
         "name": "Body1",
         "closed": true,
-        "volume_mm3": 12007.051673082295,
+        "volume_mm3": 11784.641208327781,
         "minimum": [
           0.0,
           -18.000000000000004,
@@ -2320,9 +2216,9 @@
         ]
       },
       {
-        "name": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
+        "name": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
         "closed": true,
-        "volume_mm3": 12007.051673082295,
+        "volume_mm3": 11784.641208327781,
         "minimum": [
           -18.000000000000004,
           0.0,

@@ -22,7 +22,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "LatchMountingFoot",
+        "name": "_LatchBase",
         "parent": 1,
         "activate": true
       }
@@ -647,6 +647,372 @@
       }
     },
     {
+      "command": "sheet.rules",
+      "params": {}
+    },
+    {
+      "command": "sheet.manage_rules",
+      "params": {
+        "name": "Locking spring 0.7 mm",
+        "thickness": 0.7,
+        "bend_radius": 0.8,
+        "k_factor": 0.42,
+        "active": true
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Locking spring contour",
+        "plane": {
+          "origin": [
+            0,
+            -0.0,
+            0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "frame": "component"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            43,
+            -2
+          ],
+          [
+            56.85,
+            -2
+          ]
+        ],
+        "closed": false,
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.arc.tangent",
+      "params": {
+        "start": "l1.end",
+        "curve": "l1",
+        "end": [
+          58.35,
+          -3.5
+        ]
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            58.35,
+            -3.5
+          ],
+          [
+            58.35,
+            -16.3
+          ]
+        ],
+        "closed": false,
+        "connect": true
+      }
+    },
+    {
+      "command": "sketch.arc.tangent",
+      "params": {
+        "start": "l2.end",
+        "curve": "l2",
+        "end": [
+          56.41340572836789,
+          -14.61654428313933
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 14
+      }
+    },
+    {
+      "command": "sheet.flange",
+      "params": {
+        "type": "contour",
+        "sketch": 14,
+        "rule": "Locking spring 0.7 mm",
+        "curves": [
+          "l1",
+          "a1",
+          "l2",
+          "a2"
+        ],
+        "distance": 8.4
+      }
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Body2"
+      }
+    },
+    {
+      "command": "view.pick",
+      "params": {
+        "rays": [
+          {
+            "origin": [
+              45.5,
+              -4.2,
+              -1.999
+            ],
+            "dir": [
+              -0.0,
+              -0.0,
+              -1.0
+            ]
+          }
+        ],
+        "bodies": [
+          "Body2"
+        ],
+        "clouds": false
+      }
+    },
+    {
+      "command": "solid.hole",
+      "params": {
+        "targets": [
+          "Body2"
+        ],
+        "position": [
+          45.5,
+          -4.2,
+          -2.0
+        ],
+        "diameter": 3.2
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body2"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            -1.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body2"
+        ],
+        "translate": [
+          0.0,
+          -4.2,
+          0.0
+        ]
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.create",
+      "params": {
+        "name": "Spring steel",
+        "density_g_cm3": 7.85,
+        "color": "#9EA5AB"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Body2"
+        ],
+        "material": "Spring steel"
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "locking spring rivet profile",
+        "plane": {
+          "origin": [
+            0,
+            -0.0,
+            0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "frame": "component"
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1.95,
+            0
+          ],
+          [
+            1.95,
+            0.37
+          ],
+          [
+            1.55,
+            0.37
+          ],
+          [
+            1.55,
+            2.72
+          ],
+          [
+            2.15,
+            2.72
+          ],
+          [
+            2.15,
+            3.04
+          ],
+          [
+            1.85,
+            3.24
+          ],
+          [
+            0,
+            3.24
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 19,
+        "axis": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "new"
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body3"
+        ],
+        "translate": [
+          45.5,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.inspect",
+      "params": {
+        "material": "Galvanized steel"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Body3"
+        ],
+        "material": "Galvanized steel"
+      }
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
       "command": "component.list",
       "params": {}
     },
@@ -659,7 +1025,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "LatchHandle",
+        "name": "_LatchHandle",
         "parent": 1,
         "activate": true
       }
@@ -821,14 +1187,14 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 16
+        "sketch": 24
       }
     },
     {
       "command": "sheet.flange",
       "params": {
         "type": "base",
-        "sketch": 16,
+        "sketch": 24,
         "rule": "Operating handle 1.6 mm"
       }
     },
@@ -951,19 +1317,19 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 18,
+        "sketch": 26,
         "direction": "negative",
         "operation": "cut",
         "distance": 3.2,
         "targets": [
-          "Body2"
+          "Body4"
         ]
       }
     },
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body2",
+        "body": "Body4",
         "angle": 90.0,
         "position": "start",
         "flip": false,
@@ -989,7 +1355,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body2",
+        "body": "Body4",
         "angle": 90.0,
         "position": "start",
         "flip": false,
@@ -1026,10 +1392,48 @@
       "command": "material.assign",
       "params": {
         "bodies": [
-          "Body2"
+          "Body4"
         ],
         "material": "Galvanized steel"
       }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "diameter": 3.8,
+        "height": 16.9,
+        "base": [
+          20.5,
+          -8.45,
+          7.2
+        ],
+        "axis": "Y",
+        "operation": "new",
+        "body_name": "Cylinder5"
+      }
+    },
+    {
+      "command": "material.list",
+      "params": {}
+    },
+    {
+      "command": "material.inspect",
+      "params": {
+        "material": "Galvanized steel"
+      }
+    },
+    {
+      "command": "material.assign",
+      "params": {
+        "bodies": [
+          "Cylinder5"
+        ],
+        "material": "Galvanized steel"
+      }
+    },
+    {
+      "command": "component.list",
+      "params": {}
     },
     {
       "command": "component.list",
@@ -1044,7 +1448,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "LatchPullBail",
+        "name": "_LatchBail",
         "parent": 1,
         "activate": true
       }
@@ -1170,14 +1574,14 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 24
+        "sketch": 33
       }
     },
     {
       "command": "sheet.flange",
       "params": {
         "type": "base",
-        "sketch": 24,
+        "sketch": 33,
         "rule": "Pull bail 2 mm"
       }
     },
@@ -1236,19 +1640,19 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 26,
+        "sketch": 35,
         "direction": "negative",
         "operation": "cut",
         "distance": 4,
         "targets": [
-          "Body3"
+          "Body5"
         ]
       }
     },
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 25.0,
         "position": "start",
         "flip": true,
@@ -1274,7 +1678,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 25.0,
         "position": "start",
         "flip": false,
@@ -1300,7 +1704,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 90.0,
         "position": "start",
         "flip": false,
@@ -1326,7 +1730,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 25.0,
         "position": "start",
         "flip": true,
@@ -1352,7 +1756,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 25.0,
         "position": "start",
         "flip": false,
@@ -1378,7 +1782,7 @@
     {
       "command": "sheet.fold",
       "params": {
-        "body": "Body3",
+        "body": "Body5",
         "angle": 90.0,
         "position": "start",
         "flip": false,
@@ -1415,36 +1819,9 @@
       "command": "material.assign",
       "params": {
         "bodies": [
-          "Body3"
+          "Body5"
         ],
         "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "component.list",
-      "params": {}
-    },
-    {
-      "command": "component.activate",
-      "params": {
-        "component": 1
-      }
-    },
-    {
-      "command": "component.create",
-      "params": {
-        "name": "LatchBailRivetLeft",
-        "parent": 1,
-        "activate": true
-      }
-    },
-    {
-      "command": "document.inspect",
-      "params": {
-        "timeline": "summary",
-        "bodies": false,
-        "measure": false,
-        "sketch_counts": false
       }
     },
     {
@@ -1509,7 +1886,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 36,
+        "sketch": 43,
         "axis": {
           "origin": [
             0.0,
@@ -1527,6 +1904,87 @@
       }
     },
     {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body6"
+        ],
+        "matrix": [
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body6"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body6"
+        ],
+        "translate": [
+          0.0,
+          6.0,
+          33.5
+        ]
+      }
+    },
+    {
       "command": "material.list",
       "params": {}
     },
@@ -1540,32 +1998,9 @@
       "command": "material.assign",
       "params": {
         "bodies": [
-          "Body4"
+          "Body6"
         ],
         "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "component.activate",
-      "params": {
-        "component": 1
-      }
-    },
-    {
-      "command": "component.create",
-      "params": {
-        "name": "LatchBailRivetRight",
-        "parent": 1,
-        "activate": true
-      }
-    },
-    {
-      "command": "document.inspect",
-      "params": {
-        "timeline": "summary",
-        "bodies": false,
-        "measure": false,
-        "sketch_counts": false
       }
     },
     {
@@ -1630,7 +2065,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 40,
+        "sketch": 48,
         "axis": {
           "origin": [
             0.0,
@@ -1648,399 +2083,84 @@
       }
     },
     {
-      "command": "material.list",
-      "params": {}
-    },
-    {
-      "command": "material.inspect",
-      "params": {
-        "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "material.assign",
+      "command": "solid.move",
       "params": {
         "bodies": [
-          "Body5"
+          "Body7"
         ],
-        "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "component.activate",
-      "params": {
-        "component": 1
-      }
-    },
-    {
-      "command": "component.create",
-      "params": {
-        "name": "LatchHingePin",
-        "parent": 1,
-        "activate": true
-      }
-    },
-    {
-      "command": "solid.cylinder",
-      "params": {
-        "diameter": 3.8,
-        "height": 16.9,
-        "base": [
-          0.0,
-          -8.45,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder"
-      }
-    },
-    {
-      "command": "material.list",
-      "params": {}
-    },
-    {
-      "command": "material.inspect",
-      "params": {
-        "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "material.assign",
-      "params": {
-        "bodies": [
-          "Cylinder"
-        ],
-        "material": "Galvanized steel"
-      }
-    },
-    {
-      "command": "component.activate",
-      "params": {
-        "component": 1
-      }
-    },
-    {
-      "command": "component.create",
-      "params": {
-        "name": "LatchLockingSpring",
-        "parent": 1,
-        "activate": true
-      }
-    },
-    {
-      "command": "sheet.rules",
-      "params": {}
-    },
-    {
-      "command": "sheet.manage_rules",
-      "params": {
-        "name": "Locking spring 0.7 mm",
-        "thickness": 0.7,
-        "bend_radius": 0.8,
-        "k_factor": 0.42,
-        "active": true
-      }
-    },
-    {
-      "command": "document.inspect",
-      "params": {
-        "timeline": "summary",
-        "bodies": false,
-        "measure": false,
-        "sketch_counts": false
-      }
-    },
-    {
-      "command": "sketch.create",
-      "params": {
-        "name": "Locking spring contour",
-        "plane": {
-          "origin": [
-            0,
-            -0.0,
-            0
-          ],
-          "x_dir": [
-            1,
-            0,
-            0
-          ],
-          "y_dir": [
-            0,
-            0,
-            1
-          ]
-        },
-        "frame": "component"
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
+        "matrix": [
           [
-            43,
-            -2
+            0.0,
+            1.0,
+            0.0,
+            0.0
           ],
           [
-            56.85,
-            -2
-          ]
-        ],
-        "closed": false,
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.arc.tangent",
-      "params": {
-        "start": "l1.end",
-        "curve": "l1",
-        "end": [
-          58.35,
-          -3.5
-        ]
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            58.35,
-            -3.5
-          ],
-          [
-            58.35,
-            -16.3
-          ]
-        ],
-        "closed": false,
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.arc.tangent",
-      "params": {
-        "start": "l2.end",
-        "curve": "l2",
-        "end": [
-          56.41340572836789,
-          -14.61654428313933
-        ]
-      }
-    },
-    {
-      "command": "sketch.finish",
-      "params": {}
-    },
-    {
-      "command": "sketch.inspect",
-      "params": {
-        "sketch": 47
-      }
-    },
-    {
-      "command": "sheet.flange",
-      "params": {
-        "type": "contour",
-        "sketch": 47,
-        "rule": "Locking spring 0.7 mm",
-        "curves": [
-          "l1",
-          "a1",
-          "l2",
-          "a2"
-        ],
-        "distance": 8.4
-      }
-    },
-    {
-      "command": "component.list",
-      "params": {}
-    },
-    {
-      "command": "model.faces",
-      "params": {
-        "body": "Body6"
-      }
-    },
-    {
-      "command": "view.pick",
-      "params": {
-        "rays": [
-          {
-            "origin": [
-              45.5,
-              -4.2,
-              -1.999
-            ],
-            "dir": [
-              -0.0,
-              -0.0,
-              -1.0
-            ]
-          }
-        ],
-        "bodies": [
-          "Body6"
-        ],
-        "clouds": false
-      }
-    },
-    {
-      "command": "solid.hole",
-      "params": {
-        "targets": [
-          "Body6"
-        ],
-        "position": [
-          45.5,
-          -4.2,
-          -2.0
-        ],
-        "diameter": 3.2
-      }
-    },
-    {
-      "command": "material.list",
-      "params": {}
-    },
-    {
-      "command": "material.create",
-      "params": {
-        "name": "Spring steel",
-        "density_g_cm3": 7.85,
-        "color": "#9EA5AB"
-      }
-    },
-    {
-      "command": "material.assign",
-      "params": {
-        "bodies": [
-          "Body6"
-        ],
-        "material": "Spring steel"
-      }
-    },
-    {
-      "command": "component.list",
-      "params": {}
-    },
-    {
-      "command": "component.activate",
-      "params": {
-        "component": 1
-      }
-    },
-    {
-      "command": "component.create",
-      "params": {
-        "name": "LatchLockingRivet",
-        "parent": 1,
-        "activate": true
-      }
-    },
-    {
-      "command": "document.inspect",
-      "params": {
-        "timeline": "summary",
-        "bodies": false,
-        "measure": false,
-        "sketch_counts": false
-      }
-    },
-    {
-      "command": "sketch.create",
-      "params": {
-        "name": "locking spring rivet profile",
-        "plane": {
-          "origin": [
-            0,
-            -0.0,
-            0
-          ],
-          "x_dir": [
-            1,
-            0,
-            0
-          ],
-          "y_dir": [
-            0,
-            0,
-            1
-          ]
-        },
-        "frame": "component"
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            0,
-            0
-          ],
-          [
-            1.95,
-            0
-          ],
-          [
-            1.95,
-            0.37
-          ],
-          [
-            1.55,
-            0.37
-          ],
-          [
-            1.55,
-            2.72
-          ],
-          [
-            2.15,
-            2.72
-          ],
-          [
-            2.15,
-            3.04
-          ],
-          [
-            1.85,
-            3.24
-          ],
-          [
-            0,
-            3.24
-          ]
-        ],
-        "closed": true
-      }
-    },
-    {
-      "command": "sketch.finish",
-      "params": {}
-    },
-    {
-      "command": "solid.revolve",
-      "params": {
-        "sketch": 52,
-        "axis": {
-          "origin": [
+            -1.0,
             0.0,
             0.0,
             0.0
           ],
-          "dir": [
+          [
             0.0,
             0.0,
-            1.0
+            1.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
           ]
-        },
-        "angle": 360.0,
-        "operation": "new"
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body7"
+        ],
+        "matrix": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            -1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0,
+            0,
+            0,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "command": "solid.move",
+      "params": {
+        "bodies": [
+          "Body7"
+        ],
+        "translate": [
+          0.0,
+          6.0,
+          33.5
+        ]
       }
     },
     {
@@ -2061,6 +2181,18 @@
         ],
         "material": "Galvanized steel"
       }
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "component.list",
+      "params": {}
+    },
+    {
+      "command": "component.list",
+      "params": {}
     },
     {
       "command": "component.activate",
@@ -2111,7 +2243,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 15,
+        "occurrence": 23,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -2145,7 +2277,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 23,
+        "occurrence": 32,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -2165,176 +2297,6 @@
             0.0,
             1.0,
             0.0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
-      "command": "occurrence.move",
-      "params": {
-        "occurrence": 35,
-        "capture": true,
-        "move_grounded": true,
-        "to_matrix": [
-          [
-            1,
-            0,
-            0,
-            -3
-          ],
-          [
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
-            6
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
-      "command": "occurrence.move",
-      "params": {
-        "occurrence": 39,
-        "capture": true,
-        "move_grounded": true,
-        "to_matrix": [
-          [
-            1,
-            0,
-            0,
-            -3
-          ],
-          [
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
-            6
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
-      "command": "occurrence.move",
-      "params": {
-        "occurrence": 43,
-        "capture": true,
-        "move_grounded": true,
-        "to_matrix": [
-          [
-            1,
-            0,
-            0,
-            -16
-          ],
-          [
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
-            7.3
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
-      "command": "occurrence.move",
-      "params": {
-        "occurrence": 46,
-        "capture": true,
-        "move_grounded": true,
-        "to_matrix": [
-          [
-            1.0,
-            0.0,
-            0.0,
-            -36.5
-          ],
-          [
-            0.0,
-            -1.0,
-            0.0,
-            -4.2
-          ],
-          [
-            0.0,
-            0.0,
-            -1.0,
-            0
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
-      "command": "occurrence.move",
-      "params": {
-        "occurrence": 51,
-        "capture": true,
-        "move_grounded": true,
-        "to_matrix": [
-          [
-            1,
-            0,
-            0,
-            9
-          ],
-          [
-            0,
-            1,
-            0,
-            0
-          ],
-          [
-            0,
-            0,
-            1,
             0
           ],
           [
@@ -2389,13 +2351,13 @@
     {
       "command": "appearance.list",
       "params": {
-        "body": "Body5"
+        "body": "Cylinder5"
       }
     },
     {
       "command": "appearance.list",
       "params": {
-        "body": "Cylinder"
+        "body": "Body5"
       }
     },
     {

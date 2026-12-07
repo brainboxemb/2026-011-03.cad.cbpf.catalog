@@ -5,71 +5,26 @@
     {
       "worker": 1,
       "variants": [
-        "sample-plate",
+        "bolted-flange",
+        "vent-plate",
         "corner-bracket-chamfer",
-        "hub75-frame-coupler-corner-left",
         "hub75-frame-coupler-corner-left-tube",
-        "hub75-frame-coupler-corner-right-tube",
+        "hub75-frame-coupler-corner-left-tube-receiver",
         "hub75-frame-coupler-corner-right-tube-receiver",
         "hub75-frame-tube-10mm",
         "latch",
-        "latch-handle-qualification",
-        "latch-locking-spring-qualification",
+        "latch-bail-rivet-right-qualification",
+        "latch-linked-qualification",
+        "latch-mounting-foot-qualification",
         "benchdog-clamp",
         "hub75-display-frame-2panel",
         "hub75-screen-2panel",
-        "wood-leddisplay-v2",
-        "simple-box"
+        "wood-leddisplay-v2"
       ],
-      "estimated_seconds": 439.44,
+      "estimated_seconds": 440.827,
       "returncode": 0,
-      "python_pid": 9,
-      "elapsed_seconds": 365.240293043,
-      "process_starts": [
-        {
-          "role": "build",
-          "pid": 30
-        },
-        {
-          "role": "verify",
-          "pid": 347
-        }
-      ]
-    },
-    {
-      "worker": 2,
-      "variants": [
-        "bolted-flange",
-        "plastic-enclosure-pi",
-        "plate",
-        "vent-plate",
-        "wall-hook",
-        "corner-bracket",
-        "flex-bench-dog",
-        "guide-rail",
-        "guide-rail-makita",
-        "hub75-frame-coupler-corner-left-tube-receiver",
-        "hub75-frame-coupler-corner-right",
-        "hub75-frame-coupler-edge-tube",
-        "hub75-frame-coupler-edge-tube-receiver",
-        "hub75-panel",
-        "latch-bail-rivet-right-qualification",
-        "latch-locking-rivet-qualification",
-        "latch-mounting-foot-qualification",
-        "latch-hook",
-        "mft-rail-corner-insert",
-        "mounting-rail-m8",
-        "mounting-rail-m8-minimum-length-qualification",
-        "mft-rail-corner-bracket",
-        "simple-mft",
-        "hub75-display-frame-2panel-tube",
-        "mft-rail-corner-assembly",
-        "simple-mft-assembly"
-      ],
-      "estimated_seconds": 439.60699999999997,
-      "returncode": 0,
-      "python_pid": 11,
-      "elapsed_seconds": 417.192515465,
+      "python_pid": 10,
+      "elapsed_seconds": 376.770973861,
       "process_starts": [
         {
           "role": "build",
@@ -77,44 +32,93 @@
         },
         {
           "role": "verify",
-          "pid": 65
+          "pid": 84
+        }
+      ]
+    },
+    {
+      "worker": 2,
+      "variants": [
+        "bracket",
+        "plastic-enclosure-pi",
+        "plate",
+        "wall-hook",
+        "corner-bracket",
+        "flex-bench-dog",
+        "guide-rail",
+        "guide-rail-makita",
+        "hub75-frame-coupler-corner-left",
+        "hub75-frame-coupler-corner-right",
+        "hub75-frame-coupler-corner-right-tube",
+        "hub75-frame-coupler-edge-tube",
+        "hub75-frame-coupler-edge-tube-receiver",
+        "hub75-panel",
+        "hub75-panel-basic",
+        "hub75-tube-clamp",
+        "latch-bail-rivet-left-qualification",
+        "latch-hinge-pin-qualification",
+        "mft-rail-corner-insert",
+        "mounting-rail-m8",
+        "mounting-rail-m8-explicit-repeat-reference-qualification",
+        "mounting-rail-m8-minimum-length-qualification",
+        "mounting-rail-m8-short-length-driven-qualification",
+        "mft-rail-corner-bracket",
+        "simple-mft",
+        "hub75-display-frame-2panel-tube",
+        "mft-rail-corner-assembly",
+        "mft-rail-corner-assembly-explicit-repeat-reference-qualification",
+        "simple-mft-assembly",
+        "simple-box"
+      ],
+      "estimated_seconds": 440.904,
+      "returncode": 0,
+      "python_pid": 11,
+      "elapsed_seconds": 464.97074310900007,
+      "process_starts": [
+        {
+          "role": "build",
+          "pid": 25
+        },
+        {
+          "role": "verify",
+          "pid": 57
         }
       ]
     },
     {
       "worker": 3,
       "variants": [
-        "bracket",
         "csg-cube",
         "plastic-enclosure",
+        "sample-plate",
         "sheet-metal-bracket",
         "corner-bracket-sharp",
         "hub75-frame-coupler-center",
         "hub75-frame-coupler-edge",
-        "hub75-panel-basic",
-        "hub75-tube-clamp",
         "hub75-tube-clamp-male",
-        "latch-bail-rivet-left-qualification",
-        "latch-hinge-pin-qualification",
+        "latch-handle-qualification",
+        "latch-locking-rivet-qualification",
+        "latch-locking-spring-qualification",
         "latch-pull-bail-qualification",
+        "latch-hook",
         "hub75-display-frame-2panel-tube-dovetail",
         "hub75-display-frame-2panel-tube-dovetail-qualification-patterned",
         "hub75-display-frame-2panel-tube-qualification-patterned",
         "hub75-screen",
         "wood-leddisplay-v1"
       ],
-      "estimated_seconds": 439.37600000000003,
+      "estimated_seconds": 440.692,
       "returncode": 0,
       "python_pid": 13,
-      "elapsed_seconds": 370.916110357,
+      "elapsed_seconds": 382.17596711400006,
       "process_starts": [
         {
           "role": "build",
-          "pid": 36
+          "pid": 19
         },
         {
           "role": "verify",
-          "pid": 308
+          "pid": 152
         }
       ]
     }
@@ -122,120 +126,8 @@
   "process_starts": [
     {
       "role": "build",
-      "pid": 30,
-      "startup_seconds": 0.007702195999996775,
-      "initialization": [
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-              "protocolVersion": "2025-06-18",
-              "capabilities": {},
-              "clientInfo": {
-                "name": "forge-dev",
-                "version": "0.1.0"
-              }
-            }
-          }
-        },
-        {
-          "response": {
-            "id": 1,
-            "jsonrpc": "2.0",
-            "result": {
-              "capabilities": {
-                "completions": {},
-                "prompts": {
-                  "listChanged": false
-                },
-                "resources": {
-                  "listChanged": true,
-                  "subscribe": true
-                },
-                "tools": {
-                  "listChanged": false
-                }
-              },
-              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
-              "protocolVersion": "2025-06-18",
-              "serverInfo": {
-                "name": "solidcraft",
-                "title": "SolidCraft",
-                "version": "0.57.0"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "method": "notifications/initialized"
-          }
-        }
-      ]
-    },
-    {
-      "role": "verify",
-      "pid": 347,
-      "startup_seconds": 0.008778757000001747,
-      "initialization": [
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-              "protocolVersion": "2025-06-18",
-              "capabilities": {},
-              "clientInfo": {
-                "name": "forge-dev",
-                "version": "0.1.0"
-              }
-            }
-          }
-        },
-        {
-          "response": {
-            "id": 1,
-            "jsonrpc": "2.0",
-            "result": {
-              "capabilities": {
-                "completions": {},
-                "prompts": {
-                  "listChanged": false
-                },
-                "resources": {
-                  "listChanged": true,
-                  "subscribe": true
-                },
-                "tools": {
-                  "listChanged": false
-                }
-              },
-              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
-              "protocolVersion": "2025-06-18",
-              "serverInfo": {
-                "name": "solidcraft",
-                "title": "SolidCraft",
-                "version": "0.57.0"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "method": "notifications/initialized"
-          }
-        }
-      ]
-    },
-    {
-      "role": "build",
       "pid": 14,
-      "startup_seconds": 0.005580471000001808,
+      "startup_seconds": 0.009306088999991857,
       "initialization": [
         {
           "request": {
@@ -290,8 +182,8 @@
     },
     {
       "role": "verify",
-      "pid": 65,
-      "startup_seconds": 0.0061945580000042355,
+      "pid": 84,
+      "startup_seconds": 0.013506866000000173,
       "initialization": [
         {
           "request": {
@@ -346,8 +238,8 @@
     },
     {
       "role": "build",
-      "pid": 36,
-      "startup_seconds": 0.006328299000003312,
+      "pid": 25,
+      "startup_seconds": 0.006124307000007434,
       "initialization": [
         {
           "request": {
@@ -402,8 +294,120 @@
     },
     {
       "role": "verify",
-      "pid": 308,
-      "startup_seconds": 0.005208850000002485,
+      "pid": 57,
+      "startup_seconds": 0.007187090999991597,
+      "initialization": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-06-18",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "forge-dev",
+                "version": "0.1.0"
+              }
+            }
+          }
+        },
+        {
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "completions": {},
+                "prompts": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "listChanged": true,
+                  "subscribe": true
+                },
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
+              "protocolVersion": "2025-06-18",
+              "serverInfo": {
+                "name": "solidcraft",
+                "title": "SolidCraft",
+                "version": "0.57.0"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          }
+        }
+      ]
+    },
+    {
+      "role": "build",
+      "pid": 19,
+      "startup_seconds": 0.0065427830000004406,
+      "initialization": [
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+              "protocolVersion": "2025-06-18",
+              "capabilities": {},
+              "clientInfo": {
+                "name": "forge-dev",
+                "version": "0.1.0"
+              }
+            }
+          }
+        },
+        {
+          "response": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "result": {
+              "capabilities": {
+                "completions": {},
+                "prompts": {
+                  "listChanged": false
+                },
+                "resources": {
+                  "listChanged": true,
+                  "subscribe": true
+                },
+                "tools": {
+                  "listChanged": false
+                }
+              },
+              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
+              "protocolVersion": "2025-06-18",
+              "serverInfo": {
+                "name": "solidcraft",
+                "title": "SolidCraft",
+                "version": "0.57.0"
+              }
+            }
+          }
+        },
+        {
+          "request": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          }
+        }
+      ]
+    },
+    {
+      "role": "verify",
+      "pid": 152,
+      "startup_seconds": 0.007833445000002826,
       "initialization": [
         {
           "request": {
@@ -460,368 +464,400 @@
   "models": [
     {
       "source": "/workspace/models/basic/bolted_flange/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-2",
-      "elapsed_seconds": 5.982363411000009,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-2",
+      "elapsed_seconds": 5.589641488000012,
       "id": "bolted-flange"
     },
     {
       "source": "/workspace/models/basic/bracket/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-2",
-      "elapsed_seconds": 1.7020523110000028,
+      "document_id": "982147552b02c65c7cac27617236a874-2",
+      "elapsed_seconds": 1.775529316999993,
       "id": "bracket"
     },
     {
       "source": "/workspace/models/basic/csg_cube/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-3",
-      "elapsed_seconds": 3.9047333859999895,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-2",
+      "elapsed_seconds": 3.7004821590000034,
       "id": "csg-cube"
     },
     {
       "source": "/workspace/models/basic/plastic_enclosure/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-4",
-      "elapsed_seconds": 10.247945673000004,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-3",
+      "elapsed_seconds": 10.454561203000011,
       "id": "plastic-enclosure"
     },
     {
       "source": "/workspace/models/basic/plastic_enclosure_pi/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-3",
-      "elapsed_seconds": 16.26345852099999,
+      "document_id": "982147552b02c65c7cac27617236a874-3",
+      "elapsed_seconds": 15.788390609000004,
       "id": "plastic-enclosure-pi"
     },
     {
       "source": "/workspace/models/basic/plate/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-4",
-      "elapsed_seconds": 2.6986088369999948,
+      "document_id": "982147552b02c65c7cac27617236a874-4",
+      "elapsed_seconds": 3.330589137000004,
       "id": "plate"
     },
     {
       "source": "/workspace/models/basic/sample_plate/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-2",
-      "elapsed_seconds": 5.941456263999996,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-4",
+      "elapsed_seconds": 6.397894024999999,
       "id": "sample-plate"
     },
     {
       "source": "/workspace/models/basic/sheet_metal_bracket/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-5",
-      "elapsed_seconds": 11.439410821999985,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-5",
+      "elapsed_seconds": 8.228508767999998,
       "id": "sheet-metal-bracket"
     },
     {
       "source": "/workspace/models/basic/vent_plate/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-5",
-      "elapsed_seconds": 2.5117087389999995,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-3",
+      "elapsed_seconds": 2.179938058999994,
       "id": "vent-plate"
     },
     {
       "source": "/workspace/models/basic/wall_hook/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-6",
-      "elapsed_seconds": 11.731196090999987,
+      "document_id": "982147552b02c65c7cac27617236a874-5",
+      "elapsed_seconds": 11.300323390999992,
       "id": "wall-hook"
     },
     {
       "source": "/workspace/models/components/corner_bracket/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-7",
-      "elapsed_seconds": 29.884248982999992,
+      "document_id": "982147552b02c65c7cac27617236a874-6",
+      "elapsed_seconds": 30.111118010000013,
       "id": "corner-bracket"
     },
     {
       "source": "/workspace/models/components/corner_bracket/cbpf/variants/chamfer.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-3",
-      "elapsed_seconds": 27.028654928999998,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-4",
+      "elapsed_seconds": 28.411217644999994,
       "id": "corner-bracket-chamfer"
     },
     {
       "source": "/workspace/models/components/corner_bracket/cbpf/variants/sharp.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-6",
-      "elapsed_seconds": 21.271399177999996,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-6",
+      "elapsed_seconds": 22.25862550400001,
       "id": "corner-bracket-sharp"
     },
     {
       "source": "/workspace/models/components/flex_bench_dog/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-8",
-      "elapsed_seconds": 6.417349351000013,
+      "document_id": "982147552b02c65c7cac27617236a874-7",
+      "elapsed_seconds": 7.132314360999999,
       "id": "flex-bench-dog"
     },
     {
       "source": "/workspace/models/components/guide_rail/cbpf/festool.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-9",
-      "elapsed_seconds": 1.0182205489999774,
+      "document_id": "982147552b02c65c7cac27617236a874-8",
+      "elapsed_seconds": 1.1830154710000045,
       "id": "guide-rail"
     },
     {
       "source": "/workspace/models/components/guide_rail/cbpf/makita.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-10",
-      "elapsed_seconds": 1.479594469999995,
+      "document_id": "982147552b02c65c7cac27617236a874-9",
+      "elapsed_seconds": 1.7241134169999839,
       "id": "guide-rail-makita"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/center/variants/plain.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-7",
-      "elapsed_seconds": 6.627557840999998,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-7",
+      "elapsed_seconds": 6.044141285999984,
       "id": "hub75-frame-coupler-center"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/left.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-4",
-      "elapsed_seconds": 4.883044388000002,
+      "document_id": "982147552b02c65c7cac27617236a874-10",
+      "elapsed_seconds": 4.643853693000011,
       "id": "hub75-frame-coupler-corner-left"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/left_tube.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-5",
-      "elapsed_seconds": 3.5028893410000137,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-5",
+      "elapsed_seconds": 3.9437598419999915,
       "id": "hub75-frame-coupler-corner-left-tube"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/left_tube_receiver.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-11",
-      "elapsed_seconds": 4.371887237999999,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-6",
+      "elapsed_seconds": 4.110801170000002,
       "id": "hub75-frame-coupler-corner-left-tube-receiver"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/right.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-12",
-      "elapsed_seconds": 5.706959412000003,
+      "document_id": "982147552b02c65c7cac27617236a874-11",
+      "elapsed_seconds": 5.313990347999976,
       "id": "hub75-frame-coupler-corner-right"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/right_tube.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-6",
-      "elapsed_seconds": 5.731145513000001,
+      "document_id": "982147552b02c65c7cac27617236a874-12",
+      "elapsed_seconds": 5.472387709000003,
       "id": "hub75-frame-coupler-corner-right-tube"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/corner/right_tube_receiver.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-7",
-      "elapsed_seconds": 6.910218673000003,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-7",
+      "elapsed_seconds": 6.888437940000017,
       "id": "hub75-frame-coupler-corner-right-tube-receiver"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/edge/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-8",
-      "elapsed_seconds": 7.966924862999974,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-8",
+      "elapsed_seconds": 9.167817212000017,
       "id": "hub75-frame-coupler-edge"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/edge/tube.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-13",
-      "elapsed_seconds": 9.413418223999997,
+      "document_id": "982147552b02c65c7cac27617236a874-13",
+      "elapsed_seconds": 8.96007210900001,
       "id": "hub75-frame-coupler-edge-tube"
     },
     {
       "source": "/workspace/models/components/hub75_frame_coupler/cbpf/edge/tube_receiver.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-14",
-      "elapsed_seconds": 10.881497791000015,
+      "document_id": "982147552b02c65c7cac27617236a874-14",
+      "elapsed_seconds": 10.461658229999983,
       "id": "hub75-frame-coupler-edge-tube-receiver"
     },
     {
       "source": "/workspace/models/components/hub75_frame_tube/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-8",
-      "elapsed_seconds": 0.7277376899999979,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-8",
+      "elapsed_seconds": 0.6977045840000073,
       "id": "hub75-frame-tube-10mm"
     },
     {
       "source": "/workspace/models/components/hub75_panel/cbpf/detailed.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-15",
-      "elapsed_seconds": 40.280781339999976,
+      "document_id": "982147552b02c65c7cac27617236a874-15",
+      "elapsed_seconds": 40.531092973,
       "id": "hub75-panel"
     },
     {
       "source": "/workspace/models/components/hub75_panel/cbpf/basic.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-9",
-      "elapsed_seconds": 0.4058528730000148,
+      "document_id": "982147552b02c65c7cac27617236a874-16",
+      "elapsed_seconds": 0.45524797299998454,
       "id": "hub75-panel-basic"
     },
     {
       "source": "/workspace/models/components/hub75_tube_clamp/cbpf/female.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-10",
-      "elapsed_seconds": 5.780295097000021,
+      "document_id": "982147552b02c65c7cac27617236a874-17",
+      "elapsed_seconds": 5.184145090000015,
       "id": "hub75-tube-clamp"
     },
     {
       "source": "/workspace/models/components/hub75_tube_clamp/cbpf/male.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-11",
-      "elapsed_seconds": 2.5517614929999866,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-9",
+      "elapsed_seconds": 2.634225947999994,
       "id": "hub75-tube-clamp-male"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-9",
-      "elapsed_seconds": 14.09271873099999,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-9",
+      "elapsed_seconds": 12.570149799000006,
       "id": "latch"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/bail_rivet_left.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-12",
-      "elapsed_seconds": 0.9779385839999861,
+      "document_id": "982147552b02c65c7cac27617236a874-18",
+      "elapsed_seconds": 1.2481073750000178,
       "id": "latch-bail-rivet-left-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/bail_rivet_right.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-16",
-      "elapsed_seconds": 0.9660573030000137,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-10",
+      "elapsed_seconds": 1.297879985999998,
       "id": "latch-bail-rivet-right-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/handle.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-10",
-      "elapsed_seconds": 2.42913286000001,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-10",
+      "elapsed_seconds": 2.226083301000017,
       "id": "latch-handle-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/hinge_pin.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-13",
-      "elapsed_seconds": 0.6306617460000155,
+      "document_id": "982147552b02c65c7cac27617236a874-19",
+      "elapsed_seconds": 0.5572601570000018,
       "id": "latch-hinge-pin-qualification"
     },
     {
+      "source": "/workspace/models/components/latch/cbpf/linked.py",
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-11",
+      "elapsed_seconds": 9.184162469,
+      "id": "latch-linked-qualification"
+    },
+    {
       "source": "/workspace/models/components/latch/cbpf/locking_rivet.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-17",
-      "elapsed_seconds": 0.7897741639999936,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-11",
+      "elapsed_seconds": 0.9146063250000225,
       "id": "latch-locking-rivet-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/locking_spring.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-11",
-      "elapsed_seconds": 0.9827843440000095,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-12",
+      "elapsed_seconds": 1.7416057089999981,
       "id": "latch-locking-spring-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/mounting_foot.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-18",
-      "elapsed_seconds": 6.309577907999994,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-12",
+      "elapsed_seconds": 5.156628938000011,
       "id": "latch-mounting-foot-qualification"
     },
     {
       "source": "/workspace/models/components/latch/cbpf/pull_bail.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-14",
-      "elapsed_seconds": 2.3213711330000137,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-13",
+      "elapsed_seconds": 2.4432600469999954,
       "id": "latch-pull-bail-qualification"
     },
     {
       "source": "/workspace/models/components/latch_hook/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-19",
-      "elapsed_seconds": 1.460540342999991,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-14",
+      "elapsed_seconds": 1.0324258770000085,
       "id": "latch-hook"
     },
     {
       "source": "/workspace/models/components/mft_rail_corner_insert/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-20",
-      "elapsed_seconds": 3.6869215250000025,
+      "document_id": "982147552b02c65c7cac27617236a874-20",
+      "elapsed_seconds": 3.411566387000022,
       "id": "mft-rail-corner-insert"
     },
     {
       "source": "/workspace/models/components/mounting_rail_m8/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-21",
-      "elapsed_seconds": 39.24988516899998,
+      "document_id": "982147552b02c65c7cac27617236a874-21",
+      "elapsed_seconds": 43.91687352399998,
       "id": "mounting-rail-m8"
     },
     {
+      "source": "/workspace/models/components/mounting_rail_m8/cbpf/explicit_repeat.py",
+      "document_id": "982147552b02c65c7cac27617236a874-22",
+      "elapsed_seconds": 35.703471063999984,
+      "id": "mounting-rail-m8-explicit-repeat-reference-qualification"
+    },
+    {
       "source": "/workspace/models/components/mounting_rail_m8/cbpf/minimum_length.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-22",
-      "elapsed_seconds": 1.6852032910000503,
+      "document_id": "982147552b02c65c7cac27617236a874-23",
+      "elapsed_seconds": 1.4482202080000093,
       "id": "mounting-rail-m8-minimum-length-qualification"
     },
     {
+      "source": "/workspace/models/components/mounting_rail_m8/cbpf/length_driven_short.py",
+      "document_id": "982147552b02c65c7cac27617236a874-24",
+      "elapsed_seconds": 4.510634735999986,
+      "id": "mounting-rail-m8-short-length-driven-qualification"
+    },
+    {
       "source": "/workspace/models/components/mft_rail_corner_bracket/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-23",
-      "elapsed_seconds": 6.54312484999997,
+      "document_id": "982147552b02c65c7cac27617236a874-25",
+      "elapsed_seconds": 7.636165100000028,
       "id": "mft-rail-corner-bracket"
     },
     {
       "source": "/workspace/models/components/simple_mft/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-24",
-      "elapsed_seconds": 43.462131018000036,
+      "document_id": "982147552b02c65c7cac27617236a874-26",
+      "elapsed_seconds": 38.091037899000014,
       "id": "simple-mft"
     },
     {
       "source": "/workspace/models/subassemblies/benchdog_clamp/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-12",
-      "elapsed_seconds": 10.619266004999986,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-13",
+      "elapsed_seconds": 11.228085038999978,
       "id": "benchdog-clamp"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_display_frame_2panel/cbpf/standard.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-13",
-      "elapsed_seconds": 20.721779185000003,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-14",
+      "elapsed_seconds": 20.990545071000014,
       "id": "hub75-display-frame-2panel"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_display_frame_2panel/cbpf/rail.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-25",
-      "elapsed_seconds": 27.114784449000013,
+      "document_id": "982147552b02c65c7cac27617236a874-27",
+      "elapsed_seconds": 27.069111574000033,
       "id": "hub75-display-frame-2panel-tube"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_display_frame_2panel/cbpf/receiver.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-15",
-      "elapsed_seconds": 25.611842583999987,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-15",
+      "elapsed_seconds": 24.303212115000008,
       "id": "hub75-display-frame-2panel-tube-dovetail"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_display_frame_2panel/cbpf/receiver_patterned.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-16",
-      "elapsed_seconds": 39.100280397000006,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-16",
+      "elapsed_seconds": 39.86043670699999,
       "id": "hub75-display-frame-2panel-tube-dovetail-qualification-patterned"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_display_frame_2panel/cbpf/rail_patterned.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-17",
-      "elapsed_seconds": 40.81374743000001,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-17",
+      "elapsed_seconds": 42.876133820000035,
       "id": "hub75-display-frame-2panel-tube-qualification-patterned"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_screen/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-18",
-      "elapsed_seconds": 17.34680421500002,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-18",
+      "elapsed_seconds": 18.578306108999982,
       "id": "hub75-screen"
     },
     {
       "source": "/workspace/models/subassemblies/hub75_screen_2panel/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-14",
-      "elapsed_seconds": 10.253853068000012,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-15",
+      "elapsed_seconds": 9.343618281000005,
       "id": "hub75-screen-2panel"
     },
     {
       "source": "/workspace/models/subassemblies/mft_rail_corner_assembly/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-26",
-      "elapsed_seconds": 36.12447452800001,
+      "document_id": "982147552b02c65c7cac27617236a874-28",
+      "elapsed_seconds": 32.89830277699997,
       "id": "mft-rail-corner-assembly"
     },
     {
+      "source": "/workspace/models/subassemblies/mft_rail_corner_assembly/cbpf/explicit_repeat.py",
+      "document_id": "982147552b02c65c7cac27617236a874-29",
+      "elapsed_seconds": 29.93647942800004,
+      "id": "mft-rail-corner-assembly-explicit-repeat-reference-qualification"
+    },
+    {
       "source": "/workspace/models/assemblies/simple_mft_assembly/cbpf/model.py",
-      "document_id": "c281a3efbb3fc0fa669c2ba1215779ba-27",
-      "elapsed_seconds": 100.89401978300003,
+      "document_id": "982147552b02c65c7cac27617236a874-30",
+      "elapsed_seconds": 84.45215482899994,
       "id": "simple-mft-assembly"
     },
     {
       "source": "/workspace/models/assemblies/wood_leddisplay_V1/cbpf/model.py",
-      "document_id": "b85678eaa86a1d70d4d6ae2e150151ae-19",
-      "elapsed_seconds": 172.036410273,
+      "document_id": "bf1a72e1de7ca48f04d98b300eb31a79-19",
+      "elapsed_seconds": 179.02717665,
       "id": "wood-leddisplay-v1"
     },
     {
       "source": "/workspace/models/assemblies/wood_leddisplay_V2/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-15",
-      "elapsed_seconds": 250.376624107,
+      "document_id": "91a9c686f3db5f6780be59c46d23886a-16",
+      "elapsed_seconds": 254.799048826,
       "id": "wood-leddisplay-v2"
     },
     {
       "source": "/workspace/models/simple-box/cbpf/model.py",
-      "document_id": "a071ba19201da1891f298dddbde1ce4c-16",
-      "elapsed_seconds": 0.8889455309999903,
+      "document_id": "982147552b02c65c7cac27617236a874-31",
+      "elapsed_seconds": 0.43661066099991785,
       "id": "simple-box"
     }
   ],
   "snapshot_cli_invocations": [],
   "native_snapshots": [
     {
-      "path": "/output/models/sample-plate/model.png",
+      "path": "/output/models/bolted-flange/model.png",
       "camera": null,
-      "bytes": 69253,
-      "git_blob": "6fd9454f73924b07b046c9ed22cf291b0ab7abee",
-      "sha256": "dc3610c9ae6d41b7d08fa91ebc011a095094313f70708425472c097516c31ed7",
-      "elapsed_seconds": 0.15777319399998646
+      "bytes": 70254,
+      "git_blob": "d786bb7f4cc0e31176815bb78c86af742ed408ee",
+      "sha256": "861b354f56349e60e0ca72cce07ccf626f375a6705fc5d149aefe41cc9c3be32",
+      "elapsed_seconds": 0.1300419419999912
+    },
+    {
+      "path": "/output/models/vent-plate/model.png",
+      "camera": null,
+      "bytes": 99666,
+      "git_blob": "e29075022a097727803a581ccb939b5452ce0557",
+      "sha256": "9cd8a621feb9272d7f31b8a1a8deb026e2dfd9879c2451636d2ee73766b089d8",
+      "elapsed_seconds": 0.20870318699999757
     },
     {
       "path": "/output/models/corner-bracket-chamfer/model.png",
@@ -839,7 +875,7 @@
       "bytes": 66837,
       "git_blob": "b502545a265e1b7ffae7a787d537d02c06ab21bf",
       "sha256": "bfa264642d55cd828f24894d9e42712d3e63cc8e6fe55531754ee6f21cfc6b3b",
-      "elapsed_seconds": 0.18049105399998666
+      "elapsed_seconds": 0.17424443499999143
     },
     {
       "path": "/output/models/corner-bracket-chamfer/horizontal-tip.png",
@@ -857,7 +893,7 @@
       "bytes": 84196,
       "git_blob": "acf02199bb83d3f8feaaf623b2963598a2ad745b",
       "sha256": "c79a578acdc4282d54167e7fe47215c37f69d3a67b3a0c752a2b6cb929edd293",
-      "elapsed_seconds": 0.2925606519999917
+      "elapsed_seconds": 0.2876242389999959
     },
     {
       "path": "/output/models/corner-bracket-chamfer/vertical-tip.png",
@@ -875,79 +911,7 @@
       "bytes": 44415,
       "git_blob": "933369da8e8fa5c1943505d2da72dcebb8b80e2b",
       "sha256": "59de6b91528ae37ef350a60354ca1171968740bd36ffe7438fe4c51c7052001a",
-      "elapsed_seconds": 0.20166643600001066
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-left/model.png",
-      "camera": {
-        "distance": 150,
-        "fov": 0,
-        "pitch": 0.35,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -0.62
-      },
-      "bytes": 71619,
-      "git_blob": "32f351740eb332e06a2c58aeac9ed1e21d8d5c05",
-      "sha256": "d451dc8201c750d757501fd527540fad57fa92a86b4e70857b44bfe40a2a3b12",
-      "elapsed_seconds": 0.21803062099999693
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-left/front.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 0
-      },
-      "bytes": 35248,
-      "git_blob": "6bf69fd170cc10fc77af256de0004f46874f1aa2",
-      "sha256": "58a59cb4d7641869ea412b62585aca796163b3f15c7b2acebb0d3d49b345a955",
-      "elapsed_seconds": 0.21087445399999183
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-left/rear.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 3.14
-      },
-      "bytes": 40762,
-      "git_blob": "135783815ae3124ab38f0a44e39c2d44f202414c",
-      "sha256": "d87989365ec90bac76cff5b7c5cb08e6f317ac6af8095a3adab60e0a8cbcbbec",
-      "elapsed_seconds": 0.2558198389999973
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-left/side.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 26900,
-      "git_blob": "0187949e7cb9bf920d872e325574c383b36f5bbc",
-      "sha256": "5ad88e855ad47bd6f9314684805f880099f10c45a71a33c5d3d7c8a985a0c7fb",
-      "elapsed_seconds": 0.20091885299999035
+      "elapsed_seconds": 0.24181656999999745
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube/model.png",
@@ -965,7 +929,7 @@
       "bytes": 70659,
       "git_blob": "fb59e3127dffe7abb6d93ea27d492efc21bc0219",
       "sha256": "98f454a2108cbe57df8cf61dde7d7b05e0af88ddd12e190cb3bf40a3a3ae0519",
-      "elapsed_seconds": 0.13298062399999822
+      "elapsed_seconds": 0.13844993800000793
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube/front.png",
@@ -983,7 +947,7 @@
       "bytes": 35275,
       "git_blob": "e91595cc1d7e751940d003ad764c2975954d258f",
       "sha256": "a97e6f287dd2fb17bb24e39e41a0b5218fa56c98aab8c0d5585e69bc31c2bfd2",
-      "elapsed_seconds": 0.12512124599999197
+      "elapsed_seconds": 0.14109321500001215
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube/rear.png",
@@ -1001,7 +965,7 @@
       "bytes": 43508,
       "git_blob": "134aa1c581ef0d645fbb1463a0d659e172059c48",
       "sha256": "8d3eb0530a584bf3548a35da2270eb3ed4308eddb5b1b0dd291181a2bfd822a6",
-      "elapsed_seconds": 0.15163213100001371
+      "elapsed_seconds": 0.1654198660000077
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube/side.png",
@@ -1019,745 +983,7 @@
       "bytes": 28470,
       "git_blob": "d17abf77c8792296392240ce31a2045a168015e1",
       "sha256": "6605e70fe5a9ec42e843e4bc2b52df39ba3e8baed60e75710b7919133861b312",
-      "elapsed_seconds": 0.11121201599999608
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube/model.png",
-      "camera": {
-        "distance": 150,
-        "fov": 0,
-        "pitch": 0.35,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -0.62
-      },
-      "bytes": 77081,
-      "git_blob": "113629de59e75319526017ed6f5f96ac026eb689",
-      "sha256": "5789f6c579186d1946917258fd26260891f7c92de6dc79c514a733cde6b6bdaf",
-      "elapsed_seconds": 0.13172424699999397
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube/front.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 0
-      },
-      "bytes": 35627,
-      "git_blob": "6a8ed5771db3752db72080bdb5a9ed94103cdf69",
-      "sha256": "1ef66996df593d9a3607d0ef3ac1f56d3ba874be23e4dd6c1582cf14e3c6af37",
-      "elapsed_seconds": 0.1304809300000045
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube/rear.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 3.14
-      },
-      "bytes": 44648,
-      "git_blob": "6a8d722902f53f3c57cd63710c07bf05376181d5",
-      "sha256": "6fa603078e1d2a8ce6d4c461bfc87819fc9fe75a30a889b1072a63378fe020fa",
-      "elapsed_seconds": 0.1388507760000266
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube/side.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 28373,
-      "git_blob": "1917fb3106798c87289597fdcddbffafdfdf2c8a",
-      "sha256": "2c8e1164e58ff6edab2fff6cd6f03404fd2cc21333a5aa9685f7b8ac9ef42f60",
-      "elapsed_seconds": 0.08024495000000798
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/model.png",
-      "camera": {
-        "distance": 150,
-        "fov": 0,
-        "pitch": 0.35,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -0.62
-      },
-      "bytes": 77085,
-      "git_blob": "f49100bb72bb7ac6191cb08233abdf1d192b3d7f",
-      "sha256": "3a14fc0061a3c8e0f4ab3068375bfd387e117b93378ac9a9867885c32320626d",
-      "elapsed_seconds": 0.15941179200001443
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/front.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 0
-      },
-      "bytes": 35625,
-      "git_blob": "a4ce3cc9993189707cf7f0e6f125ebb7d3926abd",
-      "sha256": "8ef6987a2c6fa35190c6bbeaf358dcfa64587d1e1889d447f35614a424d8f250",
-      "elapsed_seconds": 0.14378939700000615
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/rear.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": 3.14
-      },
-      "bytes": 44504,
-      "git_blob": "40a56dfa61ff68f9813bcc89935fd62ed409e700",
-      "sha256": "2ee8d436e3b1431890bef314470b798a4743afc37426e143d3a635b1db60a53e",
-      "elapsed_seconds": 0.1461475499999949
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/side.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 28393,
-      "git_blob": "70d81459eb827aa29dc0ad1ab9467c2241b56410",
-      "sha256": "86b1bc032ef2feb6f8e2978c21eacafd9d5b2580685be893ff0ac20cae63dd39",
-      "elapsed_seconds": 0.1125096590000112
-    },
-    {
-      "path": "/output/models/hub75-frame-tube-10mm/model.png",
-      "camera": {
-        "distance": 410,
-        "fov": 0,
-        "pitch": 0.28,
-        "target": [
-          0,
-          0,
-          0
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 52400,
-      "git_blob": "0cc8089f0781ecc73d174145b528a08268689dd6",
-      "sha256": "84d667d8867e2d2d1e97613f7dd254eae3a3d645eb1af2d6f3a6cc4f6357f863",
-      "elapsed_seconds": 0.1144168040000011
-    },
-    {
-      "path": "/output/models/hub75-frame-tube-10mm/end-profile.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          0
-        ],
-        "yaw": 1.5708
-      },
-      "bytes": 38327,
-      "git_blob": "2eb6d8976257245c83b00b4e4fba30e8bf3848c9",
-      "sha256": "cfec76feed900a47289be5f17163ff0194c988b42392eb0e9fb76e8b58d5f12c",
-      "elapsed_seconds": 0.12194084499998326
-    },
-    {
-      "path": "/output/models/hub75-frame-tube-10mm/side.png",
-      "camera": {
-        "distance": 410,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          0
-        ],
-        "yaw": 0
-      },
-      "bytes": 22224,
-      "git_blob": "31628a77c7863ca5f9ae0eafbe492e6d96bec5ae",
-      "sha256": "ee1e7962e78e0c0ed52ed13279bb0dc2adad2db8f62ec4d67b5bf0cfb1bb2624",
-      "elapsed_seconds": 0.08450440200002163
-    },
-    {
-      "path": "/output/models/latch/model.png",
-      "camera": {
-        "distance": 120,
-        "fov": 0,
-        "pitch": 0.38,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": -0.72
-      },
-      "bytes": 89240,
-      "git_blob": "2b05b48cc722f08cc523b558a3887a089f97a95b",
-      "sha256": "02aa1fffa46acceecc2bb8afc940cf2fc974e2c9b93fe0a0518490d946d68837",
-      "elapsed_seconds": 0.24973905400000262
-    },
-    {
-      "path": "/output/models/latch/top.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 0
-      },
-      "bytes": 48464,
-      "git_blob": "27fe5417eb9b3e91894a087f9301b07a5b8bb3dc",
-      "sha256": "ad28cb8bdf0b5385b4a2b7f48bcda9428032d0f77cccb0b02a7867d311b226fa",
-      "elapsed_seconds": 0.22376364899997725
-    },
-    {
-      "path": "/output/models/latch/side.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 0.15,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 1.5708
-      },
-      "bytes": 34359,
-      "git_blob": "37bc393b2c16e856bb2c3853c2b726c1a302ec81",
-      "sha256": "8f56193afc89d50a355343d8c34173db5ff00ea251536979f82e4411c9b8729f",
-      "elapsed_seconds": 0.16270839499998146
-    },
-    {
-      "path": "/output/models/latch-handle-qualification/model.png",
-      "camera": {
-        "distance": 120,
-        "fov": 0,
-        "pitch": 0.38,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": -0.72
-      },
-      "bytes": 72439,
-      "git_blob": "f78d65c01297ed11fe89bdccbb187df3b41a936a",
-      "sha256": "862ef48ad69aa2b253caef1b4ce537193f33d1ad7649a938cc94ec75ab18e162",
-      "elapsed_seconds": 0.15003227299999367
-    },
-    {
-      "path": "/output/models/latch-handle-qualification/top.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 0
-      },
-      "bytes": 32460,
-      "git_blob": "3356facc32e15bfd7d21533f233106b3be698868",
-      "sha256": "7855ce2617ecf8f08dc5b459e412417ea1c2fe0e39d10e5dee2a46cf1db9f467",
-      "elapsed_seconds": 0.12405774500001598
-    },
-    {
-      "path": "/output/models/latch-handle-qualification/side.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 0.15,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 1.5708
-      },
-      "bytes": 26625,
-      "git_blob": "0703cdf5525393d39f635093af7daf8f59509b8f",
-      "sha256": "112d6d7232ee92359daa11b7494b5516de679dfb944038e75e11e3ee19d96010",
-      "elapsed_seconds": 0.10903733400002125
-    },
-    {
-      "path": "/output/models/latch-locking-spring-qualification/model.png",
-      "camera": {
-        "distance": 120,
-        "fov": 0,
-        "pitch": 0.38,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": -0.72
-      },
-      "bytes": 31953,
-      "git_blob": "2ca7698487fecb02ecbbf470b92ea38592befa80",
-      "sha256": "746493ae038ac1adab43322edbb56c749e93978674e99a49dabf5530b170d080",
-      "elapsed_seconds": 0.09061319299999582
-    },
-    {
-      "path": "/output/models/latch-locking-spring-qualification/top.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 0
-      },
-      "bytes": 24663,
-      "git_blob": "a926951bf2d38a04aacd0987e485c046e3751059",
-      "sha256": "97b4c33cc16255a132ecaddb8872077d2ece3aefe3e99b79053af64fea6d2608",
-      "elapsed_seconds": 0.1047309289999987
-    },
-    {
-      "path": "/output/models/latch-locking-spring-qualification/side.png",
-      "camera": {
-        "distance": 105,
-        "fov": 0,
-        "pitch": 0.15,
-        "target": [
-          0,
-          0,
-          7
-        ],
-        "yaw": 1.5708
-      },
-      "bytes": 23626,
-      "git_blob": "4b078127b73608ff5381e4539c4e665a30050364",
-      "sha256": "abf5f9258ed71dd526c7d57d8088ff1b2263bbc3fe7bd4fe9fb281bd9463704d",
-      "elapsed_seconds": 0.07694453900001008
-    },
-    {
-      "path": "/output/models/benchdog-clamp/model.png",
-      "camera": {
-        "distance": 115,
-        "fov": 0,
-        "pitch": 0.48,
-        "target": [
-          6,
-          3,
-          9
-        ],
-        "yaw": -0.82
-      },
-      "bytes": 101275,
-      "git_blob": "acbd869e3124625ce0e3a7cc6e7324719f7f4de6",
-      "sha256": "4e7480f00014bc2f1d859828ee655da59c18565fa3c912ad8d079234789765ed",
-      "elapsed_seconds": 0.15490119200001118
-    },
-    {
-      "path": "/output/models/benchdog-clamp/top.png",
-      "camera": {
-        "distance": 115,
-        "fov": 0,
-        "pitch": 1.48,
-        "target": [
-          6,
-          4,
-          7
-        ],
-        "yaw": 0
-      },
-      "bytes": 38737,
-      "git_blob": "3894bb668bbaeff12de11845c79f574443e6f496",
-      "sha256": "1bf3d7647db1fa37b0e46383f05bee454858f7adf3e6eb97340bf6a021159226",
-      "elapsed_seconds": 0.15799033900000836
-    },
-    {
-      "path": "/output/models/benchdog-clamp/side.png",
-      "camera": {
-        "distance": 110,
-        "fov": 0,
-        "pitch": 0.05,
-        "target": [
-          6,
-          3,
-          9
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 30028,
-      "git_blob": "d750267cfd56fd3707207685d819d575383b1701",
-      "sha256": "bf16403548fc0a428344c553554e98020fe422f8d954973849145d3fac60e3a8",
-      "elapsed_seconds": 0.14559231900000213
-    },
-    {
-      "path": "/output/models/hub75-display-frame-2panel/model.png",
-      "camera": {
-        "distance": 520,
-        "fov": 0,
-        "pitch": 0.22,
-        "target": [
-          0,
-          -8,
-          160
-        ],
-        "yaw": -0.32
-      },
-      "bytes": 143209,
-      "git_blob": "5be9fd443c3f3f49b823c8cdd5d974b34977ebb2",
-      "sha256": "d830d8271f83af8cd2de1ecad822364a29da7cac97a04dea09be7d3f6b5fa7e7",
-      "elapsed_seconds": 0.32597250199998484
-    },
-    {
-      "path": "/output/models/hub75-display-frame-2panel/rear.png",
-      "camera": {
-        "distance": 520,
-        "fov": 0,
-        "pitch": 0.16,
-        "target": [
-          0,
-          -12,
-          160
-        ],
-        "yaw": 2.88
-      },
-      "bytes": 50734,
-      "git_blob": "386883be7ea6abbde986668eab9d6026ce5f6b05",
-      "sha256": "522cf557d303da24da1cb569a9e067512422fd55beb6a6e9b0088916d5357807",
-      "elapsed_seconds": 0.26803613100000234
-    },
-    {
-      "path": "/output/models/hub75-display-frame-2panel/front.png",
-      "camera": {
-        "distance": 500,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          160
-        ],
-        "yaw": 0
-      },
-      "bytes": 72240,
-      "git_blob": "d230a958c437a2283bc959ce89854d26dfcd04ef",
-      "sha256": "5c797c9837a4e9463e1ac3a545687eb7398ef58d9861f2883bcd9cee124a011e",
-      "elapsed_seconds": 0.34467922199999634
-    },
-    {
-      "path": "/output/models/hub75-display-frame-2panel/side.png",
-      "camera": {
-        "distance": 520,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          -8,
-          160
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 28038,
-      "git_blob": "28d0b978d0753fd1002829b8d3178ca5b40a271b",
-      "sha256": "1de647b49cf01cb657b0e51570f5274ab2bbc4e56f7779bff49e52f027412f5b",
-      "elapsed_seconds": 0.14029165799999532
-    },
-    {
-      "path": "/output/models/hub75-screen-2panel/model.png",
-      "camera": {
-        "distance": 500,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          0,
-          0,
-          160
-        ],
-        "yaw": -0.24
-      },
-      "bytes": 129173,
-      "git_blob": "2faa7406a5682c60e3565de893be2e43560e393b",
-      "sha256": "7a1d4aa8f798e34d1655ca087cf01b60680c4a8202ec83c53d75a3a1721a22c4",
-      "elapsed_seconds": 0.2993824600000039
-    },
-    {
-      "path": "/output/models/hub75-screen-2panel/rear.png",
-      "camera": {
-        "distance": 500,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          0,
-          -8,
-          160
-        ],
-        "yaw": 2.9
-      },
-      "bytes": 33850,
-      "git_blob": "22bf04310def6175bc6b6a66b9e0186d45a85627",
-      "sha256": "3acd5508c7644785c4f73fbc8e5d87ac0f5d09cf3b89b99e55d4c9516d353ddb",
-      "elapsed_seconds": 0.22916762299999505
-    },
-    {
-      "path": "/output/models/wood-leddisplay-v2/model.png",
-      "camera": {
-        "distance": 1100,
-        "fov": 0,
-        "pitch": 0.25,
-        "target": [
-          0,
-          28,
-          234
-        ],
-        "yaw": -0.4
-      },
-      "bytes": 102027,
-      "git_blob": "0d1b896d1131e239f4d3bf2fe68ce61236234cdc",
-      "sha256": "b89f95de29f6df5d5e5377339ded2b098da694dc9db5b01eca73c781b99f0328",
-      "elapsed_seconds": 0.5727732069999547
-    },
-    {
-      "path": "/output/models/simple-box/model.png",
-      "camera": null,
-      "bytes": 56153,
-      "git_blob": "c01a5929adbfa25a161aaaedef30976cf74d9cfd",
-      "sha256": "6a3a1da7c3dfff04d9db322092bd9bb768d50d48b6613c1c015722a26c78da2a",
-      "elapsed_seconds": 0.3959830950000196
-    },
-    {
-      "path": "/output/models/simple-box/top.png",
-      "camera": {
-        "distance": 90,
-        "fov": 0,
-        "pitch": -1.55,
-        "target": [
-          0,
-          0,
-          5
-        ],
-        "yaw": 0
-      },
-      "bytes": 22221,
-      "git_blob": "f7fb94fa7f1a68396e99511564e03668313a9c88",
-      "sha256": "22a179941fd5ddcde100ad852a8167b693209ae4655701a6b96b6821107bd730",
-      "elapsed_seconds": 0.22650657400004093
-    },
-    {
-      "path": "/output/models/bolted-flange/model.png",
-      "camera": null,
-      "bytes": 70254,
-      "git_blob": "d786bb7f4cc0e31176815bb78c86af742ed408ee",
-      "sha256": "861b354f56349e60e0ca72cce07ccf626f375a6705fc5d149aefe41cc9c3be32",
-      "elapsed_seconds": 0.15219640499999798
-    },
-    {
-      "path": "/output/models/plastic-enclosure-pi/model.png",
-      "camera": null,
-      "bytes": 133733,
-      "git_blob": "b62eadca1143c1b0311a24f4d328778360a6fcc7",
-      "sha256": "2fb686545c16f49db85e61cdf6a8274bb9a71479c42e5a32a0f5fe65ec95df86",
-      "elapsed_seconds": 0.24261761899998646
-    },
-    {
-      "path": "/output/models/plate/model.png",
-      "camera": null,
-      "bytes": 62635,
-      "git_blob": "9bfc8fb33841dd17e7f8f47f06bc259ed4d61901",
-      "sha256": "bcf17dc4570142fd4a831e1d5086d17e4b0ac854089100494077345ea48e83c4",
-      "elapsed_seconds": 0.21235776100002113
-    },
-    {
-      "path": "/output/models/vent-plate/model.png",
-      "camera": null,
-      "bytes": 99666,
-      "git_blob": "e29075022a097727803a581ccb939b5452ce0557",
-      "sha256": "9cd8a621feb9272d7f31b8a1a8deb026e2dfd9879c2451636d2ee73766b089d8",
-      "elapsed_seconds": 0.1565930069999979
-    },
-    {
-      "path": "/output/models/wall-hook/model.png",
-      "camera": null,
-      "bytes": 93020,
-      "git_blob": "6ddb82faacdb7c33687a4b88ddbb12a28681b648",
-      "sha256": "34a94d2da62809943122683588ea6003fe90c7311095a6f0f5b87abc717ee057",
-      "elapsed_seconds": 0.15436790399999722
-    },
-    {
-      "path": "/output/models/wall-hook/access.png",
-      "camera": {
-        "distance": 80,
-        "fov": 0,
-        "pitch": 0.18,
-        "target": [
-          14,
-          0,
-          17
-        ],
-        "yaw": -1.05
-      },
-      "bytes": 88082,
-      "git_blob": "dc46d67cda88196c1d656546011b089041929abd",
-      "sha256": "5afb3c5296bab439b6ccf773c22b7827200e25c43d0365364aa785547c029f79",
-      "elapsed_seconds": 0.18735361599999578
-    },
-    {
-      "path": "/output/models/wall-hook/rear-holes.png",
-      "camera": {
-        "distance": 90,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          28.5
-        ],
-        "yaw": 1.57
-      },
-      "bytes": 33101,
-      "git_blob": "7366c30a1b30167c2307c2e9965a6b15aba49afe",
-      "sha256": "97939a03db0333ecc3c340e513a64760333a8715d9bfaa775426416eb1f7c69c",
-      "elapsed_seconds": 0.1829486940000038
-    },
-    {
-      "path": "/output/models/corner-bracket/model.png",
-      "camera": {
-        "distance": 125,
-        "fov": 0,
-        "pitch": 0.3,
-        "target": [
-          24,
-          0,
-          -24
-        ],
-        "yaw": -0.45
-      },
-      "bytes": 67140,
-      "git_blob": "2dbec6e2f830899e6c3c02233cb5e2662e2c0855",
-      "sha256": "b3c9fd5526beee4528b60cd91ec1d782e5d07d32c3fa4fbe4fd1211c1208d387",
-      "elapsed_seconds": 0.17502364300000295
-    },
-    {
-      "path": "/output/models/corner-bracket/horizontal-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          58,
-          0,
-          0
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 84197,
-      "git_blob": "69eca37dda9224d66dfd0dbed44e2243d90bf865",
-      "sha256": "9d699155795fdec95ba996c0933fe5b6ba482e2b1e0f0720c27b5965d9b5c60e",
-      "elapsed_seconds": 0.28921931799999356
-    },
-    {
-      "path": "/output/models/corner-bracket/vertical-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          0,
-          0,
-          -58
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 44484,
-      "git_blob": "d83b402fc37eb65a9ef07728020044ce76b61132",
-      "sha256": "e22720acc021879a186bd8c8207e8de14f69846f45885ac0d529702b202a8376",
-      "elapsed_seconds": 0.19057103500000494
-    },
-    {
-      "path": "/output/models/flex-bench-dog/model.png",
-      "camera": null,
-      "bytes": 72371,
-      "git_blob": "2165fde51ef9030bb61835d3bfd092dcf3162dc1",
-      "sha256": "3f66f1b22da88f7408726ef0b204252b672937cbae965d5caf4e7f00d7fa7386",
-      "elapsed_seconds": 0.17892238600001065
-    },
-    {
-      "path": "/output/models/flex-bench-dog/underside.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": -1.35,
-        "target": [
-          0,
-          0,
-          -18
-        ],
-        "yaw": -0.45
-      },
-      "bytes": 129253,
-      "git_blob": "6f6aaf9f63dbb3a48943944cb74f6d1e738cf996",
-      "sha256": "e2c2006564794906c664c284bb31574c20ad33d7d868b415a55af698373200c5",
-      "elapsed_seconds": 0.2485508539999728
-    },
-    {
-      "path": "/output/models/guide-rail/model.png",
-      "camera": null,
-      "bytes": 155391,
-      "git_blob": "1bc1bc718a4cdef3a351a721173afef9e1d576b1",
-      "sha256": "8c15e6735eea4e1b301e44a79346f7414bb33892dbfdc4ae7dd6b14f2c5473a3",
-      "elapsed_seconds": 0.29518183400000453
-    },
-    {
-      "path": "/output/models/guide-rail-makita/model.png",
-      "camera": null,
-      "bytes": 125777,
-      "git_blob": "326f35e924d096d3723e59aea83ec1c1ae5fb7a8",
-      "sha256": "63223ec13a35892e430a3d980bc3d4523ff33326b50310f67549b8c8e8d1e842",
-      "elapsed_seconds": 0.3766711880000173
+      "elapsed_seconds": 0.12246053500000187
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube-receiver/model.png",
@@ -1775,7 +1001,7 @@
       "bytes": 70655,
       "git_blob": "2af9e840bd1db1044e7a4aff7cf9c26435362d4d",
       "sha256": "6c0f84fd4ae56fa5a6d15abe55b1e0e9b5a552b9a26a02ac4a3e26b9d55141ed",
-      "elapsed_seconds": 0.10430256399999394
+      "elapsed_seconds": 0.08985724900000491
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube-receiver/front.png",
@@ -1793,7 +1019,7 @@
       "bytes": 35273,
       "git_blob": "86c19b106e21e17dff43e679361959d6769063ff",
       "sha256": "a61870c4217de8d7161ccb0474a16c78b0e906af64582d66cdb549cd61ebfcd8",
-      "elapsed_seconds": 0.10675973200000044
+      "elapsed_seconds": 0.10205050300001517
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube-receiver/rear.png",
@@ -1811,7 +1037,7 @@
       "bytes": 43323,
       "git_blob": "2445adbc5ac4225ce103f23c826547f6a6be7726",
       "sha256": "89ca11ec56c8b72c670830eaad19c895a6e6c8118d14f09bd58c571bfbd9fdb4",
-      "elapsed_seconds": 0.15160369000000173
+      "elapsed_seconds": 0.14318938299999218
     },
     {
       "path": "/output/models/hub75-frame-coupler-corner-left-tube-receiver/side.png",
@@ -1829,10 +1055,10 @@
       "bytes": 28570,
       "git_blob": "b46698e761d177829f2dda2ac0c9180794a51b74",
       "sha256": "0be4d041ef147fa0f79d736d35e1605e4c9699dbb086871b16fb80165ff2b8d3",
-      "elapsed_seconds": 0.12389391900001101
+      "elapsed_seconds": 0.08394415600000116
     },
     {
-      "path": "/output/models/hub75-frame-coupler-corner-right/model.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/model.png",
       "camera": {
         "distance": 150,
         "fov": 0,
@@ -1844,13 +1070,13 @@
         ],
         "yaw": -0.62
       },
-      "bytes": 78042,
-      "git_blob": "33fcea8ca58b5e7a010cc9e9ed601600ceee1b8b",
-      "sha256": "212bf4f3f333ec0e352addaa4d3945cec60f49acdf4c0ccd8db743417951502f",
-      "elapsed_seconds": 0.1438743690000024
+      "bytes": 77085,
+      "git_blob": "f49100bb72bb7ac6191cb08233abdf1d192b3d7f",
+      "sha256": "3a14fc0061a3c8e0f4ab3068375bfd387e117b93378ac9a9867885c32320626d",
+      "elapsed_seconds": 0.09947211199997241
     },
     {
-      "path": "/output/models/hub75-frame-coupler-corner-right/front.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/front.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -1862,13 +1088,13 @@
         ],
         "yaw": 0
       },
-      "bytes": 35600,
-      "git_blob": "4846785090c38dcf85d1b6f65aea433905d6483e",
-      "sha256": "fd1b65040b6452a1e41048dd522609ec3638c1afb3a69393bc139dab2ea52423",
-      "elapsed_seconds": 0.14513023199998543
+      "bytes": 35625,
+      "git_blob": "a4ce3cc9993189707cf7f0e6f125ebb7d3926abd",
+      "sha256": "8ef6987a2c6fa35190c6bbeaf358dcfa64587d1e1889d447f35614a424d8f250",
+      "elapsed_seconds": 0.09989235099999405
     },
     {
-      "path": "/output/models/hub75-frame-coupler-corner-right/rear.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/rear.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -1880,13 +1106,13 @@
         ],
         "yaw": 3.14
       },
-      "bytes": 41691,
-      "git_blob": "93cd7fe7dfe36a8dfa419126ea841e1f42a9390c",
-      "sha256": "e74ad54c1018c99c20032c7dc3ba272c4c74cdf0561a819ac956ee4ba2e75ac7",
-      "elapsed_seconds": 0.16399158900000543
+      "bytes": 44504,
+      "git_blob": "40a56dfa61ff68f9813bcc89935fd62ed409e700",
+      "sha256": "2ee8d436e3b1431890bef314470b798a4743afc37426e143d3a635b1db60a53e",
+      "elapsed_seconds": 0.11249672699997859
     },
     {
-      "path": "/output/models/hub75-frame-coupler-corner-right/side.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube-receiver/side.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -1898,172 +1124,118 @@
         ],
         "yaw": -1.57
       },
-      "bytes": 26709,
-      "git_blob": "4fe8f1a1129f7c2954136fe8a514a8086eab4418",
-      "sha256": "56ce9ed2e6a79a1f1b31a975809bc8459c9ffa44d4d17c124f23c8a3101f3010",
-      "elapsed_seconds": 0.10741729700001201
+      "bytes": 28393,
+      "git_blob": "70d81459eb827aa29dc0ad1ab9467c2241b56410",
+      "sha256": "86b1bc032ef2feb6f8e2978c21eacafd9d5b2580685be893ff0ac20cae63dd39",
+      "elapsed_seconds": 0.06927181099999302
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge-tube/model.png",
+      "path": "/output/models/hub75-frame-tube-10mm/model.png",
       "camera": {
-        "distance": 150,
+        "distance": 410,
         "fov": 0,
-        "pitch": 0.35,
+        "pitch": 0.28,
         "target": [
           0,
           0,
-          -10
+          0
         ],
-        "yaw": -0.62
+        "yaw": -0.65
       },
-      "bytes": 94101,
-      "git_blob": "5bc34f247600fe2e53aad87fa1a500d50f64137b",
-      "sha256": "5d978bac4a1ff0e0b31d267e7e0d2644f79e6092c58e6b3904d3d7e5616a9fc3",
-      "elapsed_seconds": 0.16176969200000713
+      "bytes": 52400,
+      "git_blob": "0cc8089f0781ecc73d174145b528a08268689dd6",
+      "sha256": "84d667d8867e2d2d1e97613f7dd254eae3a3d645eb1af2d6f3a6cc4f6357f863",
+      "elapsed_seconds": 0.08043448899999817
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge-tube/front.png",
+      "path": "/output/models/hub75-frame-tube-10mm/end-profile.png",
       "camera": {
-        "distance": 145,
+        "distance": 42,
         "fov": 0,
         "pitch": 0,
         "target": [
           0,
           0,
-          -10
+          0
+        ],
+        "yaw": 1.5708
+      },
+      "bytes": 38327,
+      "git_blob": "2eb6d8976257245c83b00b4e4fba30e8bf3848c9",
+      "sha256": "cfec76feed900a47289be5f17163ff0194c988b42392eb0e9fb76e8b58d5f12c",
+      "elapsed_seconds": 0.09142850300000305
+    },
+    {
+      "path": "/output/models/hub75-frame-tube-10mm/side.png",
+      "camera": {
+        "distance": 410,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          0
         ],
         "yaw": 0
       },
-      "bytes": 38193,
-      "git_blob": "84dcaf00127c125402912eb56f4f07ee9d291086",
-      "sha256": "5d1dea544c06d82e0d519d043f785bf9f0a84e98180f8601d42c876268556648",
-      "elapsed_seconds": 0.3169602419999933
+      "bytes": 22224,
+      "git_blob": "31628a77c7863ca5f9ae0eafbe492e6d96bec5ae",
+      "sha256": "ee1e7962e78e0c0ed52ed13279bb0dc2adad2db8f62ec4d67b5bf0cfb1bb2624",
+      "elapsed_seconds": 0.09808392499999741
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge-tube/rear.png",
+      "path": "/output/models/latch/model.png",
       "camera": {
-        "distance": 145,
+        "distance": 120,
         "fov": 0,
-        "pitch": 0,
+        "pitch": 0.38,
         "target": [
           0,
           0,
-          -10
+          7
         ],
-        "yaw": 3.14
+        "yaw": -0.72
       },
-      "bytes": 51078,
-      "git_blob": "927371cb9655b7da9b727c0882eee6a4abb32da6",
-      "sha256": "505485257e68c9313d5b05ba094a64cd9b43149cf5bc72e18bb356ec24e55450",
-      "elapsed_seconds": 0.4199390099999789
+      "bytes": 89240,
+      "git_blob": "e594767059771f001ce1b67466d184fe2d59b02c",
+      "sha256": "07cd7f5034d89ec94244a1a8ad62dd4ce62b556a98245e6e5eda14bfd04254a1",
+      "elapsed_seconds": 0.19957942499999604
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge-tube/side.png",
+      "path": "/output/models/latch/top.png",
       "camera": {
-        "distance": 145,
+        "distance": 105,
         "fov": 0,
-        "pitch": 0,
+        "pitch": 1.45,
         "target": [
           0,
           0,
-          -10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 27644,
-      "git_blob": "d377c5c0304ce41619df0f90a2f3f548da3eaaab",
-      "sha256": "571f1a389cf000e34358f4175a78560a7e8287c8adada0d45920b493724d18e2",
-      "elapsed_seconds": 0.2428239049999945
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/model.png",
-      "camera": {
-        "distance": 150,
-        "fov": 0,
-        "pitch": 0.35,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -0.62
-      },
-      "bytes": 95540,
-      "git_blob": "96e0823ff6014ee67b94803e77470aeb6240b5a0",
-      "sha256": "e3ae78e72637559755121dacb8e7aea71a15aead806519144af27cf44623e8c2",
-      "elapsed_seconds": 0.1616283850000002
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/front.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
+          7
         ],
         "yaw": 0
       },
-      "bytes": 38228,
-      "git_blob": "931481344c492471ea75bb62ade5bbcd70395426",
-      "sha256": "f0a02925739473395c6cd8dedeca1d98f3652b0bb89b2232ee943470770fa5cc",
-      "elapsed_seconds": 0.16564372499999536
+      "bytes": 48473,
+      "git_blob": "389eae3b5769dea857ee47ed5ca489d0c7232860",
+      "sha256": "8b5da772b7f2e5de503400a22ce5e30c00e0ecb1c5f8a036bf71007a89cf9170",
+      "elapsed_seconds": 0.3594640500000139
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/rear.png",
+      "path": "/output/models/latch/side.png",
       "camera": {
-        "distance": 145,
+        "distance": 105,
         "fov": 0,
-        "pitch": 0,
+        "pitch": 0.15,
         "target": [
           0,
           0,
-          -10
+          7
         ],
-        "yaw": 3.14
+        "yaw": 1.5708
       },
-      "bytes": 50572,
-      "git_blob": "b418fb91971a2728ba691342b4f5bbad92c1f2f9",
-      "sha256": "8302a568f2f4383657c452d5147e5f0b89c84c70f73373b4f5a30d990be1bda3",
-      "elapsed_seconds": 0.20352425599998014
-    },
-    {
-      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/side.png",
-      "camera": {
-        "distance": 145,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          0,
-          -10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 27693,
-      "git_blob": "255b7fb5919d45e226de7a1795be3d8805adcbc6",
-      "sha256": "b6aba56fcad6c4d77d6fbd5f191a08dfbad99c589aa7c497b7adb7268fb2a632",
-      "elapsed_seconds": 0.10069665700001451
-    },
-    {
-      "path": "/output/models/hub75-panel/model.png",
-      "camera": {
-        "distance": 460,
-        "fov": 0,
-        "pitch": 0.65,
-        "target": [
-          0,
-          0,
-          7.25
-        ],
-        "yaw": -0.4
-      },
-      "bytes": 138924,
-      "git_blob": "e1c0481ee8031ecf494554713fedf7a779ade9fd",
-      "sha256": "1ac5ac81e515b8f22554f6f31f4b78c2efeac666b9e0243fa4bdce9702ca29e6",
-      "elapsed_seconds": 0.22040840400001116
+      "bytes": 34370,
+      "git_blob": "8fecc079445ed5e49916e796a69a045602cc2a11",
+      "sha256": "6f2190d5aba0392835091a6d1bdf2c3ef8bd35340c3df9b8844198852e8b47b5",
+      "elapsed_seconds": 0.24285108799998056
     },
     {
       "path": "/output/models/latch-bail-rivet-right-qualification/model.png",
@@ -2081,7 +1253,7 @@
       "bytes": 26721,
       "git_blob": "b8c4c6c85897c8a49837ac1fdbdf459b7bb89f96",
       "sha256": "d01ed7b75cb637652b6c91d5871738ac22c114b39ee775cfc20bf02f63cfdc4d",
-      "elapsed_seconds": 0.08765883500001337
+      "elapsed_seconds": 0.08828637899998171
     },
     {
       "path": "/output/models/latch-bail-rivet-right-qualification/top.png",
@@ -2099,7 +1271,7 @@
       "bytes": 24081,
       "git_blob": "81af22ba58b2bdf04bc9cf3cc4e645f6e83f8965",
       "sha256": "4978fb51afdeec3724d2a0a89ce4d63802e22930ab03040717c769db72f53f34",
-      "elapsed_seconds": 0.10544031800003495
+      "elapsed_seconds": 0.09362890100001664
     },
     {
       "path": "/output/models/latch-bail-rivet-right-qualification/side.png",
@@ -2117,10 +1289,10 @@
       "bytes": 23415,
       "git_blob": "82f15c63d95020be24b3f5e15b88ff67fb59bc26",
       "sha256": "0e5d85f4fc041f5a3b34ae77e758c805dab4e77f98b49562a8d26d010a37b6e2",
-      "elapsed_seconds": 0.09084549599998581
+      "elapsed_seconds": 0.07486755900001185
     },
     {
-      "path": "/output/models/latch-locking-rivet-qualification/model.png",
+      "path": "/output/models/latch-linked-qualification/model.png",
       "camera": {
         "distance": 120,
         "fov": 0,
@@ -2132,13 +1304,13 @@
         ],
         "yaw": -0.72
       },
-      "bytes": 24234,
-      "git_blob": "8a9626dc36b06532a3f5384310fc38354623a60c",
-      "sha256": "556ae869840546baecab8e62fc823fa6778f7ed6045a1f8752ee590a1f920993",
-      "elapsed_seconds": 0.10605082699999002
+      "bytes": 123456,
+      "git_blob": "fbea17e4331db1786f9093dd84d0c5a7304cf300",
+      "sha256": "979a0c089389bfcbc958808aeb627a8ec6a5ef4d8fab6cf1917c149c70ec2543",
+      "elapsed_seconds": 0.23755692000000295
     },
     {
-      "path": "/output/models/latch-locking-rivet-qualification/top.png",
+      "path": "/output/models/latch-linked-qualification/top.png",
       "camera": {
         "distance": 105,
         "fov": 0,
@@ -2150,13 +1322,13 @@
         ],
         "yaw": 0
       },
-      "bytes": 24582,
-      "git_blob": "a154e218087949355d2303a6484b7a1f88739829",
-      "sha256": "a8d01afb6e32fd47625e434b592057f043497b7af5f929c7d8dfda1a6edb0226",
-      "elapsed_seconds": 0.10297291299997369
+      "bytes": 50871,
+      "git_blob": "3ad1f01f5756a7eef4ddaf528e23b8947dfe518b",
+      "sha256": "0b02a35641079f1f67c0732aa0c08f45a8972c7b4ac182913fa087a861575ec5",
+      "elapsed_seconds": 0.22107771299999968
     },
     {
-      "path": "/output/models/latch-locking-rivet-qualification/side.png",
+      "path": "/output/models/latch-linked-qualification/side.png",
       "camera": {
         "distance": 105,
         "fov": 0,
@@ -2168,10 +1340,10 @@
         ],
         "yaw": 1.5708
       },
-      "bytes": 23864,
-      "git_blob": "d1885af22756e8aece998d540fdfdb8e7d759eab",
-      "sha256": "5de27dfbc0c1daf5997cd519a1b3c3aec872c773ff3eef3221ab95f7489a6bd0",
-      "elapsed_seconds": 0.07124115799996389
+      "bytes": 44648,
+      "git_blob": "919b3c2e48c34d7799fc5f57b6d44f00dabd9493",
+      "sha256": "f447c0028d2bce2a6e84c51562b099d0b02f441e53819cc3eaad075f4e5b80fc",
+      "elapsed_seconds": 0.19414338500001804
     },
     {
       "path": "/output/models/latch-mounting-foot-qualification/model.png",
@@ -2189,7 +1361,7 @@
       "bytes": 66150,
       "git_blob": "4330e392be039f1c9157b67318f8300e8140c626",
       "sha256": "1c5a3d5206494b1ee803875acc960a92b40e906c325c46b0c2079724b64d2eca",
-      "elapsed_seconds": 0.08576826399996662
+      "elapsed_seconds": 0.10413140299999668
     },
     {
       "path": "/output/models/latch-mounting-foot-qualification/top.png",
@@ -2207,7 +1379,7 @@
       "bytes": 41339,
       "git_blob": "5caa0e708ef2baa5b33196863e5dc7f2f0076678",
       "sha256": "5a4d2140ac489f2233e494a0ca0b789d48cb282f53e7b1b915c272ac1fd43c83",
-      "elapsed_seconds": 0.10708572499999036
+      "elapsed_seconds": 0.14349678000002086
     },
     {
       "path": "/output/models/latch-mounting-foot-qualification/side.png",
@@ -2225,306 +1397,64 @@
       "bytes": 30872,
       "git_blob": "3ef3ed4055db6cffd588816c8acc6d7c4686e67e",
       "sha256": "bcc32bc94609f0d20935621a5b6ff84f87e0c12689dd92e3648b0a83379782d0",
-      "elapsed_seconds": 0.12916899499998635
+      "elapsed_seconds": 0.11269855199998347
     },
     {
-      "path": "/output/models/latch-hook/model.png",
+      "path": "/output/models/benchdog-clamp/model.png",
       "camera": {
-        "distance": 70,
+        "distance": 115,
         "fov": 0,
-        "pitch": 0.42,
+        "pitch": 0.48,
         "target": [
-          10,
-          0,
-          4
+          6,
+          3,
+          9
         ],
-        "yaw": -0.72
+        "yaw": -0.82
       },
-      "bytes": 55135,
-      "git_blob": "a81412a414620dbf81c00367f5711cbf718f3ff8",
-      "sha256": "12cfccf1e30b78a7d878472db505d74351a25ce89130239b0f66755e19ba350b",
-      "elapsed_seconds": 0.18319040699998368
+      "bytes": 101275,
+      "git_blob": "acbd869e3124625ce0e3a7cc6e7324719f7f4de6",
+      "sha256": "4e7480f00014bc2f1d859828ee655da59c18565fa3c912ad8d079234789765ed",
+      "elapsed_seconds": 0.18808604699998455
     },
     {
-      "path": "/output/models/latch-hook/top.png",
+      "path": "/output/models/benchdog-clamp/top.png",
       "camera": {
-        "distance": 65,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          9,
-          0,
-          2
-        ],
-        "yaw": 0
-      },
-      "bytes": 41664,
-      "git_blob": "48564fa3848f044d570ea3ea6833e487375506f4",
-      "sha256": "b4cbc2919f93438856916fa30208dfb25f421b69bd294afb87bc51d0797b5acf",
-      "elapsed_seconds": 0.12735418800002662
-    },
-    {
-      "path": "/output/models/latch-hook/side.png",
-      "camera": {
-        "distance": 55,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          10,
-          0,
-          5
-        ],
-        "yaw": 0
-      },
-      "bytes": 30012,
-      "git_blob": "aa8fb7422126472ee7f937c31eca654a5306824b",
-      "sha256": "c89d724702bfbaf9c90012ff966f522db9cf289eb821f28026034e2a1dab5b7d",
-      "elapsed_seconds": 0.12288452699999652
-    },
-    {
-      "path": "/output/models/mft-rail-corner-insert/model.png",
-      "camera": {
-        "distance": 90,
-        "fov": 0,
-        "pitch": 0.4,
-        "target": [
-          -9,
-          -9,
-          13.3
-        ],
-        "yaw": -0.78
-      },
-      "bytes": 30181,
-      "git_blob": "c536c2e08ef2ce6a5096b95d23312ca6c2e500c8",
-      "sha256": "b3ea407d23d50298ac95651b13b6990c51873ea09d0b057ac33e5bcf95871386",
-      "elapsed_seconds": 0.12162800900000548
-    },
-    {
-      "path": "/output/models/mft-rail-corner-insert/top.png",
-      "camera": {
-        "distance": 85,
+        "distance": 115,
         "fov": 0,
         "pitch": 1.48,
         "target": [
-          -9,
-          -9,
-          13.3
+          6,
+          4,
+          7
         ],
         "yaw": 0
       },
-      "bytes": 36845,
-      "git_blob": "88a716a7796785307f1ad9e6a2e5af205ab7bbbf",
-      "sha256": "95b5b5d3d412e5a6ea12e227146fd805054e607314f8dc9284ff68781a3feb82",
-      "elapsed_seconds": 0.08522116000000324
+      "bytes": 38737,
+      "git_blob": "3894bb668bbaeff12de11845c79f574443e6f496",
+      "sha256": "1bf3d7647db1fa37b0e46383f05bee454858f7adf3e6eb97340bf6a021159226",
+      "elapsed_seconds": 0.18905941399998483
     },
     {
-      "path": "/output/models/mft-rail-corner-insert/underside.png",
+      "path": "/output/models/benchdog-clamp/side.png",
       "camera": {
-        "distance": 90,
+        "distance": 110,
         "fov": 0,
-        "pitch": -0.5,
+        "pitch": 0.05,
         "target": [
-          -9,
-          -9,
-          9.8
-        ],
-        "yaw": -0.78
-      },
-      "bytes": 31723,
-      "git_blob": "f707f16b9df41fef8854cd8d85c699a50bbe7dad",
-      "sha256": "c1dc97d5a3922e5300880c2b54a012e981af182fe7f3373f3b3544c4742d36f0",
-      "elapsed_seconds": 0.11336527100002058
-    },
-    {
-      "path": "/output/models/mounting-rail-m8/model.png",
-      "camera": {
-        "distance": 340,
-        "fov": 0,
-        "pitch": 0.28,
-        "target": [
-          0,
-          125,
+          6,
+          3,
           9
         ],
-        "yaw": -0.6
+        "yaw": -1.57
       },
-      "bytes": 67297,
-      "git_blob": "4009e70b947ed97f13c1f5eb8bc42be2c00546f3",
-      "sha256": "e9aa0db3d83056afb869bf6d3de58fd474caf379b0a14d1c7c356ef1561a60c6",
-      "elapsed_seconds": 0.13863387199995714
+      "bytes": 30028,
+      "git_blob": "d750267cfd56fd3707207685d819d575383b1701",
+      "sha256": "bf16403548fc0a428344c553554e98020fe422f8d954973849145d3fac60e3a8",
+      "elapsed_seconds": 0.16664957400001867
     },
     {
-      "path": "/output/models/mounting-rail-m8/rear-pattern.png",
-      "camera": {
-        "distance": 290,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          0,
-          125,
-          18
-        ],
-        "yaw": 0
-      },
-      "bytes": 42324,
-      "git_blob": "a0ef2a7dccaacd194b2b4e8021cbe0ae3c996c2e",
-      "sha256": "1f8155ecbfd0076cc683838f86a3678f74ccb95ba1ac51e542966a4f3327014a",
-      "elapsed_seconds": 0.1477869999999939
-    },
-    {
-      "path": "/output/models/mounting-rail-m8/right-profile.png",
-      "camera": {
-        "distance": 85,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          250,
-          9
-        ],
-        "yaw": 3.14159
-      },
-      "bytes": 25946,
-      "git_blob": "c1194de29cec78470ecfefa32344218d8063ed39",
-      "sha256": "1db8577a4d1635a1584856dbd2f7730bf6a9e51465cbacc925d73efd4bf50ef4",
-      "elapsed_seconds": 0.10318089499997996
-    },
-    {
-      "path": "/output/models/mounting-rail-m8/pattern-closeup.png",
-      "camera": {
-        "distance": 135,
-        "fov": 0,
-        "pitch": 0.72,
-        "target": [
-          0,
-          100,
-          18
-        ],
-        "yaw": -0.35
-      },
-      "bytes": 196654,
-      "git_blob": "e913ca9533a090235641ae6ac5074d07ae621a34",
-      "sha256": "3b0917770e2afed2903653fefb352ab250bbbebaad7fd407b06c27216b638311",
-      "elapsed_seconds": 0.2911621490000016
-    },
-    {
-      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/model.png",
-      "camera": {
-        "distance": 340,
-        "fov": 0,
-        "pitch": 0.28,
-        "target": [
-          0,
-          125,
-          9
-        ],
-        "yaw": -0.6
-      },
-      "bytes": 42897,
-      "git_blob": "a0f581f94d417dee5492f32e3f59814e25e34749",
-      "sha256": "723f0b0a195800ac1cd646770fd7ce2c603b83d05f0c8351fe308ec7ecf4b1c0",
-      "elapsed_seconds": 0.1928209229999993
-    },
-    {
-      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/rear-pattern.png",
-      "camera": {
-        "distance": 290,
-        "fov": 0,
-        "pitch": 1.45,
-        "target": [
-          0,
-          125,
-          18
-        ],
-        "yaw": 0
-      },
-      "bytes": 32690,
-      "git_blob": "a7e21baa3a14aa3cb976c070a1f75bff16270832",
-      "sha256": "8e9e815b3ff4ac93ecce266c81d79f1bd09de19814f93a267324678fc82a4385",
-      "elapsed_seconds": 0.1943841480000401
-    },
-    {
-      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/right-profile.png",
-      "camera": {
-        "distance": 85,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          0,
-          250,
-          9
-        ],
-        "yaw": 3.14159
-      },
-      "bytes": 25930,
-      "git_blob": "1e6320ac67c553cbd2663f3afe0b160755fb047a",
-      "sha256": "d446034eeb879c06a05c9397a7428c20ed4b8d47df0fe9d14506ef314d2a2e9b",
-      "elapsed_seconds": 0.09298063599999296
-    },
-    {
-      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/pattern-closeup.png",
-      "camera": {
-        "distance": 135,
-        "fov": 0,
-        "pitch": 0.72,
-        "target": [
-          0,
-          100,
-          18
-        ],
-        "yaw": -0.35
-      },
-      "bytes": 104599,
-      "git_blob": "f97c11af62c7da99ce1d04f1a5569752b06208a7",
-      "sha256": "c1373c84557b59f248bd44f131f133c762761c4bb252b6d1e1ad2b779316616c",
-      "elapsed_seconds": 0.18628121599999758
-    },
-    {
-      "path": "/output/models/mft-rail-corner-bracket/model.png",
-      "camera": {
-        "distance": 165,
-        "fov": 0,
-        "pitch": 0.42,
-        "target": [
-          28,
-          28,
-          19.5
-        ],
-        "yaw": -0.78
-      },
-      "bytes": 48231,
-      "git_blob": "7402ca92e335a191851e5ee9aea1e182fe1ff301",
-      "sha256": "f33a0bd49765537c15090113a45461f4ee456faff76bd8c7dbc3ffbe314be72d",
-      "elapsed_seconds": 0.20903885500001707
-    },
-    {
-      "path": "/output/models/mft-rail-corner-bracket/underside.png",
-      "camera": {
-        "distance": 165,
-        "fov": 0,
-        "pitch": -0.55,
-        "target": [
-          25,
-          25,
-          15
-        ],
-        "yaw": -0.78
-      },
-      "bytes": 52560,
-      "git_blob": "24a32a7beb421a6b8a2313966ce2d8419e2c5de8",
-      "sha256": "6e58d1e2383cb1c55ebe8ee9e7ee5c3193ae8fa4ac3db3d8c2c6a64e3b36129b",
-      "elapsed_seconds": 0.29050962200000185
-    },
-    {
-      "path": "/output/models/simple-mft/model.png",
-      "camera": null,
-      "bytes": 75770,
-      "git_blob": "3cf8d26e864f349725b44cc1ad1cb3c252a5a0b4",
-      "sha256": "26972bcf2e767ea42d7c98c5bc9a4b1f7a531d0b9043b2e78e7a5d59d36c3f50",
-      "elapsed_seconds": 0.19336647200003654
-    },
-    {
-      "path": "/output/models/hub75-display-frame-2panel-tube/model.png",
+      "path": "/output/models/hub75-display-frame-2panel/model.png",
       "camera": {
         "distance": 520,
         "fov": 0,
@@ -2536,13 +1466,13 @@
         ],
         "yaw": -0.32
       },
-      "bytes": 173286,
-      "git_blob": "fa28160bae0ed5cba0cac8c9a76b581abf20271f",
-      "sha256": "1ee07d46b432e61754d47f4cfca9acc66e59b01edfddb55d9c1fcdab306d82c2",
-      "elapsed_seconds": 0.5191393790000234
+      "bytes": 143209,
+      "git_blob": "5be9fd443c3f3f49b823c8cdd5d974b34977ebb2",
+      "sha256": "d830d8271f83af8cd2de1ecad822364a29da7cac97a04dea09be7d3f6b5fa7e7",
+      "elapsed_seconds": 0.37035792300000026
     },
     {
-      "path": "/output/models/hub75-display-frame-2panel-tube/rear.png",
+      "path": "/output/models/hub75-display-frame-2panel/rear.png",
       "camera": {
         "distance": 520,
         "fov": 0,
@@ -2554,13 +1484,13 @@
         ],
         "yaw": 2.88
       },
-      "bytes": 84557,
-      "git_blob": "0c092abe50a586d1d2e1b573efbef36c52a2980c",
-      "sha256": "f7f11f41555c15681001e54ec1739a26e245fdda97eef4204ceee0f9462adabf",
-      "elapsed_seconds": 0.24519705400001612
+      "bytes": 50734,
+      "git_blob": "386883be7ea6abbde986668eab9d6026ce5f6b05",
+      "sha256": "522cf557d303da24da1cb569a9e067512422fd55beb6a6e9b0088916d5357807",
+      "elapsed_seconds": 0.25924822199999653
     },
     {
-      "path": "/output/models/hub75-display-frame-2panel-tube/front.png",
+      "path": "/output/models/hub75-display-frame-2panel/front.png",
       "camera": {
         "distance": 500,
         "fov": 0,
@@ -2572,13 +1502,13 @@
         ],
         "yaw": 0
       },
-      "bytes": 76048,
-      "git_blob": "db44add21bc74aab268ab989c2e4670febd982c1",
-      "sha256": "710121da3e4592bc9fca8f8323626e9a2bf81779529d30419b9b643ea93d25a4",
-      "elapsed_seconds": 0.3011899609999773
+      "bytes": 72240,
+      "git_blob": "d230a958c437a2283bc959ce89854d26dfcd04ef",
+      "sha256": "5c797c9837a4e9463e1ac3a545687eb7398ef58d9861f2883bcd9cee124a011e",
+      "elapsed_seconds": 0.3176790410000194
     },
     {
-      "path": "/output/models/hub75-display-frame-2panel-tube/side.png",
+      "path": "/output/models/hub75-display-frame-2panel/side.png",
       "camera": {
         "distance": 520,
         "fov": 0,
@@ -2590,136 +1520,64 @@
         ],
         "yaw": -1.57
       },
-      "bytes": 31073,
-      "git_blob": "ee72d461d454b54d2a832006fec9c465d9ce4cf5",
-      "sha256": "9d8376da10eef59e3a2743fbee6460ee5c8624e283804d1fe2f44c582696fc1e",
-      "elapsed_seconds": 0.11518860199998926
+      "bytes": 28038,
+      "git_blob": "28d0b978d0753fd1002829b8d3178ca5b40a271b",
+      "sha256": "1de647b49cf01cb657b0e51570f5274ab2bbc4e56f7779bff49e52f027412f5b",
+      "elapsed_seconds": 0.13444894099998805
     },
     {
-      "path": "/output/models/mft-rail-corner-assembly/model.png",
+      "path": "/output/models/hub75-screen-2panel/model.png",
       "camera": {
-        "distance": 245,
+        "distance": 500,
         "fov": 0,
-        "pitch": 0.45,
+        "pitch": 0.2,
         "target": [
-          45,
-          45,
-          -13.5
-        ],
-        "yaw": -0.78
-      },
-      "bytes": 140302,
-      "git_blob": "ecf5dc1d0d4f9c501e7b9f29377bd30354c177c0",
-      "sha256": "2cd19e8178df7a37d99146ee5533fb9d6df74c394223daea3891027eec63dfe6",
-      "elapsed_seconds": 0.2873655199999803
-    },
-    {
-      "path": "/output/models/mft-rail-corner-assembly/top.png",
-      "camera": {
-        "distance": 245,
-        "fov": 0,
-        "pitch": 1.48,
-        "target": [
-          45,
-          45,
-          -5
-        ],
-        "yaw": 0
-      },
-      "bytes": 38883,
-      "git_blob": "2cb615e73750eec747b3e66b3205a8eff5bd17e1",
-      "sha256": "9fdaa119cdf8b4da717969752961a67be66982aa16a79aaa0af2a2abf3c75641",
-      "elapsed_seconds": 0.21223613500001193
-    },
-    {
-      "path": "/output/models/mft-rail-corner-assembly/outside.png",
-      "camera": {
-        "distance": 230,
-        "fov": 0,
-        "pitch": 0.18,
-        "target": [
-          20,
-          20,
-          -13.5
-        ],
-        "yaw": 2.35
-      },
-      "bytes": 97524,
-      "git_blob": "2d854d8d2bd8f7ede16108a516c90a9b5f364fdc",
-      "sha256": "f5d033eddc4b23a9c3cc235107689b8b314f70d23ee5a613b4b15d6c2af77351",
-      "elapsed_seconds": 0.2346185469999682
-    },
-    {
-      "path": "/output/models/simple-mft-assembly/model.png",
-      "camera": {
-        "distance": 1250,
-        "fov": 0,
-        "pitch": 0.55,
-        "target": [
-          90,
           0,
-          0
+          0,
+          160
         ],
-        "yaw": -0.65
+        "yaw": -0.24
       },
-      "bytes": 225652,
-      "git_blob": "8b07ec8816764f04608fcd958981e49855511118",
-      "sha256": "b448b1c33cfb0cf74944ea3aa9422a50868ecc8aed042f34301bab8e2c0418d7",
-      "elapsed_seconds": 0.37716224500002227
+      "bytes": 129173,
+      "git_blob": "2faa7406a5682c60e3565de893be2e43560e393b",
+      "sha256": "7a1d4aa8f798e34d1655ca087cf01b60680c4a8202ec83c53d75a3a1721a22c4",
+      "elapsed_seconds": 0.35728274900000656
     },
     {
-      "path": "/output/models/simple-mft-assembly/support-rails-top.png",
+      "path": "/output/models/hub75-screen-2panel/rear.png",
       "camera": {
-        "distance": 1250,
+        "distance": 500,
         "fov": 0,
-        "pitch": 1.5,
+        "pitch": 0.2,
         "target": [
-          97.5,
           0,
-          0
+          -8,
+          160
         ],
-        "yaw": 0
+        "yaw": 2.9
       },
-      "bytes": 90045,
-      "git_blob": "afe175ef81a3a71e277d8c447c3b76ba3032c2b1",
-      "sha256": "c5fe8c0993b4e5fe8c8b86521ef4bdf08c3f301055825b3021b57025d60afa48",
-      "elapsed_seconds": 0.28644642900007966
+      "bytes": 33850,
+      "git_blob": "22bf04310def6175bc6b6a66b9e0186d45a85627",
+      "sha256": "3acd5508c7644785c4f73fbc8e5d87ac0f5d09cf3b89b99e55d4c9516d353ddb",
+      "elapsed_seconds": 0.21346835999997893
     },
     {
-      "path": "/output/models/simple-mft-assembly/support-rails-right.png",
+      "path": "/output/models/wood-leddisplay-v2/model.png",
       "camera": {
-        "distance": 720,
+        "distance": 1100,
         "fov": 0,
-        "pitch": 0,
+        "pitch": 0.25,
         "target": [
-          500,
           0,
-          -5
+          28,
+          234
         ],
-        "yaw": 1.5708
+        "yaw": -0.4
       },
-      "bytes": 40585,
-      "git_blob": "9b0358291a919609949c6529defeca358e82a894",
-      "sha256": "f3a937ac64dc55b04f34f7c591490c2613849f48d9eea3946d8dde51be85d688",
-      "elapsed_seconds": 0.13762579699994149
-    },
-    {
-      "path": "/output/models/simple-mft-assembly/support-corners-underneath.png",
-      "camera": {
-        "distance": 750,
-        "fov": 0,
-        "pitch": -0.55,
-        "target": [
-          -350,
-          0,
-          -13.5
-        ],
-        "yaw": -0.75
-      },
-      "bytes": 200535,
-      "git_blob": "ab6b5fadda0c6f5a84d511eb6284f7e0a96b144e",
-      "sha256": "f6ff84ebed92581c9a06c7caa10e2c097788b02ef500ee1b31f48977811fec32",
-      "elapsed_seconds": 0.4190122180000344
+      "bytes": 102027,
+      "git_blob": "0d1b896d1131e239f4d3bf2fe68ce61236234cdc",
+      "sha256": "b89f95de29f6df5d5e5377339ded2b098da694dc9db5b01eca73c781b99f0328",
+      "elapsed_seconds": 0.576231029999974
     },
     {
       "path": "/output/models/bracket/model.png",
@@ -2727,80 +1585,70 @@
       "bytes": 64335,
       "git_blob": "09db59fca9d7e2066b1aadce262dcc258da975d6",
       "sha256": "6510b9fba290c6d277dd309034f74643ed5cb93a9305bc8638a7b8b692e8eebc",
-      "elapsed_seconds": 0.14959974399999965
+      "elapsed_seconds": 0.17899191200000075
     },
     {
-      "path": "/output/models/csg-cube/model.png",
+      "path": "/output/models/plastic-enclosure-pi/model.png",
       "camera": null,
-      "bytes": 193915,
-      "git_blob": "faf545e04cf28d1730fdcf00339df21c23b856be",
-      "sha256": "be05561bee8cd3443a0d38ec52c1c119749c6efccca7f9d53524aa9741b5358e",
-      "elapsed_seconds": 0.21531244699998808
+      "bytes": 133733,
+      "git_blob": "b62eadca1143c1b0311a24f4d328778360a6fcc7",
+      "sha256": "2fb686545c16f49db85e61cdf6a8274bb9a71479c42e5a32a0f5fe65ec95df86",
+      "elapsed_seconds": 0.4885905910000048
     },
     {
-      "path": "/output/models/plastic-enclosure/model.png",
+      "path": "/output/models/plate/model.png",
       "camera": null,
-      "bytes": 109502,
-      "git_blob": "0901a7a8a6aebfcaf08804a71dd7c9c070361ad2",
-      "sha256": "f84a8b69eb38f83c299de30def330599d8490bce2cf03c5cc2bd0acad18c9b55",
-      "elapsed_seconds": 0.48179415699999595
+      "bytes": 62635,
+      "git_blob": "9bfc8fb33841dd17e7f8f47f06bc259ed4d61901",
+      "sha256": "bcf17dc4570142fd4a831e1d5086d17e4b0ac854089100494077345ea48e83c4",
+      "elapsed_seconds": 0.18568296899999837
     },
     {
-      "path": "/output/models/sheet-metal-bracket/model.png",
+      "path": "/output/models/wall-hook/model.png",
+      "camera": null,
+      "bytes": 93020,
+      "git_blob": "6ddb82faacdb7c33687a4b88ddbb12a28681b648",
+      "sha256": "34a94d2da62809943122683588ea6003fe90c7311095a6f0f5b87abc717ee057",
+      "elapsed_seconds": 0.11604585400000644
+    },
+    {
+      "path": "/output/models/wall-hook/access.png",
       "camera": {
-        "distance": 190,
+        "distance": 80,
         "fov": 0,
-        "pitch": 0.45,
+        "pitch": 0.18,
         "target": [
-          60,
-          30,
-          8
+          14,
+          0,
+          17
         ],
-        "yaw": -0.75
+        "yaw": -1.05
       },
-      "bytes": 103336,
-      "git_blob": "c32b875b07a49eae54d60fa63e1b6c4bcdd7114d",
-      "sha256": "ea0e4954bb08fbfc40f4289c7bb95198b2560ce35ad532741d2feeccff4a5e98",
-      "elapsed_seconds": 0.1953282200000217
+      "bytes": 88082,
+      "git_blob": "dc46d67cda88196c1d656546011b089041929abd",
+      "sha256": "5afb3c5296bab439b6ccf773c22b7827200e25c43d0365364aa785547c029f79",
+      "elapsed_seconds": 0.14868403200000557
     },
     {
-      "path": "/output/models/sheet-metal-bracket/top.png",
+      "path": "/output/models/wall-hook/rear-holes.png",
       "camera": {
-        "distance": 180,
+        "distance": 90,
         "fov": 0,
-        "pitch": 1.48,
+        "pitch": 0,
         "target": [
-          60,
-          30,
-          5
+          0,
+          0,
+          28.5
         ],
-        "yaw": 0
+        "yaw": 1.57
       },
-      "bytes": 28722,
-      "git_blob": "1693d46009b146ad3e95ee70264ddcda8941c5a0",
-      "sha256": "21f6b1ab9da7637c7b03211dbd8740a73840d518189aa5089a06bcfafa6f0637",
-      "elapsed_seconds": 0.19236405699999182
+      "bytes": 33101,
+      "git_blob": "7366c30a1b30167c2307c2e9965a6b15aba49afe",
+      "sha256": "97939a03db0333ecc3c340e513a64760333a8715d9bfaa775426416eb1f7c69c",
+      "elapsed_seconds": 0.1300018249999937
     },
     {
-      "path": "/output/models/sheet-metal-bracket/side.png",
-      "camera": {
-        "distance": 175,
-        "fov": 0,
-        "pitch": 0.08,
-        "target": [
-          60,
-          30,
-          10
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 26267,
-      "git_blob": "7e3358184477477ee77a5e0d844e33f126f7b6b9",
-      "sha256": "6bda1e9b2782318176ef781633f78159c6d5e1b16d7351c25ab073fb09aefe89",
-      "elapsed_seconds": 0.11302211599999623
-    },
-    {
-      "path": "/output/models/corner-bracket-sharp/model.png",
+      "path": "/output/models/corner-bracket/model.png",
       "camera": {
         "distance": 125,
         "fov": 0,
@@ -2812,13 +1660,13 @@
         ],
         "yaw": -0.45
       },
-      "bytes": 65769,
-      "git_blob": "52466e3e39bf4312f78bcf1c80cd24d07a4cbb21",
-      "sha256": "ba13a595f852c3e9c5bb2b79c1c29f983c5d08664600b7b8efdf2858638c51f6",
-      "elapsed_seconds": 0.17477203300001065
+      "bytes": 67140,
+      "git_blob": "2dbec6e2f830899e6c3c02233cb5e2662e2c0855",
+      "sha256": "b3c9fd5526beee4528b60cd91ec1d782e5d07d32c3fa4fbe4fd1211c1208d387",
+      "elapsed_seconds": 0.23678715700000907
     },
     {
-      "path": "/output/models/corner-bracket-sharp/horizontal-tip.png",
+      "path": "/output/models/corner-bracket/horizontal-tip.png",
       "camera": {
         "distance": 42,
         "fov": 0,
@@ -2830,13 +1678,13 @@
         ],
         "yaw": -0.65
       },
-      "bytes": 84214,
-      "git_blob": "bf99efbd45bfa656bb98ec51d72f1c6062e39271",
-      "sha256": "6e8ce07eb85ab71590e3fd8f0a4401cba573fc85395e4f75f50aaf9ecb3d4847",
-      "elapsed_seconds": 0.26150402300001474
+      "bytes": 84197,
+      "git_blob": "69eca37dda9224d66dfd0dbed44e2243d90bf865",
+      "sha256": "9d699155795fdec95ba996c0933fe5b6ba482e2b1e0f0720c27b5965d9b5c60e",
+      "elapsed_seconds": 0.3076579229999936
     },
     {
-      "path": "/output/models/corner-bracket-sharp/vertical-tip.png",
+      "path": "/output/models/corner-bracket/vertical-tip.png",
       "camera": {
         "distance": 42,
         "fov": 0,
@@ -2848,13 +1696,55 @@
         ],
         "yaw": -0.65
       },
-      "bytes": 44431,
-      "git_blob": "dace21247902a66eaf36249f5710fc87c4c5aa47",
-      "sha256": "84774e4875d38486d6702e28d34eba3028cb36a2eb13908103aa5c240a33ad7d",
-      "elapsed_seconds": 0.20208073499998136
+      "bytes": 44484,
+      "git_blob": "d83b402fc37eb65a9ef07728020044ce76b61132",
+      "sha256": "e22720acc021879a186bd8c8207e8de14f69846f45885ac0d529702b202a8376",
+      "elapsed_seconds": 0.21696536499999297
     },
     {
-      "path": "/output/models/hub75-frame-coupler-center/model.png",
+      "path": "/output/models/flex-bench-dog/model.png",
+      "camera": null,
+      "bytes": 72371,
+      "git_blob": "2165fde51ef9030bb61835d3bfd092dcf3162dc1",
+      "sha256": "3f66f1b22da88f7408726ef0b204252b672937cbae965d5caf4e7f00d7fa7386",
+      "elapsed_seconds": 0.14879461399999627
+    },
+    {
+      "path": "/output/models/flex-bench-dog/underside.png",
+      "camera": {
+        "distance": 42,
+        "fov": 0,
+        "pitch": -1.35,
+        "target": [
+          0,
+          0,
+          -18
+        ],
+        "yaw": -0.45
+      },
+      "bytes": 129253,
+      "git_blob": "6f6aaf9f63dbb3a48943944cb74f6d1e738cf996",
+      "sha256": "e2c2006564794906c664c284bb31574c20ad33d7d868b415a55af698373200c5",
+      "elapsed_seconds": 0.31303928099998757
+    },
+    {
+      "path": "/output/models/guide-rail/model.png",
+      "camera": null,
+      "bytes": 155391,
+      "git_blob": "1bc1bc718a4cdef3a351a721173afef9e1d576b1",
+      "sha256": "8c15e6735eea4e1b301e44a79346f7414bb33892dbfdc4ae7dd6b14f2c5473a3",
+      "elapsed_seconds": 0.34092782699997315
+    },
+    {
+      "path": "/output/models/guide-rail-makita/model.png",
+      "camera": null,
+      "bytes": 125777,
+      "git_blob": "326f35e924d096d3723e59aea83ec1c1ae5fb7a8",
+      "sha256": "63223ec13a35892e430a3d980bc3d4523ff33326b50310f67549b8c8e8d1e842",
+      "elapsed_seconds": 0.398511477000028
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-corner-left/model.png",
       "camera": {
         "distance": 150,
         "fov": 0,
@@ -2866,13 +1756,13 @@
         ],
         "yaw": -0.62
       },
-      "bytes": 57774,
-      "git_blob": "0d644edd3b0a8facc7afbacc22b84689a66d291a",
-      "sha256": "01c2915c79087021f13034d53bd7d4e3c61d3910788fe435b2c453d6704427a2",
-      "elapsed_seconds": 0.1781431249999912
+      "bytes": 71619,
+      "git_blob": "32f351740eb332e06a2c58aeac9ed1e21d8d5c05",
+      "sha256": "d451dc8201c750d757501fd527540fad57fa92a86b4e70857b44bfe40a2a3b12",
+      "elapsed_seconds": 0.1382437259999847
     },
     {
-      "path": "/output/models/hub75-frame-coupler-center/front.png",
+      "path": "/output/models/hub75-frame-coupler-corner-left/front.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2884,13 +1774,13 @@
         ],
         "yaw": 0
       },
-      "bytes": 37170,
-      "git_blob": "2f40c8f2aae1b7b58be383ab788c38b8c0209d00",
-      "sha256": "54008b8acf8257e6eaee0da825436cebdfdb9c373c73f0521daf375cbd102860",
-      "elapsed_seconds": 0.17348181799999907
+      "bytes": 35248,
+      "git_blob": "6bf69fd170cc10fc77af256de0004f46874f1aa2",
+      "sha256": "58a59cb4d7641869ea412b62585aca796163b3f15c7b2acebb0d3d49b345a955",
+      "elapsed_seconds": 0.14461179700001026
     },
     {
-      "path": "/output/models/hub75-frame-coupler-center/rear.png",
+      "path": "/output/models/hub75-frame-coupler-corner-left/rear.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2902,13 +1792,13 @@
         ],
         "yaw": 3.14
       },
-      "bytes": 49437,
-      "git_blob": "1c5aaff93364e16b4666e59ce127ec1ea723f472",
-      "sha256": "47e65593f78e1e0baeb3e89eee79e88bddf210a9342a57cd02f8dc4e696148b0",
-      "elapsed_seconds": 0.22247715000000312
+      "bytes": 40762,
+      "git_blob": "135783815ae3124ab38f0a44e39c2d44f202414c",
+      "sha256": "d87989365ec90bac76cff5b7c5cb08e6f317ac6af8095a3adab60e0a8cbcbbec",
+      "elapsed_seconds": 0.17056220700001745
     },
     {
-      "path": "/output/models/hub75-frame-coupler-center/side.png",
+      "path": "/output/models/hub75-frame-coupler-corner-left/side.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2920,13 +1810,13 @@
         ],
         "yaw": -1.57
       },
-      "bytes": 28048,
-      "git_blob": "7ec040b1e0e5b3276e2fa70b758bd6e7ef000cdd",
-      "sha256": "2df11aa18abc61bf8596561ceac435fb7962981768b740b8ff7bae2cbfb1a769",
-      "elapsed_seconds": 0.1356638369999814
+      "bytes": 26900,
+      "git_blob": "0187949e7cb9bf920d872e325574c383b36f5bbc",
+      "sha256": "5ad88e855ad47bd6f9314684805f880099f10c45a71a33c5d3d7c8a985a0c7fb",
+      "elapsed_seconds": 0.09997354600000108
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge/model.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right/model.png",
       "camera": {
         "distance": 150,
         "fov": 0,
@@ -2938,13 +1828,13 @@
         ],
         "yaw": -0.62
       },
-      "bytes": 87472,
-      "git_blob": "fd17825f2c00399cb65a80495ac6b871ae3daa95",
-      "sha256": "b16bdedb442c769ae94348f5638667d9ca9416bd3cb0f1fc0bc7676958b395fb",
-      "elapsed_seconds": 0.15182609300001104
+      "bytes": 78042,
+      "git_blob": "33fcea8ca58b5e7a010cc9e9ed601600ceee1b8b",
+      "sha256": "212bf4f3f333ec0e352addaa4d3945cec60f49acdf4c0ccd8db743417951502f",
+      "elapsed_seconds": 0.13158911499999704
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge/front.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right/front.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2956,13 +1846,13 @@
         ],
         "yaw": 0
       },
-      "bytes": 33929,
-      "git_blob": "c834967eb3682b72271c59c5749d2005e8cffc1d",
-      "sha256": "8dafd5126984039c6f37716d39f3406be4557a1c4235efe619be90d78ca01679",
-      "elapsed_seconds": 0.13919086800001423
+      "bytes": 35600,
+      "git_blob": "4846785090c38dcf85d1b6f65aea433905d6483e",
+      "sha256": "fd1b65040b6452a1e41048dd522609ec3638c1afb3a69393bc139dab2ea52423",
+      "elapsed_seconds": 0.13412501799999177
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge/rear.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right/rear.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2974,13 +1864,13 @@
         ],
         "yaw": 3.14
       },
-      "bytes": 45531,
-      "git_blob": "2114d7159df6ee5e4036a810815e5ee1d44ed06a",
-      "sha256": "67916d660dd8f16956c00f67f34e1250e405668ddc862c8b3d153231bc2e4cfa",
-      "elapsed_seconds": 0.22807074900001112
+      "bytes": 41691,
+      "git_blob": "93cd7fe7dfe36a8dfa419126ea841e1f42a9390c",
+      "sha256": "e74ad54c1018c99c20032c7dc3ba272c4c74cdf0561a819ac956ee4ba2e75ac7",
+      "elapsed_seconds": 0.14328707100000315
     },
     {
-      "path": "/output/models/hub75-frame-coupler-edge/side.png",
+      "path": "/output/models/hub75-frame-coupler-corner-right/side.png",
       "camera": {
         "distance": 145,
         "fov": 0,
@@ -2992,10 +1882,244 @@
         ],
         "yaw": -1.57
       },
-      "bytes": 26500,
-      "git_blob": "e9a03b2293b630dbbf301bea77bb5ed5f376411d",
-      "sha256": "c9e6f5453aa83f184d5f1d51a6ae34d596cc5249dfac99ebe8b3a10ac53e9891",
-      "elapsed_seconds": 0.1306743099999892
+      "bytes": 26709,
+      "git_blob": "4fe8f1a1129f7c2954136fe8a514a8086eab4418",
+      "sha256": "56ce9ed2e6a79a1f1b31a975809bc8459c9ffa44d4d17c124f23c8a3101f3010",
+      "elapsed_seconds": 0.10365540699999087
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube/model.png",
+      "camera": {
+        "distance": 150,
+        "fov": 0,
+        "pitch": 0.35,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -0.62
+      },
+      "bytes": 77081,
+      "git_blob": "113629de59e75319526017ed6f5f96ac026eb689",
+      "sha256": "5789f6c579186d1946917258fd26260891f7c92de6dc79c514a733cde6b6bdaf",
+      "elapsed_seconds": 0.13371934799999963
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube/front.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 0
+      },
+      "bytes": 35627,
+      "git_blob": "6a8ed5771db3752db72080bdb5a9ed94103cdf69",
+      "sha256": "1ef66996df593d9a3607d0ef3ac1f56d3ba874be23e4dd6c1582cf14e3c6af37",
+      "elapsed_seconds": 0.15149541599998884
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube/rear.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 44648,
+      "git_blob": "6a8d722902f53f3c57cd63710c07bf05376181d5",
+      "sha256": "6fa603078e1d2a8ce6d4c461bfc87819fc9fe75a30a889b1072a63378fe020fa",
+      "elapsed_seconds": 0.17366819599999417
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-corner-right-tube/side.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 28373,
+      "git_blob": "1917fb3106798c87289597fdcddbffafdfdf2c8a",
+      "sha256": "2c8e1164e58ff6edab2fff6cd6f03404fd2cc21333a5aa9685f7b8ac9ef42f60",
+      "elapsed_seconds": 0.12226971600000525
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube/model.png",
+      "camera": {
+        "distance": 150,
+        "fov": 0,
+        "pitch": 0.35,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -0.62
+      },
+      "bytes": 94101,
+      "git_blob": "5bc34f247600fe2e53aad87fa1a500d50f64137b",
+      "sha256": "5d978bac4a1ff0e0b31d267e7e0d2644f79e6092c58e6b3904d3d7e5616a9fc3",
+      "elapsed_seconds": 0.24747377200000642
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube/front.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 0
+      },
+      "bytes": 38193,
+      "git_blob": "84dcaf00127c125402912eb56f4f07ee9d291086",
+      "sha256": "5d1dea544c06d82e0d519d043f785bf9f0a84e98180f8601d42c876268556648",
+      "elapsed_seconds": 0.24242740200000412
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube/rear.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 51078,
+      "git_blob": "927371cb9655b7da9b727c0882eee6a4abb32da6",
+      "sha256": "505485257e68c9313d5b05ba094a64cd9b43149cf5bc72e18bb356ec24e55450",
+      "elapsed_seconds": 0.280054008999997
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube/side.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 27644,
+      "git_blob": "d377c5c0304ce41619df0f90a2f3f548da3eaaab",
+      "sha256": "571f1a389cf000e34358f4175a78560a7e8287c8adada0d45920b493724d18e2",
+      "elapsed_seconds": 0.17024920900001916
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/model.png",
+      "camera": {
+        "distance": 150,
+        "fov": 0,
+        "pitch": 0.35,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -0.62
+      },
+      "bytes": 95540,
+      "git_blob": "96e0823ff6014ee67b94803e77470aeb6240b5a0",
+      "sha256": "e3ae78e72637559755121dacb8e7aea71a15aead806519144af27cf44623e8c2",
+      "elapsed_seconds": 0.15649677400000428
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/front.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 0
+      },
+      "bytes": 38228,
+      "git_blob": "931481344c492471ea75bb62ade5bbcd70395426",
+      "sha256": "f0a02925739473395c6cd8dedeca1d98f3652b0bb89b2232ee943470770fa5cc",
+      "elapsed_seconds": 0.17245418900000686
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/rear.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 50572,
+      "git_blob": "b418fb91971a2728ba691342b4f5bbad92c1f2f9",
+      "sha256": "8302a568f2f4383657c452d5147e5f0b89c84c70f73373b4f5a30d990be1bda3",
+      "elapsed_seconds": 0.211870169000008
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge-tube-receiver/side.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 27693,
+      "git_blob": "255b7fb5919d45e226de7a1795be3d8805adcbc6",
+      "sha256": "b6aba56fcad6c4d77d6fbd5f191a08dfbad99c589aa7c497b7adb7268fb2a632",
+      "elapsed_seconds": 0.11616134299998748
+    },
+    {
+      "path": "/output/models/hub75-panel/model.png",
+      "camera": {
+        "distance": 460,
+        "fov": 0,
+        "pitch": 0.65,
+        "target": [
+          0,
+          0,
+          7.25
+        ],
+        "yaw": -0.4
+      },
+      "bytes": 138924,
+      "git_blob": "e1c0481ee8031ecf494554713fedf7a779ade9fd",
+      "sha256": "1ac5ac81e515b8f22554f6f31f4b78c2efeac666b9e0243fa4bdce9702ca29e6",
+      "elapsed_seconds": 0.35661613400000647
     },
     {
       "path": "/output/models/hub75-panel-basic/model.png",
@@ -3013,7 +2137,7 @@
       "bytes": 27626,
       "git_blob": "1337db104a0c02582c67517b5787d6384d286eb5",
       "sha256": "c15767f2a387afdb6c7ae06db9a3363a30cc35bfdb0d35a36fec1e7fe58f8a39",
-      "elapsed_seconds": 0.1861619219999966
+      "elapsed_seconds": 0.1410528099999908
     },
     {
       "path": "/output/models/hub75-tube-clamp/model.png",
@@ -3031,7 +2155,7 @@
       "bytes": 56099,
       "git_blob": "627ed103bd520b88edd34db48e4798f4b03b74be",
       "sha256": "06a85ec0653b948d13518daeb0cc35cdd6d4336cda8d237af02e2226ba80aea0",
-      "elapsed_seconds": 0.14943337099998644
+      "elapsed_seconds": 0.17705344300000547
     },
     {
       "path": "/output/models/hub75-tube-clamp/front.png",
@@ -3049,7 +2173,7 @@
       "bytes": 26721,
       "git_blob": "25a5a6426090d5f92c00d923cd5395c18253a64f",
       "sha256": "697a7005f01be6340f4bcc6b6d4c58f00aeb92996fcfd08486613a6156a17d80",
-      "elapsed_seconds": 0.1597070830000007
+      "elapsed_seconds": 0.1920481079999945
     },
     {
       "path": "/output/models/hub75-tube-clamp/rear.png",
@@ -3067,7 +2191,7 @@
       "bytes": 24336,
       "git_blob": "cd72c1c1af14b374003ce49f402127dc6afe851d",
       "sha256": "2482f470952df8efd6c3eb2952b36a8281f52d6c498291d73f69d42b07ff765a",
-      "elapsed_seconds": 0.1287103639999998
+      "elapsed_seconds": 0.13323707000000695
     },
     {
       "path": "/output/models/hub75-tube-clamp/side.png",
@@ -3085,79 +2209,7 @@
       "bytes": 24874,
       "git_blob": "857b4d9c5278c3156c09bcbc26cbbc4239ae20f8",
       "sha256": "f77c9ff3e933ca8244cde6e4b3da96205b8da9c4e35e385eae47c739596516e6",
-      "elapsed_seconds": 0.2164623879999965
-    },
-    {
-      "path": "/output/models/hub75-tube-clamp-male/model.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.4,
-        "target": [
-          -3.5,
-          0,
-          0
-        ],
-        "yaw": -0.75
-      },
-      "bytes": 56020,
-      "git_blob": "e6049db6981e5c1cdabef81424cb69323d7781e6",
-      "sha256": "b5f53839797c43b624f864f1ba0c9cb53ec15fed68ee6e0497fe065d5cdafd11",
-      "elapsed_seconds": 0.17893987899998365
-    },
-    {
-      "path": "/output/models/hub75-tube-clamp-male/front.png",
-      "camera": {
-        "distance": 38,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          -3.5,
-          0,
-          0
-        ],
-        "yaw": 0
-      },
-      "bytes": 25358,
-      "git_blob": "dacb2bf4b74c22bf20084fd8a5516141ead6db44",
-      "sha256": "69c779017f8e070e536fd51a2d278e862ba3f552f5d54425bdc12a820d68682e",
-      "elapsed_seconds": 0.17671627999999373
-    },
-    {
-      "path": "/output/models/hub75-tube-clamp-male/rear.png",
-      "camera": {
-        "distance": 38,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          -3.5,
-          0,
-          0
-        ],
-        "yaw": 3.14
-      },
-      "bytes": 25770,
-      "git_blob": "a854dfcdc46f570f389468c95dd02bde7a1a91c5",
-      "sha256": "f081e3efcff629af0a34bb48e0eefd346f2a5c74597ef8a9b98d208cf14c550a",
-      "elapsed_seconds": 0.15756134299999758
-    },
-    {
-      "path": "/output/models/hub75-tube-clamp-male/side.png",
-      "camera": {
-        "distance": 38,
-        "fov": 0,
-        "pitch": 0,
-        "target": [
-          -3.5,
-          0,
-          0
-        ],
-        "yaw": -1.57
-      },
-      "bytes": 24692,
-      "git_blob": "98f50c5f15035cf888653d7960e964938980943f",
-      "sha256": "392cb3d5a6c54becfbffbf6915a8ca2c172f28e7d5fb3defaa9e2626db3c1bc0",
-      "elapsed_seconds": 0.16713153300000272
+      "elapsed_seconds": 0.18537110500000153
     },
     {
       "path": "/output/models/latch-bail-rivet-left-qualification/model.png",
@@ -3175,7 +2227,7 @@
       "bytes": 26753,
       "git_blob": "1e27f795a89691add0204b22cdb9032096eb87d9",
       "sha256": "ee5858aca3a004c3196fcffd79017e571fb71172b81ed9a8776036b1b3f03609",
-      "elapsed_seconds": 0.09185716000001776
+      "elapsed_seconds": 0.11148180100002492
     },
     {
       "path": "/output/models/latch-bail-rivet-left-qualification/top.png",
@@ -3193,7 +2245,7 @@
       "bytes": 24096,
       "git_blob": "070e5c19d87750cd36bf6bf2f8b82fe276061c36",
       "sha256": "9c1424c0224454f094f104987759e43d4f2ff8176fdeefd432fe99e4f2a8dc23",
-      "elapsed_seconds": 0.09543256800000677
+      "elapsed_seconds": 0.12963573999999767
     },
     {
       "path": "/output/models/latch-bail-rivet-left-qualification/side.png",
@@ -3211,7 +2263,7 @@
       "bytes": 23374,
       "git_blob": "bf52b089e9984dbb9aba89d050f1db5def97ec6e",
       "sha256": "5c11467166a724c51bb9aba107bdef77eb92f4309f7a3481da7a2f60340f068a",
-      "elapsed_seconds": 0.09602136899999891
+      "elapsed_seconds": 0.09127031500000271
     },
     {
       "path": "/output/models/latch-hinge-pin-qualification/model.png",
@@ -3229,7 +2281,7 @@
       "bytes": 28854,
       "git_blob": "1663c1604af7b1088f4ab23516201e579d52df4f",
       "sha256": "092a6ceea1486c7c4513382925381ce8b8cc2e4c8247720a67af0de5c680a9d0",
-      "elapsed_seconds": 0.06662826000001587
+      "elapsed_seconds": 0.07922409500000072
     },
     {
       "path": "/output/models/latch-hinge-pin-qualification/top.png",
@@ -3247,7 +2299,7 @@
       "bytes": 22661,
       "git_blob": "2809330db9547fb49b46a5cea53df747e86cc5b7",
       "sha256": "32987a3c233593e9edabaae2738c30629d3681d1c572524762a97345e4af1849",
-      "elapsed_seconds": 0.09108179599999744
+      "elapsed_seconds": 0.06595615999998472
     },
     {
       "path": "/output/models/latch-hinge-pin-qualification/side.png",
@@ -3265,7 +2317,1181 @@
       "bytes": 22467,
       "git_blob": "5a5c803d42ac6290943937365e176202e4581d22",
       "sha256": "756499aee7ea5e4a6ac1bd6d4c965eab11b73ef6ee249238668cfaa1b9e70994",
-      "elapsed_seconds": 0.10929724199999669
+      "elapsed_seconds": 0.0611425049999923
+    },
+    {
+      "path": "/output/models/mft-rail-corner-insert/model.png",
+      "camera": {
+        "distance": 90,
+        "fov": 0,
+        "pitch": 0.4,
+        "target": [
+          -9,
+          -9,
+          13.3
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 30181,
+      "git_blob": "c536c2e08ef2ce6a5096b95d23312ca6c2e500c8",
+      "sha256": "b3ea407d23d50298ac95651b13b6990c51873ea09d0b057ac33e5bcf95871386",
+      "elapsed_seconds": 0.20251588799999354
+    },
+    {
+      "path": "/output/models/mft-rail-corner-insert/top.png",
+      "camera": {
+        "distance": 85,
+        "fov": 0,
+        "pitch": 1.48,
+        "target": [
+          -9,
+          -9,
+          13.3
+        ],
+        "yaw": 0
+      },
+      "bytes": 36845,
+      "git_blob": "88a716a7796785307f1ad9e6a2e5af205ab7bbbf",
+      "sha256": "95b5b5d3d412e5a6ea12e227146fd805054e607314f8dc9284ff68781a3feb82",
+      "elapsed_seconds": 0.14602416400001061
+    },
+    {
+      "path": "/output/models/mft-rail-corner-insert/underside.png",
+      "camera": {
+        "distance": 90,
+        "fov": 0,
+        "pitch": -0.5,
+        "target": [
+          -9,
+          -9,
+          9.8
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 31723,
+      "git_blob": "f707f16b9df41fef8854cd8d85c699a50bbe7dad",
+      "sha256": "c1dc97d5a3922e5300880c2b54a012e981af182fe7f3373f3b3544c4742d36f0",
+      "elapsed_seconds": 0.19194486900002516
+    },
+    {
+      "path": "/output/models/mounting-rail-m8/model.png",
+      "camera": {
+        "distance": 340,
+        "fov": 0,
+        "pitch": 0.28,
+        "target": [
+          0,
+          125,
+          9
+        ],
+        "yaw": -0.6
+      },
+      "bytes": 67310,
+      "git_blob": "ecd5c237bdabb2193bca1fd98cd7544dbd712873",
+      "sha256": "6fc733a6146803e97c124bb1e349194149fb110dd416f23191982e01155cfca8",
+      "elapsed_seconds": 0.14269787799997857
+    },
+    {
+      "path": "/output/models/mounting-rail-m8/rear-pattern.png",
+      "camera": {
+        "distance": 290,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          125,
+          18
+        ],
+        "yaw": 0
+      },
+      "bytes": 42941,
+      "git_blob": "f40e264609f6c0e632e785cc073ac0aad1c754b7",
+      "sha256": "3078ac8567c1ecd42da85fd4b32501aec016fa9a91639fa28c28a0851adb7829",
+      "elapsed_seconds": 0.1580621069999779
+    },
+    {
+      "path": "/output/models/mounting-rail-m8/right-profile.png",
+      "camera": {
+        "distance": 85,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          250,
+          9
+        ],
+        "yaw": 3.14159
+      },
+      "bytes": 25946,
+      "git_blob": "c1194de29cec78470ecfefa32344218d8063ed39",
+      "sha256": "1db8577a4d1635a1584856dbd2f7730bf6a9e51465cbacc925d73efd4bf50ef4",
+      "elapsed_seconds": 0.1506669920000263
+    },
+    {
+      "path": "/output/models/mounting-rail-m8/pattern-closeup.png",
+      "camera": {
+        "distance": 135,
+        "fov": 0,
+        "pitch": 0.72,
+        "target": [
+          0,
+          100,
+          18
+        ],
+        "yaw": -0.35
+      },
+      "bytes": 196947,
+      "git_blob": "a66385d7381de16db8e93bd98a087e8c9aa2816b",
+      "sha256": "cce700bb1e82e28a80b2aadab3b2ef37f2bbbd56e42ca83f8bf6ad8d000fa499",
+      "elapsed_seconds": 0.4260849670000084
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-explicit-repeat-reference-qualification/model.png",
+      "camera": {
+        "distance": 340,
+        "fov": 0,
+        "pitch": 0.28,
+        "target": [
+          0,
+          125,
+          9
+        ],
+        "yaw": -0.6
+      },
+      "bytes": 67297,
+      "git_blob": "4009e70b947ed97f13c1f5eb8bc42be2c00546f3",
+      "sha256": "e9aa0db3d83056afb869bf6d3de58fd474caf379b0a14d1c7c356ef1561a60c6",
+      "elapsed_seconds": 0.09376359899999898
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-explicit-repeat-reference-qualification/rear-pattern.png",
+      "camera": {
+        "distance": 290,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          125,
+          18
+        ],
+        "yaw": 0
+      },
+      "bytes": 42324,
+      "git_blob": "a0ef2a7dccaacd194b2b4e8021cbe0ae3c996c2e",
+      "sha256": "1f8155ecbfd0076cc683838f86a3678f74ccb95ba1ac51e542966a4f3327014a",
+      "elapsed_seconds": 0.10415646199999173
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-explicit-repeat-reference-qualification/right-profile.png",
+      "camera": {
+        "distance": 85,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          250,
+          9
+        ],
+        "yaw": 3.14159
+      },
+      "bytes": 25946,
+      "git_blob": "c1194de29cec78470ecfefa32344218d8063ed39",
+      "sha256": "1db8577a4d1635a1584856dbd2f7730bf6a9e51465cbacc925d73efd4bf50ef4",
+      "elapsed_seconds": 0.06307575499999984
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-explicit-repeat-reference-qualification/pattern-closeup.png",
+      "camera": {
+        "distance": 135,
+        "fov": 0,
+        "pitch": 0.72,
+        "target": [
+          0,
+          100,
+          18
+        ],
+        "yaw": -0.35
+      },
+      "bytes": 196654,
+      "git_blob": "e913ca9533a090235641ae6ac5074d07ae621a34",
+      "sha256": "3b0917770e2afed2903653fefb352ab250bbbebaad7fd407b06c27216b638311",
+      "elapsed_seconds": 0.30238446900000326
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/model.png",
+      "camera": {
+        "distance": 340,
+        "fov": 0,
+        "pitch": 0.28,
+        "target": [
+          0,
+          125,
+          9
+        ],
+        "yaw": -0.6
+      },
+      "bytes": 42897,
+      "git_blob": "a0f581f94d417dee5492f32e3f59814e25e34749",
+      "sha256": "723f0b0a195800ac1cd646770fd7ce2c603b83d05f0c8351fe308ec7ecf4b1c0",
+      "elapsed_seconds": 0.06588632099999359
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/rear-pattern.png",
+      "camera": {
+        "distance": 290,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          125,
+          18
+        ],
+        "yaw": 0
+      },
+      "bytes": 32690,
+      "git_blob": "a7e21baa3a14aa3cb976c070a1f75bff16270832",
+      "sha256": "8e9e815b3ff4ac93ecce266c81d79f1bd09de19814f93a267324678fc82a4385",
+      "elapsed_seconds": 0.08392440199997964
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/right-profile.png",
+      "camera": {
+        "distance": 85,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          250,
+          9
+        ],
+        "yaw": 3.14159
+      },
+      "bytes": 25930,
+      "git_blob": "1e6320ac67c553cbd2663f3afe0b160755fb047a",
+      "sha256": "d446034eeb879c06a05c9397a7428c20ed4b8d47df0fe9d14506ef314d2a2e9b",
+      "elapsed_seconds": 0.06622234700000718
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-minimum-length-qualification/pattern-closeup.png",
+      "camera": {
+        "distance": 135,
+        "fov": 0,
+        "pitch": 0.72,
+        "target": [
+          0,
+          100,
+          18
+        ],
+        "yaw": -0.35
+      },
+      "bytes": 104599,
+      "git_blob": "f97c11af62c7da99ce1d04f1a5569752b06208a7",
+      "sha256": "c1373c84557b59f248bd44f131f133c762761c4bb252b6d1e1ad2b779316616c",
+      "elapsed_seconds": 0.23858707300001925
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-short-length-driven-qualification/model.png",
+      "camera": {
+        "distance": 340,
+        "fov": 0,
+        "pitch": 0.28,
+        "target": [
+          0,
+          125,
+          9
+        ],
+        "yaw": -0.6
+      },
+      "bytes": 34848,
+      "git_blob": "da907fa63f37909ecdaab644f7e2fe011a68a496",
+      "sha256": "0980a39b991cbe4b54e564e871e3d5efe0fb5281d2b87b4488c6efc98a2702ed",
+      "elapsed_seconds": 0.0617684709999935
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-short-length-driven-qualification/rear-pattern.png",
+      "camera": {
+        "distance": 290,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          125,
+          18
+        ],
+        "yaw": 0
+      },
+      "bytes": 27249,
+      "git_blob": "25fd98e7c164f15c65e86d75a6506e1cceceb23e",
+      "sha256": "7508316af620adb54b2885a24f3702944493f5d4ac0ced4f36c5bb6343019510",
+      "elapsed_seconds": 0.06319896799999469
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-short-length-driven-qualification/right-profile.png",
+      "camera": {
+        "distance": 85,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          250,
+          9
+        ],
+        "yaw": 3.14159
+      },
+      "bytes": 25894,
+      "git_blob": "9ce10c3f8dc17620c965d48aa5583d17b5ae7b79",
+      "sha256": "6324a71149144c152ecf1c1b19e9630e73c62433d4a885c2f959be078959fc60",
+      "elapsed_seconds": 0.06190666700001657
+    },
+    {
+      "path": "/output/models/mounting-rail-m8-short-length-driven-qualification/pattern-closeup.png",
+      "camera": {
+        "distance": 135,
+        "fov": 0,
+        "pitch": 0.72,
+        "target": [
+          0,
+          100,
+          18
+        ],
+        "yaw": -0.35
+      },
+      "bytes": 54020,
+      "git_blob": "c932504c7b0c280221ba51b16966d45f9f577ad5",
+      "sha256": "2fb393760170f9da63b09140d1b7f93a1c4535ba81e15acff18401dfcf7da756",
+      "elapsed_seconds": 0.08432323300002054
+    },
+    {
+      "path": "/output/models/mft-rail-corner-bracket/model.png",
+      "camera": {
+        "distance": 165,
+        "fov": 0,
+        "pitch": 0.42,
+        "target": [
+          28,
+          28,
+          19.5
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 48231,
+      "git_blob": "7402ca92e335a191851e5ee9aea1e182fe1ff301",
+      "sha256": "f33a0bd49765537c15090113a45461f4ee456faff76bd8c7dbc3ffbe314be72d",
+      "elapsed_seconds": 0.21831819499999483
+    },
+    {
+      "path": "/output/models/mft-rail-corner-bracket/underside.png",
+      "camera": {
+        "distance": 165,
+        "fov": 0,
+        "pitch": -0.55,
+        "target": [
+          25,
+          25,
+          15
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 52560,
+      "git_blob": "24a32a7beb421a6b8a2313966ce2d8419e2c5de8",
+      "sha256": "6e58d1e2383cb1c55ebe8ee9e7ee5c3193ae8fa4ac3db3d8c2c6a64e3b36129b",
+      "elapsed_seconds": 0.23151364699998567
+    },
+    {
+      "path": "/output/models/simple-mft/model.png",
+      "camera": null,
+      "bytes": 75770,
+      "git_blob": "3cf8d26e864f349725b44cc1ad1cb3c252a5a0b4",
+      "sha256": "26972bcf2e767ea42d7c98c5bc9a4b1f7a531d0b9043b2e78e7a5d59d36c3f50",
+      "elapsed_seconds": 0.21854736099999172
+    },
+    {
+      "path": "/output/models/hub75-display-frame-2panel-tube/model.png",
+      "camera": {
+        "distance": 520,
+        "fov": 0,
+        "pitch": 0.22,
+        "target": [
+          0,
+          -8,
+          160
+        ],
+        "yaw": -0.32
+      },
+      "bytes": 173286,
+      "git_blob": "fa28160bae0ed5cba0cac8c9a76b581abf20271f",
+      "sha256": "1ee07d46b432e61754d47f4cfca9acc66e59b01edfddb55d9c1fcdab306d82c2",
+      "elapsed_seconds": 0.4436883100000273
+    },
+    {
+      "path": "/output/models/hub75-display-frame-2panel-tube/rear.png",
+      "camera": {
+        "distance": 520,
+        "fov": 0,
+        "pitch": 0.16,
+        "target": [
+          0,
+          -12,
+          160
+        ],
+        "yaw": 2.88
+      },
+      "bytes": 84557,
+      "git_blob": "0c092abe50a586d1d2e1b573efbef36c52a2980c",
+      "sha256": "f7f11f41555c15681001e54ec1739a26e245fdda97eef4204ceee0f9462adabf",
+      "elapsed_seconds": 0.3476526299999705
+    },
+    {
+      "path": "/output/models/hub75-display-frame-2panel-tube/front.png",
+      "camera": {
+        "distance": 500,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          160
+        ],
+        "yaw": 0
+      },
+      "bytes": 76048,
+      "git_blob": "db44add21bc74aab268ab989c2e4670febd982c1",
+      "sha256": "710121da3e4592bc9fca8f8323626e9a2bf81779529d30419b9b643ea93d25a4",
+      "elapsed_seconds": 0.45115236700002015
+    },
+    {
+      "path": "/output/models/hub75-display-frame-2panel-tube/side.png",
+      "camera": {
+        "distance": 520,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          -8,
+          160
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 31073,
+      "git_blob": "ee72d461d454b54d2a832006fec9c465d9ce4cf5",
+      "sha256": "9d8376da10eef59e3a2743fbee6460ee5c8624e283804d1fe2f44c582696fc1e",
+      "elapsed_seconds": 0.1641959909999855
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly/model.png",
+      "camera": {
+        "distance": 245,
+        "fov": 0,
+        "pitch": 0.45,
+        "target": [
+          45,
+          45,
+          -13.5
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 146910,
+      "git_blob": "00c406bfe1cda68e1638a36d404f17d7485cfca5",
+      "sha256": "5b19ce2b22e72e4c5df6f8631539dcda72ea4818d42117dc21ac88c6c7d73b1c",
+      "elapsed_seconds": 0.17425366100002293
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly/top.png",
+      "camera": {
+        "distance": 245,
+        "fov": 0,
+        "pitch": 1.48,
+        "target": [
+          45,
+          45,
+          -5
+        ],
+        "yaw": 0
+      },
+      "bytes": 37624,
+      "git_blob": "c406def9b55f3c14aaf27f89cb5a89db2e9c8cbe",
+      "sha256": "376ab553bbcba628028016a303af92208cb651acbe045d66566320b62c3d81f2",
+      "elapsed_seconds": 0.15317489400001705
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly/outside.png",
+      "camera": {
+        "distance": 230,
+        "fov": 0,
+        "pitch": 0.18,
+        "target": [
+          20,
+          20,
+          -13.5
+        ],
+        "yaw": 2.35
+      },
+      "bytes": 105028,
+      "git_blob": "ce7e44211d140d76dd71fef4874ab252ad230917",
+      "sha256": "8f7f3fd5dafe5f392d07ee28ec05dbb77f328d6992b2b2b030c1daceaa5e3d04",
+      "elapsed_seconds": 0.17154975599999034
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly-explicit-repeat-reference-qualification/model.png",
+      "camera": {
+        "distance": 245,
+        "fov": 0,
+        "pitch": 0.45,
+        "target": [
+          45,
+          45,
+          -13.5
+        ],
+        "yaw": -0.78
+      },
+      "bytes": 140302,
+      "git_blob": "ecf5dc1d0d4f9c501e7b9f29377bd30354c177c0",
+      "sha256": "2cd19e8178df7a37d99146ee5533fb9d6df74c394223daea3891027eec63dfe6",
+      "elapsed_seconds": 0.18636695500003952
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly-explicit-repeat-reference-qualification/top.png",
+      "camera": {
+        "distance": 245,
+        "fov": 0,
+        "pitch": 1.48,
+        "target": [
+          45,
+          45,
+          -5
+        ],
+        "yaw": 0
+      },
+      "bytes": 38883,
+      "git_blob": "2cb615e73750eec747b3e66b3205a8eff5bd17e1",
+      "sha256": "9fdaa119cdf8b4da717969752961a67be66982aa16a79aaa0af2a2abf3c75641",
+      "elapsed_seconds": 0.15559498499999336
+    },
+    {
+      "path": "/output/models/mft-rail-corner-assembly-explicit-repeat-reference-qualification/outside.png",
+      "camera": {
+        "distance": 230,
+        "fov": 0,
+        "pitch": 0.18,
+        "target": [
+          20,
+          20,
+          -13.5
+        ],
+        "yaw": 2.35
+      },
+      "bytes": 97524,
+      "git_blob": "2d854d8d2bd8f7ede16108a516c90a9b5f364fdc",
+      "sha256": "f5d033eddc4b23a9c3cc235107689b8b314f70d23ee5a613b4b15d6c2af77351",
+      "elapsed_seconds": 0.18743403599995645
+    },
+    {
+      "path": "/output/models/simple-mft-assembly/model.png",
+      "camera": {
+        "distance": 1250,
+        "fov": 0,
+        "pitch": 0.55,
+        "target": [
+          90,
+          0,
+          0
+        ],
+        "yaw": -0.65
+      },
+      "bytes": 225652,
+      "git_blob": "8b07ec8816764f04608fcd958981e49855511118",
+      "sha256": "b448b1c33cfb0cf74944ea3aa9422a50868ecc8aed042f34301bab8e2c0418d7",
+      "elapsed_seconds": 0.3759176699999216
+    },
+    {
+      "path": "/output/models/simple-mft-assembly/support-rails-top.png",
+      "camera": {
+        "distance": 1250,
+        "fov": 0,
+        "pitch": 1.5,
+        "target": [
+          97.5,
+          0,
+          0
+        ],
+        "yaw": 0
+      },
+      "bytes": 90045,
+      "git_blob": "afe175ef81a3a71e277d8c447c3b76ba3032c2b1",
+      "sha256": "c5fe8c0993b4e5fe8c8b86521ef4bdf08c3f301055825b3021b57025d60afa48",
+      "elapsed_seconds": 0.31070322900006886
+    },
+    {
+      "path": "/output/models/simple-mft-assembly/support-rails-right.png",
+      "camera": {
+        "distance": 720,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          500,
+          0,
+          -5
+        ],
+        "yaw": 1.5708
+      },
+      "bytes": 40585,
+      "git_blob": "9b0358291a919609949c6529defeca358e82a894",
+      "sha256": "f3a937ac64dc55b04f34f7c591490c2613849f48d9eea3946d8dde51be85d688",
+      "elapsed_seconds": 0.13184478300001956
+    },
+    {
+      "path": "/output/models/simple-mft-assembly/support-corners-underneath.png",
+      "camera": {
+        "distance": 750,
+        "fov": 0,
+        "pitch": -0.55,
+        "target": [
+          -350,
+          0,
+          -13.5
+        ],
+        "yaw": -0.75
+      },
+      "bytes": 200535,
+      "git_blob": "ab6b5fadda0c6f5a84d511eb6284f7e0a96b144e",
+      "sha256": "f6ff84ebed92581c9a06c7caa10e2c097788b02ef500ee1b31f48977811fec32",
+      "elapsed_seconds": 0.4231009790000826
+    },
+    {
+      "path": "/output/models/simple-box/model.png",
+      "camera": null,
+      "bytes": 56153,
+      "git_blob": "c01a5929adbfa25a161aaaedef30976cf74d9cfd",
+      "sha256": "6a3a1da7c3dfff04d9db322092bd9bb768d50d48b6613c1c015722a26c78da2a",
+      "elapsed_seconds": 0.11919410999996671
+    },
+    {
+      "path": "/output/models/simple-box/top.png",
+      "camera": {
+        "distance": 90,
+        "fov": 0,
+        "pitch": -1.55,
+        "target": [
+          0,
+          0,
+          5
+        ],
+        "yaw": 0
+      },
+      "bytes": 22221,
+      "git_blob": "f7fb94fa7f1a68396e99511564e03668313a9c88",
+      "sha256": "22a179941fd5ddcde100ad852a8167b693209ae4655701a6b96b6821107bd730",
+      "elapsed_seconds": 0.12170843199999126
+    },
+    {
+      "path": "/output/models/csg-cube/model.png",
+      "camera": null,
+      "bytes": 193915,
+      "git_blob": "faf545e04cf28d1730fdcf00339df21c23b856be",
+      "sha256": "be05561bee8cd3443a0d38ec52c1c119749c6efccca7f9d53524aa9741b5358e",
+      "elapsed_seconds": 0.1914270289999962
+    },
+    {
+      "path": "/output/models/plastic-enclosure/model.png",
+      "camera": null,
+      "bytes": 109502,
+      "git_blob": "0901a7a8a6aebfcaf08804a71dd7c9c070361ad2",
+      "sha256": "f84a8b69eb38f83c299de30def330599d8490bce2cf03c5cc2bd0acad18c9b55",
+      "elapsed_seconds": 0.6316036629999928
+    },
+    {
+      "path": "/output/models/sample-plate/model.png",
+      "camera": null,
+      "bytes": 69253,
+      "git_blob": "6fd9454f73924b07b046c9ed22cf291b0ab7abee",
+      "sha256": "dc3610c9ae6d41b7d08fa91ebc011a095094313f70708425472c097516c31ed7",
+      "elapsed_seconds": 0.20752176500000985
+    },
+    {
+      "path": "/output/models/sheet-metal-bracket/model.png",
+      "camera": {
+        "distance": 190,
+        "fov": 0,
+        "pitch": 0.45,
+        "target": [
+          60,
+          30,
+          8
+        ],
+        "yaw": -0.75
+      },
+      "bytes": 103336,
+      "git_blob": "c32b875b07a49eae54d60fa63e1b6c4bcdd7114d",
+      "sha256": "ea0e4954bb08fbfc40f4289c7bb95198b2560ce35ad532741d2feeccff4a5e98",
+      "elapsed_seconds": 0.22323925700000302
+    },
+    {
+      "path": "/output/models/sheet-metal-bracket/top.png",
+      "camera": {
+        "distance": 180,
+        "fov": 0,
+        "pitch": 1.48,
+        "target": [
+          60,
+          30,
+          5
+        ],
+        "yaw": 0
+      },
+      "bytes": 28722,
+      "git_blob": "1693d46009b146ad3e95ee70264ddcda8941c5a0",
+      "sha256": "21f6b1ab9da7637c7b03211dbd8740a73840d518189aa5089a06bcfafa6f0637",
+      "elapsed_seconds": 0.19946371700000043
+    },
+    {
+      "path": "/output/models/sheet-metal-bracket/side.png",
+      "camera": {
+        "distance": 175,
+        "fov": 0,
+        "pitch": 0.08,
+        "target": [
+          60,
+          30,
+          10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 26267,
+      "git_blob": "7e3358184477477ee77a5e0d844e33f126f7b6b9",
+      "sha256": "6bda1e9b2782318176ef781633f78159c6d5e1b16d7351c25ab073fb09aefe89",
+      "elapsed_seconds": 0.08682058600000175
+    },
+    {
+      "path": "/output/models/corner-bracket-sharp/model.png",
+      "camera": {
+        "distance": 125,
+        "fov": 0,
+        "pitch": 0.3,
+        "target": [
+          24,
+          0,
+          -24
+        ],
+        "yaw": -0.45
+      },
+      "bytes": 65769,
+      "git_blob": "52466e3e39bf4312f78bcf1c80cd24d07a4cbb21",
+      "sha256": "ba13a595f852c3e9c5bb2b79c1c29f983c5d08664600b7b8efdf2858638c51f6",
+      "elapsed_seconds": 0.3034350599999982
+    },
+    {
+      "path": "/output/models/corner-bracket-sharp/horizontal-tip.png",
+      "camera": {
+        "distance": 42,
+        "fov": 0,
+        "pitch": 0.2,
+        "target": [
+          58,
+          0,
+          0
+        ],
+        "yaw": -0.65
+      },
+      "bytes": 84214,
+      "git_blob": "bf99efbd45bfa656bb98ec51d72f1c6062e39271",
+      "sha256": "6e8ce07eb85ab71590e3fd8f0a4401cba573fc85395e4f75f50aaf9ecb3d4847",
+      "elapsed_seconds": 0.2928626450000138
+    },
+    {
+      "path": "/output/models/corner-bracket-sharp/vertical-tip.png",
+      "camera": {
+        "distance": 42,
+        "fov": 0,
+        "pitch": 0.2,
+        "target": [
+          0,
+          0,
+          -58
+        ],
+        "yaw": -0.65
+      },
+      "bytes": 44431,
+      "git_blob": "dace21247902a66eaf36249f5710fc87c4c5aa47",
+      "sha256": "84774e4875d38486d6702e28d34eba3028cb36a2eb13908103aa5c240a33ad7d",
+      "elapsed_seconds": 0.22622332399998868
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-center/model.png",
+      "camera": {
+        "distance": 150,
+        "fov": 0,
+        "pitch": 0.35,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -0.62
+      },
+      "bytes": 57774,
+      "git_blob": "0d644edd3b0a8facc7afbacc22b84689a66d291a",
+      "sha256": "01c2915c79087021f13034d53bd7d4e3c61d3910788fe435b2c453d6704427a2",
+      "elapsed_seconds": 0.19447471699999141
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-center/front.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 0
+      },
+      "bytes": 37170,
+      "git_blob": "2f40c8f2aae1b7b58be383ab788c38b8c0209d00",
+      "sha256": "54008b8acf8257e6eaee0da825436cebdfdb9c373c73f0521daf375cbd102860",
+      "elapsed_seconds": 0.1831865660000176
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-center/rear.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 49437,
+      "git_blob": "1c5aaff93364e16b4666e59ce127ec1ea723f472",
+      "sha256": "47e65593f78e1e0baeb3e89eee79e88bddf210a9342a57cd02f8dc4e696148b0",
+      "elapsed_seconds": 0.21728182600000423
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-center/side.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 28048,
+      "git_blob": "7ec040b1e0e5b3276e2fa70b758bd6e7ef000cdd",
+      "sha256": "2df11aa18abc61bf8596561ceac435fb7962981768b740b8ff7bae2cbfb1a769",
+      "elapsed_seconds": 0.13146451200000797
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge/model.png",
+      "camera": {
+        "distance": 150,
+        "fov": 0,
+        "pitch": 0.35,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -0.62
+      },
+      "bytes": 87472,
+      "git_blob": "fd17825f2c00399cb65a80495ac6b871ae3daa95",
+      "sha256": "b16bdedb442c769ae94348f5638667d9ca9416bd3cb0f1fc0bc7676958b395fb",
+      "elapsed_seconds": 0.15243873900001859
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge/front.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 0
+      },
+      "bytes": 33929,
+      "git_blob": "c834967eb3682b72271c59c5749d2005e8cffc1d",
+      "sha256": "8dafd5126984039c6f37716d39f3406be4557a1c4235efe619be90d78ca01679",
+      "elapsed_seconds": 0.14925590199999306
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge/rear.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 45531,
+      "git_blob": "2114d7159df6ee5e4036a810815e5ee1d44ed06a",
+      "sha256": "67916d660dd8f16956c00f67f34e1250e405668ddc862c8b3d153231bc2e4cfa",
+      "elapsed_seconds": 0.1651344899999856
+    },
+    {
+      "path": "/output/models/hub75-frame-coupler-edge/side.png",
+      "camera": {
+        "distance": 145,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          0,
+          0,
+          -10
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 26500,
+      "git_blob": "e9a03b2293b630dbbf301bea77bb5ed5f376411d",
+      "sha256": "c9e6f5453aa83f184d5f1d51a6ae34d596cc5249dfac99ebe8b3a10ac53e9891",
+      "elapsed_seconds": 0.08169817500001386
+    },
+    {
+      "path": "/output/models/hub75-tube-clamp-male/model.png",
+      "camera": {
+        "distance": 42,
+        "fov": 0,
+        "pitch": 0.4,
+        "target": [
+          -3.5,
+          0,
+          0
+        ],
+        "yaw": -0.75
+      },
+      "bytes": 56020,
+      "git_blob": "e6049db6981e5c1cdabef81424cb69323d7781e6",
+      "sha256": "b5f53839797c43b624f864f1ba0c9cb53ec15fed68ee6e0497fe065d5cdafd11",
+      "elapsed_seconds": 0.26685134999999605
+    },
+    {
+      "path": "/output/models/hub75-tube-clamp-male/front.png",
+      "camera": {
+        "distance": 38,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          -3.5,
+          0,
+          0
+        ],
+        "yaw": 0
+      },
+      "bytes": 25358,
+      "git_blob": "dacb2bf4b74c22bf20084fd8a5516141ead6db44",
+      "sha256": "69c779017f8e070e536fd51a2d278e862ba3f552f5d54425bdc12a820d68682e",
+      "elapsed_seconds": 0.2159058640000069
+    },
+    {
+      "path": "/output/models/hub75-tube-clamp-male/rear.png",
+      "camera": {
+        "distance": 38,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          -3.5,
+          0,
+          0
+        ],
+        "yaw": 3.14
+      },
+      "bytes": 25770,
+      "git_blob": "a854dfcdc46f570f389468c95dd02bde7a1a91c5",
+      "sha256": "f081e3efcff629af0a34bb48e0eefd346f2a5c74597ef8a9b98d208cf14c550a",
+      "elapsed_seconds": 0.17353839400001903
+    },
+    {
+      "path": "/output/models/hub75-tube-clamp-male/side.png",
+      "camera": {
+        "distance": 38,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          -3.5,
+          0,
+          0
+        ],
+        "yaw": -1.57
+      },
+      "bytes": 24692,
+      "git_blob": "98f50c5f15035cf888653d7960e964938980943f",
+      "sha256": "392cb3d5a6c54becfbffbf6915a8ca2c172f28e7d5fb3defaa9e2626db3c1bc0",
+      "elapsed_seconds": 0.17088537399999382
+    },
+    {
+      "path": "/output/models/latch-handle-qualification/model.png",
+      "camera": {
+        "distance": 120,
+        "fov": 0,
+        "pitch": 0.38,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": -0.72
+      },
+      "bytes": 72439,
+      "git_blob": "f78d65c01297ed11fe89bdccbb187df3b41a936a",
+      "sha256": "862ef48ad69aa2b253caef1b4ce537193f33d1ad7649a938cc94ec75ab18e162",
+      "elapsed_seconds": 0.09523595300001375
+    },
+    {
+      "path": "/output/models/latch-handle-qualification/top.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 0
+      },
+      "bytes": 32460,
+      "git_blob": "3356facc32e15bfd7d21533f233106b3be698868",
+      "sha256": "7855ce2617ecf8f08dc5b459e412417ea1c2fe0e39d10e5dee2a46cf1db9f467",
+      "elapsed_seconds": 0.0909501490000082
+    },
+    {
+      "path": "/output/models/latch-handle-qualification/side.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 0.15,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 1.5708
+      },
+      "bytes": 26625,
+      "git_blob": "0703cdf5525393d39f635093af7daf8f59509b8f",
+      "sha256": "112d6d7232ee92359daa11b7494b5516de679dfb944038e75e11e3ee19d96010",
+      "elapsed_seconds": 0.06865775799997209
+    },
+    {
+      "path": "/output/models/latch-locking-rivet-qualification/model.png",
+      "camera": {
+        "distance": 120,
+        "fov": 0,
+        "pitch": 0.38,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": -0.72
+      },
+      "bytes": 24234,
+      "git_blob": "8a9626dc36b06532a3f5384310fc38354623a60c",
+      "sha256": "556ae869840546baecab8e62fc823fa6778f7ed6045a1f8752ee590a1f920993",
+      "elapsed_seconds": 0.0747014879999881
+    },
+    {
+      "path": "/output/models/latch-locking-rivet-qualification/top.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 0
+      },
+      "bytes": 24582,
+      "git_blob": "a154e218087949355d2303a6484b7a1f88739829",
+      "sha256": "a8d01afb6e32fd47625e434b592057f043497b7af5f929c7d8dfda1a6edb0226",
+      "elapsed_seconds": 0.092387930000001
+    },
+    {
+      "path": "/output/models/latch-locking-rivet-qualification/side.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 0.15,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 1.5708
+      },
+      "bytes": 23864,
+      "git_blob": "d1885af22756e8aece998d540fdfdb8e7d759eab",
+      "sha256": "5de27dfbc0c1daf5997cd519a1b3c3aec872c773ff3eef3221ab95f7489a6bd0",
+      "elapsed_seconds": 0.09759818799997788
+    },
+    {
+      "path": "/output/models/latch-locking-spring-qualification/model.png",
+      "camera": {
+        "distance": 120,
+        "fov": 0,
+        "pitch": 0.38,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": -0.72
+      },
+      "bytes": 31953,
+      "git_blob": "2ca7698487fecb02ecbbf470b92ea38592befa80",
+      "sha256": "746493ae038ac1adab43322edbb56c749e93978674e99a49dabf5530b170d080",
+      "elapsed_seconds": 0.13435143500001345
+    },
+    {
+      "path": "/output/models/latch-locking-spring-qualification/top.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 0
+      },
+      "bytes": 24663,
+      "git_blob": "a926951bf2d38a04aacd0987e485c046e3751059",
+      "sha256": "97b4c33cc16255a132ecaddb8872077d2ece3aefe3e99b79053af64fea6d2608",
+      "elapsed_seconds": 0.1294825939999953
+    },
+    {
+      "path": "/output/models/latch-locking-spring-qualification/side.png",
+      "camera": {
+        "distance": 105,
+        "fov": 0,
+        "pitch": 0.15,
+        "target": [
+          0,
+          0,
+          7
+        ],
+        "yaw": 1.5708
+      },
+      "bytes": 23626,
+      "git_blob": "4b078127b73608ff5381e4539c4e665a30050364",
+      "sha256": "abf5f9258ed71dd526c7d57d8088ff1b2263bbc3fe7bd4fe9fb281bd9463704d",
+      "elapsed_seconds": 0.10050961499999289
     },
     {
       "path": "/output/models/latch-pull-bail-qualification/model.png",
@@ -3283,7 +3509,7 @@
       "bytes": 49477,
       "git_blob": "ebd6d65b458d40c059df7a66f1bbd2d134c53b2c",
       "sha256": "5b707aa5864aefde40d58624c2a676e0300e65b6af53ee848e7f4a6caedbd33c",
-      "elapsed_seconds": 0.11058401599999002
+      "elapsed_seconds": 0.12295183999998471
     },
     {
       "path": "/output/models/latch-pull-bail-qualification/top.png",
@@ -3301,7 +3527,7 @@
       "bytes": 26280,
       "git_blob": "5d0c14b6ba885caf4a46114e96c22de888df79bb",
       "sha256": "07e1ccbf90cae0e4440a57bd4825c03c55dc49a40cb108265b4f7c9c9bede58c",
-      "elapsed_seconds": 0.07735351200000196
+      "elapsed_seconds": 0.11309614099999976
     },
     {
       "path": "/output/models/latch-pull-bail-qualification/side.png",
@@ -3319,7 +3545,61 @@
       "bytes": 33561,
       "git_blob": "b8db66e6ee89ada5feb25f1a15f6dc890f2f6e58",
       "sha256": "0a836593818c06093d3bb2957d2d118ea83fe7ee3d47cf335ea1e40591956c4a",
-      "elapsed_seconds": 0.0970546349999779
+      "elapsed_seconds": 0.12267587700000604
+    },
+    {
+      "path": "/output/models/latch-hook/model.png",
+      "camera": {
+        "distance": 70,
+        "fov": 0,
+        "pitch": 0.42,
+        "target": [
+          10,
+          0,
+          4
+        ],
+        "yaw": -0.72
+      },
+      "bytes": 55135,
+      "git_blob": "a81412a414620dbf81c00367f5711cbf718f3ff8",
+      "sha256": "12cfccf1e30b78a7d878472db505d74351a25ce89130239b0f66755e19ba350b",
+      "elapsed_seconds": 0.09523251699999946
+    },
+    {
+      "path": "/output/models/latch-hook/top.png",
+      "camera": {
+        "distance": 65,
+        "fov": 0,
+        "pitch": 1.45,
+        "target": [
+          9,
+          0,
+          2
+        ],
+        "yaw": 0
+      },
+      "bytes": 41664,
+      "git_blob": "48564fa3848f044d570ea3ea6833e487375506f4",
+      "sha256": "b4cbc2919f93438856916fa30208dfb25f421b69bd294afb87bc51d0797b5acf",
+      "elapsed_seconds": 0.15507663400001093
+    },
+    {
+      "path": "/output/models/latch-hook/side.png",
+      "camera": {
+        "distance": 55,
+        "fov": 0,
+        "pitch": 0,
+        "target": [
+          10,
+          0,
+          5
+        ],
+        "yaw": 0
+      },
+      "bytes": 30012,
+      "git_blob": "aa8fb7422126472ee7f937c31eca654a5306824b",
+      "sha256": "c89d724702bfbaf9c90012ff966f522db9cf289eb821f28026034e2a1dab5b7d",
+      "elapsed_seconds": 0.08280819099999803
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail/model.png",
@@ -3337,7 +3617,7 @@
       "bytes": 173320,
       "git_blob": "a8f8de062e0a3f7e608d09ceda9b991f4e6c3f2e",
       "sha256": "7f9a6ce4c8e7d23d142ede4a4d7ffdc802d41f813d836974833c6473317f847d",
-      "elapsed_seconds": 0.3741256240000155
+      "elapsed_seconds": 0.37585935300000983
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail/rear.png",
@@ -3355,7 +3635,7 @@
       "bytes": 84924,
       "git_blob": "5435b972f857d69116cab1639a4fc3a831032ef6",
       "sha256": "c543b78ae9d06e9b8abb136e9d7e773b6ccc13d0b34f0df753265a524a9134ee",
-      "elapsed_seconds": 0.34940797300001236
+      "elapsed_seconds": 0.26419436300000143
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail/front.png",
@@ -3373,7 +3653,7 @@
       "bytes": 76048,
       "git_blob": "5d2de2cc4267bed2047ecd5b6fd0f6bd39021b78",
       "sha256": "58fa023a79869a911367bd857d3c7b31515524afbdfa3b84b5c5879e4641676d",
-      "elapsed_seconds": 0.46117729600001667
+      "elapsed_seconds": 0.4279949149999993
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail/side.png",
@@ -3391,7 +3671,7 @@
       "bytes": 31054,
       "git_blob": "a939baa30605264e4a111a2e6f649837040803b4",
       "sha256": "15944120a4c9964fd5c12aa4fd42c6e29e468c669d05dcd71a5c6496c7bf2724",
-      "elapsed_seconds": 0.20669217400001116
+      "elapsed_seconds": 0.1302284909999969
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail-qualification-patterned/model.png",
@@ -3409,7 +3689,7 @@
       "bytes": 194567,
       "git_blob": "a5cf616a7985a49f128e100da1c498521472c85b",
       "sha256": "8169bfce09944759b03afec871da164059dd3f29d5c8875e8f9b5826ecc67bbc",
-      "elapsed_seconds": 0.3665351510000221
+      "elapsed_seconds": 0.42351146199999334
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail-qualification-patterned/rear.png",
@@ -3427,7 +3707,7 @@
       "bytes": 84923,
       "git_blob": "f5b55935a064384cee3e9f9b2dc8cea622522804",
       "sha256": "bc6125828056b462d9a12cded9fe9c67b9655e23cbd1baacf008d235a51d6446",
-      "elapsed_seconds": 0.26158805400001484
+      "elapsed_seconds": 0.3381934930000057
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail-qualification-patterned/front.png",
@@ -3445,7 +3725,7 @@
       "bytes": 96216,
       "git_blob": "295622c6019daa086af412a9ed7590e6f1f5c834",
       "sha256": "32bdfa700e1e1d2e38aa9345a88cdd2140aa1d4fb606e737951e42dfff930081",
-      "elapsed_seconds": 0.5210157169999832
+      "elapsed_seconds": 0.39912013699998283
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-dovetail-qualification-patterned/side.png",
@@ -3463,7 +3743,7 @@
       "bytes": 31093,
       "git_blob": "454fb772f713d639deed4e2bc27a8f6d565b8993",
       "sha256": "3d2317d7aa546ab869700f52a9ba0a23d2d17d2d31733bc36577c8a39208a52a",
-      "elapsed_seconds": 0.3218529059999753
+      "elapsed_seconds": 0.11663761900001646
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-qualification-patterned/model.png",
@@ -3481,7 +3761,7 @@
       "bytes": 194550,
       "git_blob": "9b996eaf51198bd81b178eec5890723a99e837f8",
       "sha256": "866b3cd5ac8b99101edfc87b53e90d7e1725061f0539e98108927b700f039ed8",
-      "elapsed_seconds": 0.4339609639999935
+      "elapsed_seconds": 0.4757645400000001
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-qualification-patterned/rear.png",
@@ -3499,7 +3779,7 @@
       "bytes": 84556,
       "git_blob": "0f538abe77f86c28569e7d422ece6b98c40abd0c",
       "sha256": "8e93f6b0e4e49104bd7841cf43e201b18899bed226d3bee8460bb97e8c99dde1",
-      "elapsed_seconds": 0.4831051319999915
+      "elapsed_seconds": 0.48853834899995263
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-qualification-patterned/front.png",
@@ -3517,7 +3797,7 @@
       "bytes": 96242,
       "git_blob": "b2719fed871a3118c7998ce97a3f15d50861eb7b",
       "sha256": "2d335d7a17a6f303d256cb447e2f54c3fc128130e39d95915fef42e051364d15",
-      "elapsed_seconds": 0.4201606039999888
+      "elapsed_seconds": 0.5958285670000123
     },
     {
       "path": "/output/models/hub75-display-frame-2panel-tube-qualification-patterned/side.png",
@@ -3535,7 +3815,7 @@
       "bytes": 31112,
       "git_blob": "fb1e146beedec4a5768d0b83a9a547d0560293ec",
       "sha256": "92836a044acce67bc8186c1574a04c82c73c5271da20aaf911d8752394f92999",
-      "elapsed_seconds": 0.1933883250000008
+      "elapsed_seconds": 0.24649137899996276
     },
     {
       "path": "/output/models/hub75-screen/model.png",
@@ -3553,7 +3833,7 @@
       "bytes": 157431,
       "git_blob": "0293175df067b7c2ab9eef04d501328b330a2155",
       "sha256": "28b27a34036b4c648762e0c2f963cec2d489f4d68f2cde2243d3b1d977ed5d6d",
-      "elapsed_seconds": 0.4049784549999913
+      "elapsed_seconds": 0.29093350299996246
     },
     {
       "path": "/output/models/wood-leddisplay-v1/model.png",
@@ -3571,10 +3851,10 @@
       "bytes": 88565,
       "git_blob": "04f538c8c87a45eacc7a320673ff4a97ec3a575d",
       "sha256": "2c4174afe40a195ca71c6afd0e673eb7e9c0dc7fac9bd870c01866eefb15f0b8",
-      "elapsed_seconds": 0.3107475350000186
+      "elapsed_seconds": 0.33028630199999043
     }
   ],
   "version_probe_invocations": 1,
-  "elapsed_seconds": 417.41363154399994,
+  "elapsed_seconds": 465.31130680399997,
   "worker_errors": []
 }

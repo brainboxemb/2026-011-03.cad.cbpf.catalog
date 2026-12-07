@@ -10,26 +10,26 @@
     ],
     [
       3,
-      61,
+      62,
       [
         2,
-        61
+        62
       ]
     ],
     [
-      14,
       15,
+      16,
       [
         2,
-        15
+        16
       ]
     ],
     [
-      38,
       39,
+      40,
       [
         2,
-        39
+        40
       ]
     ]
   ],
@@ -44,7 +44,7 @@
             "component": 1,
             "grounded": false,
             "id": 2,
-            "name": "MFTRailCornerAssembly:1",
+            "name": "MFTRailCornerLengthDriven:1",
             "parent": 0,
             "transform": [
               [
@@ -89,7 +89,7 @@
             "component": 3,
             "grounded": false,
             "id": 4,
-            "name": "MountingRailM8:1",
+            "name": "MountingRailLengthDriven:1",
             "parent": 1,
             "transform": [
               [
@@ -119,9 +119,9 @@
             ]
           },
           {
-            "component": 14,
+            "component": 15,
             "grounded": false,
-            "id": 15,
+            "id": 16,
             "name": "MFTRailCornerBracket:1",
             "parent": 1,
             "transform": [
@@ -152,9 +152,9 @@
             ]
           },
           {
-            "component": 38,
+            "component": 39,
             "grounded": false,
-            "id": 39,
+            "id": 40,
             "name": "MFTRailCornerInsert:1",
             "parent": 1,
             "transform": [
@@ -187,8 +187,8 @@
           {
             "component": 3,
             "grounded": false,
-            "id": 61,
-            "name": "MountingRailM8:2",
+            "id": 62,
+            "name": "MountingRailLengthDriven:2",
             "parent": 1,
             "transform": [
               [
@@ -221,13 +221,13 @@
         "construction": [],
         "features": [],
         "id": 1,
-        "name": "MFTRailCornerAssembly",
+        "name": "MFTRailCornerLengthDriven",
         "occurrences": [
           {
             "component": 1,
             "grounded": false,
             "id": 2,
-            "name": "MFTRailCornerAssembly:1",
+            "name": "MFTRailCornerLengthDriven:1",
             "parent": 0,
             "transform": [
               [
@@ -269,20 +269,20 @@
         "features": [
           "BaseFlange1",
           "Extrude1",
-          "RectangularPattern1",
+          "Extrude2",
           "Fold1",
           "Fold2",
           "Fold3",
           "Fold4"
         ],
         "id": 3,
-        "name": "MountingRailM8",
+        "name": "MountingRailLengthDriven",
         "occurrences": [
           {
             "component": 3,
             "grounded": false,
             "id": 4,
-            "name": "MountingRailM8:1",
+            "name": "MountingRailLengthDriven:1",
             "parent": 1,
             "transform": [
               [
@@ -314,8 +314,8 @@
           {
             "component": 3,
             "grounded": false,
-            "id": 61,
-            "name": "MountingRailM8:2",
+            "id": 62,
+            "name": "MountingRailLengthDriven:2",
             "parent": 1,
             "transform": [
               [
@@ -348,7 +348,8 @@
         "parent": 1,
         "sketches": [
           "Flat rail blank",
-          "Repeat openings"
+          "Round and longitudinal openings",
+          "Optional transverse openings"
         ]
       },
       {
@@ -358,30 +359,30 @@
         "children": [],
         "construction": [],
         "features": [
-          "Extrude2",
           "Extrude3",
+          "Extrude4",
           "Hole1",
           "Move1",
           "Combine1",
-          "Extrude4",
+          "Extrude5",
           "Hole2",
           "Move2",
           "Combine2",
-          "Extrude5",
+          "Extrude6",
           "Fillet1",
           "Combine3",
           "Hole3",
-          "RectangularPattern2",
+          "RectangularPattern1",
           "Hole4",
-          "RectangularPattern3"
+          "RectangularPattern2"
         ],
-        "id": 14,
+        "id": 15,
         "name": "MFTRailCornerBracket",
         "occurrences": [
           {
-            "component": 14,
+            "component": 15,
             "grounded": false,
-            "id": 15,
+            "id": 16,
             "name": "MFTRailCornerBracket:1",
             "parent": 1,
             "transform": [
@@ -429,8 +430,8 @@
         "children": [],
         "construction": [],
         "features": [
-          "Extrude6",
           "Extrude7",
+          "Extrude8",
           "Move3",
           "Move4",
           "Combine4",
@@ -438,7 +439,7 @@
           "Mirror1",
           "Remove1",
           "Combine5",
-          "Extrude8",
+          "Extrude9",
           "Move6",
           "Move7",
           "Combine6",
@@ -448,13 +449,13 @@
           "Combine7",
           "Fillet2"
         ],
-        "id": 38,
+        "id": 39,
         "name": "MFTRailCornerInsert",
         "occurrences": [
           {
-            "component": 38,
+            "component": 39,
             "grounded": false,
-            "id": 39,
+            "id": 40,
             "name": "MFTRailCornerInsert:1",
             "parent": 1,
             "transform": [
@@ -556,57 +557,57 @@
         "group": 1,
         "mass": {
           "center_of_mass_local_mm": [
-            28.899812877999615,
-            28.899812877999615,
-            -15.248067681184855
+            28.478816054377027,
+            28.478816054377035,
+            -15.271871622557708
           ],
           "center_of_mass_mm": [
-            28.899812877999615,
-            28.899812877999615,
-            -15.248067681184855
+            28.478816054377027,
+            28.478816054377035,
+            -15.271871622557708
           ],
           "inertia_local_kg_mm2": [
             [
-              603.372063235493,
-              321.53313146614664,
-              -6.824115272346494
+              586.946237325955,
+              312.1557021594102,
+              -6.632832739652587
             ],
             [
-              321.53313146614664,
-              603.3722121353053,
-              -6.8241716886508295
+              312.1557021594102,
+              586.9463862257674,
+              -6.632889155956976
             ],
             [
-              -6.824115272346494,
-              -6.824171688650831,
-              1141.6880642019285
+              -6.632832739652587,
+              -6.6328891559569785,
+              1108.9142602357788
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              603.372063235493,
-              321.53313146614664,
-              -6.824115272346494
+              586.946237325955,
+              312.1557021594102,
+              -6.632832739652587
             ],
             [
-              321.53313146614664,
-              603.3722121353053,
-              -6.8241716886508295
+              312.1557021594102,
+              586.9463862257674,
+              -6.632889155956976
             ],
             [
-              -6.824115272346494,
-              -6.824171688650831,
-              1141.6880642019285
+              -6.632832739652587,
+              -6.6328891559569785,
+              1108.9142602357788
             ]
           ],
-          "mass_kg": 0.2599191336722373
+          "mass_kg": 0.25642728937559145
         },
         "occurrences": [
           2,
           4,
-          15,
-          39,
-          61
+          16,
+          40,
+          62
         ]
       }
     ],
@@ -672,7 +673,7 @@
         },
         "group": 1,
         "mass": null,
-        "name": "MFTRailCornerAssembly:1",
+        "name": "MFTRailCornerLengthDriven:1",
         "occurrence": 2,
         "open_bodies_skipped": 0,
         "path": [
@@ -684,10 +685,10 @@
           {
             "closed": true,
             "density_g_cm3": 7.85,
-            "mass_kg": 0.0942553556336959,
+            "mass_kg": 0.09250943348537297,
             "material": "Galvanized steel",
             "name": "Body1",
-            "volume_mm3": 12007.05167308228
+            "volume_mm3": 11784.641208327766
           }
         ],
         "component": 3,
@@ -718,51 +719,51 @@
         "mass": {
           "center_of_mass_local_mm": [
             0.0,
-            76.0294507964374,
-            7.397046170631325
+            75.19474218940621,
+            7.52485438384063
           ],
           "center_of_mass_mm": [
-            76.0294507964374,
-            -7.397046170631325,
+            75.19474218940621,
+            -7.52485438384063,
             -13.5
           ],
           "inertia_local_kg_mm2": [
             [
-              182.39479249152996,
-              -2.253251808783075e-15,
-              7.891414053038305e-15
+              178.58584946371934,
+              -3.1840859065018663e-14,
+              9.84084315839299e-15
             ],
             [
-              -2.253251808783075e-15,
-              15.160924031361311,
-              0.6543911861330631
+              -3.1840859065018663e-14,
+              15.065120278774392,
+              0.12373520214931018
             ],
             [
-              7.891414053038305e-15,
-              0.6543911861330559,
-              189.44344815890827
+              9.84084315839299e-15,
+              0.12373520214931018,
+              185.70220042645636
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              15.160924031361311,
-              -0.6543911861330631,
-              2.253251808783075e-15
+              15.065120278774392,
+              -0.12373520214931018,
+              3.1840859065018663e-14
             ],
             [
-              -0.6543911861330559,
-              189.44344815890827,
-              7.891414053038305e-15
+              -0.12373520214931018,
+              185.70220042645636,
+              9.84084315839299e-15
             ],
             [
-              2.253251808783075e-15,
-              7.891414053038305e-15,
-              182.39479249152996
+              3.1840859065018663e-14,
+              9.84084315839299e-15,
+              178.58584946371934
             ]
           ],
-          "mass_kg": 0.0942553556336959
+          "mass_kg": 0.09250943348537297
         },
-        "name": "MountingRailM8:1",
+        "name": "MountingRailLengthDriven:1",
         "occurrence": 4,
         "open_bodies_skipped": 0,
         "path": [
@@ -781,7 +782,7 @@
             "volume_mm3": 49683.07342572094
           }
         ],
-        "component": 14,
+        "component": 15,
         "fixed": false,
         "frame": {
           "origin": [
@@ -854,11 +855,11 @@
           "mass_kg": 0.0630975032506656
         },
         "name": "MFTRailCornerBracket:1",
-        "occurrence": 15,
+        "occurrence": 16,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          15
+          16
         ]
       },
       {
@@ -872,7 +873,7 @@
             "volume_mm3": 6544.030830062915
           }
         ],
-        "component": 38,
+        "component": 39,
         "fixed": false,
         "frame": {
           "origin": [
@@ -945,11 +946,11 @@
           "mass_kg": 0.008310919154179903
         },
         "name": "MFTRailCornerInsert:1",
-        "occurrence": 39,
+        "occurrence": 40,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          39
+          40
         ]
       },
       {
@@ -957,10 +958,10 @@
           {
             "closed": true,
             "density_g_cm3": 7.85,
-            "mass_kg": 0.0942553556336959,
+            "mass_kg": 0.09250943348537297,
             "material": "Galvanized steel",
-            "name": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-            "volume_mm3": 12007.05167308228
+            "name": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+            "volume_mm3": 11784.641208327766
           }
         ],
         "component": 3,
@@ -991,56 +992,56 @@
         "mass": {
           "center_of_mass_local_mm": [
             0.0,
-            76.0294507964374,
-            7.397046170631325
+            75.19474218940621,
+            7.52485438384063
           ],
           "center_of_mass_mm": [
-            -7.397046170631325,
-            76.0294507964374,
+            -7.52485438384063,
+            75.19474218940621,
             -13.5
           ],
           "inertia_local_kg_mm2": [
             [
-              182.39479249152996,
-              -2.253251808783075e-15,
-              7.891414053038305e-15
+              178.58584946371934,
+              -3.1840859065018663e-14,
+              9.84084315839299e-15
             ],
             [
-              -2.253251808783075e-15,
-              15.160924031361311,
-              0.6543911861330631
+              -3.1840859065018663e-14,
+              15.065120278774392,
+              0.12373520214931018
             ],
             [
-              7.891414053038305e-15,
-              0.6543911861330559,
-              189.44344815890827
+              9.84084315839299e-15,
+              0.12373520214931018,
+              185.70220042645636
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              189.44344815890827,
-              -0.6543911861330559,
-              -7.891414053038305e-15
+              185.70220042645636,
+              -0.12373520214931018,
+              -9.84084315839299e-15
             ],
             [
-              -0.6543911861330631,
-              15.160924031361311,
-              -2.253251808783075e-15
+              -0.12373520214931018,
+              15.065120278774392,
+              -3.1840859065018663e-14
             ],
             [
-              -7.891414053038305e-15,
-              -2.253251808783075e-15,
-              182.39479249152996
+              -9.84084315839299e-15,
+              -3.1840859065018663e-14,
+              178.58584946371934
             ]
           ],
-          "mass_kg": 0.0942553556336959
+          "mass_kg": 0.09250943348537297
         },
-        "name": "MountingRailM8:2",
-        "occurrence": 61,
+        "name": "MountingRailLengthDriven:2",
+        "occurrence": 62,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          61
+          62
         ]
       }
     ]
@@ -1056,33 +1057,33 @@
     "Y rail": {
       "path": [
         2,
-        61
+        62
       ],
       "component": 3
     },
     "Corner bracket": {
       "path": [
         2,
-        15
+        16
       ],
-      "component": 14
+      "component": 15
     },
     "Corner insert": {
       "path": [
         2,
-        39
+        40
       ],
-      "component": 38
+      "component": 39
     }
   },
   "interference": {
-    "boolean_ms": 477.913,
+    "boolean_ms": 349.714,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 4,
     "count": 0,
     "interferences": [],
-    "ms": 320.341,
+    "ms": 240.55,
     "pairs_candidate": 6,
     "pairs_cleared": 1,
     "pairs_excluded": 0,
@@ -1091,38 +1092,38 @@
     "skipped_pairs": 0,
     "slowest": [
       {
+        "a": "Body2",
+        "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+        "boolean_ms": 86.324,
+        "ms": 86.331,
+        "tessellate_ms": 0.0
+      },
+      {
         "a": "Body1",
         "b": "Body2",
-        "boolean_ms": 110.848,
-        "ms": 110.852,
+        "boolean_ms": 76.054,
+        "ms": 76.06,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body1",
         "b": "CornerInsert",
-        "boolean_ms": 101.852,
-        "ms": 101.856,
+        "boolean_ms": 72.969,
+        "ms": 72.974,
         "tessellate_ms": 0.0
       },
       {
         "a": "CornerInsert",
-        "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-        "boolean_ms": 98.862,
-        "ms": 98.867,
+        "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+        "boolean_ms": 71.344,
+        "ms": 71.349,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body1",
-        "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-        "boolean_ms": 87.326,
-        "ms": 87.336,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Body2",
-        "b": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
-        "boolean_ms": 79.026,
-        "ms": 79.033,
+        "b": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
+        "boolean_ms": 43.023,
+        "ms": 43.03,
         "tessellate_ms": 0.0
       }
     ],
@@ -1141,7 +1142,7 @@
       }
     },
     {
-      "body": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
+      "body": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
       "appearance": {
         "color": "#9ea6aa",
         "name": "Galvanized steel",
@@ -1170,7 +1171,7 @@
     {
       "name": "Body1",
       "closed": true,
-      "volume_mm3": 12007.051673082295,
+      "volume_mm3": 11784.641208327781,
       "minimum": [
         0.0,
         -18.000000000000004,
@@ -1213,9 +1214,9 @@
       ]
     },
     {
-      "name": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)",
+      "name": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)",
       "closed": true,
-      "volume_mm3": 12007.051673082295,
+      "volume_mm3": 11784.641208327781,
       "minimum": [
         -18.000000000000004,
         0.0,

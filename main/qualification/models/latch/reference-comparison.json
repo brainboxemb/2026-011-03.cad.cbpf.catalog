@@ -194,6 +194,368 @@
       "candidate": {
         "name": "Body2",
         "closed": true,
+        "volume_mm3": 197.992580563969,
+        "minimum": [
+          6.5,
+          -4.2,
+          1.9999999999999973
+        ],
+        "maximum": [
+          21.85000000000001,
+          4.200000000000003,
+          18.000000000000007
+        ]
+      },
+      "reference": {
+        "name": "LatchLockingLip",
+        "closed": true,
+        "volume_mm3": 197.9925805639697,
+        "minimum": [
+          6.5,
+          -4.2,
+          1.9999999999999973
+        ],
+        "maximum": [
+          21.85000000000001,
+          4.2,
+          18.000000000000007
+        ]
+      },
+      "comparison": {
+        "a": {
+          "area_mm2": 632.9717583455501,
+          "bbox": {
+            "max": [
+              21.85000000000001,
+              4.200000000000003,
+              18.000000000000007
+            ],
+            "min": [
+              6.5,
+              -4.2,
+              1.9999999999999973
+            ]
+          },
+          "center_of_mass": [
+            18.210525083671232,
+            6.77677868184067e-16,
+            7.861763848745359
+          ],
+          "closed": true,
+          "edges": 32,
+          "face_types": {
+            "cylinder": 5,
+            "plane": 8
+          },
+          "faces": 13,
+          "kernel": {
+            "edges": 42,
+            "faces": 20,
+            "shells": 1,
+            "vertices": 24
+          },
+          "measured_by": "smlib",
+          "name": "Body2",
+          "notes": [],
+          "vertices": 22,
+          "volume_mm3": 197.992580563969
+        },
+        "b": {
+          "area_mm2": 632.9717583424276,
+          "bbox": {
+            "max": [
+              21.85000000000001,
+              4.2,
+              18.000000000000007
+            ],
+            "min": [
+              6.5,
+              -4.2,
+              1.9999999999999973
+            ]
+          },
+          "center_of_mass": [
+            18.210525083671232,
+            6.8918598693725325e-16,
+            7.861763848745378
+          ],
+          "closed": true,
+          "edges": 32,
+          "face_types": {
+            "cylinder": 5,
+            "plane": 8
+          },
+          "faces": 13,
+          "kernel": {
+            "edges": 42,
+            "faces": 20,
+            "shells": 1,
+            "vertices": 24
+          },
+          "measured_by": "smlib",
+          "name": "LatchLockingLip",
+          "notes": [],
+          "vertices": 22,
+          "volume_mm3": 197.9925805639697
+        },
+        "deviation": {
+          "a_to_b": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 632.8287952450919,
+            "at": [
+              10.573288589466522,
+              0.291140883859431,
+              2.3499999999999996
+            ],
+            "max_mm": 0.006326048165015468,
+            "mean_mm": 1.9540033912189106e-05,
+            "points": 134130
+          },
+          "b_to_a": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 632.8287952451286,
+            "at": [
+              7.54573320548584,
+              -0.6671642154473943,
+              2.5250000000000004
+            ],
+            "max_mm": 0.006326048165027895,
+            "mean_mm": 1.9546914679162143e-05,
+            "points": 133059
+          },
+          "max_mm": 0.006326048165027895
+        },
+        "difference": {
+          "area_mm2": -3.122522684861906e-09,
+          "bbox_max": [
+            0.0,
+            -2.6645352591003757e-15,
+            0.0
+          ],
+          "bbox_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "center_of_mass": [
+            0.0,
+            1.1508118753186216e-17,
+            1.865174681370263e-14
+          ],
+          "center_of_mass_distance_mm": 1.8651750363954142e-14,
+          "volume_mm3": 7.105427357601002e-13,
+          "volume_percent": 3.588734152240278e-13
+        },
+        "identical": true,
+        "only_in_a": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "only_in_b": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "regions": [],
+        "sampling": {
+          "chord_mm": 0.0125,
+          "spacing_mm": 0.25,
+          "triangles_a": 1276,
+          "triangles_b": 1282
+        },
+        "tolerance_mm": 0.05,
+        "unlisted_regions": 0,
+        "verdict": "identical within 0.05 mm (largest deviation 0.0063 mm)",
+        "warnings": []
+      },
+      "verification": "direct",
+      "status": "passed"
+    },
+    {
+      "candidate": {
+        "name": "Body3",
+        "closed": true,
+        "volume_mm3": 29.32205503228034,
+        "minimum": [
+          6.850000000000001,
+          -2.15,
+          0.0
+        ],
+        "maximum": [
+          11.150000000000006,
+          2.15,
+          3.24
+        ]
+      },
+      "reference": {
+        "name": "LatchLockingLipRivet",
+        "closed": true,
+        "volume_mm3": 29.32205503228034,
+        "minimum": [
+          6.85,
+          -2.15,
+          0.0
+        ],
+        "maximum": [
+          11.15,
+          2.1500000000000004,
+          3.24
+        ]
+      },
+      "comparison": {
+        "a": {
+          "area_mm2": 70.34409385970818,
+          "bbox": {
+            "max": [
+              11.150000000000006,
+              2.15,
+              3.24
+            ],
+            "min": [
+              6.850000000000001,
+              -2.15,
+              0.0
+            ]
+          },
+          "center_of_mass": [
+            9.000000000000002,
+            7.32661995490487e-15,
+            1.688108855199014
+          ],
+          "closed": true,
+          "edges": 11,
+          "face_types": {
+            "cone": 1,
+            "cylinder": 3,
+            "plane": 4
+          },
+          "faces": 8,
+          "kernel": {
+            "edges": 11,
+            "faces": 8,
+            "shells": 1,
+            "vertices": 7
+          },
+          "measured_by": "smlib",
+          "name": "Body3",
+          "notes": [],
+          "vertices": 7,
+          "volume_mm3": 29.32205503228034
+        },
+        "b": {
+          "area_mm2": 70.34409385970818,
+          "bbox": {
+            "max": [
+              11.15,
+              2.1500000000000004,
+              3.24
+            ],
+            "min": [
+              6.85,
+              -2.15,
+              0.0
+            ]
+          },
+          "center_of_mass": [
+            9.0,
+            2.7622665694587675e-16,
+            1.6881088551990147
+          ],
+          "closed": true,
+          "edges": 11,
+          "face_types": {
+            "cone": 1,
+            "cylinder": 3,
+            "plane": 4
+          },
+          "faces": 8,
+          "kernel": {
+            "edges": 11,
+            "faces": 8,
+            "shells": 1,
+            "vertices": 7
+          },
+          "measured_by": "smlib",
+          "name": "LatchLockingLipRivet",
+          "notes": [],
+          "vertices": 7,
+          "volume_mm3": 29.32205503228034
+        },
+        "deviation": {
+          "a_to_b": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 70.05050089975373,
+            "at": [
+              10.925584101309246,
+              -0.26612096415276154,
+              0.33916666666666667
+            ],
+            "max_mm": 7.131832826089598e-15,
+            "mean_mm": 6.582727016660687e-16,
+            "points": 10970
+          },
+          "b_to_a": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 70.05050089975249,
+            "at": [
+              7.473720289041449,
+              0.25853917030225587,
+              1.2838888888888889
+            ],
+            "max_mm": 6.237289866329941e-15,
+            "mean_mm": 6.556484406970195e-16,
+            "points": 10922
+          },
+          "max_mm": 7.131832826089598e-15
+        },
+        "difference": {
+          "area_mm2": 0.0,
+          "bbox_max": [
+            -5.329070518200751e-15,
+            4.440892098500626e-16,
+            0.0
+          ],
+          "bbox_min": [
+            -1.7763568394002505e-15,
+            0.0,
+            0.0
+          ],
+          "center_of_mass": [
+            -1.7763568394002505e-15,
+            -7.0503932979589936e-15,
+            6.661338147750939e-16
+          ],
+          "center_of_mass_distance_mm": 7.301179598939883e-15,
+          "volume_mm3": 0.0,
+          "volume_percent": 0.0
+        },
+        "identical": true,
+        "only_in_a": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "only_in_b": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "regions": [],
+        "sampling": {
+          "chord_mm": 0.0125,
+          "spacing_mm": 0.25,
+          "triangles_a": 606,
+          "triangles_b": 606
+        },
+        "tolerance_mm": 0.05,
+        "unlisted_regions": 0,
+        "verdict": "identical within 0.05 mm (largest deviation 0.0000 mm)",
+        "warnings": []
+      },
+      "verification": "direct",
+      "status": "passed"
+    },
+    {
+      "candidate": {
+        "name": "Body4",
+        "closed": true,
         "volume_mm3": 2511.063687052039,
         "minimum": [
           -19.600000000000005,
@@ -255,7 +617,7 @@
             "vertices": 68
           },
           "measured_by": "smlib",
-          "name": "Body2",
+          "name": "Body4",
           "notes": [],
           "vertices": 56,
           "volume_mm3": 2511.063687052039
@@ -372,7 +734,187 @@
     },
     {
       "candidate": {
-        "name": "Body3",
+        "name": "Cylinder5",
+        "closed": true,
+        "volume_mm3": 191.66542620285952,
+        "minimum": [
+          -17.900000000000002,
+          -8.450000000000001,
+          5.400000000000002
+        ],
+        "maximum": [
+          -14.099999999999998,
+          8.450000000000001,
+          9.2
+        ]
+      },
+      "reference": {
+        "name": "LatchHingePin",
+        "closed": true,
+        "volume_mm3": 191.66542620285966,
+        "minimum": [
+          -17.9,
+          -8.45,
+          5.3999999999999995
+        ],
+        "maximum": [
+          -14.1,
+          8.45,
+          9.2
+        ]
+      },
+      "comparison": {
+        "a": {
+          "area_mm2": 224.43537917245473,
+          "bbox": {
+            "max": [
+              -14.099999999999998,
+              8.450000000000001,
+              9.2
+            ],
+            "min": [
+              -17.900000000000002,
+              -8.450000000000001,
+              5.400000000000002
+            ]
+          },
+          "center_of_mass": [
+            -16.0,
+            1.3195825641817264e-16,
+            7.300000000000001
+          ],
+          "closed": true,
+          "edges": 3,
+          "face_types": {
+            "cylinder": 1,
+            "plane": 2
+          },
+          "faces": 3,
+          "kernel": {
+            "edges": 3,
+            "faces": 3,
+            "shells": 1,
+            "vertices": 2
+          },
+          "measured_by": "smlib",
+          "name": "Cylinder5",
+          "notes": [],
+          "vertices": 2,
+          "volume_mm3": 191.66542620285952
+        },
+        "b": {
+          "area_mm2": 224.43537917245473,
+          "bbox": {
+            "max": [
+              -14.1,
+              8.45,
+              9.2
+            ],
+            "min": [
+              -17.9,
+              -8.45,
+              5.3999999999999995
+            ]
+          },
+          "center_of_mass": [
+            -16.0,
+            -4.6806665739564087e-17,
+            7.3
+          ],
+          "closed": true,
+          "edges": 3,
+          "face_types": {
+            "cylinder": 1,
+            "plane": 2
+          },
+          "faces": 3,
+          "kernel": {
+            "edges": 3,
+            "faces": 3,
+            "shells": 1,
+            "vertices": 2
+          },
+          "measured_by": "smlib",
+          "name": "LatchHingePin",
+          "notes": [],
+          "vertices": 2,
+          "volume_mm3": 191.66542620285966
+        },
+        "deviation": {
+          "a_to_b": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 223.96310417979197,
+            "at": [
+              -14.101102817716196,
+              7.393749999999999,
+              7.364726278393286
+            ],
+            "max_mm": 0.008939676090380334,
+            "mean_mm": 0.002964274825201241,
+            "points": 26687
+          },
+          "b_to_a": {
+            "area_beyond_mm2": 0.0,
+            "area_mm2": 223.9631041797927,
+            "at": [
+              -17.898897182283804,
+              -4.647500000000001,
+              7.364726278393288
+            ],
+            "max_mm": 0.008939676090383816,
+            "mean_mm": 0.0029651396665375035,
+            "points": 26783
+          },
+          "max_mm": 0.008939676090383816
+        },
+        "difference": {
+          "area_mm2": 0.0,
+          "bbox_max": [
+            -1.7763568394002505e-15,
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "bbox_min": [
+            3.552713678800501e-15,
+            1.7763568394002505e-15,
+            -2.6645352591003757e-15
+          ],
+          "center_of_mass": [
+            0.0,
+            -1.7876492215773674e-16,
+            -8.881784197001252e-16
+          ],
+          "center_of_mass_distance_mm": 9.059899572374262e-16,
+          "volume_mm3": 1.4210854715202004e-13,
+          "volume_percent": 7.414406967775802e-14
+        },
+        "identical": true,
+        "only_in_a": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "only_in_b": {
+          "regions": 0,
+          "volume_mm3": 0.0
+        },
+        "regions": [],
+        "sampling": {
+          "chord_mm": 0.0125,
+          "spacing_mm": 0.25,
+          "triangles_a": 1372,
+          "triangles_b": 1374
+        },
+        "tolerance_mm": 0.05,
+        "unlisted_regions": 0,
+        "verdict": "identical within 0.05 mm (largest deviation 0.0089 mm)",
+        "warnings": []
+      },
+      "verification": "direct",
+      "status": "passed"
+    },
+    {
+      "candidate": {
+        "name": "Body5",
         "closed": true,
         "volume_mm3": 1315.1942882573012,
         "minimum": [
@@ -435,7 +977,7 @@
             "vertices": 68
           },
           "measured_by": "smlib",
-          "name": "Body3",
+          "name": "Body5",
           "notes": [],
           "vertices": 64,
           "volume_mm3": 1315.1942882573012
@@ -552,17 +1094,17 @@
     },
     {
       "candidate": {
-        "name": "Body4",
+        "name": "Body6",
         "closed": true,
-        "volume_mm3": 68.30696838859456,
+        "volume_mm3": 68.30696838859457,
         "minimum": [
-          -5.6,
+          -5.600000000000001,
           -11.12,
           3.4
         ],
         "maximum": [
-          -0.3999999999999999,
-          -6.25,
+          -0.3999999999999986,
+          -6.249999999999999,
           8.6
         ]
       },
@@ -586,20 +1128,20 @@
           "area_mm2": 115.26762278435933,
           "bbox": {
             "max": [
-              -0.3999999999999999,
-              -6.25,
+              -0.3999999999999986,
+              -6.249999999999999,
               8.6
             ],
             "min": [
-              -5.6,
+              -5.600000000000001,
               -11.12,
               3.4
             ]
           },
           "center_of_mass": [
-            -3.0000000000000004,
+            -2.9999999999999996,
             -8.774484008870376,
-            6.000000000000001
+            6.000000000000002
           ],
           "closed": true,
           "edges": 13,
@@ -616,10 +1158,10 @@
             "vertices": 8
           },
           "measured_by": "smlib",
-          "name": "Body4",
+          "name": "Body6",
           "notes": [],
           "vertices": 8,
-          "volume_mm3": 68.30696838859456
+          "volume_mm3": 68.30696838859457
         },
         "b": {
           "area_mm2": 115.2676227843593,
@@ -665,48 +1207,48 @@
             "area_beyond_mm2": 0.0,
             "area_mm2": 114.98369745780093,
             "at": [
-              -2.3723873808802627,
-              -8.134,
-              7.890794891414775
+              -5.412577915179651,
+              -10.969999999999999,
+              5.341175202235615
             ],
-            "max_mm": 3.66205343881779e-15,
-            "mean_mm": 4.668504894367554e-16,
+            "max_mm": 3.972054645195637e-15,
+            "mean_mm": 5.827917987853063e-16,
             "points": 16556
           },
           "b_to_a": {
             "area_beyond_mm2": 0.0,
             "area_mm2": 114.9836974578006,
             "at": [
-              -2.2638105808762545,
-              -8.166,
-              7.8595766021248625
+              -5.32823691389764,
+              -11.003333333333336,
+              6.742051663519998
             ],
-            "max_mm": 3.552713678800501e-15,
-            "mean_mm": 4.3964308489699426e-16,
+            "max_mm": 3.76822190084106e-15,
+            "mean_mm": 5.744007485634905e-16,
             "points": 16646
           },
-          "max_mm": 3.66205343881779e-15
+          "max_mm": 3.972054645195637e-15
         },
         "difference": {
           "area_mm2": -2.842170943040401e-14,
           "bbox_max": [
-            0.0,
-            0.0,
+            -1.3322676295501878e-15,
+            -8.881784197001252e-16,
             0.0
           ],
           "bbox_min": [
-            0.0,
+            1.7763568394002505e-15,
             0.0,
             0.0
           ],
           "center_of_mass": [
+            -8.881784197001252e-16,
             0.0,
-            0.0,
-            8.881784197001252e-16
+            0.0
           ],
           "center_of_mass_distance_mm": 8.881784197001252e-16,
-          "volume_mm3": 2.842170943040401e-14,
-          "volume_percent": 4.160879936687349e-14
+          "volume_mm3": 1.4210854715202004e-14,
+          "volume_percent": 2.0804399683436742e-14
         },
         "identical": true,
         "only_in_a": {
@@ -734,17 +1276,17 @@
     },
     {
       "candidate": {
-        "name": "Body5",
+        "name": "Body7",
         "closed": true,
-        "volume_mm3": 68.30696838859457,
+        "volume_mm3": 68.30696838859461,
         "minimum": [
-          -5.6,
+          -5.600000000000001,
           6.25,
           3.4
         ],
         "maximum": [
-          -0.3999999999999999,
-          11.12,
+          -0.3999999999999986,
+          11.120000000000001,
           8.6
         ]
       },
@@ -765,15 +1307,15 @@
       },
       "comparison": {
         "a": {
-          "area_mm2": 115.26762278435933,
+          "area_mm2": 115.26762278435932,
           "bbox": {
             "max": [
-              -0.3999999999999999,
-              11.12,
+              -0.3999999999999986,
+              11.120000000000001,
               8.6
             ],
             "min": [
-              -5.6,
+              -5.600000000000001,
               6.25,
               3.4
             ]
@@ -781,7 +1323,7 @@
           "center_of_mass": [
             -3.0,
             8.774484008870376,
-            6.000000000000002
+            6.000000000000003
           ],
           "closed": true,
           "edges": 13,
@@ -798,10 +1340,10 @@
             "vertices": 8
           },
           "measured_by": "smlib",
-          "name": "Body5",
+          "name": "Body7",
           "notes": [],
           "vertices": 8,
-          "volume_mm3": 68.30696838859457
+          "volume_mm3": 68.30696838859461
         },
         "b": {
           "area_mm2": 115.26762278435933,
@@ -845,50 +1387,50 @@
         "deviation": {
           "a_to_b": {
             "area_beyond_mm2": 0.0,
-            "area_mm2": 114.9836974578009,
+            "area_mm2": 114.98369745780084,
             "at": [
-              -4.161043268354203,
-              8.838,
-              7.619870718257258
+              -4.785988616048188,
+              10.986666666666665,
+              4.2773019104612455
             ],
             "max_mm": 3.76822190084106e-15,
-            "mean_mm": 4.686290931121616e-16,
+            "mean_mm": 5.632804289814908e-16,
             "points": 16217
           },
           "b_to_a": {
             "area_beyond_mm2": 0.0,
             "area_mm2": 114.98369745780118,
             "at": [
-              -4.174368020670989,
-              8.614,
-              7.609046657421253
+              -1.2773019104612446,
+              10.986666666666665,
+              4.214011383951812
             ],
-            "max_mm": 3.2023728339893768e-15,
-            "mean_mm": 4.542253812852873e-16,
+            "max_mm": 3.722145839155691e-15,
+            "mean_mm": 5.626242337318168e-16,
             "points": 16271
           },
           "max_mm": 3.76822190084106e-15
         },
         "difference": {
-          "area_mm2": 0.0,
+          "area_mm2": 1.4210854715202004e-14,
           "bbox_max": [
-            0.0,
-            0.0,
+            -1.3322676295501878e-15,
+            -1.7763568394002505e-15,
             0.0
           ],
           "bbox_min": [
-            0.0,
+            1.7763568394002505e-15,
             0.0,
             0.0
           ],
           "center_of_mass": [
             -4.440892098500626e-16,
             0.0,
-            -1.7763568394002505e-15
+            -2.6645352591003757e-15
           ],
-          "center_of_mass_distance_mm": 1.831026719408895e-15,
-          "volume_mm3": 1.4210854715202004e-14,
-          "volume_percent": 2.0804399683436742e-14
+          "center_of_mass_distance_mm": 2.7012892057857038e-15,
+          "volume_mm3": -2.842170943040401e-14,
+          "volume_percent": -4.160879936687346e-14
         },
         "identical": true,
         "only_in_a": {
@@ -905,548 +1447,6 @@
           "spacing_mm": 0.25,
           "triangles_a": 896,
           "triangles_b": 894
-        },
-        "tolerance_mm": 0.05,
-        "unlisted_regions": 0,
-        "verdict": "identical within 0.05 mm (largest deviation 0.0000 mm)",
-        "warnings": []
-      },
-      "verification": "direct",
-      "status": "passed"
-    },
-    {
-      "candidate": {
-        "name": "Cylinder",
-        "closed": true,
-        "volume_mm3": 191.66542620285978,
-        "minimum": [
-          -17.9,
-          -8.45,
-          5.4
-        ],
-        "maximum": [
-          -14.1,
-          8.45,
-          9.2
-        ]
-      },
-      "reference": {
-        "name": "LatchHingePin",
-        "closed": true,
-        "volume_mm3": 191.66542620285966,
-        "minimum": [
-          -17.9,
-          -8.45,
-          5.3999999999999995
-        ],
-        "maximum": [
-          -14.1,
-          8.45,
-          9.2
-        ]
-      },
-      "comparison": {
-        "a": {
-          "area_mm2": 224.43537917245482,
-          "bbox": {
-            "max": [
-              -14.1,
-              8.45,
-              9.2
-            ],
-            "min": [
-              -17.9,
-              -8.45,
-              5.4
-            ]
-          },
-          "center_of_mass": [
-            -16.0,
-            -7.763154798489248e-17,
-            7.3
-          ],
-          "closed": true,
-          "edges": 3,
-          "face_types": {
-            "cylinder": 1,
-            "plane": 2
-          },
-          "faces": 3,
-          "kernel": {
-            "edges": 3,
-            "faces": 3,
-            "shells": 1,
-            "vertices": 2
-          },
-          "measured_by": "smlib",
-          "name": "Cylinder",
-          "notes": [],
-          "vertices": 2,
-          "volume_mm3": 191.66542620285978
-        },
-        "b": {
-          "area_mm2": 224.43537917245473,
-          "bbox": {
-            "max": [
-              -14.1,
-              8.45,
-              9.2
-            ],
-            "min": [
-              -17.9,
-              -8.45,
-              5.3999999999999995
-            ]
-          },
-          "center_of_mass": [
-            -16.0,
-            -4.6806665739564087e-17,
-            7.3
-          ],
-          "closed": true,
-          "edges": 3,
-          "face_types": {
-            "cylinder": 1,
-            "plane": 2
-          },
-          "faces": 3,
-          "kernel": {
-            "edges": 3,
-            "faces": 3,
-            "shells": 1,
-            "vertices": 2
-          },
-          "measured_by": "smlib",
-          "name": "LatchHingePin",
-          "notes": [],
-          "vertices": 2,
-          "volume_mm3": 191.66542620285966
-        },
-        "deviation": {
-          "a_to_b": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 223.9631041797921,
-            "at": [
-              -17.72694181848555,
-              -6.548749999999998,
-              8.09225750584378
-            ],
-            "max_mm": 7.944109290391274e-15,
-            "mean_mm": 1.3520287501984557e-15,
-            "points": 26720
-          },
-          "b_to_a": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 223.9631041797927,
-            "at": [
-              -17.86299501121211,
-              5.7741666666666625,
-              6.9428632177871235
-            ],
-            "max_mm": 1.0986160316453369e-14,
-            "mean_mm": 1.3745968570930737e-15,
-            "points": 26783
-          },
-          "max_mm": 1.0986160316453369e-14
-        },
-        "difference": {
-          "area_mm2": -8.526512829121202e-14,
-          "bbox_max": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "bbox_min": [
-            0.0,
-            0.0,
-            -8.881784197001252e-16
-          ],
-          "center_of_mass": [
-            0.0,
-            3.0824882245328395e-17,
-            0.0
-          ],
-          "center_of_mass_distance_mm": 3.0824882245328395e-17,
-          "volume_mm3": -1.1368683772161603e-13,
-          "volume_percent": -5.931525574220633e-14
-        },
-        "identical": true,
-        "only_in_a": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "only_in_b": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "regions": [],
-        "sampling": {
-          "chord_mm": 0.0125,
-          "spacing_mm": 0.25,
-          "triangles_a": 1376,
-          "triangles_b": 1374
-        },
-        "tolerance_mm": 0.05,
-        "unlisted_regions": 0,
-        "verdict": "identical within 0.05 mm (largest deviation 0.0000 mm)",
-        "warnings": []
-      },
-      "verification": "direct",
-      "status": "passed"
-    },
-    {
-      "candidate": {
-        "name": "Body6",
-        "closed": true,
-        "volume_mm3": 197.9925805639691,
-        "minimum": [
-          6.5,
-          -4.2,
-          1.9999999999999973
-        ],
-        "maximum": [
-          21.85000000000001,
-          4.2,
-          18.000000000000007
-        ]
-      },
-      "reference": {
-        "name": "LatchLockingLip",
-        "closed": true,
-        "volume_mm3": 197.9925805639697,
-        "minimum": [
-          6.5,
-          -4.2,
-          1.9999999999999973
-        ],
-        "maximum": [
-          21.85000000000001,
-          4.2,
-          18.000000000000007
-        ]
-      },
-      "comparison": {
-        "a": {
-          "area_mm2": 632.9717583455501,
-          "bbox": {
-            "max": [
-              21.85000000000001,
-              4.2,
-              18.000000000000007
-            ],
-            "min": [
-              6.5,
-              -4.2,
-              1.9999999999999973
-            ]
-          },
-          "center_of_mass": [
-            18.21052508367123,
-            -1.5734904736880975e-16,
-            7.8617638487453645
-          ],
-          "closed": true,
-          "edges": 32,
-          "face_types": {
-            "cylinder": 5,
-            "plane": 8
-          },
-          "faces": 13,
-          "kernel": {
-            "edges": 42,
-            "faces": 20,
-            "shells": 1,
-            "vertices": 24
-          },
-          "measured_by": "smlib",
-          "name": "Body6",
-          "notes": [],
-          "vertices": 22,
-          "volume_mm3": 197.9925805639691
-        },
-        "b": {
-          "area_mm2": 632.9717583424276,
-          "bbox": {
-            "max": [
-              21.85000000000001,
-              4.2,
-              18.000000000000007
-            ],
-            "min": [
-              6.5,
-              -4.2,
-              1.9999999999999973
-            ]
-          },
-          "center_of_mass": [
-            18.210525083671232,
-            6.8918598693725325e-16,
-            7.861763848745378
-          ],
-          "closed": true,
-          "edges": 32,
-          "face_types": {
-            "cylinder": 5,
-            "plane": 8
-          },
-          "faces": 13,
-          "kernel": {
-            "edges": 42,
-            "faces": 20,
-            "shells": 1,
-            "vertices": 24
-          },
-          "measured_by": "smlib",
-          "name": "LatchLockingLip",
-          "notes": [],
-          "vertices": 22,
-          "volume_mm3": 197.9925805639697
-        },
-        "deviation": {
-          "a_to_b": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 632.828795245092,
-            "at": [
-              10.573288589466522,
-              0.2911408838594306,
-              2.5250000000000004
-            ],
-            "max_mm": 0.006326048165015461,
-            "mean_mm": 1.9550046579428602e-05,
-            "points": 134130
-          },
-          "b_to_a": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 632.8287952451286,
-            "at": [
-              7.54573320548584,
-              -0.6671642154473943,
-              2.5250000000000004
-            ],
-            "max_mm": 0.006326048165027895,
-            "mean_mm": 1.954691467897905e-05,
-            "points": 133059
-          },
-          "max_mm": 0.006326048165027895
-        },
-        "difference": {
-          "area_mm2": -3.122522684861906e-09,
-          "bbox_max": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "bbox_min": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "center_of_mass": [
-            3.552713678800501e-15,
-            8.46535034306063e-16,
-            1.3322676295501878e-14
-          ],
-          "center_of_mass_distance_mm": 1.3814199206706534e-14,
-          "volume_mm3": 5.968558980384842e-13,
-          "volume_percent": 3.014536687881832e-13
-        },
-        "identical": true,
-        "only_in_a": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "only_in_b": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "regions": [],
-        "sampling": {
-          "chord_mm": 0.0125,
-          "spacing_mm": 0.25,
-          "triangles_a": 1276,
-          "triangles_b": 1282
-        },
-        "tolerance_mm": 0.05,
-        "unlisted_regions": 0,
-        "verdict": "identical within 0.05 mm (largest deviation 0.0063 mm)",
-        "warnings": []
-      },
-      "verification": "direct",
-      "status": "passed"
-    },
-    {
-      "candidate": {
-        "name": "Body7",
-        "closed": true,
-        "volume_mm3": 29.322055032280335,
-        "minimum": [
-          6.85,
-          -2.15,
-          0.0
-        ],
-        "maximum": [
-          11.15,
-          2.15,
-          3.24
-        ]
-      },
-      "reference": {
-        "name": "LatchLockingLipRivet",
-        "closed": true,
-        "volume_mm3": 29.32205503228034,
-        "minimum": [
-          6.85,
-          -2.15,
-          0.0
-        ],
-        "maximum": [
-          11.15,
-          2.1500000000000004,
-          3.24
-        ]
-      },
-      "comparison": {
-        "a": {
-          "area_mm2": 70.34409385970818,
-          "bbox": {
-            "max": [
-              11.15,
-              2.15,
-              3.24
-            ],
-            "min": [
-              6.85,
-              -2.15,
-              0.0
-            ]
-          },
-          "center_of_mass": [
-            9.0,
-            -6.421319631720405e-16,
-            1.6881088551990142
-          ],
-          "closed": true,
-          "edges": 11,
-          "face_types": {
-            "cone": 1,
-            "cylinder": 3,
-            "plane": 4
-          },
-          "faces": 8,
-          "kernel": {
-            "edges": 11,
-            "faces": 8,
-            "shells": 1,
-            "vertices": 7
-          },
-          "measured_by": "smlib",
-          "name": "Body7",
-          "notes": [],
-          "vertices": 7,
-          "volume_mm3": 29.322055032280335
-        },
-        "b": {
-          "area_mm2": 70.34409385970818,
-          "bbox": {
-            "max": [
-              11.15,
-              2.1500000000000004,
-              3.24
-            ],
-            "min": [
-              6.85,
-              -2.15,
-              0.0
-            ]
-          },
-          "center_of_mass": [
-            9.0,
-            2.7622665694587675e-16,
-            1.6881088551990147
-          ],
-          "closed": true,
-          "edges": 11,
-          "face_types": {
-            "cone": 1,
-            "cylinder": 3,
-            "plane": 4
-          },
-          "faces": 8,
-          "kernel": {
-            "edges": 11,
-            "faces": 8,
-            "shells": 1,
-            "vertices": 7
-          },
-          "measured_by": "smlib",
-          "name": "LatchLockingLipRivet",
-          "notes": [],
-          "vertices": 7,
-          "volume_mm3": 29.32205503228034
-        },
-        "deviation": {
-          "a_to_b": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 70.05050089975374,
-            "at": [
-              10.429186131291944,
-              0.5936824929814073,
-              2.067222222222222
-            ],
-            "max_mm": 5.773159728050814e-15,
-            "mean_mm": 3.8473759010546765e-16,
-            "points": 10970
-          },
-          "b_to_a": {
-            "area_beyond_mm2": 0.0,
-            "area_mm2": 70.05050089975249,
-            "at": [
-              7.558828133353235,
-              -0.5705467998209027,
-              1.9366666666666668
-            ],
-            "max_mm": 3.9299386013053845e-15,
-            "mean_mm": 3.944187145364138e-16,
-            "points": 10922
-          },
-          "max_mm": 5.773159728050814e-15
-        },
-        "difference": {
-          "area_mm2": 0.0,
-          "bbox_max": [
-            0.0,
-            4.440892098500626e-16,
-            0.0
-          ],
-          "bbox_min": [
-            0.0,
-            0.0,
-            0.0
-          ],
-          "center_of_mass": [
-            0.0,
-            9.183586201179172e-16,
-            4.440892098500626e-16
-          ],
-          "center_of_mass_distance_mm": 1.02009694708402e-15,
-          "volume_mm3": 3.552713678800501e-15,
-          "volume_percent": 1.2116182426127216e-14
-        },
-        "identical": true,
-        "only_in_a": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "only_in_b": {
-          "regions": 0,
-          "volume_mm3": 0.0
-        },
-        "regions": [],
-        "sampling": {
-          "chord_mm": 0.0125,
-          "spacing_mm": 0.25,
-          "triangles_a": 606,
-          "triangles_b": 606
         },
         "tolerance_mm": 0.05,
         "unlisted_regions": 0,
