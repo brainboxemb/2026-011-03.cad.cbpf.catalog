@@ -159,6 +159,13 @@ Never replace an independent reference with candidate output. Reproduce
 in a separate location; distinguish byte retrieval, geometry regeneration
 and verified results, recording unknown provenance honestly.
 
+## Workflow maintenance
+
+GitHub Actions YAML files describe orchestration only: triggers, permissions,
+checkout, module commands and artifacts. Keep executable policy in the existing
+Python modules with unit tests; do not embed Python programs in workflow YAML.
+See [CI manual](docs/ci.md). Qualification never publishes or dispatches Pages.
+
 ## CI selection modes
 
 CI has three modes.
