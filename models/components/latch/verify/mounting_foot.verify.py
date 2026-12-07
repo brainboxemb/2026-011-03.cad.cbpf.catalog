@@ -24,7 +24,7 @@ def test_flat_holes_and_formed_reference(model):
         hole_area = pi * (2 * (diameter / 2)**2 + 1.6**2 + 2 * 2.05**2 + 2 * 1.95**2)
         expected = 2 * (BLANK_AREA_MM2 - hole_area) + BEND_CORRECTION_MM3 - SEAT_VOLUME_MM3
         assert isclose(state.volume, expected, rel_tol=0, abs_tol=0.05)
-        flat = query(model.backend, "sheet.flat_pattern", {"body": state.body["name"]})
+        flat = query(model.backend, "sheet.flat_pattern", {"body": state.body["name"], "summary": True})
         assert len(flat["bends"]) == 4 and len(flat["cutout_shapes"]) == 7
         assert all(isclose(b["radius"], 0.6, rel_tol=0, abs_tol=1e-7)
                    and isclose(abs(b["angle_deg"]), 90, rel_tol=0, abs_tol=1e-7)
