@@ -1,0 +1,610 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1171,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1171,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"bb4ace7a24d21e098b65c580f9ffb879-93\",\n  \"revision\": 3598921777709668\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1172,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.new",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1172,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"name\": \"Untitled\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1173,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1173,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"bb4ace7a24d21e098b65c580f9ffb879-94\",\n  \"revision\": 3598921777709670\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1174,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1174,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [],\n  \"body_count\": 0,\n  \"total\": {\n    \"volume_mm3\": -0.0\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1175,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.list",
+          "params": {
+            "filter": "all"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1175,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 0,\n  \"cycles\": [],\n  \"parameters\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1176,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.inspect",
+          "params": {
+            "bodies": "names",
+            "timeline": "summary"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1176,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active_sketch\": null,\n  \"bodies\": [],\n  \"dirty\": false,\n  \"hidden_origin\": [],\n  \"marker\": 0,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 2,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [],\n  \"timeline_folders\": [],\n  \"undo\": 0,\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1177,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {
+            "compact": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1177,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 0,\n  \"active_path\": [],\n  \"components\": [\n    {\n      \"bodies\": 0,\n      \"children\": [],\n      \"construction\": 0,\n      \"features\": 0,\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": 0\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1178,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "doc.open",
+          "params": {
+            "path": "/output/models/latch/model.sc"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1178,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"errors\": 0,\n  \"features\": 35,\n  \"name\": \"model\",\n  \"path\": \"/output/models/latch/model.sc\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1179,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1179,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          22.000000000000128,\n          10.850000000000001,\n          11.500000000487148\n        ],\n        \"min\": [\n          -21.0,\n          -10.850000000000001,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 65,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 1812.692881233307\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          36.5,\n          8.250000000000002,\n          14.5\n        ],\n        \"min\": [\n          -19.600000000000005,\n          -8.25,\n          2.400000000264141\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 32,\n      \"name\": \"Body2\",\n      \"volume_mm3\": 2511.063687052039\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          1.6499999996820023,\n          11.750000000000004,\n          11.500000000000004\n        ],\n        \"min\": [\n          -36.5,\n          -11.750000000000004,\n          2.1999999999999975\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 36,\n      \"name\": \"Body3\",\n      \"volume_mm3\": 1315.1942882573012\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          -6.25,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          -11.12,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Body4\",\n      \"volume_mm3\": 68.30696838859456\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          11.12,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          6.25,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Body5\",\n      \"volume_mm3\": 68.30696838859457\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -14.1,\n          8.45,\n          9.2\n        ],\n        \"min\": [\n          -17.9,\n          -8.45,\n          5.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 3,\n      \"name\": \"Cylinder\",\n      \"volume_mm3\": 191.66542620285978\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          21.85000000000001,\n          4.2,\n          18.000000000000007\n        ],\n        \"min\": [\n          6.5,\n          -4.2,\n          1.9999999999999973\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 13,\n      \"name\": \"Body6\",\n      \"volume_mm3\": 197.9925805639691\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          11.15,\n          2.15,\n          3.24\n        ],\n        \"min\": [\n          6.85,\n          -2.15,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 8,\n      \"name\": \"Body7\",\n      \"volume_mm3\": 29.322055032280335\n    }\n  ],\n  \"body_count\": 8,\n  \"total\": {\n    \"volume_mm3\": 6194.544855118944\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1180,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.insert_step",
+          "params": {
+            "path": "/output/reference-550784ys/production-reference.step",
+            "name": "ProductionReference",
+            "link": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1180,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"LatchMountingFoot\",\n    \"LatchHandle\",\n    \"LatchPullBail\",\n    \"LatchBailRivetLeft\",\n    \"LatchBailRivetRight\",\n    \"LatchHingePin\",\n    \"LatchLockingLip\",\n    \"LatchLockingLipRivet\"\n  ],\n  \"component\": 54,\n  \"component_name\": \"ProductionReference\",\n  \"content_sha256\": \"e0a8b9d1126655fa004aed56690ce064409731790f9b417657c9120f9a0a5865\",\n  \"created_bodies\": [\n    \"LatchMountingFoot\",\n    \"LatchHandle\",\n    \"LatchPullBail\",\n    \"LatchBailRivetLeft\",\n    \"LatchBailRivetRight\",\n    \"LatchHingePin\",\n    \"LatchLockingLip\",\n    \"LatchLockingLipRivet\"\n  ],\n  \"exporter\": \"SolidCraft\",\n  \"exporter_up\": \"z\",\n  \"feature\": 72,\n  \"name\": \"ProductionReference\",\n  \"occurrence\": 55,\n  \"path\": \"/output/reference-550784ys/production-reference.step\",\n  \"rigid_members\": 8,\n  \"step_import\": {\n    \"authorization\": \"\",\n    \"authors\": [\n      \"\"\n    ],\n    \"description\": \"SolidCraft model\",\n    \"file_name\": \"model.step\",\n    \"organizations\": [\n      \"\"\n    ],\n    \"originating_system\": \"SolidCraft\",\n    \"preprocessor_version\": \"SolidCraft\",\n    \"schema\": \"AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 1 1 4 }\",\n    \"time_stamp\": \"\"\n  },\n  \"subcomponents\": 8,\n  \"system\": \"SolidCraft\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1181,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1181,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          22.0,\n          10.850000000000001,\n          11.500000000487146\n        ],\n        \"min\": [\n          -21.0,\n          -10.850000000000001,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 65,\n      \"name\": \"LatchMountingFoot\",\n      \"volume_mm3\": 1812.692881233503\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          36.500000000000014,\n          8.250000000000002,\n          14.500000000000004\n        ],\n        \"min\": [\n          -19.6,\n          -8.250000000000002,\n          2.4000000002641393\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 32,\n      \"name\": \"LatchHandle\",\n      \"volume_mm3\": 2511.0636870520393\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          1.6499999996819952,\n          11.750000000000005,\n          11.50000000000001\n        ],\n        \"min\": [\n          -36.5,\n          -11.750000000000007,\n          2.199999999999998\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 36,\n      \"name\": \"LatchPullBail\",\n      \"volume_mm3\": 1315.1942882573012\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          -6.25,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          -11.12,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"LatchBailRivetLeft\",\n      \"volume_mm3\": 68.30696838859458\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          11.12,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          6.25,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"LatchBailRivetRight\",\n      \"volume_mm3\": 68.30696838859458\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -14.1,\n          8.45,\n          9.2\n        ],\n        \"min\": [\n          -17.9,\n          -8.45,\n          5.3999999999999995\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 3,\n      \"name\": \"LatchHingePin\",\n      \"volume_mm3\": 191.66542620285966\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          21.85000000000001,\n          4.2,\n          18.000000000000007\n        ],\n        \"min\": [\n          6.5,\n          -4.2,\n          1.9999999999999973\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 13,\n      \"name\": \"LatchLockingLip\",\n      \"volume_mm3\": 197.9925805639697\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          11.15,\n          2.1500000000000004,\n          3.24\n        ],\n        \"min\": [\n          6.85,\n          -2.15,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 8,\n      \"name\": \"LatchLockingLipRivet\",\n      \"volume_mm3\": 29.32205503228034\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          22.000000000000128,\n          10.850000000000001,\n          11.500000000487148\n        ],\n        \"min\": [\n          -21.0,\n          -10.850000000000001,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 65,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 1812.692881233307\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          36.5,\n          8.250000000000002,\n          14.5\n        ],\n        \"min\": [\n          -19.600000000000005,\n          -8.25,\n          2.400000000264141\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 32,\n      \"name\": \"Body2\",\n      \"volume_mm3\": 2511.063687052039\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          1.6499999996820023,\n          11.750000000000004,\n          11.500000000000004\n        ],\n        \"min\": [\n          -36.5,\n          -11.750000000000004,\n          2.1999999999999975\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 36,\n      \"name\": \"Body3\",\n      \"volume_mm3\": 1315.1942882573012\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          -6.25,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          -11.12,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Body4\",\n      \"volume_mm3\": 68.30696838859456\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          11.12,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          6.25,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Body5\",\n      \"volume_mm3\": 68.30696838859457\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -14.1,\n          8.45,\n          9.2\n        ],\n        \"min\": [\n          -17.9,\n          -8.45,\n          5.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 3,\n      \"name\": \"Cylinder\",\n      \"volume_mm3\": 191.66542620285978\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          21.85000000000001,\n          4.2,\n          18.000000000000007\n        ],\n        \"min\": [\n          6.5,\n          -4.2,\n          1.9999999999999973\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 13,\n      \"name\": \"Body6\",\n      \"volume_mm3\": 197.9925805639691\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          11.15,\n          2.15,\n          3.24\n        ],\n        \"min\": [\n          6.85,\n          -2.15,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 8,\n      \"name\": \"Body7\",\n      \"volume_mm3\": 29.322055032280335\n    }\n  ],\n  \"body_count\": 16,\n  \"total\": {\n    \"volume_mm3\": 12389.089710238088\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1182,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body1",
+            "b": "LatchMountingFoot",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1182,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 2417.2769227434856,\n    \"bbox\": {\n      \"max\": [\n        22.000000000000128,\n        10.850000000000001,\n        11.500000000487148\n      ],\n      \"min\": [\n        -21.0,\n        -10.850000000000001,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      0.2769870989972515,\n      -4.100796343506415e-14,\n      2.407614236088917\n    ],\n    \"closed\": true,\n    \"edges\": 155,\n    \"face_types\": {\n      \"cylinder\": 22,\n      \"other\": 2,\n      \"plane\": 41\n    },\n    \"faces\": 65,\n    \"kernel\": {\n      \"edges\": 188,\n      \"faces\": 76,\n      \"shells\": 1,\n      \"vertices\": 115\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body1\",\n    \"notes\": [],\n    \"vertices\": 100,\n    \"volume_mm3\": 1812.692881233307\n  },\n  \"b\": {\n    \"area_mm2\": 2417.276922701997,\n    \"bbox\": {\n      \"max\": [\n        22.0,\n        10.850000000000001,\n        11.500000000487146\n      ],\n      \"min\": [\n        -21.0,\n        -10.850000000000001,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      0.2769870989962121,\n      5.461218818462479e-16,\n      2.4076142360892385\n    ],\n    \"closed\": true,\n    \"edges\": 155,\n    \"face_types\": {\n      \"cylinder\": 22,\n      \"other\": 2,\n      \"plane\": 41\n    },\n    \"faces\": 65,\n    \"kernel\": {\n      \"edges\": 188,\n      \"faces\": 76,\n      \"shells\": 1,\n      \"vertices\": 115\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchMountingFoot\",\n    \"notes\": [],\n    \"vertices\": 100,\n    \"volume_mm3\": 1812.692881233503\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 2417.301156766855,\n      \"at\": [\n        8.641948090722137,\n        1.5480996088940129,\n        0.3999999999999982\n      ],\n      \"max_mm\": 0.009620712152278214,\n      \"mean_mm\": 0.00006272163126230267,\n      \"points\": 465409\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 2417.295201998808,\n      \"at\": [\n        8.625676077400318,\n        1.555596863255279,\n        0.6\n      ],\n      \"max_mm\": 0.010020307593665104,\n      \"mean_mm\": 0.00006235636401588967,\n      \"points\": 465002\n    },\n    \"max_mm\": 0.010020307593665104\n  },\n  \"difference\": {\n    \"area_mm2\": -4.148841981077567e-8,\n    \"bbox_max\": [\n      -1.2789769243681803e-13,\n      0.0,\n      -1.7763568394002505e-15\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      -1.0393907956540716e-12,\n      4.15540853169104e-14,\n      3.2152058793144533e-13\n    ],\n    \"center_of_mass_distance_mm\": 1.0887770463050327e-12,\n    \"volume_mm3\": 1.9599610823206604e-10,\n    \"volume_percent\": 1.081242775658255e-11\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 3458,\n    \"triangles_b\": 3478\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0100 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1183,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body2",
+            "b": "LatchHandle",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1183,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 3587.362929379218,\n    \"bbox\": {\n      \"max\": [\n        36.5,\n        8.250000000000002,\n        14.5\n      ],\n      \"min\": [\n        -19.600000000000005,\n        -8.25,\n        2.400000000264141\n      ]\n    },\n    \"center_of_mass\": [\n      9.376581363115195,\n      -1.3751226032516232e-15,\n      10.464091302643096\n    ],\n    \"closed\": true,\n    \"edges\": 80,\n    \"face_types\": {\n      \"cylinder\": 12,\n      \"plane\": 20\n    },\n    \"faces\": 32,\n    \"kernel\": {\n      \"edges\": 110,\n      \"faces\": 44,\n      \"shells\": 1,\n      \"vertices\": 68\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body2\",\n    \"notes\": [],\n    \"vertices\": 56,\n    \"volume_mm3\": 2511.063687052039\n  },\n  \"b\": {\n    \"area_mm2\": 3587.3629293791164,\n    \"bbox\": {\n      \"max\": [\n        36.500000000000014,\n        8.250000000000002,\n        14.500000000000004\n      ],\n      \"min\": [\n        -19.6,\n        -8.250000000000002,\n        2.4000000002641393\n      ]\n    },\n    \"center_of_mass\": [\n      9.376581363115196,\n      -7.879266624393056e-16,\n      10.464091302643096\n    ],\n    \"closed\": true,\n    \"edges\": 80,\n    \"face_types\": {\n      \"cylinder\": 12,\n      \"plane\": 20\n    },\n    \"faces\": 32,\n    \"kernel\": {\n      \"edges\": 110,\n      \"faces\": 44,\n      \"shells\": 1,\n      \"vertices\": 68\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchHandle\",\n    \"notes\": [],\n    \"vertices\": 56,\n    \"volume_mm3\": 2511.0636870520393\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 3587.383605700946,\n      \"at\": [\n        11.703663471612849,\n        6.650000000000002,\n        3.2120934807246804\n      ],\n      \"max_mm\": 9.817501766960131e-13,\n      \"mean_mm\": 2.5909137530768607e-15,\n      \"points\": 617598\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 3587.3836057009253,\n      \"at\": [\n        14.83134201216636,\n        6.649999999999999,\n        2.8025152110639464\n      ],\n      \"max_mm\": 8.760322395932781e-13,\n      \"mean_mm\": 2.6258484433412185e-15,\n      \"points\": 617334\n    },\n    \"max_mm\": 9.817501766960131e-13\n  },\n  \"difference\": {\n    \"area_mm2\": -1.014086592476815e-10,\n    \"bbox_max\": [\n      1.4210854715202004e-14,\n      0.0,\n      3.552713678800501e-15\n    ],\n    \"bbox_min\": [\n      3.552713678800501e-15,\n      -1.7763568394002505e-15,\n      -1.7763568394002505e-15\n    ],\n    \"center_of_mass\": [\n      1.7763568394002505e-15,\n      5.871959408123176e-16,\n      0.0\n    ],\n    \"center_of_mass_distance_mm\": 1.870893554906454e-15,\n    \"volume_mm3\": 4.547473508864641e-13,\n    \"volume_percent\": 1.810974979373512e-14\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 2916,\n    \"triangles_b\": 2914\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1184,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body3",
+            "b": "LatchPullBail",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1184,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 1768.6689411213542,\n    \"bbox\": {\n      \"max\": [\n        1.6499999996820023,\n        11.750000000000004,\n        11.500000000000004\n      ],\n      \"min\": [\n        -36.5,\n        -11.750000000000004,\n        2.1999999999999975\n      ]\n    },\n    \"center_of_mass\": [\n      -18.965669112138215,\n      1.5286711894789132e-15,\n      6.142806517724125\n    ],\n    \"closed\": true,\n    \"edges\": 96,\n    \"face_types\": {\n      \"cylinder\": 16,\n      \"plane\": 20\n    },\n    \"faces\": 36,\n    \"kernel\": {\n      \"edges\": 126,\n      \"faces\": 60,\n      \"shells\": 1,\n      \"vertices\": 68\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body3\",\n    \"notes\": [],\n    \"vertices\": 64,\n    \"volume_mm3\": 1315.1942882573012\n  },\n  \"b\": {\n    \"area_mm2\": 1768.6689411182235,\n    \"bbox\": {\n      \"max\": [\n        1.6499999996819952,\n        11.750000000000005,\n        11.50000000000001\n      ],\n      \"min\": [\n        -36.5,\n        -11.750000000000007,\n        2.199999999999998\n      ]\n    },\n    \"center_of_mass\": [\n      -18.96566911213822,\n      -1.8229294537739073e-15,\n      6.142806517724129\n    ],\n    \"closed\": true,\n    \"edges\": 96,\n    \"face_types\": {\n      \"cylinder\": 16,\n      \"plane\": 20\n    },\n    \"faces\": 36,\n    \"kernel\": {\n      \"edges\": 126,\n      \"faces\": 60,\n      \"shells\": 1,\n      \"vertices\": 68\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchPullBail\",\n    \"notes\": [],\n    \"vertices\": 64,\n    \"volume_mm3\": 1315.1942882573012\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 1768.540444914815,\n      \"at\": [\n        -10.48595409856778,\n        -9.726296341916973,\n        4.718749999999999\n      ],\n      \"max_mm\": 6.084147750408954e-12,\n      \"mean_mm\": 2.2189990459407395e-14,\n      \"points\": 363842\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 1768.540444914844,\n      \"at\": [\n        -10.490391808314701,\n        -9.727785460097678,\n        5.978125000000006\n      ],\n      \"max_mm\": 6.215030126048932e-12,\n      \"mean_mm\": 2.2340628373325946e-14,\n      \"points\": 363896\n    },\n    \"max_mm\": 6.215030126048932e-12\n  },\n  \"difference\": {\n    \"area_mm2\": -3.1307081371778622e-9,\n    \"bbox_max\": [\n      -7.105427357601002e-15,\n      1.7763568394002505e-15,\n      7.105427357601002e-15\n    ],\n    \"bbox_min\": [\n      0.0,\n      -3.552713678800501e-15,\n      4.440892098500626e-16\n    ],\n    \"center_of_mass\": [\n      -3.552713678800501e-15,\n      -3.3516006432528208e-15,\n      3.552713678800501e-15\n    ],\n    \"center_of_mass_distance_mm\": 6.0396006357146745e-15,\n    \"volume_mm3\": 0.0,\n    \"volume_percent\": 0.0\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 1456,\n    \"triangles_b\": 1456\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1185,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body4",
+            "b": "LatchBailRivetLeft",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1185,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 115.26762278435933,\n    \"bbox\": {\n      \"max\": [\n        -0.3999999999999999,\n        -6.25,\n        8.6\n      ],\n      \"min\": [\n        -5.6,\n        -11.12,\n        3.4\n      ]\n    },\n    \"center_of_mass\": [\n      -3.0000000000000004,\n      -8.774484008870376,\n      6.000000000000001\n    ],\n    \"closed\": true,\n    \"edges\": 13,\n    \"face_types\": {\n      \"cone\": 2,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 9,\n    \"kernel\": {\n      \"edges\": 13,\n      \"faces\": 9,\n      \"shells\": 1,\n      \"vertices\": 8\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body4\",\n    \"notes\": [],\n    \"vertices\": 8,\n    \"volume_mm3\": 68.30696838859456\n  },\n  \"b\": {\n    \"area_mm2\": 115.2676227843593,\n    \"bbox\": {\n      \"max\": [\n        -0.3999999999999999,\n        -6.25,\n        8.6\n      ],\n      \"min\": [\n        -5.6,\n        -11.12,\n        3.4\n      ]\n    },\n    \"center_of_mass\": [\n      -3.0000000000000004,\n      -8.774484008870376,\n      6.000000000000002\n    ],\n    \"closed\": true,\n    \"edges\": 13,\n    \"face_types\": {\n      \"cone\": 2,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 9,\n    \"kernel\": {\n      \"edges\": 13,\n      \"faces\": 9,\n      \"shells\": 1,\n      \"vertices\": 8\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchBailRivetLeft\",\n    \"notes\": [],\n    \"vertices\": 8,\n    \"volume_mm3\": 68.30696838859458\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 114.98369745780093,\n      \"at\": [\n        -2.3723873808802627,\n        -8.134,\n        7.890794891414775\n      ],\n      \"max_mm\": 3.66205343881779e-15,\n      \"mean_mm\": 4.668504894367554e-16,\n      \"points\": 16556\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 114.9836974578006,\n      \"at\": [\n        -2.2638105808762545,\n        -8.166,\n        7.8595766021248625\n      ],\n      \"max_mm\": 3.552713678800501e-15,\n      \"mean_mm\": 4.3964308489699426e-16,\n      \"points\": 16646\n    },\n    \"max_mm\": 3.66205343881779e-15\n  },\n  \"difference\": {\n    \"area_mm2\": -2.842170943040401e-14,\n    \"bbox_max\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      0.0,\n      0.0,\n      8.881784197001252e-16\n    ],\n    \"center_of_mass_distance_mm\": 8.881784197001252e-16,\n    \"volume_mm3\": 2.842170943040401e-14,\n    \"volume_percent\": 4.160879936687349e-14\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 894,\n    \"triangles_b\": 894\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1186,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body5",
+            "b": "LatchBailRivetRight",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1186,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 115.26762278435933,\n    \"bbox\": {\n      \"max\": [\n        -0.3999999999999999,\n        11.12,\n        8.6\n      ],\n      \"min\": [\n        -5.6,\n        6.25,\n        3.4\n      ]\n    },\n    \"center_of_mass\": [\n      -3.0,\n      8.774484008870376,\n      6.000000000000002\n    ],\n    \"closed\": true,\n    \"edges\": 13,\n    \"face_types\": {\n      \"cone\": 2,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 9,\n    \"kernel\": {\n      \"edges\": 13,\n      \"faces\": 9,\n      \"shells\": 1,\n      \"vertices\": 8\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body5\",\n    \"notes\": [],\n    \"vertices\": 8,\n    \"volume_mm3\": 68.30696838859457\n  },\n  \"b\": {\n    \"area_mm2\": 115.26762278435933,\n    \"bbox\": {\n      \"max\": [\n        -0.3999999999999999,\n        11.12,\n        8.6\n      ],\n      \"min\": [\n        -5.6,\n        6.25,\n        3.4\n      ]\n    },\n    \"center_of_mass\": [\n      -3.0000000000000004,\n      8.774484008870376,\n      6.0\n    ],\n    \"closed\": true,\n    \"edges\": 13,\n    \"face_types\": {\n      \"cone\": 2,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 9,\n    \"kernel\": {\n      \"edges\": 13,\n      \"faces\": 9,\n      \"shells\": 1,\n      \"vertices\": 8\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchBailRivetRight\",\n    \"notes\": [],\n    \"vertices\": 8,\n    \"volume_mm3\": 68.30696838859458\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 114.9836974578009,\n      \"at\": [\n        -4.161043268354203,\n        8.838,\n        7.619870718257258\n      ],\n      \"max_mm\": 3.76822190084106e-15,\n      \"mean_mm\": 4.686290931121616e-16,\n      \"points\": 16217\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 114.98369745780118,\n      \"at\": [\n        -4.174368020670989,\n        8.614,\n        7.609046657421253\n      ],\n      \"max_mm\": 3.2023728339893768e-15,\n      \"mean_mm\": 4.542253812852873e-16,\n      \"points\": 16271\n    },\n    \"max_mm\": 3.76822190084106e-15\n  },\n  \"difference\": {\n    \"area_mm2\": 0.0,\n    \"bbox_max\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      -4.440892098500626e-16,\n      0.0,\n      -1.7763568394002505e-15\n    ],\n    \"center_of_mass_distance_mm\": 1.831026719408895e-15,\n    \"volume_mm3\": 1.4210854715202004e-14,\n    \"volume_percent\": 2.0804399683436742e-14\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 896,\n    \"triangles_b\": 894\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1187,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Cylinder",
+            "b": "LatchHingePin",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1187,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 224.43537917245482,\n    \"bbox\": {\n      \"max\": [\n        -14.1,\n        8.45,\n        9.2\n      ],\n      \"min\": [\n        -17.9,\n        -8.45,\n        5.4\n      ]\n    },\n    \"center_of_mass\": [\n      -16.0,\n      -7.763154798489248e-17,\n      7.3\n    ],\n    \"closed\": true,\n    \"edges\": 3,\n    \"face_types\": {\n      \"cylinder\": 1,\n      \"plane\": 2\n    },\n    \"faces\": 3,\n    \"kernel\": {\n      \"edges\": 3,\n      \"faces\": 3,\n      \"shells\": 1,\n      \"vertices\": 2\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Cylinder\",\n    \"notes\": [],\n    \"vertices\": 2,\n    \"volume_mm3\": 191.66542620285978\n  },\n  \"b\": {\n    \"area_mm2\": 224.43537917245473,\n    \"bbox\": {\n      \"max\": [\n        -14.1,\n        8.45,\n        9.2\n      ],\n      \"min\": [\n        -17.9,\n        -8.45,\n        5.3999999999999995\n      ]\n    },\n    \"center_of_mass\": [\n      -16.0,\n      -4.6806665739564087e-17,\n      7.3\n    ],\n    \"closed\": true,\n    \"edges\": 3,\n    \"face_types\": {\n      \"cylinder\": 1,\n      \"plane\": 2\n    },\n    \"faces\": 3,\n    \"kernel\": {\n      \"edges\": 3,\n      \"faces\": 3,\n      \"shells\": 1,\n      \"vertices\": 2\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchHingePin\",\n    \"notes\": [],\n    \"vertices\": 2,\n    \"volume_mm3\": 191.66542620285966\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 223.9631041797921,\n      \"at\": [\n        -17.72694181848555,\n        -6.548749999999998,\n        8.09225750584378\n      ],\n      \"max_mm\": 7.944109290391274e-15,\n      \"mean_mm\": 1.3520287501984557e-15,\n      \"points\": 26720\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 223.9631041797927,\n      \"at\": [\n        -17.86299501121211,\n        5.7741666666666625,\n        6.9428632177871235\n      ],\n      \"max_mm\": 1.0986160316453369e-14,\n      \"mean_mm\": 1.3745968570930737e-15,\n      \"points\": 26783\n    },\n    \"max_mm\": 1.0986160316453369e-14\n  },\n  \"difference\": {\n    \"area_mm2\": -8.526512829121202e-14,\n    \"bbox_max\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      -8.881784197001252e-16\n    ],\n    \"center_of_mass\": [\n      0.0,\n      3.0824882245328395e-17,\n      0.0\n    ],\n    \"center_of_mass_distance_mm\": 3.0824882245328395e-17,\n    \"volume_mm3\": -1.1368683772161603e-13,\n    \"volume_percent\": -5.931525574220633e-14\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 1376,\n    \"triangles_b\": 1374\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1188,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body6",
+            "b": "LatchLockingLip",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1188,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 632.9717583455501,\n    \"bbox\": {\n      \"max\": [\n        21.85000000000001,\n        4.2,\n        18.000000000000007\n      ],\n      \"min\": [\n        6.5,\n        -4.2,\n        1.9999999999999973\n      ]\n    },\n    \"center_of_mass\": [\n      18.21052508367123,\n      -1.5734904736880975e-16,\n      7.8617638487453645\n    ],\n    \"closed\": true,\n    \"edges\": 32,\n    \"face_types\": {\n      \"cylinder\": 5,\n      \"plane\": 8\n    },\n    \"faces\": 13,\n    \"kernel\": {\n      \"edges\": 42,\n      \"faces\": 20,\n      \"shells\": 1,\n      \"vertices\": 24\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body6\",\n    \"notes\": [],\n    \"vertices\": 22,\n    \"volume_mm3\": 197.9925805639691\n  },\n  \"b\": {\n    \"area_mm2\": 632.9717583424276,\n    \"bbox\": {\n      \"max\": [\n        21.85000000000001,\n        4.2,\n        18.000000000000007\n      ],\n      \"min\": [\n        6.5,\n        -4.2,\n        1.9999999999999973\n      ]\n    },\n    \"center_of_mass\": [\n      18.210525083671232,\n      6.8918598693725325e-16,\n      7.861763848745378\n    ],\n    \"closed\": true,\n    \"edges\": 32,\n    \"face_types\": {\n      \"cylinder\": 5,\n      \"plane\": 8\n    },\n    \"faces\": 13,\n    \"kernel\": {\n      \"edges\": 42,\n      \"faces\": 20,\n      \"shells\": 1,\n      \"vertices\": 24\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchLockingLip\",\n    \"notes\": [],\n    \"vertices\": 22,\n    \"volume_mm3\": 197.9925805639697\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 632.828795245092,\n      \"at\": [\n        10.573288589466522,\n        0.2911408838594306,\n        2.5250000000000004\n      ],\n      \"max_mm\": 0.006326048165015461,\n      \"mean_mm\": 0.000019550046579428602,\n      \"points\": 134130\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 632.8287952451286,\n      \"at\": [\n        7.54573320548584,\n        -0.6671642154473943,\n        2.5250000000000004\n      ],\n      \"max_mm\": 0.006326048165027895,\n      \"mean_mm\": 0.00001954691467897905,\n      \"points\": 133059\n    },\n    \"max_mm\": 0.006326048165027895\n  },\n  \"difference\": {\n    \"area_mm2\": -3.122522684861906e-9,\n    \"bbox_max\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      3.552713678800501e-15,\n      8.46535034306063e-16,\n      1.3322676295501878e-14\n    ],\n    \"center_of_mass_distance_mm\": 1.3814199206706534e-14,\n    \"volume_mm3\": 5.968558980384842e-13,\n    \"volume_percent\": 3.014536687881832e-13\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 1276,\n    \"triangles_b\": 1282\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0063 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1189,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body7",
+            "b": "LatchLockingLipRivet",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1189,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 70.34409385970818,\n    \"bbox\": {\n      \"max\": [\n        11.15,\n        2.15,\n        3.24\n      ],\n      \"min\": [\n        6.85,\n        -2.15,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      9.0,\n      -6.421319631720405e-16,\n      1.6881088551990142\n    ],\n    \"closed\": true,\n    \"edges\": 11,\n    \"face_types\": {\n      \"cone\": 1,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 8,\n    \"kernel\": {\n      \"edges\": 11,\n      \"faces\": 8,\n      \"shells\": 1,\n      \"vertices\": 7\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body7\",\n    \"notes\": [],\n    \"vertices\": 7,\n    \"volume_mm3\": 29.322055032280335\n  },\n  \"b\": {\n    \"area_mm2\": 70.34409385970818,\n    \"bbox\": {\n      \"max\": [\n        11.15,\n        2.1500000000000004,\n        3.24\n      ],\n      \"min\": [\n        6.85,\n        -2.15,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      9.0,\n      2.7622665694587675e-16,\n      1.6881088551990147\n    ],\n    \"closed\": true,\n    \"edges\": 11,\n    \"face_types\": {\n      \"cone\": 1,\n      \"cylinder\": 3,\n      \"plane\": 4\n    },\n    \"faces\": 8,\n    \"kernel\": {\n      \"edges\": 11,\n      \"faces\": 8,\n      \"shells\": 1,\n      \"vertices\": 7\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"LatchLockingLipRivet\",\n    \"notes\": [],\n    \"vertices\": 7,\n    \"volume_mm3\": 29.32205503228034\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 70.05050089975374,\n      \"at\": [\n        10.429186131291944,\n        0.5936824929814073,\n        2.067222222222222\n      ],\n      \"max_mm\": 5.773159728050814e-15,\n      \"mean_mm\": 3.8473759010546765e-16,\n      \"points\": 10970\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 70.05050089975249,\n      \"at\": [\n        7.558828133353235,\n        -0.5705467998209027,\n        1.9366666666666668\n      ],\n      \"max_mm\": 3.9299386013053845e-15,\n      \"mean_mm\": 3.944187145364138e-16,\n      \"points\": 10922\n    },\n    \"max_mm\": 5.773159728050814e-15\n  },\n  \"difference\": {\n    \"area_mm2\": 0.0,\n    \"bbox_max\": [\n      0.0,\n      4.440892098500626e-16,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      0.0,\n      9.183586201179172e-16,\n      4.440892098500626e-16\n    ],\n    \"center_of_mass_distance_mm\": 1.02009694708402e-15,\n    \"volume_mm3\": 3.552713678800501e-15,\n    \"volume_percent\": 1.2116182426127216e-14\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 606,\n    \"triangles_b\": 606\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,372 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1527,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1527,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"bb4ace7a24d21e098b65c580f9ffb879-119\",\n  \"revision\": 3598921777709789\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1528,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.new",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1528,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"name\": \"Untitled\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1529,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.revision",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1529,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"document_id\": \"bb4ace7a24d21e098b65c580f9ffb879-120\",\n  \"revision\": 3598921777709791\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1530,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1530,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [],\n  \"body_count\": 0,\n  \"total\": {\n    \"volume_mm3\": -0.0\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1531,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "parameters.list",
+          "params": {
+            "filter": "all"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1531,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"count\": 0,\n  \"cycles\": [],\n  \"parameters\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1532,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "document.inspect",
+          "params": {
+            "bodies": "names",
+            "timeline": "summary"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1532,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active_sketch\": null,\n  \"bodies\": [],\n  \"dirty\": false,\n  \"hidden_origin\": [],\n  \"marker\": 0,\n  \"metadata\": {},\n  \"name\": \"Untitled\",\n  \"params\": [],\n  \"path\": null,\n  \"redo\": 0,\n  \"revision\": 2,\n  \"selection\": [],\n  \"sketches\": [],\n  \"timeline\": [],\n  \"timeline_folders\": [],\n  \"undo\": 0,\n  \"units\": \"mm\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1533,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {
+            "compact": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1533,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 0,\n  \"active_path\": [],\n  \"components\": [\n    {\n      \"bodies\": 0,\n      \"children\": [],\n      \"construction\": 0,\n      \"features\": 0,\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": 0\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1534,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "doc.open",
+          "params": {
+            "path": "/output/models/mounting-rail-m8/model.sc"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1534,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"errors\": 0,\n  \"features\": 9,\n  \"name\": \"model\",\n  \"path\": \"/output/models/mounting-rail-m8/model.sc\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1535,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1535,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          13.500000000000002,\n          250.0,\n          18.000000000000004\n        ],\n        \"min\": [\n          -13.500000000000002,\n          0.0,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 42,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 19840.29256795222\n    }\n  ],\n  \"body_count\": 1,\n  \"total\": {\n    \"volume_mm3\": 19840.29256795222\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1536,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.insert_step",
+          "params": {
+            "path": "/output/reference-cnslcynx/production-reference.step",
+            "name": "ProductionReference",
+            "link": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1536,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"MountingRailM8\"\n  ],\n  \"component\": 12,\n  \"component_name\": \"ProductionReference\",\n  \"content_sha256\": \"29e74d3dfed0f83854c2b7aaa8f21e4b964a87d042827be6f4c9aed475cfcee3\",\n  \"created_bodies\": [\n    \"MountingRailM8\"\n  ],\n  \"exporter\": \"SolidCraft\",\n  \"exporter_up\": \"z\",\n  \"feature\": 14,\n  \"name\": \"ProductionReference\",\n  \"occurrence\": 13,\n  \"path\": \"/output/reference-cnslcynx/production-reference.step\",\n  \"step_import\": {\n    \"authorization\": \"\",\n    \"authors\": [\n      \"\"\n    ],\n    \"description\": \"SolidCraft model\",\n    \"file_name\": \"model.step\",\n    \"organizations\": [\n      \"\"\n    ],\n    \"originating_system\": \"SolidCraft\",\n    \"preprocessor_version\": \"SolidCraft\",\n    \"schema\": \"AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF { 1 0 10303 442 1 1 4 }\",\n    \"time_stamp\": \"\"\n  },\n  \"system\": \"SolidCraft\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1537,
+      "method": "tools/call",
+      "params": {
+        "name": "measure",
+        "arguments": {
+          "summary": true
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
+      "id": 1537,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          13.500000000000002,\n          250.0,\n          18.000000000000004\n        ],\n        \"min\": [\n          -13.500000000000002,\n          0.0,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 42,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 19840.29256795222\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          13.500000000000002,\n          250.0,\n          18.000000000000004\n        ],\n        \"min\": [\n          -13.500000000000002,\n          0.0,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 42,\n      \"name\": \"MountingRailM8\",\n      \"volume_mm3\": 19840.292567952263\n    }\n  ],\n  \"body_count\": 2,\n  \"total\": {\n    \"volume_mm3\": 39680.58513590448\n  }\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 1538,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "inspect.compare",
+          "params": {
+            "a": "Body1",
+            "b": "MountingRailM8",
+            "tolerance": 0.05,
+            "spacing": 0.25,
+            "measure_regions": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1538,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"a\": {\n    \"area_mm2\": 32900.00900888404,\n    \"bbox\": {\n      \"max\": [\n        13.500000000000002,\n        250.0,\n        18.000000000000004\n      ],\n      \"min\": [\n        -13.500000000000002,\n        0.0,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      3.391649793565673e-15,\n      126.24601679792622,\n      7.455570334314858\n    ],\n    \"closed\": true,\n    \"edges\": 116,\n    \"face_types\": {\n      \"cylinder\": 20,\n      \"plane\": 22\n    },\n    \"faces\": 42,\n    \"kernel\": {\n      \"edges\": 148,\n      \"faces\": 62,\n      \"shells\": 1,\n      \"vertices\": 88\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"Body1\",\n    \"notes\": [],\n    \"vertices\": 80,\n    \"volume_mm3\": 19840.29256795222\n  },\n  \"b\": {\n    \"area_mm2\": 32900.0090086506,\n    \"bbox\": {\n      \"max\": [\n        13.500000000000002,\n        250.0,\n        18.000000000000004\n      ],\n      \"min\": [\n        -13.500000000000002,\n        0.0,\n        0.0\n      ]\n    },\n    \"center_of_mass\": [\n      3.525248950675637e-15,\n      126.24601679792623,\n      7.455570334314855\n    ],\n    \"closed\": true,\n    \"edges\": 116,\n    \"face_types\": {\n      \"cylinder\": 20,\n      \"plane\": 22\n    },\n    \"faces\": 42,\n    \"kernel\": {\n      \"edges\": 148,\n      \"faces\": 62,\n      \"shells\": 1,\n      \"vertices\": 88\n    },\n    \"measured_by\": \"smlib\",\n    \"name\": \"MountingRailM8\",\n    \"notes\": [],\n    \"vertices\": 80,\n    \"volume_mm3\": 19840.292567952263\n  },\n  \"deviation\": {\n    \"a_to_b\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 32895.09640036156,\n      \"at\": [\n        8.691731770615474,\n        212.76212993421052,\n        18.000000000000004\n      ],\n      \"max_mm\": 4.891072432230192e-10,\n      \"mean_mm\": 6.316205669792534e-13,\n      \"points\": 8002526\n    },\n    \"b_to_a\": {\n      \"area_beyond_mm2\": 0.0,\n      \"area_mm2\": 32895.09640034958,\n      \"at\": [\n        8.691731770615474,\n        212.76212993421052,\n        18.000000000000004\n      ],\n      \"max_mm\": 4.891072432230192e-10,\n      \"mean_mm\": 6.316758247611215e-13,\n      \"points\": 8002526\n    },\n    \"max_mm\": 4.891072432230192e-10\n  },\n  \"difference\": {\n    \"area_mm2\": -2.3343454813584685e-7,\n    \"bbox_max\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"bbox_min\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"center_of_mass\": [\n      1.335991571099641e-16,\n      1.4210854715202004e-14,\n      -3.552713678800501e-15\n    ],\n    \"center_of_mass_distance_mm\": 1.4648822988721507e-14,\n    \"volume_mm3\": 4.3655745685100555e-11,\n    \"volume_percent\": 2.2003579602257047e-13\n  },\n  \"identical\": true,\n  \"only_in_a\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"only_in_b\": {\n    \"regions\": 0,\n    \"volume_mm3\": 0.0\n  },\n  \"regions\": [],\n  \"sampling\": {\n    \"chord_mm\": 0.0125,\n    \"spacing_mm\": 0.25,\n    \"triangles_a\": 6948,\n    \"triangles_b\": 6948\n  },\n  \"tolerance_mm\": 0.05,\n  \"unlisted_regions\": 0,\n  \"verdict\": \"identical within 0.05 mm (largest deviation 0.0000 mm)\",\n  \"warnings\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]
