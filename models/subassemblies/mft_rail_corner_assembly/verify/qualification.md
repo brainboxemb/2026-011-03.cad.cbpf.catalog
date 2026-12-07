@@ -17,3 +17,25 @@ Maintainer approved activation of the bounded explicit-repeat rail on
 2026-12-07. It supports a minimum 100 mm rail; shorter and automatic partial
 repeats remain in CBPF #175/#594. The existing corner geometry is unchanged.
 Requalify the exact activated owners on the integrated S114 dev pin.
+
+## S116 linked length-driven diagnostic
+
+Independent internal case only. Reuse the new owner-local length-driven rail at 150 mm (3 round, 2 longitudinal, 1 transverse), keep the historical explicit-repeat case intact. Check exact two additional cut regions per rail, no added material, unchanged insert and already approved bracket clearance delta. One shared native rail definition, one automatic switch, edit/reopen at 85 mm (bracket fits; transverse absent), restore via 175 and 150. No change to public case pending qualification.
+
+Linked run 47831063000 passed 85→175→150 mm, reopen with absent transverse
+cut, both linked rail frames, six nominal openings, unchanged insert and
+explicit source-derived two-cut delta per rail. Exact threshold follow-up
+47832685653 also passed. Promote the qualified length-only example under the
+same public ID, retain the previous explicit-repeat case internally with
+its strict historical rail STEP comparisons. Qualification pending for
+activation commit. Full Simple MFT independent definitions remain #620.
+
+Activation candidate 0d94f7a7, full native run 47834591538 passed all seven
+cases including unchanged full Simple MFT, native 166.86 s / host 184.71 s.
+Standalone length-only rail 28 saved edits, short direct case two, linked
+corner three; original explicit-repeat cases retained (12 and two edits).
+Original 250 mm STEP remains byte-identical; exact two additional cut regions
+at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
+unlisted regions. Both 150 mm linked rails similarly have two complete
+additional cuts; original insert and intentional bracket delta unchanged.
+Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
