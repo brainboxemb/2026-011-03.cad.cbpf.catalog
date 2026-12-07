@@ -110,3 +110,25 @@ Run [47776457955](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/ac
 The complete Latch candidate now instantiates the same eight independently checked components at the original SCPF rigid transforms. The eight-body reference contract derives world bounds from those independently qualified local dimensions and exact source placements; require full immutable STEP comparison and ownership/reopen evidence. The no-interference expectation is a diagnostic hypothesis, not established until measured against the original reference. If source contacts exist, investigate the independent source before changing any expectation. Keep process:false until acceptance; no joint/motion claim.
 
 Full [47776947719](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47776947719) on fb60bd85 passed the complete source-pose assembly and all eight model-local part cases. Eight closed bodies, eight unique physical definitions/occurrences, no interference, all eight independently matched production STEP bodies; max deviation 0.010020307593665104 mm, within unchanged 0.05 mm tolerance. Native 24.112 s, host 40.609 s. Activate the original canonical owner only, after exact activation qualification; the independent part cases remain internal. No joint or motion claim. Reconcile accepted S114 pin-only merge #90 before integration.
+
+## Functional grouping candidate (2026-12-07)
+
+Maintainer approved one reusable Latch with three functional groups. Retain all eight independently verified bodies, material assignments, sheet/revolve history, placements, original reference and tolerances. Base owns foot, spring and its rivet; Handle owns handle and hinge pin; Bail owns bail and both pivot rivets. Pin allocation is a rigid-group modeling convention, not a claim about a qualified joint. Individual part wrappers remain diagnostic-only. S114's _validate_sheet_owner and plan_model in translators/shape.py currently require exactly one unshifted linear sheet per owner, so this draft is a deliberate consumer witness, not eligible to merge until genuine native mixed/multiple-sheet roots and final rigid sheet placement qualify.
+
+## S116 actual linked nested reuse
+
+Grouped Latch accepted in #99 at cfd2b45c with full 59-case qualification
+47832354070 (499.65 s native / 517.59 s host), permanent build 47834744431.
+Independent linked case #104 exercises two instances of the actual Latch at
+X=0/100, 16 physical bodies and six group placements, using independent
+original body geometry/frames/materials. First run 47835663351 passed native
+geometry, ownership, interference and saved/reopened assembly verification:
+Latch definition id 3, occurrence ids 4/55; child ids 6/25/34 shared through
+both parent paths. The subsequent focused sidecar failed because that local
+verifier assumes one body per labelled placement and requires at least one
+native parameter edit. Latch is intentionally a fixed bought-in assembly;
+do not invent editable inputs or body labels to satisfy an edit-only harness.
+Keep the static assembly/reopen contract; the independent eight part cases
+continue to check the four sheet histories and original STEP. Direct grouped
+flat-pattern observation in the linked context was not executed, and is not
+claimed as passed. The failed sidecar is retained in #104 history.

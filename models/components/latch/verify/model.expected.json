@@ -119,9 +119,9 @@
   "assembly": {
     "placements": [
       {
-        "label": "MountingFoot",
-        "definition": "LatchMountingFoot",
-        "definition_key": "mounting_foot",
+        "label": "Base",
+        "definition": "_LatchBase",
+        "definition_key": "Base",
         "parent_definition": "Latch",
         "no_children": true,
         "frame": {
@@ -146,26 +146,64 @@
             1
           ]
         },
-        "closed": true,
-        "minimum": [
-          -21,
-          -10.85,
-          0
-        ],
-        "maximum": [
-          22,
-          10.85,
-          11.5
-        ],
-        "volume_mm3": 1812.6928811929433,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
+        "bodies": [
+          {
+            "closed": true,
+            "minimum": [
+              -21,
+              -10.85,
+              0
+            ],
+            "maximum": [
+              22,
+              10.85,
+              11.5
+            ],
+            "volume_mm3": 1812.6928811929433,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          },
+          {
+            "closed": true,
+            "minimum": [
+              6.5,
+              -4.2,
+              2
+            ],
+            "maximum": [
+              21.85,
+              4.2,
+              18
+            ],
+            "volume_mm3": 197.9925805646614,
+            "material": "Spring steel",
+            "density_g_cm3": 7.85,
+            "color": "#9EA5AB"
+          },
+          {
+            "closed": true,
+            "minimum": [
+              6.85,
+              -2.15,
+              0
+            ],
+            "maximum": [
+              11.15,
+              2.15,
+              3.24
+            ],
+            "volume_mm3": 29.32205503228034,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          }
+        ]
       },
       {
         "label": "Handle",
-        "definition": "LatchHandle",
-        "definition_key": "handle",
+        "definition": "_LatchHandle",
+        "definition_key": "Handle",
         "parent_definition": "Latch",
         "no_children": true,
         "frame": {
@@ -190,26 +228,47 @@
             -1
           ]
         },
-        "closed": true,
-        "minimum": [
-          -19.6,
-          -8.25,
-          2.4000000000000004
-        ],
-        "maximum": [
-          36.5,
-          8.25,
-          14.5
-        ],
-        "volume_mm3": 2511.06368709236,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
+        "bodies": [
+          {
+            "closed": true,
+            "minimum": [
+              -19.6,
+              -8.25,
+              2.4000000000000004
+            ],
+            "maximum": [
+              36.5,
+              8.25,
+              14.5
+            ],
+            "volume_mm3": 2511.06368709236,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          },
+          {
+            "closed": true,
+            "minimum": [
+              -17.9,
+              -8.45,
+              5.4
+            ],
+            "maximum": [
+              -14.1,
+              8.45,
+              9.2
+            ],
+            "volume_mm3": 191.66542620285966,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          }
+        ]
       },
       {
-        "label": "PullBail",
-        "definition": "LatchPullBail",
-        "definition_key": "pull_bail",
+        "label": "Bail",
+        "definition": "_LatchBail",
+        "definition_key": "Bail",
         "parent_definition": "Latch",
         "no_children": true,
         "frame": {
@@ -234,241 +293,59 @@
             0
           ]
         },
-        "closed": true,
-        "minimum": [
-          -36.5,
-          -11.75,
-          2.2
-        ],
-        "maximum": [
-          1.6499999999999986,
-          11.75,
-          11.5
-        ],
-        "volume_mm3": 1315.194288265069,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
-      },
-      {
-        "label": "BailRivetLeft",
-        "definition": "LatchBailRivetLeft",
-        "definition_key": "bail_rivet_left",
-        "parent_definition": "Latch",
-        "no_children": true,
-        "frame": {
-          "origin": [
-            -3,
-            0,
-            6
-          ],
-          "x": [
-            1,
-            0,
-            0
-          ],
-          "y": [
-            0,
-            1,
-            0
-          ],
-          "z": [
-            0,
-            0,
-            1
-          ]
-        },
-        "closed": true,
-        "minimum": [
-          -5.6,
-          -11.12,
-          3.4
-        ],
-        "maximum": [
-          -0.3999999999999999,
-          -6.25,
-          8.6
-        ],
-        "volume_mm3": 68.3069683885946,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
-      },
-      {
-        "label": "BailRivetRight",
-        "definition": "LatchBailRivetRight",
-        "definition_key": "bail_rivet_right",
-        "parent_definition": "Latch",
-        "no_children": true,
-        "frame": {
-          "origin": [
-            -3,
-            0,
-            6
-          ],
-          "x": [
-            1,
-            0,
-            0
-          ],
-          "y": [
-            0,
-            1,
-            0
-          ],
-          "z": [
-            0,
-            0,
-            1
-          ]
-        },
-        "closed": true,
-        "minimum": [
-          -5.6,
-          6.25,
-          3.4
-        ],
-        "maximum": [
-          -0.3999999999999999,
-          11.12,
-          8.6
-        ],
-        "volume_mm3": 68.3069683885946,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
-      },
-      {
-        "label": "HingePin",
-        "definition": "LatchHingePin",
-        "definition_key": "hinge_pin",
-        "parent_definition": "Latch",
-        "no_children": true,
-        "frame": {
-          "origin": [
-            -16,
-            0,
-            7.3
-          ],
-          "x": [
-            1,
-            0,
-            0
-          ],
-          "y": [
-            0,
-            1,
-            0
-          ],
-          "z": [
-            0,
-            0,
-            1
-          ]
-        },
-        "closed": true,
-        "minimum": [
-          -17.9,
-          -8.45,
-          5.4
-        ],
-        "maximum": [
-          -14.1,
-          8.45,
-          9.2
-        ],
-        "volume_mm3": 191.66542620285966,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
-      },
-      {
-        "label": "LockingSpring",
-        "definition": "LatchLockingSpring",
-        "definition_key": "locking_spring",
-        "parent_definition": "Latch",
-        "no_children": true,
-        "frame": {
-          "origin": [
-            -36.5,
-            -4.2,
-            0
-          ],
-          "x": [
-            1,
-            0,
-            0
-          ],
-          "y": [
-            0,
-            -1,
-            0
-          ],
-          "z": [
-            0,
-            0,
-            -1
-          ]
-        },
-        "closed": true,
-        "minimum": [
-          6.5,
-          -4.2,
-          2
-        ],
-        "maximum": [
-          21.85,
-          4.2,
-          18
-        ],
-        "volume_mm3": 197.9925805646614,
-        "material": "Spring steel",
-        "density_g_cm3": 7.85,
-        "color": "#9EA5AB"
-      },
-      {
-        "label": "LockingRivet",
-        "definition": "LatchLockingRivet",
-        "definition_key": "locking_rivet",
-        "parent_definition": "Latch",
-        "no_children": true,
-        "frame": {
-          "origin": [
-            9,
-            0,
-            0
-          ],
-          "x": [
-            1,
-            0,
-            0
-          ],
-          "y": [
-            0,
-            1,
-            0
-          ],
-          "z": [
-            0,
-            0,
-            1
-          ]
-        },
-        "closed": true,
-        "minimum": [
-          6.85,
-          -2.15,
-          0
-        ],
-        "maximum": [
-          11.15,
-          2.15,
-          3.24
-        ],
-        "volume_mm3": 29.32205503228034,
-        "material": "Galvanized steel",
-        "density_g_cm3": 7.85,
-        "color": "#B7BDC2"
+        "bodies": [
+          {
+            "closed": true,
+            "minimum": [
+              -36.5,
+              -11.75,
+              2.2
+            ],
+            "maximum": [
+              1.6499999999999986,
+              11.75,
+              11.5
+            ],
+            "volume_mm3": 1315.194288265069,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          },
+          {
+            "closed": true,
+            "minimum": [
+              -5.6,
+              -11.12,
+              3.4
+            ],
+            "maximum": [
+              -0.3999999999999999,
+              -6.25,
+              8.6
+            ],
+            "volume_mm3": 68.3069683885946,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          },
+          {
+            "closed": true,
+            "minimum": [
+              -5.6,
+              6.25,
+              3.4
+            ],
+            "maximum": [
+              -0.3999999999999999,
+              11.12,
+              8.6
+            ],
+            "volume_mm3": 68.3069683885946,
+            "material": "Galvanized steel",
+            "density_g_cm3": 7.85,
+            "color": "#B7BDC2"
+          }
+        ]
       }
     ],
     "contacts": []
