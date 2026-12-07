@@ -5,6 +5,7 @@ Local axes: width X, station Y, web thickness Z. The three assembly
 placements and the historical left seed pattern are explicit expectations.
 """
 from math import isclose, pi
+import json
 from dataclasses import asdict
 
 from cad_model_build.profile_verification import (
@@ -162,7 +163,12 @@ def verify_rail_pair(backend, candidate, reference):
         expected = expectation(position, old)
         faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
         edges = query(backend, "model.edges", {"body": body["name"]})["edges"]
-        _verify(body, faces, edges, expected)
+        try:
+            _verify(body, faces, edges, expected)
+        except RuntimeError:
+            print("RAIL_RAW_FACES " + json.dumps({"position": position, "role": role, "rows": faces}), flush=True)
+            print("RAIL_RAW_EDGES " + json.dumps({"position": position, "role": role, "rows": edges}), flush=True)
+            raise
         report[role] = {"body": body, "faces": faces, "edges": edges,
                         "opening_counts": [len(s) for s in _stations(LENGTHS[position], old)]}
         if role == "candidate" and position == "upper":
