@@ -6,8 +6,8 @@ from FlexBenchDog import FlexBenchDog
 from MountingRailLengthDriven import MountingRailLengthDriven
 from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
-from models.components.guide_rail.cbpf.component import GuideRail, GuideRailProfile
-from models.components.guide_rail.cbpf.materials import ALUMINIUM
+from GuideRail import GuideRail, GuideRailProfile
+from GuideRailMaterials import ALUMINIUM
 
 MDF = Material("MDF", density_g_cm3=0.70, color="#C8A46A")
 STEEL = Material("Galvanized steel", density_g_cm3=7.85, color="#9EA6AA")

@@ -3,7 +3,8 @@ from enum import Enum
 
 from cbpf import Direction, Plane, Polygon2D, Sketch, component
 
-from models.components.guide_rail.scpf.profiles import festool, makita
+import GuideRailFestoolProfile as festool
+import GuideRailMakitaProfile as makita
 
 
 class GuideRailProfile(Enum):
