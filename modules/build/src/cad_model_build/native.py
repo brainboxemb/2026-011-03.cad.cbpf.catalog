@@ -16,7 +16,10 @@ def run_native_batch(
     forge_wheel: Path,
     image: str,
     solidcraft_version: str,
+    allowed_paths: tuple[str, ...] = (),
 ) -> None:
+    if allowed_paths not in ((), ("/usr/share/fonts",)):
+        raise ValueError("unapproved SolidCraft allowed_paths")
     with phase("docker_pull"):
         subprocess.run(["docker", "pull", image], cwd=repo, check=True)
 
@@ -36,6 +39,8 @@ def run_native_batch(
         f"EXPECTED_SOLIDCRAFT_VERSION={solidcraft_version}",
         "-e",
         "SOLIDCRAFT_GPU=cpu",
+        "-e",
+        "CBPF_SOLIDCRAFT_ALLOWED_PATHS=" + ":".join(allowed_paths),
         "-v",
         f"{repo.resolve()}:/workspace:ro",
         "-v",

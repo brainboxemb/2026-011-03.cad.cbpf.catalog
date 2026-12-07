@@ -88,6 +88,7 @@ def execute(
                 forge_wheel=wheel,
                 image=project.solidcraft.image,
                 solidcraft_version=project.solidcraft.version,
+                allowed_paths=project.solidcraft.allowed_paths,
             )
         if project.forge.snapshot:
             attach_drawing_artifacts(output_root, plan)

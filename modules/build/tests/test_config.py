@@ -547,5 +547,25 @@ snapshots:
             self.assertFalse(parked[0].process)
 
 
+class SolidCraftPathPolicyTests(unittest.TestCase):
+    def test_only_managed_font_directory_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            config = repo / "ci.yml"
+            base = PROJECT.replace("brainboxemb/lib.py.solidcraft.forge",
+                                   "brainboxemb/lib.py.cad.cbpf").replace(
+                "version: v0.14.0", "version: " + "a" * 40 + "\n    snapshot: step0115")
+            for paths in ("[]", "[/usr/share/fonts]"):
+                config.write_text(base.replace("version: 0.48.1",
+                    "version: 0.57.0\n    allowed_paths: " + paths), encoding="utf-8")
+                self.assertEqual(load_project(repo).solidcraft.allowed_paths,
+                                 () if paths == "[]" else ("/usr/share/fonts",))
+            for paths in ("[/]", "[/tmp]", "[/usr/share/fonts, /tmp]", "'/usr/share/fonts'", "null"):
+                config.write_text(base.replace("version: 0.48.1",
+                    "version: 0.57.0\n    allowed_paths: " + paths), encoding="utf-8")
+                with self.assertRaisesRegex(BuildConfigError, "allowed_paths"):
+                    load_project(repo)
+
+
 if __name__ == "__main__":
     unittest.main()
