@@ -1,0 +1,223 @@
+{
+  "type": "model",
+  "objects": [
+    {
+      "type": "component",
+      "name": "LatchHook",
+      "objects": [
+        {
+          "geometry": {
+            "type": "sheet_fold",
+            "source": {
+              "geometry": {
+                "type": "boolean",
+                "operation": "cut",
+                "left": {
+                  "geometry": {
+                    "type": "sheet_base",
+                    "blank": {
+                      "type": "sketch",
+                      "name": "Uitslag haak",
+                      "plane": "XY",
+                      "entities": [
+                        {
+                          "type": "contour",
+                          "vertices": [
+                            {
+                              "point": [
+                                0,
+                                7
+                              ],
+                              "name": "vertex1"
+                            },
+                            {
+                              "point": [
+                                0,
+                                -7
+                              ],
+                              "name": "vertex2"
+                            },
+                            {
+                              "point": [
+                                7.209449193419511,
+                                -11.485346615558026
+                              ],
+                              "name": "vertex3"
+                            },
+                            {
+                              "point": [
+                                15.3,
+                                -7.5
+                              ],
+                              "name": "vertex4"
+                            },
+                            {
+                              "point": [
+                                28.14928735268115,
+                                -7.5
+                              ],
+                              "name": "vertex5"
+                            },
+                            {
+                              "point": [
+                                28.14928735268115,
+                                7.5
+                              ],
+                              "name": "vertex6"
+                            },
+                            {
+                              "point": [
+                                15.3,
+                                7.5
+                              ],
+                              "name": "vertex7"
+                            },
+                            {
+                              "point": [
+                                7.209449193419511,
+                                11.485346615558026
+                              ],
+                              "name": "vertex8"
+                            }
+                          ],
+                          "segments": [
+                            {
+                              "type": "line",
+                              "name": "line1"
+                            },
+                            {
+                              "type": "arc_three_point",
+                              "name": "arc1",
+                              "through": [
+                                2.3587167860202474,
+                                -11.245423769607552
+                              ]
+                            },
+                            {
+                              "type": "line",
+                              "name": "line2"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line3"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line4"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line5"
+                            },
+                            {
+                              "type": "line",
+                              "name": "line6"
+                            },
+                            {
+                              "type": "arc_three_point",
+                              "name": "arc2",
+                              "through": [
+                                2.3587167860202474,
+                                11.245423769607552
+                              ]
+                            }
+                          ],
+                          "position": [
+                            0,
+                            0
+                          ]
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "name": "Haak 2 mm",
+                      "thickness": 2.0,
+                      "bend_radius": 2.1,
+                      "k_factor": 0.44
+                    }
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                },
+                "right": {
+                  "geometry": {
+                    "type": "extrude",
+                    "source": {
+                      "type": "sketch",
+                      "name": "Mounting holes",
+                      "plane": "XY",
+                      "entities": [
+                        {
+                          "type": "circle2d",
+                          "diameter": 4.3,
+                          "position": [
+                            5,
+                            -7
+                          ]
+                        },
+                        {
+                          "type": "circle2d",
+                          "diameter": 4.3,
+                          "position": [
+                            5,
+                            7
+                          ]
+                        }
+                      ],
+                      "offset": 2.0
+                    },
+                    "distance": -4.0,
+                    "direction": null
+                  },
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "line": [
+              [
+                15.9,
+                -7.5,
+                0
+              ],
+              [
+                15.9,
+                7.5,
+                0
+              ]
+            ],
+            "angle": 138.7667505744678,
+            "fixed": [
+              5.0,
+              0.0,
+              0.0
+            ],
+            "position": "start",
+            "flip": false
+          },
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "material": {
+        "name": "Galvanized steel",
+        "density_g_cm3": 7.85,
+        "color": "#B7BDC2"
+      }
+    }
+  ]
+}
