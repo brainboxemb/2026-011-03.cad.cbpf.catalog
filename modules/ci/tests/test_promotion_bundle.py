@@ -201,9 +201,19 @@ class PromotionBundleTests(unittest.TestCase):
         return models, selection
 
     def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
-        selection = BuildSelection("dev", (), (), ("test", "build"), verification="full")
-        retain_dev_qualification(self.root, self.project, "dev", selection, (), ())
-        self.assertFalse((self.output / DEV_BUNDLE).exists())
+        other = self.root / "models/other"
+        (other / "cbpf").mkdir(parents=True)
+        (other / "cbpf/model.py").write_text("# another active model")
+        self.write(other / "ci.yml", {"schema": 1, "id": "other", "builder": "forge",
+                                     "source": "cbpf/model.py"})
+        models = tuple(model for model in discover_models(self.root, self.project)
+                       if model.id == "box")
+        self.assertEqual(len(models), 1)
+        for selected in ((), models):
+            selection = BuildSelection("dev", (), tuple(m.id for m in selected),
+                                       ("test", "build"), verification="full")
+            retain_dev_qualification(self.root, self.project, "dev", selection, (), selected)
+            self.assertFalse((self.output / DEV_BUNDLE).exists())
 
     def test_all_active_models_with_subset_module_tests_can_be_archived(self):
         scope = self.output / "dev"
