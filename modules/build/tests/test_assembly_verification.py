@@ -1,9 +1,10 @@
 import copy
 import unittest
+from unittest.mock import patch
 
 from cad_model_build.assembly_verification import (
     verify_assembly, physical_assembly_change, verify_local_cylinder_axes,
-    native_cylinder_lines,
+    native_cylinder_lines, verify_sheet_flat_pattern, observe_assembly,
 )
 from cad_model_build.parameter_verification import _verify_edit_counters, _zero_counter_issue
 from cad_model_build.measurements import verify_measurements
@@ -269,3 +270,72 @@ class LocalCylinderAxisTests(unittest.TestCase):
         faces[0]["cylinder"]["origin"][2] += 1
         with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
             verify_local_cylinder_axes(faces, pose, expected, 1e-4)
+
+class SheetFlatPatternTests(unittest.TestCase):
+    def test_exact_native_sheet_contract(self):
+        flat = {"rule": "Sheet rule", "thickness": 2, "k_factor": 0.4,
+                "bends": [{}, {}], "cutout_shapes": [{}], "pockets": [],
+                "roll_table": [{"angle_deg": 90, "radius": 1.0, "length": 8.4}],
+                "flat_size_mm": [30, 8.4, 2]}
+        expected = {"rule": "Sheet rule", "thickness": 2, "k_factor": 0.4,
+                    "bend_count": 2, "cutout_count": 1, "pocket_count": 0,
+                    "roll_count": 1, "flat_size_mm": [30, 8.4, 2],
+                    "rolls": [{"angle_deg": 90, "radius": 1.0, "length": 8.4}]}
+        verify_sheet_flat_pattern(flat, expected)
+        for key, value in (("rule", "Wrong"), ("thickness", 3), ("bend_count", 1),
+                           ("cutout_count", 2), ("pocket_count", 1), ("roll_count", 2),
+                           ("flat_size_mm", [31, 8.4, 2]), ("rolls", [{"radius": 3}])):
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "flat-pattern mismatch"):
+                verify_sheet_flat_pattern(flat, {**expected, key: value})
+        del flat["cutout_shapes"]
+        with self.assertRaisesRegex(RuntimeError, "cutout_count"):
+            verify_sheet_flat_pattern(flat, expected)
+
+    def linked_fixture(self):
+        fixture = AssemblyVerificationTests()
+        fixture.setUp()
+        fixture.multi_body_fixture()
+        definition = fixture.tree["components"][1]
+        definition["occurrences"] = [{"id": 2, "name": "Part:1"},
+                                     {"id": 3, "name": "Part:2"}]
+        for index, row in enumerate(fixture.mass["occurrences"]):
+            suffix = "" if index == 0 else " (Part:2)"
+            for body, local in zip(row["bodies"], ("seed", "detail"), strict=True):
+                old = body["name"]
+                body["name"] = local + suffix
+                next(b for b in fixture.bodies if b["name"] == old)["name"] = body["name"]
+            fixture.contract["placements"][index]["bodies"][1]["flat_pattern"] = {
+                "rule": "Sheet rule", "bend_count": 2}
+        return fixture
+
+    def observe_linked(self, fixture):
+        flat = {"rule": "Sheet rule", "bends": [{}, {}]}
+        with patch("cad_model_build.assembly_verification.query",
+                   side_effect=[fixture.tree, fixture.mass, fixture.interference, flat]) as rpc:
+            report = observe_assembly(None, fixture.bodies, fixture.contract,
+                                      tolerance_mm=0.0001, tolerance_mm3=0.05)
+        return report, rpc
+
+    def test_queries_definition_once_and_records_both_placed_bodies(self):
+        report, rpc = self.observe_linked(self.linked_fixture())
+        (flat,) = report["flat_patterns"]
+        self.assertEqual(flat["body"], "detail")
+        self.assertEqual(flat["component"], 1)
+        self.assertEqual(flat["placements"], [
+            {"body": "detail", "path": [2]},
+            {"body": "detail (Part:2)", "path": [3]}])
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(rpc.call_args.args[2], {"body": "detail", "summary": True})
+
+    def test_rejects_mismatched_occurrence_suffix(self):
+        fixture = self.linked_fixture()
+        fixture.mass["occurrences"][1]["bodies"][1]["name"] = "detail (Part:9)"
+        next(b for b in fixture.bodies if b["name"] == "detail (Part:2)")["name"] = "detail (Part:9)"
+        with self.assertRaisesRegex(RuntimeError, "unique sheet definition"):
+            self.observe_linked(fixture)
+
+    def test_rejects_wrong_contract_on_linked_placement(self):
+        fixture = self.linked_fixture()
+        fixture.contract["placements"][1]["bodies"][1]["flat_pattern"]["bend_count"] = 3
+        with self.assertRaisesRegex(RuntimeError, "bend_count"):
+            self.observe_linked(fixture)
