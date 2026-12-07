@@ -2628,6 +2628,82 @@
     {
       "artifact_options": {},
       "artifacts": [],
+      "built_source_sha": "73338c9cf7c0df9b2f36fc5e2b72fe246283b107",
+      "commands": "models/simple-mft-assembly/solidcraft.json",
+      "dependencies": [
+        "simple-mft",
+        "guide-rail",
+        "mounting-rail-m8",
+        "flex-bench-dog"
+      ],
+      "drawings": [],
+      "execution_dependencies": [
+        "simple-mft",
+        "guide-rail",
+        "mounting-rail-m8",
+        "flex-bench-dog"
+      ],
+      "id": "simple-mft-assembly",
+      "native": {
+        "png": "models/simple-mft-assembly/model.png",
+        "sc": "models/simple-mft-assembly/model.sc",
+        "step": "models/simple-mft-assembly/model.step",
+        "stl": null
+      },
+      "owner": "simple-mft-assembly",
+      "priority": 40,
+      "root": "models/assemblies/simple_mft_assembly",
+      "snapshot": {
+        "camera": {
+          "distance": 1250,
+          "fov": 0,
+          "pitch": 0.55,
+          "target": [
+            90,
+            0,
+            0
+          ],
+          "yaw": -0.65
+        }
+      },
+      "snapshots": [
+        {
+          "camera": {
+            "distance": 1250,
+            "fov": 0,
+            "pitch": 1.5,
+            "target": [
+              97.5,
+              0,
+              0
+            ],
+            "yaw": 0
+          },
+          "name": "support-rails-top.png",
+          "path": "models/simple-mft-assembly/support-rails-top.png"
+        },
+        {
+          "camera": {
+            "distance": 720,
+            "fov": 0,
+            "pitch": 0,
+            "target": [
+              500,
+              0,
+              -5
+            ],
+            "yaw": 1.5708
+          },
+          "name": "support-rails-right.png",
+          "path": "models/simple-mft-assembly/support-rails-right.png"
+        }
+      ],
+      "source": "models/assemblies/simple_mft_assembly/cbpf/model.py",
+      "verification": "baseline"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
       "built_source_sha": "71a4353ffc2e1bf99e7c79963dd1560a1a8c1b91",
       "commands": "models/vent-plate/solidcraft.json",
       "dependencies": [],
@@ -2800,6 +2876,6 @@
     "version": "0.54.1"
   },
   "source_ref": "dev",
-  "source_sha": "09648889be5bbe23f9e505c7bb013520736d548a",
+  "source_sha": "73338c9cf7c0df9b2f36fc5e2b72fe246283b107",
   "verification": "baseline"
 }
