@@ -124,14 +124,30 @@ No safe ancestor means full. Use workflow dispatch mode `qualification`,
 exact `source_sha`, and `qualification_scope: full` (default) for an explicit
 full catalog check. Each run retains `qualification-selection.json` with the
 source SHA, baseline SHA, selection and fallback reason. The job does not
-publish artifacts or advance the incremental baseline. Stable promotion uses full verification and uploads a successful
+publish artifacts or advance the incremental baseline. An independent qualification covering every active owner and every declared
+case retains a run-attempt-scoped full evidence bundle, even when the impacted
+module-test selection is smaller. A same-repository work PR that already ran
+full verification of every active owner retains a separate complete candidate
+bundle (including qualification-only cases). The candidate is traceable source
+evidence only; it does not yet replace the independent DEV regression after
+squash integration.
+Stable promotion reuses only the complete independent DEV bundle for the exact
+same source/tree, pins and complete owner/variant inventory; otherwise it runs
+full verification. The promotion still runs primary native baseline and all
+module tests. The original module-test scope is preserved in the provenance,
+rather than claimed to be complete independently. Promotion uploads a successful
 `promotion-qualification.json` receipt. Main always rebuilds all active owners;
 baseline verification is permitted only for an identical promoted tree with
 an exact successful same-repository promotion receipt (source SHA, PR number,
 CBPF pin, owner inventory). A missing or mismatched receipt, non-promotion
 commit, or unavailable Actions history falls back to full verification.
 The main publication decision is retained as a CI artifact and in the durable
-`build/main/stable-publication-verification.json` scope. The model-local
+`build/main/stable-publication-verification.json` scope. The successful promotion
+artifact also contains the full build plan and model verification evidence,
+archived under `build/main/qualification/` when reused, with exact declared
+variant and qualification-case identities checked. Missing, invalid or
+receipt-only evidence falls back to full verification. Fresh full main builds
+archive their own evidence in the same location (no promotion PR receipt claim). The model-local
 verification profile still truthfully describes the actual publication build. The former exp branch is historical and is not
 a source or publication lane in this repository.
 
@@ -658,3 +674,24 @@ changes, because unpublished model variants do not have durable build rows.
 Repository Pages uses the generated `gh-pages` branch as its publication source.
 The workflow itself updates that branch; no `github-pages` deployment environment
 or `actions/deploy-pages` path is part of the template contract.
+
+### Native scheduling weights
+
+`modules/build/native-weights.json` contains scheduling hints, not cached
+test results. Refresh both profiles using successful full and baseline
+native performance JSON for the same exact source, toolchain and complete
+case inventory. For example, from the downloaded Actions artifacts:
+
+```sh
+PYTHONPATH=modules/build/src python -m cad_model_build.native_weights \
+  --full full/performance.json --baseline baseline/performance.json \
+  --full-run 47802925845 --baseline-run 47805991295 \
+  --output modules/build/native-weights.json
+```
+
+Qualification-only cases are included. Missing weights are reported in
+parallel performance evidence; do not make a new variant's default weight
+permanent. The combined S115 diagnostic refresh used complete 59-case profiles from the
+same source. Installed MFT corners change the measured workload; these weights
+are scheduling hints only and do not claim new exact-source performance proof.
+Worker count and all verification gates stay unchanged.

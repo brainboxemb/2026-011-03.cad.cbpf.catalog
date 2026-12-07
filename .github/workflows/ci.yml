@@ -63,12 +63,20 @@ jobs:
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci
 
+      - name: Retain complete full development candidate evidence
+        if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-candidate-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-candidate-evidence/
+          if-no-files-found: error
+
       - name: Retain successful stable promotion receipt
         if: github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/upload-artifact@v7
         with:
           name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/promotion-qualification.json
+          path: build/promotion-evidence/
           if-no-files-found: error
 
       - name: Summarize native performance
@@ -338,6 +346,13 @@ jobs:
           QUALIFICATION_SCOPE: ${{ inputs.qualification_scope }}
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci --qualification --qualification-scope "$QUALIFICATION_SCOPE"
+      - name: Retain complete independent qualification for promotion
+        if: success() && hashFiles('build/dev-qualification-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-qualification-evidence/
+          if-no-files-found: error
       - name: Summarize qualification scope
         if: always()
         run: |

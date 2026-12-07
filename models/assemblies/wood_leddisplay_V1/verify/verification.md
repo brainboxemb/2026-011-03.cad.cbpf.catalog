@@ -151,3 +151,24 @@ identical total volume. Existing per-edit #494 counter discrepancies remain
 physical-evidence-gated. The old diagnostic probes are preserved at their
 exact historical commits, not shipped as additional model owners. Activate
 only through the full catalog candidate gate; publication still pending.
+
+## Linked definition comparison prototype (#10; not yet accepted)
+
+S107 diagnostic run 47656498356 found nine linked candidate/reference
+definitions across all 23 independently matched physical bodies.
+S115 requalification retains world-space matching, immutable STEP blob,
+sample spacing and tolerances. The opt-in prototype compares one
+representative per proved linked group, retaining explicit occurrence
+identity and pose evidence; near-boundary and failed representatives
+trigger direct group comparisons. Historical source corrections cannot
+use this shortcut. V2 remains direct comparison only, with an occurrence
+audit for profiling. Sampling invariance remains a review gate before merge.
+
+Exact S115 candidate run 47798027798 passed 191 build tests and both
+models. V1: 9 direct / 14 linked, all 23 accepted, 24 parameter edits;
+V2: direct-only diagnostic found 11 one-to-one definition pairs and all
+26 physical placements, including a unique singleton historical rear-board
+defect. The next prototype permits reuse for strictly matched V2 groups
+only if that singleton remains directly compared and its independent source
+correction passes unchanged. Any missing proof or additional mismatch
+falls back to all direct comparisons.
