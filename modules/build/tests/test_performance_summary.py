@@ -32,6 +32,36 @@ class PerformanceSummaryTests(unittest.TestCase):
             self.assertIn("| box | 5.00 | 0 | 2 | 8 | 0 |", text)
             self.assertIn("| docker_pull | 2.00 |", text)
             self.assertIn("| view.pick | 2 | 0.50 |", text)
+            self.assertNotIn("| Model phase |", text)
+
+    def test_model_phases_separate_reference_import_comparison_and_edit_cost(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = root / "dev"
+            scope.mkdir()
+            (scope / "performance.json").write_text(json.dumps({
+                "status": "failed", "source_sha": "abc", "elapsed_seconds": 8,
+                "models": [
+                    {"id": "plate", "elapsed_seconds": 7, "direct_rpc": {},
+                     "phases": {
+                         "reference_import": {"count": 1, "elapsed_seconds": 0.2, "failures": 0},
+                         "reference_compare": {"count": 2, "elapsed_seconds": 5, "failures": 0},
+                         "parameter_edit": {"count": 3, "elapsed_seconds": 1, "failures": 0}}},
+                    {"id": "rail", "elapsed_seconds": 6, "direct_rpc": {},
+                     "phases": {
+                         "reference_import": {"count": 1, "elapsed_seconds": 0.3, "failures": 0},
+                         "reference_compare": {"count": 1, "elapsed_seconds": 4, "failures": 1}}},
+                    {"id": "legacy", "elapsed_seconds": 1, "direct_rpc": {}},
+                ],
+            }))
+            text = render(root)
+            self.assertIn("wall time: **8.00 s**", text)
+            self.assertIn("inclusive worker seconds; not additive wall time", text)
+            self.assertIn("| reference_import | 2 | 0 | 0.50 |", text)
+            self.assertIn("| reference_compare | 3 | 1 | 9.00 |", text)
+            self.assertIn("| parameter_edit | 3 | 0 | 1.00 |", text)
+            self.assertLess(text.index("| reference_compare |"), text.index("| reference_import |"))
+            self.assertNotIn("| reference_profile |", text)
 
     def test_worker_estimates_actuals_missing_weights_and_failure_are_visible(self):
         with TemporaryDirectory() as tmp:

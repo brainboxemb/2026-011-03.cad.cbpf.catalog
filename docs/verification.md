@@ -148,6 +148,43 @@ passing full qualification. Review the failing assertion and its model file,
 not a dump of internal native IDs. Correct the product or the independently
 justified expectation; never relax a tolerance simply to pass CI.
 
+## Choosing the cheapest sufficient verification
+
+Start from the independent design requirement, not the available native
+command. The CBPF S123 investigation
+([Change 0297, comparative verification benchmark](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/04454ebcae7b64efca3e8c8318ef4ffa22386a48/docs/dhf/changes/0297-native-exploded-views.md))
+compared geometric verification boundaries. Its local CadQuery/OCCT
+measurements are exploratory, not timings of this catalog's SolidCraft
+runtime.
+
+| Design requirement | Preferred evidence | Limitation |
+| --- | --- | --- |
+| Size, volume, closed body | Existing nominal measurement | Does not locate equal-volume cuts |
+| Hole position, depth, simple profile | Independent analytic face/edge or complete profile check | Must cover every relevant boundary and depth |
+| Assembly placement or joint motion | Named native occurrence poses and measured physical states | Presentation pose is not the physical pose |
+| Visible outline or openings | Calibrated directional silhouette, if needed | Projection can hide internal/depth errors; pixel tolerance is not exact 3D tolerance |
+| Unresolved independent 3D reference parity | Pinned STEP and the existing geometric comparator | Import and comparison are separate costs |
+| STEP exchange fidelity | Explicit export/import verification | Self-export is not an independent design oracle |
+
+The S123 local benchmark detected a shifted hole with unchanged volume
+and bounds using analytic topology or a top mask; the top mask missed
+a thickness change. The 100-hole plate took 2.89 ms for cylinder/plane
+observations, 276.93 ms for warm mesh projection, 29.33 ms for STEP export,
+86.65 ms for STEP import and 250.97 ms for common-volume Boolean
+comparison (median of five warm repetitions, local OCCT). These are not
+SolidCraft inspect.compare times. In particular, do not introduce a
+rendering dependency or substitute a raster mask for the existing
+0.05 mm reference tolerance. S123 is not an accepted consumer pin.
+
+Catalog #10 tracks performance work. Use the existing native phase
+and direct-RPC report to separate reference import, analytic profile
+verification, sampled comparison, edit/reopen and document reset costs.
+Use a real owner, the same source/pin/runner, independent positive and
+negative witnesses and the same tolerances when proposing an equivalent
+replacement. Do not remove a STEP comparison until the alternative proves
+its required geometry; retain the immutable STEP and its provenance.
+Avoid adding native tests or CI jobs merely to benchmark a method.
+
 ## Maintenance rules
 
 - Every active entry needs an independently authored expectation.
