@@ -4,7 +4,29 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from cad_model_build.runtime import _export_drawings, _export_stl, _snapshot, _stl_options
+from cad_model_build.runtime import (
+    _export_drawings, _export_stl, _native_host_paths, _snapshot, _stl_options,
+)
+
+
+class NativeHostPolicyTests(unittest.TestCase):
+    def test_explicit_and_legacy_connector_contracts(self):
+        for snapshot in ("step0115", "step0116", "step0117", "step0118"):
+            for paths in ([], ["/usr/share/fonts"]):
+                with self.subTest(snapshot=snapshot, paths=paths):
+                    plan = {"forge": {"snapshot": snapshot},
+                            "solidcraft": {"allowed_paths": paths}}
+                    expected = None if snapshot in ("step0115", "step0116") else tuple(paths)
+                    self.assertEqual(_native_host_paths(plan), expected)
+
+    def test_unapproved_grants_fail_for_every_connector(self):
+        for snapshot in ("step0116", "step0117"):
+            for paths in (["/"], ["/usr/share/fonts", "/tmp"], None):
+                with self.subTest(snapshot=snapshot, paths=paths):
+                    plan = {"forge": {"snapshot": snapshot},
+                            "solidcraft": {"allowed_paths": paths}}
+                    with self.assertRaisesRegex(RuntimeError, "unapproved"):
+                        _native_host_paths(plan)
 
 
 class SnapshotRuntimeTests(unittest.TestCase):

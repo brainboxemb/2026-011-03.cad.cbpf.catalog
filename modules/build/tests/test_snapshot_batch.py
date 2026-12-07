@@ -11,8 +11,9 @@ from cad_model_build.snapshot_batch import SnapshotBatch, export_model, reset_do
 class SnapshotBatchTests(unittest.TestCase):
     def test_two_roles_open_once_and_close_once(self):
         class Connector:
-            def __init__(self, command, workspace):
+            def __init__(self, command, workspace, **host_options):
                 self._process = None
+                self.host_options = host_options
 
             def open(self):
                 self._process = types.SimpleNamespace(pid=id(self))
@@ -43,17 +44,23 @@ class SnapshotBatchTests(unittest.TestCase):
             "cbpf.forge": types.SimpleNamespace(Forge=Forge),
         }
         with patch.dict(sys.modules, modules):
-            with SnapshotBatch(Path("."), import_paths=("models/**/cbpf",)) as batch:
-                build = batch.session("build")
-                verify = batch.session("verify")
-                self.assertEqual(build[0].import_paths, ("models/**/cbpf",))
-                self.assertEqual(verify[0].import_paths, ("models/**/cbpf",))
-                for _ in range(5):
-                    self.assertIs(batch.session("build"), build)
-                    self.assertIs(batch.session("verify"), verify)
-                self.assertEqual([x["role"] for x in batch.starts], ["build", "verify"])
-                self.assertNotEqual(batch.starts[0]["pid"], batch.starts[1]["pid"])
-            self.assertEqual(closed, [verify[0], build[0]])
+            for paths in (None, (), ("/usr/share/fonts",)):
+                with self.subTest(paths=paths):
+                    closed.clear()
+                    with SnapshotBatch(Path("."), import_paths=("models/**/cbpf",),
+                                       allowed_paths=paths) as batch:
+                        build = batch.session("build")
+                        verify = batch.session("verify")
+                        expected = {} if paths is None else {"allowed_paths": paths}
+                        for engine, backend in (build, verify):
+                            self.assertEqual(engine.import_paths, ("models/**/cbpf",))
+                            self.assertEqual(backend.connector.host_options, expected)
+                        for _ in range(5):
+                            self.assertIs(batch.session("build"), build)
+                            self.assertIs(batch.session("verify"), verify)
+                        self.assertEqual([x["role"] for x in batch.starts], ["build", "verify"])
+                        self.assertNotEqual(batch.starts[0]["pid"], batch.starts[1]["pid"])
+                    self.assertEqual(closed, [verify[0], build[0]])
 
     @patch("cad_model_build.snapshot_batch.query")
     def test_reset_requires_new_empty_document(self, query):
