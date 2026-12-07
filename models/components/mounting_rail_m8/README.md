@@ -1,112 +1,47 @@
 # Mounting Rail M8
 
-Reusable generic component for a light perforated M8 installation C-profile.
+Reusable generic galvanized-steel M8 installation rail in native sheet-metal
+fabrication order. Owner `models/components/mounting_rail_m8`, public ID
+`mounting-rail-m8`. Manufacturer names are reference provenance only.
 
-## Classification
+## Geometry
 
-- model family: `components`;
-- source path: `models/components/mounting_rail_m8`;
-- public model id: `mounting-rail-m8`;
-- manufacturer names are reference provenance only.
+- 27 × 18 mm outer section, 15 mm C-opening, thickness 1.25 mm.
+- Bend rule R1.25, K=0.40, four 90° folds (lips first, then sides).
+- Local +Y starts at the fixed product end, C-opening toward +Z.
+- Rounds Ø12.5, centres 12.5 + 50n mm.
+- Longitudinal slots 10 × 6.4, centres 37.5 + 100n mm.
+- Transverse slots 15 × 8.4, centres 87.5 + 100n mm.
 
-## Geometry contract
+The developed flat blank uses BA = π/2 × (R + K × T) and projection =
+(R + T) − BA/2. All openings are physically cut before the folds.
 
-Product facts from the supplied DRESSELHAUS/HORNBACH reference:
+## Length-only authoring
 
-- 1000 mm long;
-- galvanized steel;
-- 1.25 mm sheet;
-- intended for M8 installation hardware.
+`MountingRailLengthDriven(length_mm=250)` is the canonical standalone
+source. Only length is editable; qualify 50–2000 mm. Independent positive
+original-inclusive native sketch patterns count complete profiles. Mandatory
+round and longitudinal profiles share a cut; the transverse cut has an
+explicit automatic switch below 91.7 mm, not a zero-count pattern. Exact
+profile-end thresholds are inclusive; a tangent profile at the edge has no
+manufacturing ligament. The geometric model does not assert such a part is
+suitable for load-bearing use.
 
-Generic 27/18 reference geometry:
+The unchanged historical `MountingRailM8` explicit-repeat class remains for
+the immutable original 250 mm STEP regression and the existing full Simple
+MFT assembly, which needs fixed-length and multiple independent switch
+binding support upstream (#620). Do not copy its count-based API for new
+consumers. Remove the production dependency after that consumer qualifies;
+keep the historical case separately. No additional public product variant.
 
-- 27 × 18 mm outer section;
-- 15 mm C-opening;
-- 1.25 mm sheet;
-- R1.25 bend radius and K=0.40 development rule;
-- one authored four-profile punch unit:
-  `round -> horizontal slot -> round -> vertical slot`;
-- one native feature pattern repeats that complete unit;
-- editable 25 mm feature pitch gives a 100 mm default repeat pitch;
-- standalone default repeat count: 2; 10 reproduces the full 1000 mm reference;
-- Ø12.5 round hole;
-- 10 × 6.4 mm longitudinal slot;
-- 15 × 8.4 mm transverse slot.
+The 250 mm length-only default has 10 openings, rather than the historical
+eight. The two exact additional complete cuts are checked against the
+unchanged original STEP and independently enumerated physical opening axes.
 
-## Fabrication-order model
+## Verification scope
 
-The standalone rail uses a fixed local orientation: +Y runs from the
-product-pattern start end toward the far end, the perforated back web is at the
-bottom, and the C-opening faces +Z.
-
-The rail is deliberately authored in fabrication order:
-
-1. develop one flat sheet blank from the requested 27 × 18 mm outer section,
-   15 mm opening and the shared bend rule;
-2. cut the four source perforations while the sheet is flat;
-3. repeat those four native cuts as one rectangular feature pattern;
-4. fold both free lips;
-5. fold both side walls to form the final C-profile.
-
-SolidCraft therefore owns the four bend zones and their bend allowance instead
-of Forge approximating the formed section as solid geometry.
-
-For a 90° centreline fold the flat development uses:
-
-`BA = π/2 × (R + K × T)`
-
-and the bend-centre projection from the outside virtual sharp:
-
-`projection = (R + T) - BA/2`.
-
-With R=1.25 mm, T=1.25 mm and K=0.40, native SolidCraft 0.48.1 measurement
-confirms the formed standalone rail as exactly 27.0 mm wide × 18.0 mm high.
-The two free lip inner faces are at X=-7.5 and X=+7.5 mm, preserving the
-15.0 mm opening.
-
-This flat-first order also avoids SolidCraft 0.48.1's in-memory sheet-panel
-attachment defect exposed by Forge #845: a valid recess attached to an
-already-bent contour-flange face can be falsely classified as reaching a bend.
-The product model no longer depends on that failing operation.
-
-## Parametric pattern contract
-
-The physical source unit is one fixed reference punch sequence:
-
-1. round opening;
-2. longitudinal slot;
-3. round opening;
-4. transverse slot.
-
-The four source openings remain separate native cut features and are passed
-together to one native Rectangular Pattern.
-
-The standalone model exposes the repeat controls that should remain editable:
-
-- `length = 250 mm`;
-- `repeat_count = 2`;
-- `repeat_pitch = 100 mm`.
-
-For both the standalone 250 mm example and the full 1000 mm reference rail,
-the product-pattern origin is the same physical end: the first round opening is
-centred 12.5 mm from Y=0. With `repeat_pitch = 100 mm`, the complete
-round -> longitudinal slot -> round -> transverse slot unit then repeats toward
-+Y. This keeps pattern registration independent from the presentation length.
-
-Forge 0.15 currently requires `Shape.fold()` point-based fold lines to use
-fixed numeric coordinates. The component therefore resolves the fold-line
-length when the component instance is built. Changing the native SolidCraft
-`length` parameter after generation does not yet move those fold-line
-endpoints; associative fold-line authoring is tracked as Forge #847.
-
-## Open verification
-
-Before treating this as manufacturer-accurate geometry, verify against either a
-DRESSELHAUS dimensional drawing or a physical rail:
-
-- section width/height and clear opening;
-- inside bend radius / production bend rule;
-- perforation dimensions;
-- end offset and pitch.
-
-Do not rename the generic component to the reference brand.
+See `verify/qualification.md` and `reference/README.md`. Generic geometry
+comes from the published 27/18 reference section; the supplied retail source
+establishes 1000 mm length, galvanized steel, thickness and M8 application.
+Actual manufacturer dimensions, manufacturing minimum edge clearance and
+physical loading still require measurement/approval.
