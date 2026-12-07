@@ -102,3 +102,9 @@ Full [47695547088](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/a
 ## S114 consumer candidate
 
 S113 ordinary sheet drilling is included in accepted S114 b22cb6db. Replace the verification-only cuts with a real underside CounterboreHole before folding and an ordinary Hole on the contour flange's straight leg, centered on width. Preserve independent STEP, original envelope and all edit checks. The pocket and hole volumes follow the earlier independent source audit. The contour operation necessarily creates the rolls before the hole in native history; no flat-to-roll API is asserted. Full eight-part qualification pending; no assembly acceptance yet.
+
+## S114 authored parts and assembly candidate
+
+Run [47776457955](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47776457955) at 8a981d0e passed all eight real native parts, including the authored underside counterbore and spring hole. Native 8.119 s, host 27.968 s. Foot volume 1812.692881233307 mm³, max original STEP deviation 0.010020307593665104 mm. Spring volume 197.992580563969 mm³, max deviation 0.006326048165027895 mm. The prior focused run failed only because the verifier queried the non-summary pocket schema; use the qualified summary query. No geometry tolerance or reference changes.
+
+The complete Latch candidate now instantiates the same eight independently checked components at the original SCPF rigid transforms. The eight-body reference contract derives world bounds from those independently qualified local dimensions and exact source placements; require full immutable STEP comparison and ownership/reopen evidence. The no-interference expectation is a diagnostic hypothesis, not established until measured against the original reference. If source contacts exist, investigate the independent source before changing any expectation. Keep process:false until acceptance; no joint/motion claim.

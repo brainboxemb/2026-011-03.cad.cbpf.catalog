@@ -1,8 +1,10 @@
 schema: 1
 id: latch
 builder: forge
-source: cbpf/pull_bail.py
+source: cbpf/model.py
 qualifications:
+  - id: latch-pull-bail-qualification
+    source: cbpf/pull_bail.py
   - id: latch-handle-qualification
     source: cbpf/handle.py
   - id: latch-bail-rivet-left-qualification
