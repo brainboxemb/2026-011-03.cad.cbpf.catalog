@@ -463,6 +463,19 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
     batch.models[-1]["elapsed_seconds"] = perf_counter() - started
 
 
+def _native_host_paths(plan: dict) -> tuple[str, ...] | None:
+    """Resolve the approved host grants for the pinned connector contract."""
+    allowed_paths = plan.get("solidcraft", {}).get("allowed_paths", [])
+    if allowed_paths not in ([], ["/usr/share/fonts"]):
+        raise RuntimeError("unapproved SolidCraft allowed_paths in build plan")
+    snapshot = plan.get("forge", {}).get("snapshot")
+    # Earlier connector signatures consume the managed container environment.
+    # An empty tuple on S117+ means explicit workspace-only native access.
+    if snapshot and int(snapshot[4:]) >= 117:
+        return tuple(allowed_paths)
+    return None
+
+
 def run(plan_path: Path) -> None:
     expected = os.environ.get("EXPECTED_SOLIDCRAFT_VERSION", "").strip()
     actual = _solidcraft_version()
@@ -477,9 +490,8 @@ def run(plan_path: Path) -> None:
     if plan.get("solidcraft", {}).get("version") != expected:
         raise RuntimeError("build plan SolidCraft version differs from runtime contract")
 
+    _native_host_paths(plan)
     allowed_paths = plan.get("solidcraft", {}).get("allowed_paths", [])
-    if allowed_paths not in ([], ["/usr/share/fonts"]):
-        raise RuntimeError("unapproved SolidCraft allowed_paths in build plan")
     if os.environ.get("CBPF_SOLIDCRAFT_ALLOWED_PATHS", "") != ":".join(allowed_paths):
         raise RuntimeError("SolidCraft allowed_paths differs from build plan")
 
@@ -506,7 +518,10 @@ def run_snapshot_batch(output_root: Path, plan: dict, report_root: Path,
     """Execute a serial shard; retain one independent session pair per worker."""
     from .snapshot_batch import SnapshotBatch
 
-    batch = SnapshotBatch(output_root, import_paths=tuple(plan.get("execution", {}).get("import_paths", ())))
+    batch = SnapshotBatch(
+        output_root, import_paths=tuple(plan.get("execution", {}).get("import_paths", ())),
+        allowed_paths=_native_host_paths(plan),
+    )
     started = perf_counter()
     completed = False
     profiles = []

@@ -16,9 +16,11 @@ from time import perf_counter
 class SnapshotBatch:
     """Keep modeling and independent saved-design verification processes alive."""
 
-    def __init__(self, workspace: Path, *, import_paths: tuple[str, ...] = ()) -> None:
+    def __init__(self, workspace: Path, *, import_paths: tuple[str, ...] = (),
+                 allowed_paths: tuple[str, ...] | None = None) -> None:
         self.workspace = workspace
         self.import_paths = import_paths
+        self.allowed_paths = allowed_paths
         self._stack = ExitStack()
         self._sessions = {}
         self.starts = []
@@ -45,7 +47,12 @@ class SnapshotBatch:
                     super().open()
                     starts.append({"role": role, "pid": self._process.pid})
 
-            connector = ObservedConnector(("solidcraft-cli",), self.workspace.resolve())
+            # S117+ requires explicit host grants; None retains the historical
+            # connector signature for older pinned catalog revisions.
+            host_options = ({} if self.allowed_paths is None else
+                            {"allowed_paths": self.allowed_paths})
+            connector = ObservedConnector(
+                ("solidcraft-cli",), self.workspace.resolve(), **host_options)
             backend = SolidCraftBackend(connector=connector)
             engine = Forge()
             if self.import_paths:
