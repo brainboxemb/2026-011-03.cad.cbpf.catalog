@@ -28,3 +28,16 @@ are explicit representation alternatives, not ignored edges.
   expected volume discrepancy; no sampled compare calls for this assembly.
 - Record native measured time and compare-call counts; do not merge on a
   failed or incomplete qualification. No fallback to a weaker test.
+
+## Raw sheet topology diagnostic
+
+Runs 47890147498 and 47890584071 failed closed on the native upper rail:
+model.faces/model.edges expose 158 faces and 436 edges rather than the
+logical 122/340 reported by inspect.compare. Raw evidence confirms 70
+planes, 88 cylinders, nine separate end regions per end (five straight
+sections and four annular quadrants), and two half-cylinders per round
+opening. This exactly explains +16 planes, +20 cylinders, +16 cap seam
+edges and +80 round seam/half-arc edges. Verify each partition against
+independent physical section/holes; accept only an independently proved
+complete topology, never drop actual edges. Arbitrary split azimuth is a
+representation detail; hole center/radius/area/depth remain independent.
