@@ -25,15 +25,15 @@ SLOT = {"id": "slot", "axis": "x", "extent": [-434, -422], "loops": [
 def observations(expected):
     body = {"name": "fixture", "closed": True, "minimum": expected["minimum"],
             "maximum": expected["maximum"], "volume_mm3": expected["volume_mm3"]}
-    faces = [{"surface_type": "plane", "plane_normal": n, "centroid": p, "area": a}
-             for n, p, a in expected["faces"]]
+    faces = [{"surface_type": "plane", "plane_normal": n, "centroid": center[0] if center else p, "area": a}
+             for n, p, a, *center in expected["faces"]]
     faces.extend({"surface_type": "cylinder", "area": a,
                   "cylinder": {"axis": n, "origin": p, "radius": r}}
-                 for n, p, r, a in expected["cylinders"])
+                 for n, p, r, a in expected.get("cylinders", []))
     edges = [{"start": a, "end": b, "mid": tuple((x+y)/2 for x, y in zip(a, b)),
               "length": math.dist(a, b)} for a, b in expected["edges"]]
     edges.extend({"start": b, "end": a, "mid": m, "length": l}
-                 for a, b, m, l in expected["arc_edges"])
+                 for a, b, m, l in expected.get("arc_edges", []))
     return body, faces, edges
 
 

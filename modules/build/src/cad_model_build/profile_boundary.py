@@ -70,7 +70,8 @@ def boundary_expectation(profile):
                 dx, dy = b[0]-a[0], b[1]-a[1]
                 length = math.hypot(dx, dy)
                 normal = world((dy/length, -dx/length), 0)
-                faces.append((normal, world(a, low), length*depth))
+                center = world(((a[0]+b[0])/2, (a[1]+b[1])/2), (low+high)/2)
+                faces.append((normal, world(a, low), length*depth, center))
                 edges.extend((world(a, t), world(b, t)) for t in (low, high))
             else:
                 center = _point(arc["center"])

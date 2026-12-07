@@ -141,13 +141,14 @@ def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
                     and math.hypot(*_cross(_sub(origin, center), axis)) <= LINEAR_EPS
                     and math.isclose(cylinder["radius"], radius, rel_tol=0, abs_tol=LINEAR_EPS)
                     and math.isclose(row["area"], area, rel_tol=0, abs_tol=AREA_EPS))
-        normal, point, area = values
+        normal, point, area, *side_center = values
         if row.get("plane_normal") is None:
             return False
         observed = _vector(row["plane_normal"], 3)
         center = _vector(row["centroid"], 3)
         return (math.dist(observed, normal) <= NORMAL_EPS
                 and abs(_dot(normal, _sub(center, point))) <= LINEAR_EPS
+                and (not side_center or _near(center, side_center[0]))
                 and math.isclose(row["area"], area, rel_tol=0, abs_tol=AREA_EPS))
 
     face_expectations = [("plane", face) for face in expected["faces"]]
@@ -157,6 +158,14 @@ def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
     edge_expectations.extend(expected.get("arc_edges", []))
     _unique_inventory(faces, face_expectations, face_matches, "face")
     _unique_inventory(edges, edge_expectations, edge_matches, "edge")
+
+
+def observe_profile(backend, body, expected, *, volume_tolerance):
+    """Observe and verify a single complete native body boundary."""
+    faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
+    edges = query(backend, "model.edges", {"body": body["name"]})["edges"]
+    verify_prism_geometry(body, faces, edges, expected, volume_tolerance)
+    return {"faces": faces, "edges": edges}
 
 
 def verify_profile_pairs(backend, rows, profiles, *, volume_tolerance):
@@ -179,11 +188,8 @@ def verify_profile_pairs(backend, rows, profiles, *, volume_tolerance):
         evidence = {"expectation": profile, "status": "failed"}
         row["profile_verification"] = evidence
         for role in ("candidate", "reference"):
-            body = row[role]
-            faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
-            edges = query(backend, "model.edges", {"body": body["name"]})["edges"]
-            evidence[role] = {"faces": faces, "edges": edges}
-            verify_prism_geometry(body, faces, edges, expected, volume_tolerance)
+            evidence[role] = observe_profile(backend, row[role], expected,
+                                             volume_tolerance=volume_tolerance)
         evidence["status"] = "passed"
         row.update(status="passed", verification="independent-profile")
         used.add(key)
