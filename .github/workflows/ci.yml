@@ -63,6 +63,64 @@ jobs:
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci
 
+      # Diagnostic PR only. Never merge this fixed-run replay step.
+      - name: Check out exact native evidence source for diagnostic replay
+        uses: actions/checkout@v7
+        with:
+          ref: 80a54b0f8ed2cec76b8a06f76acf3c6e3171b22e
+          path: diagnostic-source
+          persist-credentials: false
+
+      - name: Replay hardened validator on real native archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: modules/ci/src
+        run: |
+          gh run download 47802925845 --repo "${{ github.repository }}" --name dev-full-candidate-80a54b0f8ed2cec76b8a06f76acf3c6e3171b22e-47802925845-1 --dir "$RUNNER_TEMP/native-archive"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from cad_model_ci.config import load_project
+          from cad_model_ci.items import discover_models, discover_modules
+          from cad_model_ci.promotion import git, receipt, validate_bundle
+
+          source = "80a54b0f8ed2cec76b8a06f76acf3c6e3171b22e"
+          tree = "a9e2bebf46a7ef88932334ea476370c530604878"
+          repo = Path("diagnostic-source").resolve()
+          assert git(repo, "rev-parse", "HEAD") == source
+          assert git(repo, "rev-parse", "HEAD^{tree}") == tree
+          project = load_project(repo)
+          modules = tuple(m for m in discover_modules(repo, project) if m.id in {"ci", "build"})
+          models = tuple(m for m in discover_models(repo, project) if m.process)
+          expected = receipt(project, source, tree, 97, modules, models)
+          bundle = Path(os.environ["RUNNER_TEMP"]) / "native-archive"
+          validate_bundle(repo, bundle, expected, project, namespace="dev")
+          rows = json.loads((bundle / "build-plan.json").read_text())["models"]
+          assert len(rows) == 59
+          print("Exact archived native source and 59 case reports validated")
+          # Exercise malformed-but-readable and missing evidence with actual report data.
+          assemblies = sorted((bundle / "models").glob("*/assembly-verification.json"))
+          assert assemblies
+          target = assemblies[0]
+          original = target.read_bytes()
+          for replacement in (b"{}", None):
+              if replacement is None:
+                  target.unlink()
+              else:
+                  target.write_bytes(replacement)
+              try:
+                  validate_bundle(repo, bundle, expected, project, namespace="dev")
+              except (ValueError, FileNotFoundError) as error:
+                  print("Invalid evidence correctly rejected:", type(error).__name__, str(error))
+              else:
+                  raise AssertionError("Invalid archive was accepted")
+              finally:
+                  target.write_bytes(original)
+          validate_bundle(repo, bundle, expected, project, namespace="dev")
+          print("Restored archive validates; diagnostic only, no promotion or publication")
+          PY
+
       - name: Retain complete full development candidate evidence
         if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
         uses: actions/upload-artifact@v7
