@@ -1,12 +1,13 @@
 schema: 1
 id: simple-mft-assembly
 builder: forge
-source: scpf/model.py
-process: false
+source: cbpf/model.py
+process: true
 dependencies:
   - simple-mft
   - guide-rail
   - mounting-rail-m8
+  - flex-bench-dog
 
 snapshot:
   camera:
