@@ -13,7 +13,7 @@ Initial source: catalog `b5f7458fbdf00c10ba8d78b62e755420e6c492cb`, CBPF S121. N
 | Both bail rivets | Independent turned profiles and nominal shape, material, two distinct placements | Direct eight-body STEP, nominal world bounds and volume for each; shank diameter edit is a diagnostic-only parameter. Artificial edit is outside product scope. |
 | Locking rivet | Independent turned profile and nominal shape/placement | Direct eight-body STEP, bounds and volume; synthetic shank edit is generic mechanism scope. |
 | Hinge pin | Nominal cylindrical dimensions and original placement | Direct eight-body STEP, bounds and volume; diameter/length edit is generic cylinder mechanism scope. |
-| Linked assembly | Two linked Latches, sixteen bodies, definition/occurrence ownership, body-owned sheet patterns and reopen | Retain until real consumer audit proves equivalent nested linked reuse. |
+| Linked assembly | Two linked Latches, sixteen bodies, definition/occurrence ownership, body-owned sheet patterns and reopen | Historical generic two-copy linked-use witness; retire, since no separate product-specific linked configuration is required. |
 
 All eight diagnostic scripts compare nominal restored geometry to the same pinned historical STEP. Their separate native command counts are diagnostic implementation proofs, not new product dimensions. The artificial edit scenarios were created by the catalog, not required by the actual fixed product. Do not reproduce them upstream or treat missing equivalent generic edits as a blocker. CBPF #642 was closed as not planned. The actual product has no native user parameters; the standalone edit contracts must not be reintroduced as synthetic product inputs.
 
@@ -25,6 +25,5 @@ S121 promotion run [47895627498](https://github.com/brainboxemb/2026-011-04.cad.
 
 ## Remaining
 
-- Qualify the actual Latch and distinct nested linked-use witness (2 cases) on unchanged S121 pin.
-- Audit actual consumers and remove the remaining linked witness if equivalent reuse is already verified.
+- Qualify the actual Latch alone (1 case) on unchanged S121 pin. No artificial model roots or new upstream requirements. Historical linked reuse evidence is retained in Git.
 - Compare the focused full before/after evidence without claiming controlled speedup across runners; permanent dev gates after integration.
