@@ -156,6 +156,44 @@ jobs:
           print("No changes to scheduling configuration; no controlled wall-time claims")
           PY
 
+      - name: Measure primary profile for the exact combined native source
+        working-directory: diagnostic-source
+        env:
+          PYTHONPATH: modules/build/src
+        run: |
+          test "$(git rev-parse HEAD)" = 80a54b0f8ed2cec76b8a06f76acf3c6e3171b22e
+          python -m cad_model_build --repo . --namespace dev --source-ref issue/10-combined-s115-performance --verification baseline
+          python -m cad_model_build.performance_summary --root build --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Derive exact-source refreshed scheduling weights (diagnostic)
+        working-directory: diagnostic-source
+        env:
+          PYTHONPATH: modules/build/src
+        run: |
+          python -m cad_model_build.native_weights \
+            --full "$RUNNER_TEMP/native-archive/performance.json" \
+            --baseline build/dev/performance.json \
+            --full-run 47802925845 --baseline-run "$GITHUB_RUN_ID" \
+            --output "$RUNNER_TEMP/optimized-native-weights.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          weights = json.loads((Path(os.environ["RUNNER_TEMP"]) / "optimized-native-weights.json").read_text())
+          assert len(weights["variant_seconds"]) == len(weights["baseline_variant_seconds"]) == 59
+          print("Exact-source full and baseline scheduling weights generated for 59 cases")
+          PY
+
+      - name: Archive diagnostic primary performance and refreshed scheduling hints
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostic-optimized-weights-${{ github.run_id }}
+          path: |
+            diagnostic-source/build/dev/performance.json
+            diagnostic-source/build/dev/host-performance.json
+            diagnostic-source/build/dev/build-plan.json
+            ${{ runner.temp }}/optimized-native-weights.json
+          if-no-files-found: error
+
       - name: Retain complete full development candidate evidence
         if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
         uses: actions/upload-artifact@v7
