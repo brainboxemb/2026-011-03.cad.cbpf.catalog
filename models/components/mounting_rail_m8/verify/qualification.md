@@ -56,3 +56,7 @@ Require direct creation at 100 mm (one full repeat) and saved edits through
 All original 250 mm reference bytes and tolerances remain unchanged. The new
 minimum-length expectation is independently calculated from the same analytic
 section and cut area; no new public product variant. Qualification pending.
+
+## S116 automatic-length diagnostic
+
+Use accepted CBPF dev a0ad4a96 (archive 516e7a0a), runtime unchanged. Preserve the existing 250 mm explicit-repeat reference and minimum-length internal case. Add two internal cases only, one nominal 250 mm and one directly constructed 50 mm. Independent section, full opening station/volume and four bends, native optional-cut identity, length edits on both sides of thresholds and reopen. A length-only 250 mm rail has 10 openings, whereas retained explicit-repeat reference has 8; do not overwrite or compare different designs as equivalent. Exact tangent-at-end threshold behavior and linked corner / Simple MFT qualification still require evidence. S116 has one automatic switch per document; confirm multiple independent rail definitions separately. No production activation from this probe.

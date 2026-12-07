@@ -1,0 +1,39 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        -13.5,
+        0,
+        0
+      ],
+      "maximum": [
+        13.5,
+        250,
+        18
+      ],
+      "volume_mm3": 19617.882103061558
+    }
+  ],
+  "parameters": {
+    "length_mm": {
+      "unit": "mm",
+      "value": 250
+    }
+  },
+  "forbidden_parameters": [
+    "repeat_count",
+    "repeat_pitch_mm",
+    "round_count",
+    "longitudinal_count",
+    "transverse_count"
+  ],
+  "presentation": {
+    "material": "Galvanized steel",
+    "density_g_cm3": 7.85,
+    "color": "#9EA6AA"
+  },
+  "model_checks": true
+}
