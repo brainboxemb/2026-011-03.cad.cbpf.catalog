@@ -15,6 +15,13 @@ K_FACTOR = 0.40
 class MountingRailM8:
     """Reusable native sheet rail, with fabrication-first geometry."""
 
+    # Current supported minimum length: 100 mm (one complete repeat).
+    # TODO: support lengths down to 50 mm and derive all fitting openings
+    # from length alone; CBPF #175 / #594 track independent sheet patterns
+    # and optional feature suppression before folds:
+    # https://github.com/brainboxemb/lib.py.cad.cbpf/issues/175
+    # https://github.com/brainboxemb/lib.py.cad.cbpf/issues/594
+    # Until then, explicitly choose repeat_count so full repeats fit.
     length_mm = 250
     repeat_count = 2
     repeat_pitch_mm = 100
@@ -58,12 +65,12 @@ class MountingRailM8:
             spacing=(25, self.repeat_pitch_mm), plane=Plane.XY,
         )
 
-        # Lip folds first; then the sides. The 250 mm numeric pick segment
-        # is the previously qualified source datum, not a length parameter.
-        # Its association is explicitly tested by saved 1000 mm edits.
+        # Lip folds first; then the sides. Use a fixed material pick between
+        # the first round opening and slot, inside even the 100 mm blank.
+        # The numeric line is a fold datum, not a length parameter.
         for x_mm in (-outer_fold_mm, outer_fold_mm, -inner_fold_mm, inner_fold_mm):
             rail = rail.fold(
                 line=((num(x_mm), 0, 0), (num(x_mm), 250, 0)),
-                angle=90, fixed=(0, 125, 0), flip=False,
+                angle=90, fixed=(0, 25, 0), flip=False,
             )
         return rail

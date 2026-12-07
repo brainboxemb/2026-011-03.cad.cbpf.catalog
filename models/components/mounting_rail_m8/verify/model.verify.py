@@ -60,17 +60,20 @@ def test_saved_rail_edits(model):
         ("repeat_pitch_mm", 100, 1000, 10, 100),
         ("repeat_count", 2, 1000, 2, 100),
         ("length_mm", 250, 250, 2, 100),
-        # One original repeat, no copies: test native regeneration independently
-        # of the CBPF authoring guard that rejects initial count=1.
+        # One original repeat, no copies: S114 now accepts this boundary.
         ("repeat_count", 1, 250, 1, 100),
-        ("repeat_count", 2, 250, 2, 100),
+        ("length_mm", 100, 100, 1, 100),
+        ("length_mm", 2000, 2000, 1, 100),
+        ("repeat_count", 20, 2000, 20, 100),
+        ("repeat_count", 2, 2000, 2, 100),
+        ("length_mm", 250, 250, 2, 100),
     )
     states = model.edit_sequence(tuple((name, value) for name, value, *_ in cases))
     for (name, value, length, count, pitch), state in zip(cases, states, strict=True):
         body_name = state.body["name"]
         evidence = check_state(model, body_name, length, count, pitch)
         model.edits[-1]["checks"].append(evidence)
-        if name == "repeat_count" and value == 10:
+        if name == "repeat_count" and value in (10, 20):
             with TemporaryDirectory(prefix="rail-edit-", dir=model.saved.parent) as tmp:
                 checkpoint = Path(tmp) / "edited.sc"
                 model.engine.save(checkpoint)

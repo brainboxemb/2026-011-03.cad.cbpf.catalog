@@ -2,7 +2,10 @@ schema: 1
 id: mounting-rail-m8
 builder: forge
 source: cbpf/model.py
-process: false
+process: true
+qualifications:
+  - id: mounting-rail-m8-minimum-length-qualification
+    source: cbpf/minimum_length.py
 
 snapshot:
   camera:

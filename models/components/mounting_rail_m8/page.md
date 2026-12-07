@@ -20,6 +20,12 @@ One **100 mm** repeat consists of:
 The four feature centres are **25 mm** apart. The model repeats this complete
 four-feature unit as one native pattern.
 
+**Current limitation:** lengths below 100 mm are not supported. The number of
+complete repeats is still set explicitly and must fit the rail length. Automatic
+length-derived counts, partial repeats and lengths down to 50 mm remain tracked
+in [CBPF #175](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/175) and
+[#594](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/594).
+
 ## References
 
 Product/photo reference:

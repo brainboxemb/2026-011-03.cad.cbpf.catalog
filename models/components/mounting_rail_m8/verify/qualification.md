@@ -43,3 +43,16 @@ Exact accepted upstream source 33de6e39 (archive snapshot/step0112 at 4bc0de06; 
 ## S112 one-repeat boundary
 
 The standalone component at 6edb42fa passed full run 47694150645 (19.30 s native; 37.64 s host), exact original STEP, six saved edits and 1000 mm reopen. The downstream MFT corner at ae98fe0a fails before native execution: BodyPatternIR rejects original-inclusive count=(1,1). Historical production command JSON cb5db68f explicitly emits solid.pattern.rectangular with count1=rail_repeat_count=1. Add a saved 2→1→2 edit to the standalone native component to distinguish a CBPF validation boundary from a native engine limitation. No conditional skipped feature or artificial extra perforation.
+
+## S114 limited production acceptance candidate
+
+Run 47776675873 passed the original explicit-repeat rail and corner assembly.
+Maintainer approved publishing this bounded design on 2026-12-07 with the
+100 mm minimum documented in code and a link to existing CBPF #175/#594.
+Keep explicit repeat count and pitch; do not claim automatic partial repeats.
+Move the fixed fold pick to Y25, a material point inside the minimum blank.
+Require direct creation at 100 mm (one full repeat) and saved edits through
+100 and 2000 mm (20 full repeats, 80 openings), including long-state reopen.
+All original 250 mm reference bytes and tolerances remain unchanged. The new
+minimum-length expectation is independently calculated from the same analytic
+section and cut area; no new public product variant. Qualification pending.
