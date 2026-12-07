@@ -477,6 +477,12 @@ def run(plan_path: Path) -> None:
     if plan.get("solidcraft", {}).get("version") != expected:
         raise RuntimeError("build plan SolidCraft version differs from runtime contract")
 
+    allowed_paths = plan.get("solidcraft", {}).get("allowed_paths", [])
+    if allowed_paths not in ([], ["/usr/share/fonts"]):
+        raise RuntimeError("unapproved SolidCraft allowed_paths in build plan")
+    if os.environ.get("CBPF_SOLIDCRAFT_ALLOWED_PATHS", "") != ":".join(allowed_paths):
+        raise RuntimeError("SolidCraft allowed_paths differs from build plan")
+
     output_root = plan_path.parent
     workers = plan.get("execution", {}).get("native_workers", 1)
     if type(workers) is not int or not 1 <= workers <= 4:

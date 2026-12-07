@@ -6,7 +6,7 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Now — standalone CBPF catalog (#1)
 
-The catalog uses CBPF Step0112, pinned in root `ci.yml`. PR #73
+The exact CBPF/runtime pins and managed font access policy are in root `ci.yml`. PR #73
 qualified 43 published variants and made Wood LED Display V1 and V2
 independent designs. PR #76 moved retained STEP assets into their model
 owners' `reference/` directories without changing their bytes.
