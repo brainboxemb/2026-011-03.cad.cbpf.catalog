@@ -124,7 +124,11 @@ No safe ancestor means full. Use workflow dispatch mode `qualification`,
 exact `source_sha`, and `qualification_scope: full` (default) for an explicit
 full catalog check. Each run retains `qualification-selection.json` with the
 source SHA, baseline SHA, selection and fallback reason. The job does not
-publish artifacts or advance the incremental baseline. Stable promotion uses full verification and uploads a successful
+publish artifacts or advance the incremental baseline. A complete independent
+qualification additionally retains a run-attempt-scoped full evidence bundle.
+Stable promotion reuses it only for the exact same source/tree, pins and
+complete owner/module inventory; otherwise it runs full verification. The
+promotion still runs primary native baseline and module tests and uploads a successful
 `promotion-qualification.json` receipt. Main always rebuilds all active owners;
 baseline verification is permitted only for an identical promoted tree with
 an exact successful same-repository promotion receipt (source SHA, PR number,

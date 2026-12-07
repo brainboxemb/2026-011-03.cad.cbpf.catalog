@@ -97,6 +97,11 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertEqual(checkout["with"]["fetch-depth"], 0)
         self.assertIn('git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"', steps)
         self.assertIn("catalog-qualification-${{ inputs.source_sha }}", steps)
+        retain = next(s for s in qualify["steps"]
+                      if s["name"] == "Retain complete independent qualification for promotion")
+        self.assertIn("success()", retain["if"])
+        self.assertIn("${{ github.run_attempt }}", retain["with"]["name"])
+        self.assertEqual(retain["with"]["path"], "build/dev-qualification-evidence/")
         self.assertIn("build/*/models/*/model-checks.json", steps)
         self.assertIn("--github-output", steps)
         self.assertNotIn("cad_model_build.publish", steps)

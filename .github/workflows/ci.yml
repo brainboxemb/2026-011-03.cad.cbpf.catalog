@@ -338,6 +338,13 @@ jobs:
           QUALIFICATION_SCOPE: ${{ inputs.qualification_scope }}
           PYTHONPATH: modules/ci/src
         run: python -m cad_model_ci --qualification --qualification-scope "$QUALIFICATION_SCOPE"
+      - name: Retain complete independent qualification for promotion
+        if: success() && hashFiles('build/dev-qualification-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-qualification-evidence/
+          if-no-files-found: error
       - name: Summarize qualification scope
         if: always()
         run: |

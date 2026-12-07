@@ -2,13 +2,16 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import shutil
 import unittest
 from unittest.mock import patch
 
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
 from cad_model_ci.items import discover_models
-from cad_model_ci.promotion import (BUNDLE, RECEIPT, retain_full_publication,
-                                    stage_bundle, validate_bundle)
+from cad_model_ci.promotion import (BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
+                                    receipt, retain_dev_qualification, retain_full_publication,
+                                    reusable_dev_qualification, stage_bundle, validate_bundle,
+                                    write_receipt)
 
 
 class PromotionBundleTests(unittest.TestCase):
@@ -115,7 +118,7 @@ class PromotionBundleTests(unittest.TestCase):
                     config[field] = [{"id": "box", "source": "cbpf/model.py"},
                                      {"id": "box-extra", "source": "cbpf/model.py"}]
                 else:
-                    config["source"] = "model.py"
+                    config["source"] = "cbpf/model.py"
                     config[field] = [{"id": "box-extra", "source": "cbpf/model.py"}]
                 self.write(self.owner / "ci.yml", config)
                 bundle = self.output / BUNDLE
@@ -161,6 +164,90 @@ class PromotionBundleTests(unittest.TestCase):
         self.assertEqual(data["source_sha"], "source")
         self.assertTrue((archive / "models/box-private/reference-comparison.json").is_file())
         validate_bundle(self.root, archive, data, self.project)
+
+
+    def independent_evidence(self):
+        scope = self.output / "dev"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        self.write(path, {**plan, "namespace": "dev"})
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("dev", None, None, ("test", "build"), verification="full")
+        with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
+        return models, selection
+
+    def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
+        selection = BuildSelection("dev", (), ("box",), ("test", "build"), verification="full")
+        retain_dev_qualification(self.root, self.project, "dev", selection, (),
+                                 discover_models(self.root, self.project))
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
+
+    def test_exact_independent_evidence_survives_promotion_without_relabeling_plan(self):
+        models, selection = self.independent_evidence()
+        independent = receipt(self.project, "source", "tree", None, (), models)
+        origin = {"kind": "exact-dev-full-qualification", "receipt": independent,
+                  "run_id": 25, "run_attempt": 2}
+        shutil.copytree(self.output / DEV_BUNDLE, self.output / DEV_REUSED)
+        selection = BuildSelection("dev", None, None, ("test", "build"), verification="baseline")
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "main",
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            with self.assertRaises(RuntimeError):
+                write_receipt(self.root, self.project, "dev", selection, (), models)
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            write_receipt(self.root, self.project, "dev", selection, (), models, reused_dev=origin)
+        bundle = self.output / BUNDLE
+        expected = receipt(self.project, "source", "tree", 17, (), models)
+        validate_bundle(self.root, bundle, expected, self.project)
+        self.assertEqual(json.loads((bundle / "build-plan.json").read_text())["namespace"], "dev")
+        self.assertEqual(json.loads((bundle / ORIGIN).read_text()), origin)
+        self.write(bundle / ORIGIN, {**origin, "receipt": {**independent, "source_tree": "wrong"}})
+        with self.assertRaisesRegex(ValueError, "origin"):
+            validate_bundle(self.root, bundle, expected, self.project)
+
+    def test_reuse_requires_exact_successful_independent_run_and_artifact(self):
+        models, _ = self.independent_evidence()
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo",
+                   "GITHUB_EVENT_NAME": "pull_request", "GITHUB_HEAD_REF": "dev",
+                   "GITHUB_BASE_REF": "main", "GITHUB_EVENT_PATH": str(event)}
+        run = {"id": 25, "run_attempt": 2, "event": "workflow_dispatch", "head_branch": "dev",
+               "head_repository": {"full_name": "owner/repo"}, "path": ".github/workflows/ci.yml",
+               "display_title": "Catalog qualification source", "status": "completed",
+               "conclusion": "success"}
+        def reuse(candidate, download_error=None):
+            with patch.dict(os.environ, context, clear=True), \
+                 patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]), \
+                 patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [candidate]}), \
+                 patch("cad_model_ci.promotion._download_dev_bundle", side_effect=download_error) as download:
+                result = reusable_dev_qualification(self.root, self.project, (), models)
+                return result, download.call_count
+        (origin, reason), calls = reuse(run)
+        self.assertEqual(reason, "exact-dev-full-qualification")
+        self.assertEqual(origin["run_attempt"], 2)
+        self.assertEqual(calls, 1)
+        for override in ({"display_title": "Catalog qualification other"}, {"conclusion": "failure"},
+                         {"head_repository": {"full_name": "fork/repo"}}, {"run_attempt": 0}):
+            (origin, reason), calls = reuse({**run, **override})
+            self.assertIsNone(origin)
+            self.assertEqual(calls, 0)
+        (origin, reason), calls = reuse(run, FileNotFoundError("expired"))
+        self.assertIsNone(origin)
+        self.assertEqual(reason, "no-complete-exact-dev-evidence")
+        self.assertEqual(calls, 1)
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "fork/repo"}, "ref": "dev", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        (origin, reason), calls = reuse(run)
+        self.assertIsNone(origin)
+        self.assertEqual(calls, 0)
 
 
 if __name__ == "__main__":

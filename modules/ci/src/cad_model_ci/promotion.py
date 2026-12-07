@@ -17,6 +17,9 @@ from .items import discover_models
 
 RECEIPT = "promotion-qualification.json"
 BUNDLE = "promotion-evidence"
+DEV_BUNDLE = "dev-qualification-evidence"
+DEV_REUSED = "reused-dev-qualification"
+ORIGIN = "qualification-origin.json"
 EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
                   "assembly-verification.json", "parameter-verification.json",
                   "model-checks.json", "reference-comparison.json")
@@ -40,13 +43,14 @@ def receipt(project, source_sha, tree_sha, pr_number, modules, models):
     }
 
 
-def write_receipt(repo, project, branch, selection, modules, models):
+def write_receipt(repo, project, branch, selection, modules, models, *, reused_dev=None):
     """Emit a receipt only after the complete stable promotion PR succeeded."""
     if (os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
             or branch != project.development_branch
             or os.environ.get("GITHUB_BASE_REF") != project.stable_branch):
         return
-    if (selection.verification != "full" or selection.modules is not None
+    required_profile = "baseline" if reused_dev is not None else "full"
+    if (selection.verification != required_profile or selection.modules is not None
             or selection.models is not None or set(selection.tasks) != {"test", "build"}):
         raise RuntimeError("Stable promotion requires full catalog qualification")
     match = re.fullmatch(r"refs/pull/([0-9]+)/merge", os.environ.get("GITHUB_REF", ""))
@@ -57,7 +61,10 @@ def write_receipt(repo, project, branch, selection, modules, models):
     path = repo / project.output_root / RECEIPT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    stage_bundle(repo, project, data)
+    if reused_dev is None:
+        stage_bundle(repo, project, data)
+    else:
+        retain_reused_dev_bundle(repo, project, data, reused_dev)
 
 
 def _read_json(path):
@@ -89,12 +96,23 @@ def _expected_variants(repo, project, owners):
     return inventory
 
 
-def validate_bundle(repo, bundle, expected, project):
+def validate_bundle(repo, bundle, expected, project, *, namespace=None):
     """Check that the receipt is accompanied by its full model evidence."""
     if _read_json(bundle / RECEIPT) != expected:
         raise ValueError("Promotion receipt mismatch")
+    namespace = namespace or project.stable_branch
+    if (bundle / ORIGIN).exists():
+        if namespace != project.stable_branch or expected.get("pull_request") is None:
+            raise ValueError("Unexpected qualification origin")
+        origin = _read_json(bundle / ORIGIN)
+        if (origin.get("receipt") != {**expected, "pull_request": None}
+                or origin.get("kind") != "exact-dev-full-qualification"
+                or any(type(origin.get(k)) is not int or origin[k] < 1
+                       for k in ("run_id", "run_attempt"))):
+            raise ValueError("Invalid independent qualification origin")
+        namespace = project.development_branch
     plan = _read_json(bundle / "build-plan.json")
-    if (plan.get("namespace") != project.stable_branch
+    if (plan.get("namespace") != namespace
             or plan.get("source_sha") != expected["source_sha"]
             or plan.get("verification") != "full"
             or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
@@ -167,8 +185,9 @@ def stage_bundle(repo, project, expected):
     _copy_bundle(repo, project, expected, output / BUNDLE)
 
 
-def _copy_bundle(repo, project, expected, bundle):
-    scope = repo / project.output_root / project.stable_branch
+def _copy_bundle(repo, project, expected, bundle, *, namespace=None):
+    namespace = namespace or project.stable_branch
+    scope = repo / project.output_root / namespace
     bundle.mkdir(parents=True, exist_ok=False)
     (bundle / RECEIPT).write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
     shutil.copy2(scope / "build-plan.json", bundle / "build-plan.json")
@@ -184,7 +203,7 @@ def _copy_bundle(repo, project, expected, bundle):
     for filename in ("performance.json", "host-performance.json", "native-batch-sessions.json"):
         if (scope / filename).is_file():
             shutil.copy2(scope / filename, bundle / filename)
-    validate_bundle(repo, bundle, expected, project)
+    validate_bundle(repo, bundle, expected, project, namespace=namespace)
 
 
 def retain_full_publication(repo, project, branch, selection, modules, models):
@@ -198,6 +217,101 @@ def retain_full_publication(repo, project, branch, selection, modules, models):
                    git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
     _copy_bundle(repo, project, data,
                  repo / project.output_root / project.stable_branch / "qualification")
+
+
+
+def retain_dev_qualification(repo, project, branch, selection, modules, models):
+    """Make complete, successful independent DEV evidence reusable by promotion."""
+    if (branch != project.development_branch or not project.forge.snapshot
+            or selection.verification != "full" or selection.modules is not None
+            or selection.models is not None or set(selection.tasks) != {"test", "build"}):
+        return
+    data = receipt(project, git(repo, "rev-parse", "HEAD"),
+                   git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
+    _copy_bundle(repo, project, data, repo / project.output_root / DEV_BUNDLE,
+                 namespace=project.development_branch)
+
+
+def _same_repository_promotion(repository, project, source):
+    """Only allow independent evidence to lower the same-repository promotion profile."""
+    if (os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("GITHUB_HEAD_REF") != project.development_branch
+            or os.environ.get("GITHUB_BASE_REF") != project.stable_branch):
+        return False
+    event = _read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
+    pr = event["pull_request"]
+    return (pr["head"]["repo"]["full_name"] == repository
+            and pr["base"]["repo"]["full_name"] == repository
+            and pr["head"]["ref"] == project.development_branch
+            and pr["base"]["ref"] == project.stable_branch
+            and pr["head"]["sha"] == source)
+
+
+def _download_dev_bundle(repository, run, repo, project, expected):
+    name = f"dev-full-qualification-{expected['source_sha']}-{run['id']}-{run['run_attempt']}"
+    destination = repo / project.output_root / DEV_REUSED
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
+        staged = Path(directory) / "bundle"
+        subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
+                        "--name", name, "--dir", str(staged)], check=True,
+                       capture_output=True, text=True)
+        validate_bundle(repo, staged, expected, project, namespace=project.development_branch)
+        if (staged / ORIGIN).exists() or destination.exists():
+            raise ValueError("Invalid independent qualification staging")
+        staged.rename(destination)
+
+
+def reusable_dev_qualification(repo, project, modules, models):
+    """Reuse only an exact, complete, successful independent DEV qualification."""
+    token = os.environ.get("GH_TOKEN", "")
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    if not token or not repository:
+        return None, "missing-history-context"
+    try:
+        source = git(repo, "rev-parse", "HEAD")
+        if not _same_repository_promotion(repository, project, source):
+            return None, "not-exact-same-repository-promotion"
+        expected = receipt(project, source, git(repo, "rev-parse", "HEAD^{tree}"),
+                           None, modules, models)
+        url = (f"https://api.github.com/repos/{repository}/actions/workflows/ci.yml/runs"
+               f"?branch={project.development_branch}&event=workflow_dispatch"
+               "&status=success&per_page=100")
+        for run in _json(url, token).get("workflow_runs", []):
+            if (run.get("event") != "workflow_dispatch"
+                    or run.get("head_branch") != project.development_branch
+                    or run.get("head_repository", {}).get("full_name") != repository
+                    or run.get("path") != ".github/workflows/ci.yml"
+                    or run.get("display_title") != f"Catalog qualification {source}"
+                    or run.get("status") != "completed"
+                    or run.get("conclusion") != "success"
+                    or any(type(run.get(k)) is not int or run[k] < 1
+                           for k in ("id", "run_attempt"))):
+                continue
+            try:
+                _download_dev_bundle(repository, run, repo, project, expected)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+                continue
+            return {"kind": "exact-dev-full-qualification", "receipt": expected,
+                    "run_id": run["id"], "run_attempt": run["run_attempt"]}, "exact-dev-full-qualification"
+        return None, "no-complete-exact-dev-evidence"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        return None, "dev-qualification-evidence-unavailable"
+
+
+def retain_reused_dev_bundle(repo, project, expected, origin):
+    """After the primary promotion succeeds, bind the original full proof to its PR."""
+    output = repo / project.output_root
+    source = output / DEV_REUSED
+    if origin.get("receipt") != {**expected, "pull_request": None}:
+        raise ValueError("Independent receipt differs from promotion")
+    validate_bundle(repo, source, origin["receipt"], project,
+                    namespace=project.development_branch)
+    destination = output / BUNDLE
+    shutil.copytree(source, destination)
+    (destination / RECEIPT).write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+    (destination / ORIGIN).write_text(json.dumps(origin, indent=2) + "\n", encoding="utf-8")
+    validate_bundle(repo, destination, expected, project)
 
 
 def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project, expected):

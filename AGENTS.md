@@ -219,7 +219,10 @@ The job does not publish artifacts or advance the incremental build baseline.
 It qualifies the exact immutable requested dev source and retains the selection
 and baseline SHA, even if dev advances. Different source SHAs do not cancel
 each other. Do not block unrelated work on this job; inspect its actual outcome
-and retain independent reference evidence. Dev-to-main promotion retains full verification. Main publication builds all
+and retain independent reference evidence. Dev-to-main promotion requires full
+qualification evidence: an exact successful independent DEV full bundle may
+be reused with a primary baseline build; otherwise run full verification.
+Incomplete/impacted-only evidence is not a full release qualification. Main publication builds all
 active owners and may use baseline verification only when the successful
 promotion PR's receipt matches the exact merged tree, pin and owner selection.
 A missing or mismatched receipt forces full main verification.
