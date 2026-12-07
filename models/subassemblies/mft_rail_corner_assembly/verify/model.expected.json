@@ -15,7 +15,7 @@
         0,
         0
       ],
-      "volume_mm3": 12007.051673000591
+      "volume_mm3": 11784.641208246077
     },
     {
       "closed": true,
@@ -29,7 +29,7 @@
         150,
         0
       ],
-      "volume_mm3": 12007.051673000591
+      "volume_mm3": 11784.641208246077
     },
     {
       "closed": true,
@@ -64,7 +64,7 @@
     "placements": [
       {
         "label": "X rail",
-        "definition": "MountingRailM8",
+        "definition": "MountingRailLengthDriven",
         "definition_key": "rail",
         "frame": {
           "origin": [
@@ -98,17 +98,17 @@
           0,
           0
         ],
-        "volume_mm3": 12007.051673000591,
+        "volume_mm3": 11784.641208246077,
         "material": "Galvanized steel",
         "density_g_cm3": 7.85,
         "color": "#9EA6AA",
         "closed": true,
-        "parent_definition": "MFTRailCornerAssembly",
+        "parent_definition": "MFTRailCornerLengthDriven",
         "no_children": true
       },
       {
         "label": "Y rail",
-        "definition": "MountingRailM8",
+        "definition": "MountingRailLengthDriven",
         "definition_key": "rail",
         "frame": {
           "origin": [
@@ -142,12 +142,12 @@
           150,
           0
         ],
-        "volume_mm3": 12007.051673000591,
+        "volume_mm3": 11784.641208246077,
         "material": "Galvanized steel",
         "density_g_cm3": 7.85,
         "color": "#9EA6AA",
         "closed": true,
-        "parent_definition": "MFTRailCornerAssembly",
+        "parent_definition": "MFTRailCornerLengthDriven",
         "no_children": true
       },
       {
@@ -191,7 +191,7 @@
         "density_g_cm3": 1.27,
         "color": "#30343B",
         "closed": true,
-        "parent_definition": "MFTRailCornerAssembly",
+        "parent_definition": "MFTRailCornerLengthDriven",
         "no_children": true
       },
       {
@@ -235,7 +235,7 @@
         "density_g_cm3": 1.27,
         "color": "#30343B",
         "closed": true,
-        "parent_definition": "MFTRailCornerAssembly",
+        "parent_definition": "MFTRailCornerLengthDriven",
         "no_children": true
       }
     ],
@@ -245,15 +245,14 @@
     "rail_length_mm": {
       "unit": "mm",
       "value": 150
-    },
-    "rail_repeat_count": {
-      "unit": "",
-      "value": 1
-    },
-    "rail_repeat_pitch_mm": {
-      "unit": "mm",
-      "value": 100
     }
   },
-  "model_checks": true
+  "model_checks": true,
+  "forbidden_parameters": [
+    "rail_repeat_count",
+    "rail_repeat_pitch_mm",
+    "round_count",
+    "longitudinal_count",
+    "transverse_count"
+  ]
 }
