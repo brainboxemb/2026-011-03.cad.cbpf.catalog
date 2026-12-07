@@ -29,3 +29,13 @@ explicit source-derived two-cut delta per rail. Exact threshold follow-up
 same public ID, retain the previous explicit-repeat case internally with
 its strict historical rail STEP comparisons. Qualification pending for
 activation commit. Full Simple MFT independent definitions remain #620.
+
+Activation candidate 0d94f7a7, full native run 47834591538 passed all seven
+cases including unchanged full Simple MFT, native 166.86 s / host 184.71 s.
+Standalone length-only rail 28 saved edits, short direct case two, linked
+corner three; original explicit-repeat cases retained (12 and two edits).
+Original 250 mm STEP remains byte-identical; exact two additional cut regions
+at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
+unlisted regions. Both 150 mm linked rails similarly have two complete
+additional cuts; original insert and intentional bracket delta unchanged.
+Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
