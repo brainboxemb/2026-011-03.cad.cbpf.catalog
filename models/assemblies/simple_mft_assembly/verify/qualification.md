@@ -38,3 +38,17 @@ and public parameters remain unchanged. Preserve all seven previous body
 checks/reference bytes and add independent geometry and local bore checks
 for four new bodies, zero interference and native root edits. Nominal M8
 slot fit is a geometry check, not a physical load test. Candidate pending CI.
+
+## S119 fixed length-driven consumer qualification
+
+Accepted CBPF S119 `180869b7` (archive `a0821354`) permits fixed numeric
+occurrence drivers and independent automatic sheet switches. Reuse the fixed
+1000/1000/519 mm diagnostic source and independent geometry oracle from the
+previous rejected S116 candidate `d7fa189d`. Retain the current published model
+until qualification. Verify exactly two original editable user parameters,
+linked long-rail identity, independent cross-rail definition, 40/40/21 complete
+openings, 11 closed bodies, existing contacts, four saved native edits, original
+placements/materials and all historical STEP checks. The extra complete round
+at 512.5 mm accounts for the exact 17 missing regions in the historical cross
+rail. Reference bytes and tolerances unchanged. No hidden rail drivers or
+conditional model workaround. Native results pending.

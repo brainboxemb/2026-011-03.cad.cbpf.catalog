@@ -11,6 +11,13 @@ dependencies:
   - mft-rail-corner-bracket
   - mft-rail-corner-insert
 
+# Components are imported and built within this assembly; no generated artifacts.
+execution_dependencies: []
+
+qualifications:
+  - id: simple-mft-assembly-length-driven-qualification
+    source: cbpf/length_driven.py
+
 snapshot:
   camera:
     target: [90, 0, 0]
