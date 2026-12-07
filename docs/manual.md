@@ -103,11 +103,13 @@ The model owner has sibling `cbpf/` (modeling source), `verify/` (expected
 results, Python checks and reports), `reference/` (independent reference
 assets) and, when retained, `scpf/` (historical source).
 
-For `cbpf/model.py`, use `verify/model.expected.json` and
+For `cbpf/model.py`, use `verify/model.expected.yml` and
 `verify/model.verify.py`. Mirror variant subdirectories exactly:
-`cbpf/edge/tube.py` maps to `verify/edge/tube.expected.json` and
-`verify/edge/tube.verify.py`. The loader rejects old source-adjacent
-sidecars; no compatibility fallback or duplicate test execution.
+`cbpf/edge/tube.py` maps to `verify/edge/tube.expected.yml` and
+`verify/edge/tube.verify.py`. The loader rejects obsolete JSON expectations and source-adjacent sidecars.
+See [Verification](verification.md) for the authoring contract, field definitions,
+examples, local commands and failure diagnostics. No compatibility fallback
+or duplicate test execution.
 Shared test helpers live in `verify/`, not the CAD import search path.
 Qualification reports live in `verify/qualification.md`. Reference STEP
 paths remain owner-relative and Git-blob pinned.
@@ -209,7 +211,7 @@ Each owner stores all retained STEP files in `reference/` (variant
 subdirectories are allowed). Its `reference/README.md` records the origin,
 exact Git blob, source and artifact revision or oracle run, toolchain,
 known timestamps and reproduction procedure. A model's
-`*.expected.json` references the file with an owner-relative path such as
+`*.expected.yml` references the file with an owner-relative path such as
 `reference/corner/left-reference.step`. The loader checks the path and
 pinned Git blob; no fallback to source-adjacent STEP files exists.
 Generated builds remain under `build/`.

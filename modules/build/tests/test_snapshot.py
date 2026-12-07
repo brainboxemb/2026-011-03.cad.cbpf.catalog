@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+
+import yaml
 from unittest.mock import Mock, patch
 
 from cad_model_build.snapshot import execute_model
@@ -20,7 +22,9 @@ class SnapshotVerificationTests(unittest.TestCase):
             if sidecar:
                 (root / "verify" / "model.verify.py").write_text("def test_example(model): pass\n")
             if contract:
-                (root / "verify" / "model.expected.json").write_text(json.dumps({
+                (root / "verify" / "model.expected.yml").write_text(yaml.safe_dump({
+                    "tolerance_mm": 0.001, "tolerance_mm3": 0.01,
+                    "bodies": [{"closed": True}],
                     "parameters": {}, "reference_step": {},
                     "model_checks": required_checks,
                 }))

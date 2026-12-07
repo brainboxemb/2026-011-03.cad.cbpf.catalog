@@ -76,7 +76,8 @@ class SelectionTests(unittest.TestCase):
 
 
     def test_owner_local_verification_does_not_expand_to_consumers(self):
-        for path in ("models/box/verify/model.expected.json",
+        for path in ("models/box/verify/model.expected.yml",
+                     "models/box/verify/model.expected.json",
                      "models/box/verify/variants/sharp.verify.py",
                      "models/box/verify/verification.py",
                      "models/box/verify/qualification.md",

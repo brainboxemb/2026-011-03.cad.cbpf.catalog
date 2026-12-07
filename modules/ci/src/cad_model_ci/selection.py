@@ -26,7 +26,7 @@ def _local_verification_change(path: str, model: CadModel) -> bool:
     if path.startswith(model.watch[0].removesuffix("**") + "verify/"):
         return True
     # Recognize deletions of historical sidecars during layout migration.
-    return (path.endswith((".expected.json", ".verify.py"))
+    return (path.endswith((".expected.json", ".expected.yml", ".verify.py"))
             or path.rsplit("/", 1)[-1] in {"verification.md", "qualification.md"})
 
 
