@@ -56,7 +56,11 @@ PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 
 For native CAD checks see [Model verification](verification.md).
 CI prints readable scope and performance summaries, model assertion names,
-status and edit counts. Detailed machine evidence
+status and edit counts. The model-phase table summarizes existing timed
+operations (including reference import, comparison and parameter edits)
+with call and failure counts. Phase and RPC sums are inclusive worker
+seconds, not elapsed pipeline time; phases can nest and workers overlap.
+Absent phase data is not a measured zero. Detailed machine evidence
 is retained as downloadable artifacts, not dumped into authored YAML.
 Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD

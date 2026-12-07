@@ -67,7 +67,11 @@ def render(root: Path) -> str:
         lines.extend(["| Model | Seconds | Edits | Ray RPCs | Rays | Face RPCs |",
                       "|---|---:|---:|---:|---:|---:|"])
         totals = defaultdict(lambda: {"count": 0, "items": 0, "elapsed_seconds": 0.0})
+        phases = defaultdict(lambda: {"count": 0, "elapsed_seconds": 0.0, "failures": 0})
         for model in sorted(models, key=lambda row: -row["elapsed_seconds"]):
+            for name, row in model.get("phases", {}).items():
+                for key in ("count", "elapsed_seconds", "failures"):
+                    phases[name][key] += row[key]
             rpc = model["direct_rpc"]
             for name, values in rpc.items():
                 for key in ("count", "items", "elapsed_seconds"):
@@ -77,6 +81,13 @@ def render(root: Path) -> str:
                          f"{rpc.get('view.pick', {}).get('count', 0)} | "
                          f"{rpc.get('view.pick', {}).get('items', 0)} | "
                          f"{rpc.get('model.faces', {}).get('count', 0)} |")
+        if phases:
+            lines.extend(["", "Recorded model phases (inclusive worker seconds; not additive wall time).", "",
+                          "| Model phase | Calls | Failures | Total seconds |",
+                          "|---|---:|---:|---:|"])
+            for name, row in sorted(phases.items(), key=lambda item: (-item[1]["elapsed_seconds"], item[0])):
+                lines.append(f"| {name} | {row['count']} | {row['failures']} | "
+                             f"{row['elapsed_seconds']:.2f} |")
         lines.extend(["", "| Direct native RPC | Calls | Total seconds |",
                       "|---|---:|---:|"])
         for name, row in sorted(totals.items(), key=lambda item: -item[1]["elapsed_seconds"]):
