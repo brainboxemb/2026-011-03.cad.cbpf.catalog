@@ -19,12 +19,13 @@ stages:
   - Add a plain 195 mm right-hand extension so the complete top reaches 1000 mm
   - Place two 1000 mm MountingRailM8 components below the worktop
   - Shift both long rails 18 mm right and add a 519 mm left cross rail between them
-  - Align both rail starts with the worktop left edge for 195 mm right overhang
+  - Preserve the 18 mm shift of the long rail starts to make room for the left cross rail
   - Rotate upper and lower rails so both C-openings face outward
   - Keep both long perforation sequences running in the same +X direction
   - Keep all three C-openings outward and the rail ends accessible
   - Place the worktop underside on the upper edges of both support rails
   - Shift the 800 mm Festool-profile GuideRail 414 mm toward +X
+  - Install two left corner brackets and two linked retaining inserts; upper bracket matches the cross-rail end phase
   - Insert a reusable FlexBenchDog in the bottom hole of the rightmost MFT column
 extra_views:
   title: Support-rail layout
@@ -37,3 +38,7 @@ extra_views:
       src: support-rails-right.png
       alt: Right-end view showing the two outward-facing C-profiles under the worktop
       caption: Right-end view — C-profile openings face outward
+    - kind: build
+      src: support-corners-underneath.png
+      alt: Underside showing the two installed left corner sets
+      caption: Both left corner sets; upper cross-rail arm uses the final transverse slot and adjacent round hole

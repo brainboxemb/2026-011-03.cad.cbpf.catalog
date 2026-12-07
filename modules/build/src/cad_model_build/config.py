@@ -36,6 +36,7 @@ class ForgePin:
 class SolidCraftPin:
     image: str
     version: str
+    allowed_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -451,6 +452,14 @@ def load_project(repo: Path) -> ProjectConfig:
     if not isinstance(solidcraft_version, str) or not solidcraft_version:
         raise BuildConfigError(f"invalid SolidCraft version: {path}")
 
+    # Only the managed image's system-installed fonts are approved. Native
+    # allow-path is general file access, not a read-only font permission.
+    allowed_paths = solidcraft.get("allowed_paths", [])
+    if allowed_paths not in ([], ["/usr/share/fonts"]):
+        raise BuildConfigError(f"invalid SolidCraft allowed_paths: {path}")
+    if allowed_paths and (snapshot is None or int(snapshot[4:]) < 115):
+        raise BuildConfigError(f"SolidCraft allowed_paths requires CBPF S115 or later: {path}")
+
     execution = data.get("execution", {})
     if not isinstance(execution, dict) or set(execution) - {"native_workers", "import_paths"}:
         raise BuildConfigError(f"invalid execution configuration: {path}")
@@ -478,7 +487,7 @@ def load_project(repo: Path) -> ProjectConfig:
         import_paths=tuple(import_paths),
         build_branch=build_branch,
         forge=ForgePin(repository, version, snapshot),
-        solidcraft=SolidCraftPin(image, solidcraft_version),
+        solidcraft=SolidCraftPin(image, solidcraft_version, tuple(allowed_paths)),
         models_root=_relative(roots.get("models"), "roots.models", path),
         output_root=_relative(roots.get("output"), "roots.output", path),
     )

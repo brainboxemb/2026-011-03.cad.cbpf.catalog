@@ -158,6 +158,8 @@ def resolve_plan(
         "solidcraft": {
             "image": project.solidcraft.image,
             "version": project.solidcraft.version,
+            **({"allowed_paths": list(project.solidcraft.allowed_paths)}
+               if project.solidcraft.allowed_paths else {}),
         },
         "models": rows,
     }

@@ -43,7 +43,11 @@ Initial PR retains all existing native assertions and is not a CI speed claim.
 
 ## Focused model-owned Python tests (prototype)
 
-`verification: focused` runs `model.verify.py` next to the selected source.
+`verification: focused` runs the model-owned Python sidecar in `verify/`,
+mirroring the source path under `cbpf/`. For example `cbpf/model.py` maps
+to `verify/model.verify.py` and `cbpf/edge/tube.py` maps to
+`verify/edge/tube.verify.py`. Expected results use the same relative path
+with `.expected.json`. Legacy source-adjacent sidecars are rejected.
 A named `test_*` function receives a native probe. Its usual
 `edit(name, value)` opens the unmodified saved baseline and applies one
 parameter in SolidCraft. Use `edit_sequence(changes)` only when retaining a

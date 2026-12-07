@@ -1,4 +1,5 @@
 purpose: [example]
+source_files: [cbpf/MountingRailM8.py]
 section: components
 group: mft
 priority: 30
@@ -11,7 +12,8 @@ description: >
   DRESSELHAUS/HORNBACH product establishes 1000 mm length, galvanized steel,
   M8 use and 1.25 mm thickness. The 27 × 18 mm section and perforation
   dimensions use a generic published 27/18 rail reference and are not claimed
-  as DRESSELHAUS manufacturing dimensions.
+  as DRESSELHAUS manufacturing dimensions. Current minimum length is 100 mm;
+  repeat count is explicit pending CBPF #175/#594.
 parameters: 250 mm default length; first round opening 12.5 mm from Y=0; 2 repeat units at editable 100 mm repeat pitch; fixed 27 × 18 × 1.25 mm reference section; 15 mm opening; R1.25/K0.40 bend rule
 stages:
   - Local orientation — +Y from the product-pattern start side, perforated back web below, C-opening toward +Z
@@ -20,7 +22,7 @@ stages:
   - Native pattern — one Rectangular Pattern repeats all four source features together
   - Lip folds — two native 90-degree folds form the free C-profile lips
   - Side folds — two native 90-degree folds form the 18 mm side walls
-  - Native parameters — 250 mm length, repeat_count 2, repeat_pitch 100 mm
+  - Native parameters — 250 mm length, repeat_count 2, repeat_pitch 100 mm; minimum length 100 mm
 extra_views:
   title: Product reference and perforation review
   note: The local product image is retained for visual comparison; only the cropped derivative is rendered on the page.

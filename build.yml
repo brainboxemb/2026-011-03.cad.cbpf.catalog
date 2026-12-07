@@ -1,5 +1,8 @@
 schema: 1
-branch: docs/72-replay-pin-clarification
-modules: [ci]
-models: []
-tasks: [test]
+branch: feature/43-mft-installed-corners
+modules: []
+models: [mft-rail-corner-bracket, mft-rail-corner-assembly, simple-mft-assembly]
+tasks: [build]
+verification: full
+output:
+  scope: test
