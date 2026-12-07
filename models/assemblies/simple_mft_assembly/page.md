@@ -8,5 +8,7 @@ All three C-openings face outward and both long punch sequences run along +X.
 
 The rails use the current qualified explicit full-repeat counts (10, 10, 5).
 Automatic partial repeats remain tracked in CBPF #175/#594. The left rail has
-20 openings for now, matching the original assembly. The bench dog uses its
+20 openings for now, matching the original authored five-repeat design. The
+historical STEP export only contains four openings on that rail; this model
+restores the other sixteen. The bench dog uses its
 current Installed geometry and approved logo; no mechanical motion is claimed.

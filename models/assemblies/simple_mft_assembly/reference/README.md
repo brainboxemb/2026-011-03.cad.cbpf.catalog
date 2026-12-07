@@ -8,8 +8,13 @@ bd448bd374ceb9560e8eb011d239a93a6c8813a8 (1,077,769 bytes).
 Original solidcraft.json command blob 62043d12408380a830bee7d4ba08ed3d52ada134.
 Both copied unchanged, destination Git blob IDs verified. No regeneration claimed.
 
-Six unchanged bodies must pass independent historical STEP comparisons.
-The seventh is the current approved FlexBenchDog logo/Installed design; retain
+Five unchanged bodies must pass independent historical STEP comparisons.
+The historical 519 mm left rail command explicitly requests five repeats
+(command indices 77 and 101), but its retained STEP contains only one repeat.
+The observed missing 16 cuts have exactly four repeat areas' volume
+(2057.522646 mm³). Require all five native repeat groups, analytic volume,
+16 missing-cut regions on the old side and no added material. The other
+changed body is the current approved FlexBenchDog logo/Installed design; retain
 the old comparison as diagnostic, require the independent component Installed
 volume (11654.439532946024 mm³) and current logo surface checks, not a relaxed
 historical STEP tolerance. No reference changes for future partial rail patterns.

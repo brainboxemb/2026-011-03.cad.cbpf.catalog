@@ -1,6 +1,6 @@
 """Native assembly edits, source comparison and fit of the current installed dog."""
 from hashlib import sha256
-from math import isclose, sqrt
+from math import isclose, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -47,9 +47,15 @@ def test_native_assembly_edits(model):
             near(rail.maximum[2], 0)
             near(rail.minimum[2], -27)
             near(rail.size[length_axis], rail_length)
+            # Every round and slot-end cylinder, in the component local frame.
+            count = 10 if rail_length == 1000 else 5
             rail.require_bores([
-                {"axis": "z", "point_mm": [0, y, 0], "radius_mm": 6.25}
-                for y in (12.5, 62.5)
+                {"axis": "z", "point_mm": [x, y + 100 * station, 0],
+                 "radius_mm": radius}
+                for station in range(count)
+                for x, y, radius in ((0, 12.5, 6.25), (0, 35.7, 3.2),
+                                      (0, 39.3, 3.2), (0, 62.5, 6.25),
+                                      (-3.3, 87.5, 4.2), (3.3, 87.5, 4.2))
             ])
     _check_original_reference(model)
 
@@ -103,6 +109,21 @@ def _check_original_reference(model):
                 for hit, z in zip(picks["hits"], heights, strict=True):
                     near(hit["point"][2], z)
                 kind = "current_installed_dog_with_approved_logo"
+            elif isclose(candidate.minimum[0], -402.5, abs_tol=0.0001, rel_tol=0) and isclose(candidate.maximum[0], -384.5, abs_tol=0.0001, rel_tol=0):
+                # Historical command requests five repeats, but retained STEP
+                # contains only the seed four openings. Preserve the source
+                # intent rather than copying the old missing sixteen cuts.
+                section = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
+                cut = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
+                       + 6.6 * 8.4 + pi * 4.2**2) * 1.25
+                near(reference.volume_mm3, 519 * section - cut, 0.05)
+                near(candidate.volume_mm3, 519 * section - 5 * cut, 0.05)
+                near(reference.volume_mm3 - candidate.volume_mm3, 4 * cut, 0.05)
+                assert comparison["identical"] is False
+                assert comparison["only_in_a"]["regions"] == 0
+                assert comparison["only_in_b"]["regions"] == 16
+                assert comparison.get("unlisted_regions") == 0
+                kind = "historical_left_rail_missing_sixteen_cuts"
             else:
                 verify_comparison(comparison, REFERENCE)
                 kind = "historical_unchanged_body"
