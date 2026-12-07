@@ -122,7 +122,12 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     )
     appearances = []
     cylinder_axes = []
+    flat_patterns = []
     for expected, body in matched:
+        if "flat_pattern" in expected:
+            flat = query(backend, "sheet.flat_pattern", {"body": body["name"], "summary": True})
+            verify_sheet_flat_pattern(flat, expected["flat_pattern"])
+            flat_patterns.append({"body": body["name"], "observed": flat})
         if "local_cylinder_axes" in expected:
             faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
             axes = verify_local_cylinder_axes(faces, expected["frame"],
@@ -139,10 +144,39 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
                for row in mass["occurrences"] for b in row["bodies"]}
     labels = {p["label"]: by_body[body["name"]] for p, body in matched if "label" in p}
     return {"identities": identities, "components": tree, "mass": mass,
+            **({"flat_patterns": flat_patterns} if flat_patterns else {}),
             "placement_labels": labels,
             "interference": interference, "appearances": appearances,
             "cylinder_axes": cylinder_axes,
             "body_geometry": measured}
+
+
+def verify_sheet_flat_pattern(flat, expected):
+    """Check a native sheet development against independent body expectations."""
+    counts = {"bend_count": "bends", "cutout_count": "cutout_shapes",
+              "pocket_count": "pockets", "roll_count": "roll_table"}
+    for key, wanted in expected.items():
+        if key in counts:
+            rows = flat.get(counts[key])
+            valid = isinstance(rows, list) and type(wanted) is int and len(rows) == wanted
+        elif key == "rule":
+            valid = isinstance(wanted, str) and flat.get(key) == wanted
+        elif key in ("thickness", "k_factor"):
+            value = flat.get(key)
+            valid = type(value) in (int, float) and _near(value, wanted, 1e-7)
+        elif key == "flat_size_mm":
+            size = flat.get(key)
+            valid = isinstance(size, list) and len(size) == len(wanted) == 3 and all(
+                _near(a, b, 1e-6) for a, b in zip(size, wanted, strict=True))
+        elif key == "rolls":
+            rows = flat.get("roll_table")
+            valid = isinstance(rows, list) and len(rows) == len(wanted) and all(
+                all(_near(row[field], value, 1e-7) for field, value in item.items())
+                for row, item in zip(rows, wanted, strict=True))
+        else:
+            raise RuntimeError(f"Unknown sheet flat-pattern expectation: {key}")
+        if not valid:
+            raise RuntimeError(f"Native sheet flat-pattern mismatch: {key} expected {wanted!r}")
 
 
 def physical_assembly_change(before, after, *, tolerance_mm, tolerance_mm3):

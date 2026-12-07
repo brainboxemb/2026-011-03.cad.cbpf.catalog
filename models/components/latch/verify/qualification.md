@@ -139,3 +139,9 @@ Move all geometry into Latch.py; keep part parameter/edit/STEP witnesses as
 private qualification roots and move their existing contracts without changing
 case IDs, geometry or tolerance. No new production parameters. All ten latch
 cases require native qualification.
+
+Add generic body-owned flat-pattern expectations to the assembly observation
+that already identifies each body by independent geometry and occurrence path.
+Query both linked occurrences of all four sheet parts before save/reopen and
+on the reopened native document. No model-specific runtime hook or fake edits.
+Retain all eight standalone edit and STEP witnesses unchanged in scope.

@@ -1,9 +1,10 @@
 import copy
 import unittest
+from unittest.mock import patch
 
 from cad_model_build.assembly_verification import (
     verify_assembly, physical_assembly_change, verify_local_cylinder_axes,
-    native_cylinder_lines,
+    native_cylinder_lines, verify_sheet_flat_pattern, observe_assembly,
 )
 from cad_model_build.parameter_verification import _verify_edit_counters, _zero_counter_issue
 from cad_model_build.measurements import verify_measurements
@@ -269,3 +270,39 @@ class LocalCylinderAxisTests(unittest.TestCase):
         faces[0]["cylinder"]["origin"][2] += 1
         with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
             verify_local_cylinder_axes(faces, pose, expected, 1e-4)
+
+class SheetFlatPatternTests(unittest.TestCase):
+    def test_exact_native_sheet_contract(self):
+        flat = {"rule": "Sheet rule", "thickness": 2, "k_factor": 0.4,
+                "bends": [{}, {}], "cutout_shapes": [{}], "pockets": [],
+                "roll_table": [{"angle_deg": 90, "radius": 1.0, "length": 8.4}],
+                "flat_size_mm": [30, 8.4, 2]}
+        expected = {"rule": "Sheet rule", "thickness": 2, "k_factor": 0.4,
+                    "bend_count": 2, "cutout_count": 1, "pocket_count": 0,
+                    "roll_count": 1, "flat_size_mm": [30, 8.4, 2],
+                    "rolls": [{"angle_deg": 90, "radius": 1.0, "length": 8.4}]}
+        verify_sheet_flat_pattern(flat, expected)
+        for key, value in (("rule", "Wrong"), ("thickness", 3), ("bend_count", 1),
+                           ("cutout_count", 2), ("pocket_count", 1), ("roll_count", 2),
+                           ("flat_size_mm", [31, 8.4, 2]), ("rolls", [{"radius": 3}])):
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "flat-pattern mismatch"):
+                verify_sheet_flat_pattern(flat, {**expected, key: value})
+        del flat["cutout_shapes"]
+        with self.assertRaisesRegex(RuntimeError, "cutout_count"):
+            verify_sheet_flat_pattern(flat, expected)
+
+    def test_queries_exact_matched_linked_body_names_not_component_names(self):
+        fixture = AssemblyVerificationTests()
+        fixture.setUp()
+        fixture.multi_body_fixture()
+        for placement in fixture.contract["placements"]:
+            placement["bodies"][1]["flat_pattern"] = {"rule": "Sheet rule", "bend_count": 2}
+        flat = {"rule": "Sheet rule", "bends": [{}, {}]}
+        with patch("cad_model_build.assembly_verification.query",
+                   side_effect=[fixture.tree, fixture.mass, fixture.interference, flat, flat]) as rpc:
+            report = observe_assembly(None, fixture.bodies, fixture.contract,
+                                      tolerance_mm=0.0001, tolerance_mm3=0.05)
+        self.assertEqual([row["body"] for row in report["flat_patterns"]], ["detail-0", "detail-1"])
+        self.assertEqual([call.args[2] for call in rpc.call_args_list[-2:]],
+                         [{"body": "detail-0", "summary": True},
+                          {"body": "detail-1", "summary": True}])

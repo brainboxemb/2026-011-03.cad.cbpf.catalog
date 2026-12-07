@@ -7,6 +7,24 @@ from cbpf import (
 )
 
 
+@assembly
+class Latch:
+    """One reusable product, with only three functional children."""
+
+    steel = None
+    spring_steel = None
+
+    def build(self):
+        _LatchBase.instance(
+            name="Base", steel=self.steel, spring_steel=self.spring_steel,
+        ).at(x=-36.5)
+        _LatchHandle.instance(name="Handle", steel=self.steel).at(
+            x=-36.5, z=14.5, rotation=(180, 0, 0),
+        )
+        _LatchBail.instance(name="Bail", steel=self.steel).at(
+            x=-36.5, rotation=(90, 0, 90),
+        )
+
 
 def _material(body, material):
     if material is not None:
@@ -51,27 +69,8 @@ class _LatchBail:
         _material(bail_rivet_right().rotate(z=-90).rotate(x=-90)
                   .move(y=6, z=33.5), self.steel)
 
-
-@assembly
-class Latch:
-    """One reusable product, with only three functional children."""
-
-    steel = None
-    spring_steel = None
-
-    def build(self):
-        _LatchBase.instance(
-            name="Base", steel=self.steel, spring_steel=self.spring_steel,
-        ).at(x=-36.5)
-        _LatchHandle.instance(name="Handle", steel=self.steel).at(
-            x=-36.5, z=14.5, rotation=(180, 0, 0),
-        )
-        _LatchBail.instance(name="Bail", steel=self.steel).at(
-            x=-36.5, rotation=(90, 0, 90),
-        )
-
-
 # Physical geometry.
+
 
 def pull_bail(pin_hole_diameter_mm=4.1):
     THICKNESS_MM = 2
