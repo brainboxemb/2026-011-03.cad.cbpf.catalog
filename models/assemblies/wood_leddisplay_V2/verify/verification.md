@@ -128,3 +128,17 @@ without geometry or tolerance changes; activate only via successful full
 selected-owner qualification and permanent dev regression. Generic verifier
 changes retain existing strict default behavior. Report actual completion
 and timings only after integration.
+
+## Linked definition comparison prototype (#10; not yet accepted)
+
+S115 direct diagnostic run 47798027798 passed all 26 physical reference
+pairs through the existing 25 strict matches plus the independent
+rear-board source correction. It observed 11 linked definition pairs
+and constant relative rigid transforms, including a singleton rear-board
+defect. The prototype preserves the exact historical mismatch and separate
+source correction as direct comparisons. Reuse for other groups requires
+unique strict world bounds/volume matching after removing only the known
+defect, native linked identity and constant rigid pose; any ambiguity,
+additional mismatch or non-singleton correction falls back to all direct.
+Tolerances, sample spacing, original reference and correction blobs remain
+unchanged. Qualification and sampling invariance review are still required.

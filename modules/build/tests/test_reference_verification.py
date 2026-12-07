@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from cad_model_build.reference_verification import (
     _verify_historical_correction, _verify_multi_reference, match_reference_bodies,
@@ -221,3 +221,174 @@ class ReferenceVerificationTests(unittest.TestCase):
                 _verify_multi_reference(Engine(), None, [a, b], contract, report)
         compare.assert_not_called()
         self.assertEqual(report["status"], "failed")
+
+
+class LinkedComparisonTests(unittest.TestCase):
+    @dataclass(frozen=True)
+    class Body:
+        name: str
+        minimum: tuple
+        maximum: tuple
+        volume_mm3: float = 1.0
+        closed: bool = True
+
+    def execute(self, *, reuse=True, wrong_pose=False, near_limit=False, audit_only=False, correction=False, failed=False):
+        body = self.Body
+        candidates = [body("c1", (0, 0, 0), (1, 1, 1)),
+                      body("c2", (10, 0, 0), (11, 1, 1))]
+        references = [body("r1", (0, 0, 0), (1, 1, 1)),
+                      body("r2", (10, 0, 0), (11, 1, 1))]
+        tree = {"components": [
+            {"id": 1, "name": "candidate", "bodies": ["C"]},
+            {"id": 2, "name": "reference", "bodies": ["R"]},
+        ]}
+        def row(name, comp, path, origin):
+            return {"component": comp, "path": [path],
+                    "frame": {"origin": origin, "x": [1, 0, 0],
+                              "y": [0, 1, 0], "z": [0, 0, 1]},
+                    "bodies": [{"name": name, "closed": True}]}
+        mass = {"occurrences": [
+            row("c1", 1, 1, [0, 0, 0]), row("r1", 2, 2, [0, 0, 0]),
+            row("c2", 1, 3, [10, 0, 0]),
+            row("r2", 2, 4, [10.01 if wrong_pose else 10, 0, 0]),
+        ]}
+        engine = Mock()
+        engine.measure.return_value = candidates + references
+        contract = {"body_count": 2, "tolerance_mm": 0.05, "volume_tolerance_mm3": 0.05,
+                    "spacing_mm": 0.25, "reuse_linked_definitions": reuse,
+                    "audit_linked_definitions": audit_only}
+        if correction:
+            contract["source_correction"] = {}
+        report = {}
+        def native(backend, method, args):
+            if method == "component.list":
+                return tree
+            if method == "assembly.mass_properties":
+                return mass
+            self.assertEqual(method, "inspect.compare")
+            self.assertEqual(args["spacing"], 0.25)
+            self.assertEqual(args["tolerance"], 0.05)
+            return {"identical": not failed, "deviation": {"max_mm": 0.05 if near_limit else 0.01},
+                    "difference": {"volume_mm3": 0}}
+        with patch("cad_model_build.reference_verification.query", side_effect=native) as query:
+            _verify_multi_reference(engine, object(), candidates, contract, report)
+        return report, [call.args[1] for call in query.call_args_list]
+
+    def test_one_definition_and_two_physical_occurrences(self):
+        report, calls = self.execute()
+        self.assertEqual(report["direct_comparisons"], 1)
+        self.assertEqual(report["linked_occurrences"], 1)
+        self.assertEqual(calls.count("inspect.compare"), 1)
+        self.assertEqual(report["pairs"][1]["verification"], "linked-definition")
+        self.assertNotIn("comparison", report["pairs"][1])
+        self.assertEqual(report["pairs"][1]["comparison_reused_from"]["candidate"], "c1")
+
+    def test_failed_pose_proof_and_near_threshold_compare_all(self):
+        for kwargs in ({"wrong_pose": True}, {"near_limit": True}):
+            report, calls = self.execute(**kwargs)
+            self.assertEqual(report["direct_comparisons"], 2)
+            self.assertEqual(calls.count("inspect.compare"), 2)
+            self.assertEqual(report["linked_occurrences"], 0)
+
+    def test_default_no_extra_probes_and_all_direct(self):
+        report, calls = self.execute(reuse=False)
+        self.assertEqual(calls, ["inspect.compare", "inspect.compare"])
+        self.assertEqual(report["direct_comparisons"], 2)
+
+    def test_invalid_opt_in_fails_closed(self):
+        with self.assertRaises(RuntimeError):
+            self.execute(reuse="yes")
+
+    def test_audit_only_never_skips_comparison(self):
+        report, calls = self.execute(reuse=False, audit_only=True)
+        self.assertTrue(report["occurrence_audit"]["all_groups_eligible_for_review"])
+        self.assertEqual(calls.count("inspect.compare"), 2)
+        self.assertEqual(report["linked_occurrences"], 0)
+
+    def test_invalid_historical_correction_cannot_pass_linked_pairs(self):
+        with self.assertRaisesRegex(RuntimeError, "Expected exactly one documented"):
+            self.execute(correction=True)
+
+    def test_failed_representative_cannot_pass_linked_pairs(self):
+        with self.assertRaisesRegex(RuntimeError, "0/2"):
+            self.execute(failed=True)
+
+    def correction_case(self, *, extra_mismatch=False, shared_defect=False):
+        body = self.Body
+        candidates = [body("c1", (0, 0, 0), (1, 1, 1)),
+                      body("c2", (10, 0, 0), (11, 1, 1)),
+                      body("c3", (20, 0, 0), (21, 1, 1), 0.8)]
+        references = [body("r1", (0, 0, 0), (1, 1, 1)),
+                      body("r2", (10, 0, 0), (11, 1, 1), 0.9 if extra_mismatch else 1),
+                      body("r3", (20, 0, 0), (21, 1, 1))]
+        tree = {"components": [
+            {"id": 1, "name": "candidate", "bodies": ["C"]},
+            {"id": 2, "name": "reference", "bodies": ["R"]},
+            {"id": 3, "name": "candidate correction", "bodies": ["C3"]},
+            {"id": 4, "name": "reference correction", "bodies": ["R3"]},
+        ]}
+        def row(name, comp, path, origin):
+            return {"component": comp, "path": [path],
+                    "frame": {"origin": origin, "x": [1, 0, 0],
+                              "y": [0, 1, 0], "z": [0, 0, 1]},
+                    "bodies": [{"name": name, "closed": True}]}
+        mass = {"occurrences": [
+            row("c1", 1, 1, [0, 0, 0]), row("r1", 2, 2, [0, 0, 0]),
+            row("c2", 1, 3, [10, 0, 0]), row("r2", 2, 4, [10, 0, 0]),
+            row("c3", 1 if shared_defect else 3, 5, [20, 0, 0]),
+            row("r3", 2 if shared_defect else 4, 6, [20, 0, 0]),
+        ]}
+        engine = Mock()
+        engine.measure.return_value = candidates + references
+        contract = {"body_count": 3, "tolerance_mm": 0.05, "volume_tolerance_mm3": 0.05,
+                    "spacing_mm": 0.25, "reuse_linked_definitions": True,
+                    "source_correction": {"corrected_volume_mm3": 0.8,
+                        "historical_volume_mm3": 1, "minimum": [20, 0, 0],
+                        "maximum": [21, 1, 1]}}
+        report = {"status": "failed"}
+        def native(backend, method, args):
+            if method == "component.list":
+                return tree
+            if method == "assembly.mass_properties":
+                return mass
+            self.assertEqual(method, "inspect.compare")
+            failed = args["a"] == "c3" or (extra_mismatch and args["a"] == "c2")
+            return {"identical": not failed, "deviation": {"max_mm": 0.2 if failed else 0},
+                    "difference": {"volume_mm3": 0.2 if failed else 0}}
+        with patch("cad_model_build.reference_verification.query", side_effect=native) as query, \
+             patch("cad_model_build.reference_verification._compare_source_correction",
+                   return_value={"status": "passed"}) as correct:
+            if extra_mismatch:
+                with self.assertRaisesRegex(RuntimeError, "Expected exactly one documented"):
+                    _verify_multi_reference(engine, object(), candidates, contract, report,
+                                            source=Path("model.py"), correction_target=Path("reference.step"))
+                correct.assert_not_called()
+            else:
+                _verify_multi_reference(engine, object(), candidates, contract, report,
+                                        source=Path("model.py"), correction_target=Path("reference.step"))
+                correct.assert_called_once()
+                self.assertEqual(correct.call_args.args[4]["candidate"]["name"], "c3")
+        return report, [call.args[2]["a"] for call in query.call_args_list
+                        if call.args[1] == "inspect.compare"]
+
+    def test_correction_stays_direct_while_strict_other_pairs_can_share(self):
+        report, calls = self.correction_case()
+        self.assertEqual(calls, ["c1", "c3"])
+        self.assertEqual(report["correction_reuse_guard"]["status"], "proved")
+        self.assertEqual(report["linked_occurrences"], 1)
+        self.assertEqual(report["passed_pairs"], 2)
+        self.assertEqual(report["accepted_pairs"], 3)
+        self.assertEqual(report["source_correction"]["status"], "passed")
+        self.assertEqual(report["pairs"][2]["verification"], "direct")
+
+    def test_second_discrepancy_forces_direct_and_fails_original_gate(self):
+        report, calls = self.correction_case(extra_mismatch=True)
+        self.assertEqual(calls, ["c1", "c2", "c3"])
+        self.assertEqual(report["linked_occurrences"], 0)
+        self.assertEqual(report["correction_reuse_guard"]["status"], "fallback")
+
+    def test_correction_sharing_definition_forces_all_direct(self):
+        report, calls = self.correction_case(shared_defect=True)
+        self.assertEqual(calls, ["c1", "c2", "c3"])
+        self.assertEqual(report["linked_occurrences"], 0)
+        self.assertEqual(report["correction_reuse_guard"]["status"], "fallback-non-singleton")

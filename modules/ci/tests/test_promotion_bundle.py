@@ -1,0 +1,298 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import shutil
+import unittest
+from unittest.mock import patch
+
+from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
+from cad_model_ci.items import discover_models
+from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
+                                    receipt, retain_dev_qualification, retain_full_dev_candidate,
+                                    retain_full_publication,
+                                    reusable_dev_qualification, stage_bundle, validate_bundle,
+                                    write_receipt)
+
+
+class PromotionBundleTests(unittest.TestCase):
+    def write(self, path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value), encoding="utf-8")
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
+                                     Path("modules"), Path("models"), Path("build"))
+        self.output = self.root / "build"
+        self.scope = self.output / "main"
+        self.expected = {"source_sha": "source", "cbpf_pin": "pin",
+                         "cbpf_snapshot": "step0107", "models": ["box"]}
+        self.owner = self.root / "models/box"
+        self.source = self.owner / "cbpf/model.py"
+        self.verify_source = self.owner / "verify/model.py"
+        self.source.parent.mkdir(parents=True)
+        self.verify_source.parent.mkdir(parents=True)
+        self.runtime = {"image": "example/runtime:v1", "version": "0.57.0",
+                        "allowed_paths": ["/usr/share/fonts"]}
+        self.write(self.root / "ci.yml", {"dependencies": {"solidcraft": self.runtime}})
+        self.source.write_text("# geometry")
+        self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
+                                                   "builder": "forge", "source": "cbpf/model.py"})
+        self.write(self.verify_source.with_suffix(".expected.json"),
+                   {"parameters": {}, "reference_step": {}, "assembly": {}})
+        self.verify_source.with_suffix(".verify.py").write_text("# tests")
+        self.write(self.output / RECEIPT, self.expected)
+        self.write(self.scope / "build-plan.json", {
+            "namespace": "main", "source_sha": "source", "verification": "full",
+            "forge": {"repository": "owner/repo", "version": "pin", "snapshot": "step0107"},
+            "solidcraft": self.runtime,
+            "models": [{"id": "box", "owner": "box", "verification": "full",
+                        "built_source_sha": "source", "source": "models/box/cbpf/model.py",
+                        "root": "models/box"}],
+        })
+        self.model = self.scope / "models/box"
+        self.write(self.model / "verification-scope.json", {
+            "profile": "full", "model_contract": True, "qualification": "performed",
+            "model_checks": True,
+        })
+        self.write(self.model / "measurements.json", [])
+        self.write(self.model / "assembly-verification.json", {})
+        for name in ("parameter-verification.json", "reference-comparison.json", "model-checks.json"):
+            self.write(self.model / name, {"status": "passed"})
+
+    def test_stage_and_validate_full_evidence(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        validate_bundle(self.root, bundle, self.expected, self.project)
+        self.assertTrue((bundle / "models/box/reference-comparison.json").is_file())
+
+    def test_missing_or_failed_model_evidence_rejected(self):
+        self.write(self.model / "reference-comparison.json", {"status": "failed"})
+        with self.assertRaises(ValueError):
+            stage_bundle(self.root, self.project, self.expected)
+
+    def test_migrated_contract_and_model_checks_cannot_be_omitted(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        (bundle / "models/box/model-checks.json").unlink()
+        with self.assertRaises(FileNotFoundError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_obsolete_adjacent_contract_is_rejected(self):
+        stage_bundle(self.root, self.project, self.expected)
+        self.write(self.source.with_suffix(".expected.json"), {})
+        with self.assertRaisesRegex(ValueError, "Obsolete"):
+            validate_bundle(self.root, self.output / BUNDLE, self.expected, self.project)
+
+    def test_wrong_runtime_pin_or_font_scope_is_rejected(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        plan_path = bundle / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        for override in ({"version": "0.54.1"}, {"allowed_paths": ["/"]}):
+            self.write(plan_path, {**plan, "solidcraft": {**self.runtime, **override}})
+            with self.assertRaisesRegex(ValueError, "runtime configuration"):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_receipt_only_cannot_be_reused(self):
+        bundle = self.output / BUNDLE
+        self.write(bundle / RECEIPT, self.expected)
+        with self.assertRaises(FileNotFoundError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_wrong_source_and_wrong_profile_rejected(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        self.write(bundle / "models/box/verification-scope.json", {
+            "profile": "baseline", "qualification": "deferred", "model_contract": True})
+        with self.assertRaises(ValueError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_missing_variant_or_qualification_case_rejected(self):
+        for field in ("variants", "qualifications"):
+            with self.subTest(field=field):
+                config = {"schema": 1, "id": "box", "builder": "forge"}
+                if field == "variants":
+                    config[field] = [{"id": "box", "source": "cbpf/model.py"},
+                                     {"id": "box-extra", "source": "cbpf/model.py"}]
+                else:
+                    config["source"] = "cbpf/model.py"
+                    config[field] = [{"id": "box-extra", "source": "cbpf/model.py"}]
+                self.write(self.owner / "ci.yml", config)
+                bundle = self.output / BUNDLE
+                if not bundle.exists():
+                    with self.assertRaises(ValueError):
+                        stage_bundle(self.root, self.project, self.expected)
+                else:
+                    with self.assertRaises(ValueError):
+                        validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_variant_source_must_match_declared_source(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        plan_path = bundle / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        other = self.source.parent / "other.py"
+        other.write_text("# another source")
+        plan["models"][0]["source"] = "models/box/cbpf/other.py"
+        self.write(plan_path, plan)
+        with self.assertRaises(ValueError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_full_main_archives_private_cases_without_promotion_claim(self):
+        config = {"schema": 1, "id": "box", "builder": "forge", "source": "cbpf/model.py",
+                  "qualifications": [{"id": "box-private", "source": "cbpf/model.py"}]}
+        self.write(self.owner / "ci.yml", config)
+        plan_path = self.scope / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        plan["models"].append({**plan["models"][0], "id": "box-private",
+                               "qualification_only": True})
+        self.write(plan_path, plan)
+        for file in self.model.iterdir():
+            self.write(self.scope / "models/box-private" / file.name,
+                       json.loads(file.read_text()))
+        selection = BuildSelection("main", None, None, ("test", "build"), verification="full")
+        with patch.dict(os.environ, {"GITHUB_EVENT_NAME": "push"}, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_full_publication(self.root, self.project, "main", selection, (),
+                                    discover_models(self.root, self.project))
+        archive = self.scope / "qualification"
+        data = json.loads((archive / RECEIPT).read_text())
+        self.assertIsNone(data["pull_request"])
+        self.assertEqual(data["source_sha"], "source")
+        self.assertTrue((archive / "models/box-private/reference-comparison.json").is_file())
+        validate_bundle(self.root, archive, data, self.project)
+
+
+    def independent_evidence(self):
+        scope = self.output / "dev"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        self.write(path, {**plan, "namespace": "dev"})
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("dev", None, None, ("test", "build"), verification="full")
+        with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
+        return models, selection
+
+    def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
+        selection = BuildSelection("dev", (), ("box",), ("test", "build"), verification="full")
+        retain_dev_qualification(self.root, self.project, "dev", selection, (),
+                                 discover_models(self.root, self.project))
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
+
+    def test_exact_independent_evidence_survives_promotion_without_relabeling_plan(self):
+        models, selection = self.independent_evidence()
+        independent = receipt(self.project, "source", "tree", None, (), models)
+        origin = {"kind": "exact-dev-full-qualification", "receipt": independent,
+                  "run_id": 25, "run_attempt": 2}
+        shutil.copytree(self.output / DEV_BUNDLE, self.output / DEV_REUSED)
+        selection = BuildSelection("dev", None, None, ("test", "build"), verification="baseline")
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "main",
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            with self.assertRaises(RuntimeError):
+                write_receipt(self.root, self.project, "dev", selection, (), models)
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            write_receipt(self.root, self.project, "dev", selection, (), models, reused_dev=origin)
+        bundle = self.output / BUNDLE
+        expected = receipt(self.project, "source", "tree", 17, (), models)
+        validate_bundle(self.root, bundle, expected, self.project)
+        self.assertEqual(json.loads((bundle / "build-plan.json").read_text())["namespace"], "dev")
+        self.assertEqual(json.loads((bundle / ORIGIN).read_text()), origin)
+        self.write(bundle / ORIGIN, {**origin, "receipt": {**independent, "source_tree": "wrong"}})
+        with self.assertRaisesRegex(ValueError, "origin"):
+            validate_bundle(self.root, bundle, expected, self.project)
+
+    def test_reuse_requires_exact_successful_independent_run_and_artifact(self):
+        models, _ = self.independent_evidence()
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo",
+                   "GITHUB_EVENT_NAME": "pull_request", "GITHUB_HEAD_REF": "dev",
+                   "GITHUB_BASE_REF": "main", "GITHUB_EVENT_PATH": str(event)}
+        run = {"id": 25, "run_attempt": 2, "event": "workflow_dispatch", "head_branch": "dev",
+               "head_repository": {"full_name": "owner/repo"}, "path": ".github/workflows/ci.yml",
+               "display_title": "Catalog qualification source", "status": "completed",
+               "conclusion": "success"}
+        def reuse(candidate, download_error=None):
+            with patch.dict(os.environ, context, clear=True), \
+                 patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]), \
+                 patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [candidate]}), \
+                 patch("cad_model_ci.promotion._download_dev_bundle", side_effect=download_error) as download:
+                result = reusable_dev_qualification(self.root, self.project, (), models)
+                return result, download.call_count
+        (origin, reason), calls = reuse(run)
+        self.assertEqual(reason, "exact-dev-full-qualification")
+        self.assertEqual(origin["run_attempt"], 2)
+        self.assertEqual(calls, 1)
+        for override in ({"display_title": "Catalog qualification other"}, {"conclusion": "failure"},
+                         {"head_repository": {"full_name": "fork/repo"}}, {"run_attempt": 0}):
+            (origin, reason), calls = reuse({**run, **override})
+            self.assertIsNone(origin)
+            self.assertEqual(calls, 0)
+        (origin, reason), calls = reuse(run, FileNotFoundError("expired"))
+        self.assertIsNone(origin)
+        self.assertEqual(reason, "no-complete-exact-dev-evidence")
+        self.assertEqual(calls, 1)
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "fork/repo"}, "ref": "dev", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        (origin, reason), calls = reuse(run)
+        self.assertIsNone(origin)
+        self.assertEqual(calls, 0)
+
+
+    def test_complete_full_pr_candidate_archive_preserves_test_namespace(self):
+        scope = self.output / "test"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        self.write(path, {**plan, "namespace": "test"})
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("feature/test", ("ci",), ("box",),
+                                   ("test", "build"), output_scope="test", verification="full")
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {"number": 17,
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "feature/test", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "dev"}}})
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev",
+                   "GITHUB_REPOSITORY": "owner/repo", "GITHUB_EVENT_PATH": str(event),
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_full_dev_candidate(self.root, self.project, "feature/test",
+                                      selection, (), models, "test")
+        bundle = self.output / CANDIDATE_BUNDLE
+        expected = receipt(self.project, "source", "tree", 17, (), models)
+        validate_bundle(self.root, bundle, expected, self.project, namespace="test")
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
+
+    def test_partial_or_fork_candidate_cannot_create_full_artifact(self):
+        selection = BuildSelection("feature/test", (), (), ("test", "build"), verification="full")
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {"number": 17,
+            "head": {"repo": {"full_name": "fork/repo"}, "ref": "feature/test", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "dev"}}})
+        context = {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev",
+                   "GITHUB_REPOSITORY": "owner/repo", "GITHUB_EVENT_PATH": str(event),
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        with patch.dict(os.environ, context, clear=True):
+            retain_full_dev_candidate(self.root, self.project, "feature/test",
+                                      selection, (), (), "dev")
+            with patch("cad_model_ci.promotion.git", return_value="source"):
+                retain_full_dev_candidate(self.root, self.project, "feature/test", selection,
+                                          (), discover_models(self.root, self.project), "dev")
+        self.assertFalse((self.output / CANDIDATE_BUNDLE).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

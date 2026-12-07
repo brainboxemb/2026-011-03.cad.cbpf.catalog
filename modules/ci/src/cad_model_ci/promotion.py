@@ -5,13 +5,25 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import tempfile
 
+import yaml
+
 from .history import _json
+from .items import discover_models
 
 
 RECEIPT = "promotion-qualification.json"
+BUNDLE = "promotion-evidence"
+DEV_BUNDLE = "dev-qualification-evidence"
+CANDIDATE_BUNDLE = "dev-candidate-evidence"
+DEV_REUSED = "reused-dev-qualification"
+ORIGIN = "qualification-origin.json"
+EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
+                  "assembly-verification.json", "parameter-verification.json",
+                  "model-checks.json", "reference-comparison.json")
 
 
 def git(repo, *args):
@@ -32,13 +44,14 @@ def receipt(project, source_sha, tree_sha, pr_number, modules, models):
     }
 
 
-def write_receipt(repo, project, branch, selection, modules, models):
+def write_receipt(repo, project, branch, selection, modules, models, *, reused_dev=None):
     """Emit a receipt only after the complete stable promotion PR succeeded."""
     if (os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
             or branch != project.development_branch
             or os.environ.get("GITHUB_BASE_REF") != project.stable_branch):
         return
-    if (selection.verification != "full" or selection.modules is not None
+    required_profile = "baseline" if reused_dev is not None else "full"
+    if (selection.verification != required_profile or selection.modules is not None
             or selection.models is not None or set(selection.tasks) != {"test", "build"}):
         raise RuntimeError("Stable promotion requires full catalog qualification")
     match = re.fullmatch(r"refs/pull/([0-9]+)/merge", os.environ.get("GITHUB_REF", ""))
@@ -49,15 +62,312 @@ def write_receipt(repo, project, branch, selection, modules, models):
     path = repo / project.output_root / RECEIPT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    if reused_dev is None:
+        stage_bundle(repo, project, data)
+    else:
+        retain_reused_dev_bundle(repo, project, data, reused_dev)
 
 
-def _download_receipt(repository, run_id, run_attempt, source_sha):
+def _read_json(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _expected_variants(repo, project, owners):
+    """Derive exact variant/source/qualification identities from checked-out configs."""
+    inventory = {}
+    observed_owners = set()
+    for model in discover_models(repo, project):
+        if model.id not in owners:
+            continue
+        observed_owners.add(model.id)
+        config = yaml.safe_load((model.root / "ci.yml").read_text(encoding="utf-8"))
+        variants = ([{"id": model.id, "source": config["source"]}]
+                    if "source" in config else config["variants"])
+        for qualification, entries in ((False, variants),
+                                       (True, config.get("qualifications", []))):
+            for entry in entries:
+                variant_id = entry["id"]
+                if variant_id in inventory:
+                    raise ValueError("Duplicate expected promotion variant")
+                source = (model.root / entry["source"]).relative_to(repo).as_posix()
+                inventory[variant_id] = (model.id, source, qualification,
+                                         model.root.relative_to(repo).as_posix())
+    if observed_owners != set(owners):
+        raise ValueError("Promotion owner configuration mismatch")
+    return inventory
+
+
+def validate_bundle(repo, bundle, expected, project, *, namespace=None):
+    """Check that the receipt is accompanied by its full model evidence."""
+    if _read_json(bundle / RECEIPT) != expected:
+        raise ValueError("Promotion receipt mismatch")
+    namespace = namespace or project.stable_branch
+    if (bundle / ORIGIN).exists():
+        if namespace != project.stable_branch or expected.get("pull_request") is None:
+            raise ValueError("Unexpected qualification origin")
+        origin = _read_json(bundle / ORIGIN)
+        if (origin.get("receipt") != {**expected, "pull_request": None}
+                or origin.get("kind") != "exact-dev-full-qualification"
+                or any(type(origin.get(k)) is not int or origin[k] < 1
+                       for k in ("run_id", "run_attempt"))):
+            raise ValueError("Invalid independent qualification origin")
+        namespace = project.development_branch
+    plan = _read_json(bundle / "build-plan.json")
+    if (plan.get("namespace") != namespace
+            or plan.get("source_sha") != expected["source_sha"]
+            or plan.get("verification") != "full"
+            or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
+            or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]
+            or plan.get("forge", {}).get("repository") != project.forge.repository):
+        raise ValueError("Promotion build plan mismatch")
+    configured_runtime = yaml.safe_load((repo / "ci.yml").read_text(encoding="utf-8"))["dependencies"]["solidcraft"]
+    runtime = {key: configured_runtime[key] for key in ("image", "version")}
+    if configured_runtime.get("allowed_paths"):
+        runtime["allowed_paths"] = configured_runtime["allowed_paths"]
+    if plan.get("solidcraft") != runtime:
+        raise ValueError("Promotion runtime configuration mismatch")
+    rows = plan["models"]
+    ids = [row["id"] for row in rows]
+    inventory = _expected_variants(repo, project, expected["models"])
+    if (not rows or len(set(ids)) != len(ids) or set(ids) != set(inventory)
+            or any((row["owner"], row["source"], row.get("qualification_only", False), row["root"])
+                   != inventory[row["id"]] for row in rows)):
+        raise ValueError("Promotion model inventory mismatch")
+    if {entry.name for entry in (bundle / "models").iterdir()} != set(ids):
+        raise ValueError("Unexpected promotion model evidence directories")
+    for row in rows:
+        model_id = row["id"]
+        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
+                or row.get("verification") != "full"
+                or row.get("built_source_sha") != expected["source_sha"]):
+            raise ValueError("Invalid promotion model evidence identity")
+        source = (repo / row["source"]).resolve()
+        if not source.is_relative_to(repo.resolve()) or not source.is_file():
+            raise ValueError("Promotion model source mismatch")
+        owner = (repo / row["root"]).resolve()
+        cbpf = owner / "cbpf"
+        if not source.is_relative_to(cbpf):
+            raise ValueError("Promotion source is outside the owner CBPF directory")
+        # Same owner-local mapping as the build verifier. Reject obsolete
+        # adjacent files rather than accepting a missing migrated contract.
+        for suffix in (".expected.json", ".verify.py"):
+            if source.with_suffix(suffix).exists():
+                raise ValueError("Obsolete source-adjacent verification sidecar")
+        verify_source = owner / "verify" / source.relative_to(cbpf)
+        expectation = verify_source.with_suffix(".expected.json")
+        model_checks = verify_source.with_suffix(".verify.py").is_file()
+        contract = _read_json(expectation) if expectation.is_file() else {}
+        model_dir = bundle / "models" / model_id
+        scope = _read_json(model_dir / "verification-scope.json")
+        if (scope.get("profile") != "full"
+                or scope.get("model_contract") != expectation.is_file()
+                or scope.get("qualification") != ("performed" if expectation.is_file() else "no-contract")):
+            raise ValueError("Promotion model verification scope mismatch")
+        _read_json(model_dir / "measurements.json")
+        if "assembly" in contract:
+            _read_json(model_dir / "assembly-verification.json")
+        required = []
+        if "parameters" in contract:
+            required.append("parameter-verification.json")
+        if model_checks:
+            if scope.get("model_checks") is not True:
+                raise ValueError("Promotion model checks missing")
+            required.append("model-checks.json")
+        if "reference_step" in contract:
+            required.append("reference-comparison.json")
+        for filename in required:
+            if _read_json(model_dir / filename).get("status") != "passed":
+                raise ValueError(f"Unsuccessful promotion evidence: {model_id}/{filename}")
+
+
+def stage_bundle(repo, project, expected):
+    """Copy the successful full evidence into one attempt-scoped artifact."""
+    output = repo / project.output_root
+    _copy_bundle(repo, project, expected, output / BUNDLE)
+
+
+def _copy_bundle(repo, project, expected, bundle, *, namespace=None):
+    namespace = namespace or project.stable_branch
+    scope = repo / project.output_root / namespace
+    bundle.mkdir(parents=True, exist_ok=False)
+    (bundle / RECEIPT).write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+    shutil.copy2(scope / "build-plan.json", bundle / "build-plan.json")
+    for model_dir in (scope / "models").iterdir():
+        if not model_dir.is_dir():
+            continue
+        dest = bundle / "models" / model_dir.name
+        dest.mkdir(parents=True, exist_ok=False)
+        for filename in EVIDENCE_FILES:
+            source = model_dir / filename
+            if source.is_file():
+                shutil.copy2(source, dest / filename)
+    for filename in ("performance.json", "host-performance.json", "native-batch-sessions.json"):
+        if (scope / filename).is_file():
+            shutil.copy2(scope / filename, bundle / filename)
+    validate_bundle(repo, bundle, expected, project, namespace=namespace)
+
+
+def retain_full_publication(repo, project, branch, selection, modules, models):
+    """Archive fresh full stable evidence, including non-public qualification cases."""
+    if (branch != project.stable_branch or selection.verification != "full"
+            or os.environ.get("GITHUB_EVENT_NAME") not in {"push", "workflow_dispatch"}):
+        return
+    if not project.forge.snapshot:
+        return
+    data = receipt(project, git(repo, "rev-parse", "HEAD"),
+                   git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
+    _copy_bundle(repo, project, data,
+                 repo / project.output_root / project.stable_branch / "qualification")
+
+
+
+def retain_dev_qualification(repo, project, branch, selection, modules, models):
+    """Make complete, successful independent DEV evidence reusable by promotion."""
+    if (branch != project.development_branch or not project.forge.snapshot
+            or selection.verification != "full" or selection.modules is not None
+            or selection.models is not None or set(selection.tasks) != {"test", "build"}):
+        return
+    data = receipt(project, git(repo, "rev-parse", "HEAD"),
+                   git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
+    _copy_bundle(repo, project, data, repo / project.output_root / DEV_BUNDLE,
+                 namespace=project.development_branch)
+
+
+
+def retain_full_dev_candidate(repo, project, branch, selection, modules, models, namespace):
+    """Archive real full PR evidence; not yet a substitute for independent DEV qualification."""
+    if (not project.forge.snapshot or selection.verification != "full"
+            or branch in (project.stable_branch, project.development_branch)
+            or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("GITHUB_BASE_REF") != project.development_branch
+            or namespace not in (project.development_branch, "test")
+            or "build" not in selection.tasks or selection.forge_ref is not None):
+        return
+    if {m.id for m in models} != {m.id for m in discover_models(repo, project) if m.process}:
+        return
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    match = re.fullmatch(r"refs/pull/([0-9]+)/merge", os.environ.get("GITHUB_REF", ""))
+    if not repository or not event_path or not match:
+        return
+    event = _read_json(Path(event_path))
+    pr = event["pull_request"]
+    source = git(repo, "rev-parse", "HEAD")
+    if (pr["head"]["repo"]["full_name"] != repository
+            or pr["base"]["repo"]["full_name"] != repository
+            or pr["head"]["ref"] != branch
+            or pr["base"]["ref"] != project.development_branch
+            or pr["head"]["sha"] != source
+            or pr["number"] != int(match[1])):
+        return
+    data = receipt(project, source, git(repo, "rev-parse", "HEAD^{tree}"),
+                   int(match[1]), modules, models)
+    _copy_bundle(repo, project, data, repo / project.output_root / CANDIDATE_BUNDLE,
+                 namespace=namespace)
+
+
+def _same_repository_promotion(repository, project, source):
+    """Only allow independent evidence to lower the same-repository promotion profile."""
+    if (os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
+            or os.environ.get("GITHUB_HEAD_REF") != project.development_branch
+            or os.environ.get("GITHUB_BASE_REF") != project.stable_branch):
+        return False
+    event = _read_json(Path(os.environ["GITHUB_EVENT_PATH"]))
+    pr = event["pull_request"]
+    return (pr["head"]["repo"]["full_name"] == repository
+            and pr["base"]["repo"]["full_name"] == repository
+            and pr["head"]["ref"] == project.development_branch
+            and pr["base"]["ref"] == project.stable_branch
+            and pr["head"]["sha"] == source)
+
+
+def _download_dev_bundle(repository, run, repo, project, expected):
+    name = f"dev-full-qualification-{expected['source_sha']}-{run['id']}-{run['run_attempt']}"
+    destination = repo / project.output_root / DEV_REUSED
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
+        staged = Path(directory) / "bundle"
+        subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
+                        "--name", name, "--dir", str(staged)], check=True,
+                       capture_output=True, text=True)
+        validate_bundle(repo, staged, expected, project, namespace=project.development_branch)
+        if (staged / ORIGIN).exists() or destination.exists():
+            raise ValueError("Invalid independent qualification staging")
+        staged.rename(destination)
+
+
+def reusable_dev_qualification(repo, project, modules, models):
+    """Reuse only an exact, complete, successful independent DEV qualification."""
+    token = os.environ.get("GH_TOKEN", "")
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    if not token or not repository:
+        return None, "missing-history-context"
+    try:
+        source = git(repo, "rev-parse", "HEAD")
+        if not _same_repository_promotion(repository, project, source):
+            return None, "not-exact-same-repository-promotion"
+        expected = receipt(project, source, git(repo, "rev-parse", "HEAD^{tree}"),
+                           None, modules, models)
+        url = (f"https://api.github.com/repos/{repository}/actions/workflows/ci.yml/runs"
+               f"?branch={project.development_branch}&event=workflow_dispatch"
+               "&status=success&per_page=100")
+        for run in _json(url, token).get("workflow_runs", []):
+            if (run.get("event") != "workflow_dispatch"
+                    or run.get("head_branch") != project.development_branch
+                    or run.get("head_repository", {}).get("full_name") != repository
+                    or run.get("path") != ".github/workflows/ci.yml"
+                    or run.get("display_title") != f"Catalog qualification {source}"
+                    or run.get("status") != "completed"
+                    or run.get("conclusion") != "success"
+                    or any(type(run.get(k)) is not int or run[k] < 1
+                           for k in ("id", "run_attempt"))):
+                continue
+            try:
+                _download_dev_bundle(repository, run, repo, project, expected)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+                continue
+            return {"kind": "exact-dev-full-qualification", "receipt": expected,
+                    "run_id": run["id"], "run_attempt": run["run_attempt"]}, "exact-dev-full-qualification"
+        return None, "no-complete-exact-dev-evidence"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        return None, "dev-qualification-evidence-unavailable"
+
+
+def retain_reused_dev_bundle(repo, project, expected, origin):
+    """After the primary promotion succeeds, bind the original full proof to its PR."""
+    output = repo / project.output_root
+    source = output / DEV_REUSED
+    if origin.get("receipt") != {**expected, "pull_request": None}:
+        raise ValueError("Independent receipt differs from promotion")
+    validate_bundle(repo, source, origin["receipt"], project,
+                    namespace=project.development_branch)
+    destination = output / BUNDLE
+    shutil.copytree(source, destination)
+    (destination / RECEIPT).write_text(json.dumps(expected, indent=2) + "\n", encoding="utf-8")
+    (destination / ORIGIN).write_text(json.dumps(origin, indent=2) + "\n", encoding="utf-8")
+    validate_bundle(repo, destination, expected, project)
+
+
+def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project, expected):
     artifact = f"stable-promotion-{source_sha}-{run_id}-{run_attempt}"
     with tempfile.TemporaryDirectory() as directory:
         subprocess.run(["gh", "run", "download", str(run_id), "--repo", repository,
                         "--name", artifact, "--dir", directory], check=True,
                        capture_output=True, text=True)
-        return json.loads((Path(directory) / RECEIPT).read_text(encoding="utf-8"))
+        bundle = Path(directory)
+        validate_bundle(repo, bundle, expected, project)
+        # Preserve evidence separately from the publication build's actual
+        # baseline verification-scope.json; never relabel that build as full.
+        destination = repo / project.output_root / project.stable_branch / "qualification"
+        # Install atomically so a failed copy cannot contaminate the full fallback.
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+            staged = Path(staging) / "bundle"
+            shutil.copytree(bundle, staged)
+            if destination.exists():
+                raise ValueError("Promotion evidence destination already exists")
+            staged.rename(destination)
+        return _read_json(bundle / RECEIPT)
 
 
 def reusable_promotion(repo, project, modules, models):
@@ -103,8 +413,9 @@ def reusable_promotion(repo, project, modules, models):
                     or run.get("conclusion") != "success"):
                 continue
             try:
-                observed = _download_receipt(repository, run["id"], run["run_attempt"], source)
-            except (OSError, ValueError, subprocess.SubprocessError):
+                observed = _download_receipt(repository, run["id"], run["run_attempt"], source,
+                                             repo, project, expected)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
                 continue
             if observed == expected:
                 return {"receipt": observed, "run_id": run["id"],

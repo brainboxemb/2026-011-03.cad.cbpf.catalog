@@ -1,8 +1,6 @@
 schema: 1
-branch: feature/s115-catalog-integration
-modules: [build]
+branch: issue/10-combined-s115-performance
+modules: [ci, build]
 models: all
 tasks: [test, build]
 verification: full
-output:
-  scope: test
