@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from .snapshot_batch import SnapshotBatch, query, reset_document
 from .performance import phase
+from .reference_occurrence_audit import ROT_TOL, audit_occurrences
 
 
 def reference_bytes(source: Path, contract: dict) -> bytes:
@@ -182,9 +183,69 @@ def _compare_source_correction(engine, backend, source, target, row, correction,
             "candidate": asdict(candidate), "comparison": comparison}
 
 
+def _pose_error_bound(group, candidates):
+    """Conservative bound for observed relative transform roundoff (mm)."""
+    radius = 0.0
+    for member in group["members"]:
+        body = candidates[member["candidate"]]
+        origin = member["candidate_frame"]["origin"]
+        radius = max(radius, math.sqrt(sum(
+            max(abs(low - o), abs(high - o)) ** 2
+            for low, high, o in zip(body.minimum, body.maximum, origin, strict=True))))
+    return (math.sqrt(3) * group["max_position_delta_mm"]
+            + 3 * group["max_rotation_delta"] * radius
+            + 12 * ROT_TOL * radius)
+
+
+
+def _correction_reuse_guard(candidates, references, pairs, contract, report):
+    """Prove strict independent matching for every non-correction body.
+
+    The known historical discrepancy must be uniquely identified by its exact
+    independent signature. A diagnostic bounds match alone never grants
+    linked-definition reuse. The historical body itself must remain direct.
+    """
+    correction = contract["source_correction"]
+    count = contract["body_count"]
+    if ("matching_error" not in report or len(pairs) != count or count < 3
+            or len({c.name for c, _ in pairs}) != count
+            or len({r.name for _, r in pairs}) != count):
+        return None
+
+    def signature(body, volume_key):
+        return (body.closed
+                and math.isclose(body.volume_mm3, correction[volume_key],
+                                 rel_tol=0, abs_tol=contract["volume_tolerance_mm3"])
+                and all(math.isclose(a, b, rel_tol=0, abs_tol=contract["tolerance_mm"])
+                        for limit in ("minimum", "maximum")
+                        for a, b in zip(getattr(body, limit), correction[limit], strict=True)))
+    try:
+        known = [(c, r) for c, r in pairs
+                 if signature(c, "corrected_volume_mm3")
+                 and signature(r, "historical_volume_mm3")]
+        if len(known) != 1:
+            return None
+        candidate, reference = known[0]
+        if math.isclose(candidate.volume_mm3, reference.volume_mm3,
+                        rel_tol=0, abs_tol=contract["volume_tolerance_mm3"]):
+            return None
+        strict_pairs = match_reference_bodies(
+            [c for c in candidates if c.name != candidate.name],
+            [r for r in references if r.name != reference.name],
+            {**contract, "body_count": count - 1},
+        )
+        expected = {(c.name, r.name) for c, r in pairs
+                    if c.name != candidate.name}
+        if {(c.name, r.name) for c, r in strict_pairs} != expected:
+            return None
+        return candidate.name, reference.name
+    except (RuntimeError, ValueError, TypeError, KeyError):
+        return None
+
+
 def _verify_multi_reference(engine, backend, candidates, contract, report, *,
                             source=None, correction_target=None):
-    """Require every physical body to match and compare; never merge solids."""
+    """Require every physical body; optional linked-definition prototype."""
     count = contract["body_count"]
     if type(count) is not int or count < 2 or len(candidates) != count:
         raise RuntimeError("Unexpected candidate body count")
@@ -211,24 +272,101 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
         report["candidate_inventory"] = [asdict(body) for body in candidates]
         report["reference_inventory"] = [asdict(body) for body in references]
         pairs = _diagnostic_reference_pairs(candidates, references, contract)
+    reuse = contract.get("reuse_linked_definitions", False)
+    audit_only = contract.get("audit_linked_definitions", False)
+    if type(reuse) is not bool or type(audit_only) is not bool:
+        raise RuntimeError("Linked definition flags must be boolean")
+    if reuse and audit_only:
+        raise RuntimeError("Linked reuse cannot replace audit-only checks")
+    rows = {(c.name, r.name): {"candidate": asdict(c), "reference": asdict(r)}
+            for c, r in pairs}
+    report["pairs"] = list(rows.values())
     failures = []
-    for candidate, reference in pairs:
-        row = {"candidate": asdict(candidate), "reference": asdict(reference)}
-        report["pairs"].append(row)
+    groups = []
+    correction_key = None
+    if reuse and "source_correction" in contract:
+        correction_key = _correction_reuse_guard(candidates, references, pairs, contract, report)
+        report["correction_reuse_guard"] = {
+            "status": "proved" if correction_key else "fallback",
+            "direct_correction_pair": list(correction_key) if correction_key else None,
+        }
+    if reuse or audit_only:
+        try:
+            audit = audit_occurrences(
+                list(rows), query(backend, "component.list", {}),
+                query(backend, "assembly.mass_properties", {"every_placement": True}),
+            )
+            report["occurrence_audit"] = audit
+            if (reuse and audit["all_groups_eligible_for_review"]
+                    and ("matching_error" not in report or correction_key)):
+                proposed = audit["groups"]
+                if correction_key:
+                    correction_groups = [g for g in proposed
+                        if any((member["candidate"], member["reference"]) == correction_key
+                               for member in g["members"])]
+                    if (len(correction_groups) == 1
+                            and correction_groups[0]["member_count"] == 1):
+                        groups = proposed
+                    else:
+                        report["correction_reuse_guard"]["status"] = "fallback-non-singleton"
+                elif "source_correction" not in contract:
+                    groups = proposed
+        except (ValueError, KeyError, TypeError, RuntimeError) as exc:
+            report["occurrence_audit"] = {
+                "status": "unsupported", "error": f"{type(exc).__name__}: {exc}"}
+
+    def compare(key):
+        row = rows[key]
         with phase("reference_compare"):
             comparison = query(backend, "inspect.compare", {
-                "a": candidate.name, "b": reference.name,
+                "a": key[0], "b": key[1],
                 "tolerance": contract["tolerance_mm"], "spacing": contract["spacing_mm"],
                 "measure_regions": False,
             })
         row["comparison"] = comparison
+        row["verification"] = "direct"
         try:
             verify_comparison(comparison, contract)
         except RuntimeError:
             row["status"] = "failed"
-            failures.append(candidate.name)
+            failures.append(key[0])
         else:
             row["status"] = "passed"
+        return comparison
+
+    if not groups:
+        for key in rows:
+            compare(key)
+    else:
+        candidate_by_name = {c.name: c for c in candidates}
+        for group in groups:
+            keys = [(m["candidate"], m["reference"]) for m in group["members"]]
+            first = keys[0]
+            comparison = compare(first)
+            bound = _pose_error_bound(group, candidate_by_name)
+            if (rows[first]["status"] != "passed"
+                    or comparison["deviation"]["max_mm"] + bound >= contract["tolerance_mm"]):
+                for key in keys[1:]:
+                    compare(key)
+                continue
+            for key in keys[1:]:
+                rows[key].update(status="passed", verification="linked-definition",
+                    comparison_reused_from={
+                        "candidate": first[0], "reference": first[1],
+                        "candidate_definition": group["candidate_definition"],
+                        "reference_definition": group["reference_definition"],
+                        "representative_max_deviation_mm": comparison["deviation"]["max_mm"],
+                        "pose_error_bound_mm": bound,
+                    })
+    if correction_key and rows[correction_key].get("verification") != "direct":
+        raise RuntimeError("Historical correction must remain a direct comparison")
+    if any(row.get("verification") not in {"direct", "linked-definition"}
+           for row in rows.values()):
+        raise RuntimeError("Unverified physical reference pair")
+    report["direct_comparisons"] = sum(row["verification"] == "direct" for row in rows.values())
+    report["linked_occurrences"] = len(rows) - report["direct_comparisons"]
+    report["comparison_mode"] = ("linked-definitions" if report["linked_occurrences"]
+                                 else "physical-bodies")
     report["passed_pairs"] = sum(row["status"] == "passed" for row in report["pairs"])
     correction = contract.get("source_correction")
     if correction is not None:

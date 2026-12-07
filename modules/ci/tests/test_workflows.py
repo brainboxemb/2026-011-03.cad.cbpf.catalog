@@ -97,6 +97,11 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertEqual(checkout["with"]["fetch-depth"], 0)
         self.assertIn('git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"', steps)
         self.assertIn("catalog-qualification-${{ inputs.source_sha }}", steps)
+        retain = next(s for s in qualify["steps"]
+                      if s.get("name") == "Retain complete independent qualification for promotion")
+        self.assertIn("success()", retain["if"])
+        self.assertIn("${{ github.run_attempt }}", retain["with"]["name"])
+        self.assertEqual(retain["with"]["path"], "build/dev-qualification-evidence/")
         self.assertIn("build/*/models/*/model-checks.json", steps)
         self.assertIn("--github-output", steps)
         self.assertNotIn("cad_model_build.publish", steps)
@@ -111,7 +116,12 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("github.head_ref == 'dev'", step["if"])
         self.assertNotIn("always()", step["if"])
         self.assertEqual(step["with"]["if-no-files-found"], "error")
-        self.assertEqual(step["with"]["path"], "build/promotion-qualification.json")
+        self.assertEqual(step["with"]["path"], "build/promotion-evidence/")
+        candidate = next(s for s in jobs["verify"]["steps"]
+                         if s.get("name") == "Retain complete full development candidate evidence")
+        self.assertIn("success()", candidate["if"])
+        self.assertIn("github.base_ref == 'dev'", candidate["if"])
+        self.assertEqual(candidate["with"]["path"], "build/dev-candidate-evidence/")
         decision = next(s for s in jobs["build"]["steps"]
                         if s["name"] == "Retain stable publication verification decision")
         self.assertIn("github.ref_name == 'main'", decision["if"])

@@ -80,7 +80,8 @@ class PromotionEvidenceTests(unittest.TestCase):
         evidence, reason = reusable_promotion(Path("."), self.project, MODULES, self.models)
         self.assertIsNone(evidence)
         self.assertEqual(reason, "no-successful-matching-receipt")
-        download.assert_called_once_with("owner/repo", 123, 2, "source")
+        download.assert_called_once_with("owner/repo", 123, 2, "source",
+                                         Path("."), self.project, self.expected())
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.promotion.git", side_effect=["target", "parent source", "tree", "tree"])
@@ -101,7 +102,8 @@ class PromotionEvidenceTests(unittest.TestCase):
     @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "main",
                              "GITHUB_REF": "refs/pull/17/merge"}, clear=True)
     @patch("cad_model_ci.promotion.git", side_effect=["source", "tree"])
-    def test_receipt_written_only_for_complete_promotion(self, git):
+    @patch("cad_model_ci.promotion.stage_bundle")
+    def test_receipt_written_only_for_complete_promotion(self, stage, git):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             path = root / "build" / RECEIPT
@@ -112,6 +114,7 @@ class PromotionEvidenceTests(unittest.TestCase):
             full = BuildSelection("dev", None, None, ("test", "build"), verification="full")
             write_receipt(root, self.project, "dev", full, MODULES, self.models)
             self.assertEqual(json.loads(path.read_text()), self.expected())
+            stage.assert_called_once_with(root, self.project, self.expected())
 
 
 if __name__ == "__main__":
