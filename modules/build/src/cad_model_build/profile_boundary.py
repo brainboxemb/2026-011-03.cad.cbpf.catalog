@@ -39,11 +39,31 @@ def boundary_expectation(profile):
 
     axis_vector = world((0, 0), 1)
     edges, arc_edges, faces, cylinders, bounds = [], [], [], [], []
+    circle_edges, circle_seams = [], []
     loops = profile["loops"]
     if not isinstance(loops, list) or not loops:
         raise RuntimeError("Boundary needs an outer loop")
     area = 0.
     for i, loop in enumerate(loops):
+        if "circle" in loop:
+            # Full circular through-cut: the seam is a representation detail.
+            # The entire circle and its extrusion are independently specified.
+            if i == 0 or set(loop) != {"circle"} or set(loop["circle"]) != {"center", "radius"}:
+                raise RuntimeError("Circle is an independent internal cut loop")
+            center = _point(loop["circle"]["center"])
+            radius = loop["circle"]["radius"]
+            if (type(radius) not in (int, float) or not math.isfinite(radius)
+                    or radius <= EPS):
+                raise RuntimeError("Circular cut needs a finite positive radius")
+            area -= math.pi * radius**2
+            cylinders.append((axis_vector, world(center, low), radius,
+                              2*math.pi*radius*depth))
+            circle_edges.extend((axis_vector, world(center, t), radius)
+                                for t in (low, high))
+            circle_seams.append((axis_vector, world(center, low), radius, depth))
+            bounds.extend((center[0]+radius*dx, center[1]+radius*dy)
+                          for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)))
+            continue
         start = a = _point(loop["start"])
         vertices = [start]
         signed = 0.
@@ -111,4 +131,5 @@ def boundary_expectation(profile):
     return {"minimum": tuple(min(p[i] for p in extent) for i in range(3)),
             "maximum": tuple(max(p[i] for p in extent) for i in range(3)),
             "volume_mm3": area*depth, "edges": edges, "arc_edges": arc_edges,
-            "faces": faces, "cylinders": cylinders}
+            "faces": faces, "cylinders": cylinders,
+            "circle_edges": circle_edges, "circle_seams": circle_seams}

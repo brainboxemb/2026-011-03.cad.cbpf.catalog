@@ -1,5 +1,6 @@
 """Independent retained MFT extension and measured GuideRail profile."""
 import ast
+import json
 from dataclasses import asdict
 from hashlib import sha1
 from math import isclose
@@ -35,7 +36,15 @@ def profiles():
     # Explicit default assembly datums, independent of CBPF model constants.
     guide = [(321.9 + x, 18 + z) for x, z in points]
     extension = [(402.5, 0), (597.5, 0), (597.5, 18), (402.5, 18)]
+    # Worktop is the declared shared SimpleMFT component at the identity pose.
+    # Reuse its independently authored design contract, not the native output.
+    worktop_contract = (Path(__file__).resolve().parents[3] / "components" /
+                        "simple_mft" / "verify" / "model.expected.json")
+    (worktop,) = json.loads(worktop_contract.read_text(encoding="utf-8"))["reference_step"]["profile_prisms"]
+    if worktop["id"] != "simple-mft-worktop" or worktop["axis"] != "z" or worktop["extent"] != [0, 18]:
+        raise RuntimeError("Unexpected independent shared worktop profile")
     return {p["id"]: prism_expectation(p) for p in (
+        worktop,
         {"id": "right-extension", "axis": "y", "extent": [-277.5, 277.5],
          "loops": [_line_loop(extension)]},
         {"id": "festool-guide", "axis": "y", "extent": [-400, 400],

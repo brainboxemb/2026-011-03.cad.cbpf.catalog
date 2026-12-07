@@ -118,13 +118,43 @@ def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
                                 rel_tol=0, abs_tol=volume_tolerance)):
         raise RuntimeError("Profile body bounds, volume or closure mismatch")
 
-    def edge_matches(row, wanted):
-        a, b, expected_mid, length = wanted
+    def edge_matches(row, expected_edge):
+        kind, wanted = expected_edge
         start, end = _vector(row["start"], 3), _vector(row["end"], 3)
         mid = _vector(row["mid"], 3)
-        return (((_near(start, a) and _near(end, b)) or (_near(start, b) and _near(end, a)))
-                and _near(mid, expected_mid)
-                and math.isclose(row["length"], length, rel_tol=0, abs_tol=LINEAR_EPS))
+        if kind == "curve":
+            a, b, expected_mid, length = wanted
+            return (((_near(start, a) and _near(end, b)) or (_near(start, b) and _near(end, a)))
+                    and _near(mid, expected_mid)
+                    and math.isclose(row["length"], length, rel_tol=0, abs_tol=LINEAR_EPS))
+
+        def on_circle(point, center, axis, radius):
+            delta = _sub(point, center)
+            return (abs(_dot(delta, axis)) <= LINEAR_EPS
+                    and math.isclose(math.hypot(*delta), radius, rel_tol=0,
+                                     abs_tol=LINEAR_EPS))
+
+        if kind == "full-circle":
+            axis, center, radius = wanted
+            # A closed circular edge can start at any azimuth. Its exact
+            # circumference, plane, radius and half-length point must agree.
+            return (_near(start, end)
+                    and on_circle(start, center, axis, radius)
+                    and on_circle(mid, center, axis, radius)
+                    and _near(mid, tuple(2*c-s for c,s in zip(center,start,strict=True)))
+                    and math.isclose(row["length"], 2*math.pi*radius, rel_tol=0,
+                                     abs_tol=LINEAR_EPS))
+        axis, center, radius, depth = wanted
+        high = tuple(c+depth*d for c,d in zip(center,axis,strict=True))
+        # The axial seam may have any azimuth but may not move the circle,
+        # twist its endpoints or change the straight extrusion length.
+        if _dot(_sub(end,start),axis) < 0:
+            start,end = end,start
+        return (on_circle(start, center, axis, radius)
+                and on_circle(end, high, axis, radius)
+                and _near(_sub(end,start), tuple(depth*d for d in axis))
+                and _near(mid, tuple((a+b)/2 for a,b in zip(start,end,strict=True)))
+                and math.isclose(row["length"],depth,rel_tol=0,abs_tol=LINEAR_EPS))
 
     def face_matches(row, wanted):
         kind, values = wanted
@@ -153,9 +183,11 @@ def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
 
     face_expectations = [("plane", face) for face in expected["faces"]]
     face_expectations.extend(("cylinder", face) for face in expected.get("cylinders", []))
-    edge_expectations = [(a, b, tuple((x+y)/2 for x, y in zip(a, b, strict=True)), math.dist(a, b))
+    edge_expectations = [("curve", (a, b, tuple((x+y)/2 for x, y in zip(a, b, strict=True)), math.dist(a, b)))
                          for a, b in expected["edges"]]
-    edge_expectations.extend(expected.get("arc_edges", []))
+    edge_expectations.extend(("curve", edge) for edge in expected.get("arc_edges", []))
+    edge_expectations.extend(("full-circle", edge) for edge in expected.get("circle_edges", []))
+    edge_expectations.extend(("circle-seam", edge) for edge in expected.get("circle_seams", []))
     _unique_inventory(faces, face_expectations, face_matches, "face")
     _unique_inventory(edges, edge_expectations, edge_matches, "edge")
 
