@@ -22,9 +22,17 @@ Archived from the previous repository plan to keep the live plan restricted to u
   change RPCs: 334, 258.26 summed seconds. These sums overlap across
   workers and are not wall time. Runner variation prevents controlled
   speedup claims. Baseline/full performance goals remain outstanding.
-- Promotion #125 uses the exact frozen source and independent receipt
-  with the ordinary all-module promotion gate. Stable merge, publication
-  and Pages acceptance must be recorded only after the actual results.
+- Promotion [#125](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/125)
+  passed [CI 47895627498](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47895627498)
+  on the exact frozen DEV source, tree `da2750e0cd28103829e430d5df2d02dfa66278b9`.
+  The gate selected `exact-dev-full-qualification` (run 47894340275),
+  ran all 381 module tests (9 + 224 + 98 + 18 + 32), and rebuilt 64 cases
+  with baseline verification: 118.14 s native, workers 116.99/116.19/117.81 s.
+  Promotion receipt artifact 16093552160; native verification artifact
+  16094506092. No extra full native run was required. The baseline time
+  varies between runners and is not a measured code improvement.
+  Stable merge, publication and Pages acceptance are separate gates; record
+  those only after actual successful results.
 - #88 and #110 closed as superseded/completed diagnostics without merge;
   #124 experiment and #69 layout follow-up are outside stable scope.
 
