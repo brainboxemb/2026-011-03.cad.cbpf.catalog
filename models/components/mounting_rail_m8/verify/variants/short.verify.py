@@ -2,7 +2,7 @@
 from pathlib import Path
 from runpy import run_path
 
-exercise = run_path(str(Path(__file__).with_name("length_driven_checks.py")))["exercise"]
+exercise = run_path(str(Path(__file__).resolve().parents[1] / "length_driven_checks.py"))["exercise"]
 
 
 def test_length_driven_rail(model):

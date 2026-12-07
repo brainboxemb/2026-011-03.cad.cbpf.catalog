@@ -90,3 +90,7 @@ at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
 unlisted regions. Both 150 mm linked rails similarly have two complete
 additional cuts; original insert and intentional bracket delta unchanged.
 Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
+
+## Obsolete diagnostic retirement
+
+The accepted S121 public length-driven rail and both real consumers use the same component. The 250 mm production test already checks its 28 native length states, including 100 mm, 50 mm, long stock, threshold boundaries, reopen and restore, and independently checks the two additional openings against the immutable original STEP. Retire the obsolete explicit-repeat and one-repeat 100 mm model roots and the unused explicit-repeat implementation. Move the six unchanged section/rule constants into the actual component. Keep the 50 mm real product variant under cbpf/variants/short.py: it tests direct creation with the transverse cut initially suppressed and subsequent reactivation, not a synthetic API test. Original reference bytes and prior Git evidence are unchanged. Focused qualification of the rail, short stock and both actual consumers is pending.
