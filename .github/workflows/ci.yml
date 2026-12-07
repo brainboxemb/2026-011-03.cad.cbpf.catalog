@@ -162,8 +162,19 @@ jobs:
           PYTHONPATH: modules/build/src
         run: |
           test "$(git rev-parse HEAD)" = 80a54b0f8ed2cec76b8a06f76acf3c6e3171b22e
-          python -m cad_model_build --repo . --namespace dev --source-ref issue/10-combined-s115-performance --verification baseline
-          python -m cad_model_build.performance_summary --root build --summary "$GITHUB_STEP_SUMMARY"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from cad_model_build.config import discover_models, load_project
+          from cad_model_build.pipeline import execute
+          repo = Path.cwd()
+          owners = tuple(model.id for model in discover_models(repo, load_project(repo)))
+          assert owners
+          plan = execute(repo=repo, namespace="dev", selected_ids=owners,
+                         source_ref="issue/10-combined-s115-performance", verification="baseline")
+          assert len(json.loads(plan.read_text())["models"]) == 59
+          PY
+          python -m cad_model_build.performance_summary --root build --summary "$GITHUB_STEP_SUMMARY" --github-output "$GITHUB_OUTPUT"
 
       - name: Derive exact-source refreshed scheduling weights (diagnostic)
         working-directory: diagnostic-source
