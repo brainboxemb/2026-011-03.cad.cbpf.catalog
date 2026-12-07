@@ -1974,6 +1974,72 @@
     {
       "artifact_options": {},
       "artifacts": [],
+      "built_source_sha": "09648889be5bbe23f9e505c7bb013520736d548a",
+      "commands": "models/latch/solidcraft.json",
+      "dependencies": [],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "latch",
+      "native": {
+        "png": "models/latch/model.png",
+        "sc": "models/latch/model.sc",
+        "step": "models/latch/model.step",
+        "stl": null
+      },
+      "owner": "latch",
+      "priority": 20,
+      "root": "models/components/latch",
+      "snapshot": {
+        "camera": {
+          "distance": 120,
+          "fov": 0,
+          "pitch": 0.38,
+          "target": [
+            0,
+            0,
+            7
+          ],
+          "yaw": -0.72
+        }
+      },
+      "snapshots": [
+        {
+          "camera": {
+            "distance": 105,
+            "fov": 0,
+            "pitch": 1.45,
+            "target": [
+              0,
+              0,
+              7
+            ],
+            "yaw": 0
+          },
+          "name": "top.png",
+          "path": "models/latch/top.png"
+        },
+        {
+          "camera": {
+            "distance": 105,
+            "fov": 0,
+            "pitch": 0.15,
+            "target": [
+              0,
+              0,
+              7
+            ],
+            "yaw": 1.5708
+          },
+          "name": "side.png",
+          "path": "models/latch/side.png"
+        }
+      ],
+      "source": "models/components/latch/cbpf/model.py",
+      "verification": "baseline"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
       "built_source_sha": "71a4353ffc2e1bf99e7c79963dd1560a1a8c1b91",
       "commands": "models/latch-hook/solidcraft.json",
       "dependencies": [],
@@ -2734,6 +2800,6 @@
     "version": "0.54.1"
   },
   "source_ref": "dev",
-  "source_sha": "9353e4c6958b00fc71bd1e614d1bd55c77dbf044",
+  "source_sha": "09648889be5bbe23f9e505c7bb013520736d548a",
   "verification": "baseline"
 }
