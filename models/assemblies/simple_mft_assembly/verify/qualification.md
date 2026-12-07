@@ -53,3 +53,7 @@ STEP difference of exactly 17 missing regions and 2210.920725 mm³ passed;
 other unchanged reference checks and current Installed dog passed.
 Native 121.12 s / host 135.24 s; 213 build tests. Await final full S121
 qualification and permanent integration, not yet accepted DEV.
+
+## Independent extension and guide verification
+
+Focused diagnostic #118 run 47882457668 passed all 11 bodies, four edits and both independent profiles; sampled comparisons reduced from seven to four. Native 67.025 s, host 84.468 s (different runner from 47880199845). Current dog retains its independently asserted installed/logo geometry and immutable historical signature. Exact reconciled candidate and permanent regression still required.
