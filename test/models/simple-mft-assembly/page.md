@@ -12,3 +12,13 @@ Automatic partial repeats remain tracked in CBPF #175/#594. The left rail has
 historical STEP export only contains four openings on that rail; this model
 restores the other sixteen. The bench dog uses its
 current Installed geometry and approved logo; no mechanical motion is claimed.
+
+## Installed left corners
+
+The existing two-rail corner design is reused at both left intersections:
+one bracket and one retaining insert per corner. The upper set is rotated
+−90° about Z. At the upper end of the 519 mm cross rail the pattern is not
+end-symmetric, so its bracket X arm uses 31.5/56.5 mm bolt centres (transverse
+slot and round hole respectively); the long-rail arm remains 12.5/62.5 mm.
+This is a candidate mechanical fit, not a physical load or assembly test.
+There is no right cross rail in the current layout, hence no right corners.
