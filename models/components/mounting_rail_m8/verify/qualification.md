@@ -62,3 +62,21 @@ section and cut area; no new public product variant. Qualification pending.
 Use accepted CBPF dev a0ad4a96 (archive 516e7a0a), runtime unchanged. Preserve the existing 250 mm explicit-repeat reference and minimum-length internal case. Add two internal cases only, one nominal 250 mm and one directly constructed 50 mm. Independent section, full opening station/volume and four bends, native optional-cut identity, length edits on both sides of thresholds and reopen. A length-only 250 mm rail has 10 openings, whereas retained explicit-repeat reference has 8; do not overwrite or compare different designs as equivalent. Exact tangent-at-end threshold behavior and linked corner / Simple MFT qualification still require evidence. S116 has one automatic switch per document; confirm multiple independent rail definitions separately. No production activation from this probe.
 
 Standalone S116 candidate 3c07011f, full 47830120255 passed all four cases, native 39.65 s / host 55.74 s, including both direct 50 and 250 construction, 24 new saved length edits and short/long reopened checkpoints. Historical explicit-repeat geometry also passed. Add linked corner as next independent internal case. Exact tangent-at-end thresholds and full Simple MFT independent multiple definitions remain open.
+
+Exact threshold run 47832685653 at 4b0330a7 passed all six cases (125.72 s
+native, 141.66 s host): 28 nominal edits including 68.75, 91.7 and 142.5 mm
+in both directions, plus direct short construction and two short-case edits.
+The 91.7 mm transverse switch reactivated at equality. Geometry at exact
+tangency is not evidence of manufacturing edge clearance.
+
+## S116 activation candidate
+
+Promote the qualified length-only source and actual linked corner to their
+existing public model IDs. Keep the old exact-reference 250 mm and 150 mm
+cases internal as explicit_repeat; retain minimum-length and direct 50 mm
+cases. New rail verification checks the exact two added cut regions and
+station positions against the original unmodified STEP. New and historical
+geometry contracts both run. Simple MFT keeps its existing explicit-repeat
+source while the fixed-length and multiple-independent-switch API gaps
+(CBPF #620) are resolved; no new local workaround or additional public variant.
+Full native qualification of this exact activation candidate and consumers required.

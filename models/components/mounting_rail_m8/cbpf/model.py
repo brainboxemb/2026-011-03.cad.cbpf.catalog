@@ -1,4 +1,4 @@
-"""Internal S116 diagnostic at the original 250 mm nominal length."""
+"""Standalone presentation of the length-driven reusable M8 mounting rail."""
 from cbpf import Material
 from MountingRailLengthDriven import MountingRailLengthDriven
 

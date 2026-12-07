@@ -1,4 +1,4 @@
-"""S116 diagnostic: all complete native rail openings follow one length."""
+"""Native M8 sheet rail: all complete physical openings follow one length."""
 from math import pi
 
 from cbpf import Axis, Circle2D, Plane, Polygon2D, Sketch, SlotCenterToCenter2D, cadmath, component, num
@@ -11,7 +11,7 @@ from MountingRailM8 import (
 
 @component
 class MountingRailLengthDriven:
-    """Candidate for the existing M8 rail, not a second published product."""
+    """Reusable length-driven rail, with a fixed start and fabrication-first geometry."""
 
     length_mm = 250
 
