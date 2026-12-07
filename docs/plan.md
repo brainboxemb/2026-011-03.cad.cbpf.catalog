@@ -26,7 +26,7 @@ Unmerged historical PRs and issues are linked in #1.
 
 ### Current delivery order
 
-1. Consolidate maintainable test infrastructure (#10/#117). Finish reducing
+1. Consolidate maintainable test infrastructure (#10; #117 closed). Finish reducing
    repetitive product expectations without losing independent geometry or native
    edit/reopen checks. Review remaining workflow complexity against
    [ci.md](ci.md) and [verification.md](verification.md); keep one orchestration

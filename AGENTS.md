@@ -347,7 +347,7 @@ to compensate for temporary migration fragmentation.
 Workflow YAML stays thin and bootstraps only its owning module.
 
 Normal CI verify/build jobs use ref-scoped concurrency with cancellation so a
-newer run supersedes an older build. The exp qualification scheduler is not in
+newer run supersedes an older build. The DEV qualification scheduler is not in
 that concurrency group; full qualification is isolated by exact source SHA.
 
 ## External ownership
