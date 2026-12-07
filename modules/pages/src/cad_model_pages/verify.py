@@ -52,7 +52,14 @@ def _metadata_for_variant(model: dict, variant_id: str, path: Path) -> dict:
         raise PagesVerificationError(
             f"{path}: no presentation metadata for build variant {variant_id!r}"
         )
-    return value
+    # Only presentation fields are inherited. Aliases, source_files and
+    # other variant-owned resources keep their existing separate contracts.
+    inherited = {
+        key: model[key]
+        for key in ("title", "tagline", "description", "parameters", "stages")
+        if key in model
+    }
+    return {**inherited, **value}
 
 
 class _AliasRedirect(HTMLParser):

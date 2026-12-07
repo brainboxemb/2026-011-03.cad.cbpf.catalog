@@ -85,6 +85,15 @@ class SiteContractTests(unittest.TestCase):
                         self.assertTrue(variant[key].strip(), f"missing {key}")
                     _extra_source_files(model_path, root, variant, variant_id)
 
+    def test_variant_presentation_adapter_preserves_explicit_values(self):
+        adapter = (SITE / "content/models/_content.gotmpl").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('slice "title" "tagline" "description" "parameters" "stages"', adapter)
+        self.assertIn('not (isset $variantMeta $key)', adapter)
+        self.assertIn('isset $rootMeta $key', adapter)
+        self.assertIn('merge (dict $key (index $rootMeta $key)) $meta', adapter)
+
     def test_supplementary_sources_are_metadata_driven(self):
         adapter = (SITE / "content/models/_content.gotmpl").read_text(
             encoding="utf-8"
