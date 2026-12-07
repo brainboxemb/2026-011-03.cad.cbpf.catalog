@@ -572,8 +572,14 @@ def write_reports(root: Path, report: dict, performance: dict, *, log=True) -> N
     (root / "performance.json").write_text(
         json.dumps(performance, indent=2) + "\n", encoding="utf-8")
     if log:
-        print(f"Native performance: {json.dumps(performance)}", flush=True)
-        print(f"Native batch sessions: {json.dumps(report)}", flush=True)
+        models = performance.get("models", [])
+        failed = [row["id"] for row in models if row["status"] != "passed"]
+        print(f"Native batch: {report['status']}; {len(models)} variants; "
+              f"{report['elapsed_seconds']:.2f} s", flush=True)
+        if failed:
+            print("Failed variants: " + ", ".join(failed), flush=True)
+        print("Detailed timings and session evidence: performance.json, native-batch-sessions.json",
+              flush=True)
 
 
 def main(argv=None) -> int:

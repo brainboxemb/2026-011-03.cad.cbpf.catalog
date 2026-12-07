@@ -1,0 +1,19 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 1
+
+bodies:
+  - closed: true
+    minimum: [-25, -25, -25]
+    maximum: [25, 25, 25]
+    volume_mm3: 36621.8354519
+
+parameters:
+  size_mm:
+    unit: "mm"
+    value: 50
+
+forbidden_parameters: ["sphere_radius_mm", "bore_radius_mm"]
+
+model_checks: true

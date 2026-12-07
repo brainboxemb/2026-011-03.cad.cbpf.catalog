@@ -105,7 +105,10 @@ published there after successful build publication.
 
 Place active CBPF modeling Python in `cbpf/` only. Put model-owned expected
 results, Python checks, shared verification helpers and verification reports in
-owner-local `verify/`, mirroring the relative source path below `cbpf/`. Keep retained historical SCPF files in `scpf/` until their model is
+owner-local `verify/`, mirroring the relative source path below `cbpf/`.
+Use human-readable `*.expected.yml` for independent static expectations and
+`*.verify.py` for necessary behavioral checks. Follow [verification.md](docs/verification.md).
+Do not add synthetic CAD model roots or copy generated observation JSON into source. Keep retained historical SCPF files in `scpf/` until their model is
 migrated; do not rename a historical source just to change its branding.
 The neutral builder schema and upstream `cbpf.forge` module are unchanged.
 
@@ -155,6 +158,13 @@ retrieval and regeneration instructions in `reference/README.md`.
 Never replace an independent reference with candidate output. Reproduce
 in a separate location; distinguish byte retrieval, geometry regeneration
 and verified results, recording unknown provenance honestly.
+
+## Workflow maintenance
+
+GitHub Actions YAML files describe orchestration only: triggers, permissions,
+checkout, module commands and artifacts. Keep executable policy in the existing
+Python modules with unit tests; do not embed Python programs in workflow YAML.
+See [CI manual](docs/ci.md). Qualification never publishes or dispatches Pages.
 
 ## CI selection modes
 

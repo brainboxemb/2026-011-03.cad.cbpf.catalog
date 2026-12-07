@@ -1,0 +1,163 @@
+# Model verification
+
+This is the authoring and maintenance contract for catalog design verification.
+Catalog checks prove the actual product, not the generic CBPF API. Never create
+a diagnostic CAD model solely to exercise a feature of the CAD engine.
+
+## Directory structure
+
+```text
+my-model/
+  ci.yml                  # build identity and actual product variants
+  model.yml               # presentation
+  cbpf/
+    model.py              # actual product
+  verify/
+    model.expected.yml    # independent nominal expectations
+    model.verify.py       # optional behavioral design checks
+    qualification.md      # accepted evidence and limitations
+  reference/              # immutable independent design references
+```
+
+Nested variants use matching paths: `cbpf/variants/short.py` maps to
+`verify/variants/short.expected.yml` and optionally `short.verify.py`.
+Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
+Machine-generated JSON is evidence under `build/`, never a human-authored test
+contract. Do not copy observed candidate output to make a test pass.
+
+## Small complete example
+
+A nominal 40 × 30 × 10 mm block, centered in X/Y and resting at Z=0:
+
+```yaml
+# Independent envelope and volume of the design.
+tolerance_mm: 0.0001
+tolerance_mm3: 0.01
+
+bodies:
+  - closed: true
+    minimum: [-20, -15, 0]
+    maximum: [20, 15, 10]
+    volume_mm3: 12000
+```
+
+These values come from the design, not from the measured build output. YAML
+supports comments and compact coordinate arrays. Use plain mappings and lists;
+duplicate keys, unknown top-level fields, nonfinite tolerances, missing required
+fields and invalid booleans are errors. No custom YAML tags or executable
+expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
+
+## Field reference
+
+| Field | Meaning and execution |
+| --- | --- |
+| `tolerance_mm`, `tolerance_mm3` | Required absolute geometry and volume tolerances; justify using the independent design accuracy. |
+| `bodies` | Required list of physical bodies: `closed`, world-coordinate `minimum` / `maximum` XYZ, `volume_mm3`. |
+| `unordered_bodies` | When true, use unique geometric matching instead of native enumeration order. |
+| `parameters` | Native user parameters by name, each with `value` and `unit`; an empty map explicitly means a fixed model. |
+| `forbidden_parameters` | Named derived parameters that must not be published as native user inputs. |
+| `holes` | Single-body circular holes: `radius_mm` and XY `centers`. |
+| `planar_faces` | Single-body internal plane locations: cardinal `axis`, `interval_mm`, `coordinates_mm` including multiplicity. |
+| `cylindrical_walls` | Single-body cylindrical geometry: `center_mm`, `radius_mm`, `z_interval_mm` or `axial_interval_mm`, optional cardinal `axis` (default z), and `through` when the entire body is clear along that axis. |
+| `conical_faces` | Independent conical face geometry; see implementation and its negative tests for the supported fields. |
+| `appearance`, `presentation` | Native color and, for presentation, material name and density. |
+| `assembly` | Named placements, definition ownership, frames, physical body geometry/material and allowed contacts. |
+| `joint_motion` | Actual design-required native joint travel, limits, poses and reopen/restore checks. |
+| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full only. |
+| `model_checks` | Boolean requiring the matching Python test file. |
+| `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full only. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
+| `edited_reopen` | Existing explicit selection of changed parameter states that must be saved and reopened. |
+| `native_commands` | Historical native operation-count witnesses. Do not add these for ordinary product geometry unless a real design requirement justifies them. |
+
+Geometry, parameter and assembly contracts are implemented in
+`modules/build/src/cad_model_build/{measurements,parameter_verification,assembly_verification}.py`.
+Reference and joint contracts are implemented in `reference_verification.py`
+and `joint_verification.py`. Their tests are in `modules/build/tests/`.
+The YAML loader is in `verification_paths.py`.
+
+### Fixed sheet-metal product
+
+For a fixed product such as Latch, use the actual assembly once. Its placement
+contracts identify the bodies and check the native flat development where the
+design requires it. A body can declare `flat_pattern` with `rule`, `thickness`,
+`k_factor`, `bend_count`, `roll_count`, `cutout_count`, `pocket_count`,
+`flat_size_mm`, `uniform_bends` (radius and absolute_angle_deg), exact
+`cutout_shapes` / `pockets`, or a `rolls` table (angle_deg, radius, length).
+Do not invent adjustable parameters to test a fixed product.
+
+The Latch reference provenance is in
+[reference/README.md](../models/components/latch/reference/README.md).
+Its nominal expectations are in
+[model.expected.yml](../models/components/latch/verify/model.expected.yml).
+Retained historical reports explain where independent values originate.
+
+## Behavioral tests
+
+Use named `test_*(model)` functions in the existing model-owned Python test
+runner. Each currently exercises at least one real native parameter edit.
+`model.edit(name, value)` returns a measured body or assembly state; use
+`edit_sequence` for explicitly coupled sequential design changes. The measured
+body exposes minimum, maximum, size, volume and supported physical checks.
+For an assembly, use `state.part(label)` to check a labelled placement.
+
+Example: test the actual thickness input of a 40 × 30 mm plate:
+
+```python
+from math import isclose
+
+def test_thickness(model):
+    body = model.edit("thickness_mm", 12)
+    assert isclose(body.size[2], 12, abs_tol=0.0001, rel_tol=0)
+    assert isclose(body.volume, 40 * 30 * 12, abs_tol=0.01, rel_tol=0)
+```
+
+The example requires that thickness_mm really is a public input. The Python
+runner is the existing `model_probe.py`; no second CAD runner or new CAD
+session per assertion. Reuse an already verified state where supported.
+For the fixed Latch the YAML nominal contract is sufficient; no Python edit
+test is needed.
+
+## Running and reviewing tests
+
+Use the repository's existing project runner with a matching `build.yml`.
+A focused development branch can select a single owner and the required
+modules. For a local full native check (Python 3.12, pinned runtime and Docker):
+
+```bash
+PYTHONPATH=modules/build/src python -m cad_model_build \
+  --repo . --namespace dev --model latch --verification full
+```
+
+Use a clean checkout and do not publish from a local verification command.
+For host unit tests without CAD:
+
+```bash
+PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
+PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
+```
+
+| Mode | Purpose |
+| --- | --- |
+| baseline | Build once, check nominal geometry, native parameters and declared baseline assembly/joint evidence. |
+| focused | Baseline plus model-owned Python edit checks; no full STEP or legacy edit table. |
+| full | Baseline, declared native edit/reopen and behavioral checks, independent STEP comparison. |
+
+The full result contains separate measurement, parameter, assembly, model-check
+and reference evidence as applicable. A build passing is not the same as
+passing full qualification. Review the failing assertion and its model file,
+not a dump of internal native IDs. Correct the product or the independently
+justified expectation; never relax a tolerance simply to pass CI.
+
+## Maintenance rules
+
+- Every active entry needs an independently authored expectation.
+- One physical product and its real variants; do not make test-only modeling
+  wrappers, duplicate product geometry or synthetic parameters.
+- Store independent references separately; never regenerate an oracle from the
+  candidate under test.
+- Prefer short named assertions and formulas to repeated measurement dumps.
+  Existing large literal assembly/edit tables need a design-by-design cleanup;
+  a file-format conversion does not by itself remove duplication.
+- Keep actual test evidence and qualification history separate from authoring.
+  Do not add generic CAD operation tests to this catalog or upstream merely
+  to justify retiring old catalog diagnostics.

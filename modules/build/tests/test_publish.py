@@ -2,8 +2,10 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
-from cad_model_build.publish import _update_scope, _update_test_scope
+from cad_model_build.publish import _update_scope, _update_test_scope, publish_permanent, PublishError
 
 
 def write_plan(path: Path, namespace: str, source_sha: str, models: list[dict]) -> dict:
@@ -260,3 +262,26 @@ class PublishScopeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PermanentPublicationTests(unittest.TestCase):
+    def test_publication_skips_no_plan_and_retains_stable_decision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            project = SimpleNamespace(stable_branch="main", development_branch="dev",
+                                      output_root=Path("build"))
+            with patch("cad_model_build.publish.load_project", return_value=project), \
+                 patch("cad_model_build.publish.publish", return_value="commit") as publish:
+                args = dict(repo=repo, namespace="main", source_ref="main", source_sha="a"*40)
+                self.assertIsNone(publish_permanent(**args))
+                publish.assert_not_called()
+                scope = repo / "build/main"
+                scope.mkdir(parents=True)
+                (scope / "build-plan.json").write_text("{}")
+                decision = repo / "build/stable-publication-verification.json"
+                decision.write_text('{"verification":"baseline"}')
+                self.assertEqual(publish_permanent(**args), "commit")
+                self.assertEqual((scope / decision.name).read_text(), decision.read_text())
+                publish.assert_called_once_with(**args, full=True)
+                with self.assertRaises(PublishError):
+                    publish_permanent(**{**args, "namespace": "test", "source_ref": "test"})

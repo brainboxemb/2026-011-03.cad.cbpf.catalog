@@ -1,0 +1,49 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.05
+
+bodies:
+  - closed: true
+    minimum: [-11, -11, -20]
+    maximum: [11, 11, 20]
+    volume_mm3: 11711.40681062187
+
+parameters:
+  hole_diameter_mm:
+    unit: "mm"
+    value: 20
+  interference_mm:
+    unit: "mm"
+    value: 0.2
+  rim_diameter_mm:
+    unit: "mm"
+    value: 22
+  slot_width_mm:
+    unit: "mm"
+    value: 1.5
+  slot_corner_radius_mm:
+    unit: "mm"
+    value: 0.5
+  installed:
+    unit: ""
+    value: 0
+
+native_commands:
+  "solid.cylinder": 2
+  "solid.cone": 1
+  "solid.chamfer": 3
+  "solid.fillet": 1
+  "solid.extrude": 2
+  "config.configure": 1
+  "config.rule": 1
+  "config.activate": 1
+
+reference_step:
+  file: "reference/regular-logo-reference.step"
+  git_blob: "0b334add2ff25a4fab778487885b8f5c8bbaecf1"
+  tolerance_mm: 0.05
+  volume_tolerance_mm3: 0.05
+  spacing_mm: 0.25
+
+model_checks: true

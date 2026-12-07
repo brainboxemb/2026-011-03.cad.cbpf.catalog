@@ -1,4 +1,6 @@
 name: CI
+# Orchestration only. Selection and qualification policy live in modules/ci.
+# See docs/ci.md for the job boundaries, outputs and local commands.
 run-name: ${{ inputs.mode == 'qualification' && format('Catalog qualification {0}', inputs.source_sha) || format('CI {0}', github.ref_name) }}
 
 on:
@@ -24,6 +26,7 @@ on:
         default: full
 
 jobs:
+  # Read-only PR gate; exact head, never publishes.
   verify:
     name: ci
     if: github.event_name == 'pull_request'
@@ -118,21 +121,7 @@ jobs:
         id: test-output
         env:
           PYTHONPATH: modules/ci/src
-          PR_HEAD: ${{ github.head_ref }}
-        run: |
-          python - <<'PY' >> "$GITHUB_OUTPUT"
-          import os
-          from pathlib import Path
-          from cad_model_ci.config import load_build
-
-          branch = os.environ["PR_HEAD"]
-          selection = load_build(Path("."), branch)
-          plan = Path("build/test/build-plan.json")
-          exists = plan.is_file() and plan.stat().st_size > 0
-          if branch not in {"main", "dev"} and selection and selection.output_scope == "test" and not exists:
-              raise SystemExit("Requested rolling test candidate was not built")
-          print(f"enabled={'true' if exists else 'false'}")
-          PY
+        run: python -m cad_model_ci.workflow test-output >> "$GITHUB_OUTPUT"
 
       - name: Upload rolling test candidate
         if: steps.test-output.outputs.enabled == 'true'
@@ -142,6 +131,7 @@ jobs:
           path: build/test/
           if-no-files-found: error
 
+  # Optional, explicitly requested rolling review output.
   publish-test:
     name: test-output
     needs: verify
@@ -181,19 +171,22 @@ jobs:
       - name: Publish rolling test scope
         env:
           PYTHONPATH: modules/build/src
+          SOURCE_REF: ${{ github.event.pull_request.head.ref }}
         run: >-
           python -m cad_model_build.publish
           --repo .
           --namespace test
-          --source-ref "${{ github.event.pull_request.head.ref }}"
+          --source-ref "$SOURCE_REF"
           --source-sha "${{ needs.verify.outputs.source_sha }}"
           --full
 
       - name: Dispatch Pages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pages.yml --ref "${{ github.event.pull_request.head.ref }}"
+          SOURCE_REF: ${{ github.event.pull_request.head.ref }}
+        run: gh workflow run pages.yml --ref "$SOURCE_REF"
 
+  # Permanent dev/main build and publication only.
   build:
     name: build
     if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')
@@ -264,33 +257,18 @@ jobs:
           PYTHONPATH: modules/build/src
           SOURCE_REF: ${{ github.ref_name }}
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        run: |
-          plan="build/$SOURCE_REF/build-plan.json"
-          if [ ! -s "$plan" ]; then
-            echo "No model build plan for $SOURCE_REF; build branch unchanged"
-            exit 0
-          fi
-
-          publish_args=()
-          if [ "$SOURCE_REF" = "main" ]; then
-            publish_args+=(--full)
-            if [ -f build/stable-publication-verification.json ]; then
-              cp build/stable-publication-verification.json build/main/
-            fi
-          fi
-
-          python -m cad_model_build.publish \
-            --repo . \
-            --namespace "$SOURCE_REF" \
-            --source-ref "$SOURCE_REF" \
-            --source-sha "$SOURCE_SHA" \
-            "${publish_args[@]}"
+        run: >-
+          python -m cad_model_build.publish
+          --repo . --namespace "$SOURCE_REF"
+          --source-ref "$SOURCE_REF" --source-sha "$SOURCE_SHA"
+          --permanent
 
       - name: Dispatch Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
 
+  # Dispatch independently of publication; do not wait for the build job.
   schedule-qualification:
     if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && github.ref_name == 'dev'
     runs-on: ubuntu-latest
@@ -306,6 +284,7 @@ jobs:
           gh workflow run ci.yml --repo "${{ github.repository }}" --ref dev
           -f mode=qualification -f source_sha="$SOURCE_SHA" -f qualification_scope=impacted
 
+  # Independent full CAD verification. No Pages or build-branch writes.
   qualification:
     if: inputs.mode == 'qualification'
     name: catalog-qualification
@@ -355,12 +334,10 @@ jobs:
           if-no-files-found: error
       - name: Summarize qualification scope
         if: always()
-        run: |
-          if [ -f build/qualification-selection.json ]; then
-            printf '\n### Qualification selection\n\n```json\n' >> "$GITHUB_STEP_SUMMARY"
-            cat build/qualification-selection.json >> "$GITHUB_STEP_SUMMARY"
-            printf '```\n' >> "$GITHUB_STEP_SUMMARY"
-          fi
+        env:
+          PYTHONPATH: modules/ci/src
+        run: python -m cad_model_ci.workflow qualification-summary >> "$GITHUB_STEP_SUMMARY"
+
       - name: Summarize native performance
         if: always()
         env:

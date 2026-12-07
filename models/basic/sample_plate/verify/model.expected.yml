@@ -1,0 +1,53 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.05
+
+bodies:
+  - closed: true
+    minimum: [-40, -25, 0]
+    maximum: [40, 25, 22]
+    volume_mm3: 34793.84037290878
+
+cylindrical_walls:
+  - center_mm: [-28, 0]
+    radius_mm: 4
+    z_interval_mm: [0, 8]
+    through: true
+  - center_mm: [28, 0]
+    radius_mm: 4
+    z_interval_mm: [0, 8]
+    through: true
+  - center_mm: [0, 0]
+    radius_mm: 6
+    z_interval_mm: [0, 22]
+    through: true
+  - center_mm: [0, 0]
+    radius_mm: 12
+    z_interval_mm: [8, 22]
+
+parameters:
+  width_mm:
+    unit: "mm"
+    value: 80
+  depth_mm:
+    unit: "mm"
+    value: 50
+  thickness_mm:
+    unit: "mm"
+    value: 8
+
+native_commands:
+  "solid.extrude": 3
+  "solid.fillet": 1
+  "solid.pattern.rectangular": 1
+  "solid.cylinder": 1
+
+reference_step:
+  file: "reference/production-reference.step"
+  git_blob: "ef6bb8323241da2d0eea0094c936f425990e53c0"
+  tolerance_mm: 0.05
+  volume_tolerance_mm3: 0.05
+  spacing_mm: 0.25
+
+model_checks: true

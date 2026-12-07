@@ -4,6 +4,8 @@ from pathlib import Path
 import tempfile
 import shutil
 import unittest
+
+import yaml
 from unittest.mock import patch
 
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
@@ -41,8 +43,8 @@ class PromotionBundleTests(unittest.TestCase):
         self.source.write_text("# geometry")
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})
-        self.write(self.verify_source.with_suffix(".expected.json"),
-                   {"bodies": [{}], "parameters": {}, "reference_step": {}, "assembly": {}})
+        self.verify_source.with_suffix(".expected.yml").write_text(yaml.safe_dump(
+            {"bodies": [{}], "parameters": {}, "reference_step": {}, "assembly": {}}))
         self.verify_source.with_suffix(".verify.py").write_text("# tests")
         self.write(self.output / RECEIPT, self.expected)
         self.write(self.scope / "build-plan.json", {

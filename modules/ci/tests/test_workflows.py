@@ -22,7 +22,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         )
         self.assertIn("publish-test:", text)
         self.assertIn("group: cad-test-output", text)
-        self.assertIn("build/test/build-plan.json", text)
+        self.assertIn("cad_model_ci.workflow test-output", text)
+        self.assertNotIn("python - <<", text)
         self.assertIn("actions/upload-artifact@v7", text)
         self.assertIn("actions/download-artifact@v7", text)
         self.assertIn("--namespace test", text)
@@ -128,7 +129,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("always()", decision["if"])
         self.assertEqual(decision["with"]["path"], "build/stable-publication-verification.json")
         publish = next(s for s in jobs["build"]["steps"] if s["name"] == "Publish build scope")
-        self.assertIn("cp build/stable-publication-verification.json build/main/", publish["run"])
+        self.assertIn("--permanent", publish["run"])
 
     def test_pr_retains_verification_evidence_even_after_failure(self):
         import yaml

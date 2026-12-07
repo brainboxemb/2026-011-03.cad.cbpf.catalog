@@ -1,0 +1,38 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.01
+
+bodies:
+  - closed: true
+    minimum: [-180, -5, -5]
+    maximum: [180, 5, 5]
+    volume_mm3: 10178.760197630929
+
+parameters:
+  length_mm:
+    unit: "mm"
+    value: 360
+
+cylindrical_walls:
+  - axis: "x"
+    center_mm: [0, 0]
+    radius_mm: 5
+    axial_interval_mm: [-180, 180]
+    sweep_deg: 360
+  - axis: "x"
+    center_mm: [0, 0]
+    radius_mm: 4
+    axial_interval_mm: [-180, 180]
+    sweep_deg: 360
+    through: true
+
+presentation:
+  material: "Aluminium"
+  density_g_cm3: 2.7
+  color: "#C4C8CB"
+
+native_commands:
+  "solid.extrude": 1
+
+model_checks: true
