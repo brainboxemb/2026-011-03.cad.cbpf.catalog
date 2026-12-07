@@ -1,0 +1,7 @@
+# HUB75 curved clamp slot — #133 / A02
+
+Candidate based on accepted S121 (catalog DEV 22a226b). This isolates the public primitive substitution from A01 ownership cleanup and A03 edge selection. The original source forms a 270-degree annular slot: centerline radius = (tube diameter - interference + wall)/2; slot width = wall; cap radius = wall/2. A positive-X seed followed by a fixed +45° solid rotation reproduces the opening centered on +X while complying with S121's symbolic curved-slot radius limitation. Both input dimensions remain public; all other dimensions remain constants/derived.
+
+Use the existing saved-model edit checks for both Free variants, independent default STEP references, envelope, volume, cylindrical bore and existing consumer assembly qualification. Do not alter acceptance tolerances or references; do not claim Installed fit. The library's S121 native curved-slot tests cover symbolic radius edits and 270-degree sweep separately; the combined rotated boolean consumer remains to be qualified. No new generic API tests or diagnostic roots are introduced.
+
+Qualification: pending exact-branch full CI of the Tube Clamp and Display Frame consumer. If the combined rotation/parameter/boolean path fails, investigate exact native evidence before proposing a library change; retain the previously accepted source until qualified. A03 coordinate chamfer remains unchanged in this candidate.

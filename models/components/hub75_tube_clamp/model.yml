@@ -21,7 +21,7 @@ variants:
     parameters: Ø10 tube; 0.4 mm interference; derived Ø9.6 bore; 2 mm wall; 12 mm ring width; 16 mm slide run
     source_files: [cbpf/female_component.py]
     stages:
-      - Extrude the common four-arc ring profile
+      - Extrude the common 270-degree curved slot and orient its opening
       - Join the rounded integrated slide back
       - Cut the rounded receiving slot, preserving its closed end stop
       - Chamfer the entry with tangent propagation
@@ -35,7 +35,7 @@ variants:
     parameters: Ø10 tube; 0.4 mm interference; derived Ø9.6 bore; 12 mm head; 10.8 mm neck; 16 mm dovetail run; 0.4 mm flat groove bottoms
     source_files: [cbpf/male_component.py]
     stages:
-      - Extrude the common four-arc ring profile
+      - Extrude the common 270-degree curved slot and orient its opening
       - Join the final symmetric 14-segment male profile
       - Cut the two original 45-degree flank corrections
 extra_views:
