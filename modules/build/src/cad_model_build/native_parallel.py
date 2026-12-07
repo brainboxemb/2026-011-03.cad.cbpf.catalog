@@ -142,6 +142,10 @@ def run_parallel(root: Path, plan: dict, count: int) -> None:
     rows = plan["models"]
     validate_output_paths(root, rows)
     weights = load_weights(Path("/workspace/modules/build/native-weights.json"), plan.get("verification", "full"))
+    missing_weights = sorted(row["id"] for row in rows if row["id"] not in weights)
+    if missing_weights:
+        print(f"Native scheduling weights missing for {len(missing_weights)} variants: "
+              + ", ".join(missing_weights), flush=True)
     shards = partition(rows, count, weights)
     if len(shards) <= 1:
         run_snapshot_batch(root, plan, root, version_probes=1)
@@ -206,6 +210,8 @@ def run_parallel(root: Path, plan: dict, count: int) -> None:
         "elapsed_seconds": elapsed, "workers": workers,
         "verification": plan.get("verification", "full"),
         "requested_workers": count, "actual_workers": len(shards),
+        "scheduling_weights": {"missing_variants": missing_weights,
+                               "covered_variants": len(rows) - len(missing_weights)},
         "environment": runtime_environment(),
         "models": sorted(measured, key=lambda m: order.get(m["id"], len(order))),
     }
