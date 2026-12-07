@@ -1,5 +1,7 @@
 """Native assembly edits, source comparison and fit of the current installed dog."""
+from dataclasses import asdict
 from hashlib import sha256
+from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
 from math import isclose, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -114,6 +116,7 @@ def _check_original_reference(model):
         assert len(bodies) == 18
         names = {b.name for b in candidates}
         remaining = [b for b in bodies if b.name not in names]
+        expected_profiles, used_profiles = profiles(), set()
         for candidate in original_candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
@@ -122,11 +125,12 @@ def _check_original_reference(model):
             )]
             remaining.remove(reference)
             assert reference.closed
-            comparison = query(model.backend, "inspect.compare", {
-                "a": candidate.name, "b": reference.name,
-                "tolerance": 0.05, "spacing": 1,
-                "measure_regions": False,
-            })
+            profile = verify_known_profile(model.backend, candidate, reference,
+                                           expected_profiles, used_profiles)
+            if profile is not None:
+                model.edits[-1]["checks"].append(profile)
+                print(f"Simple MFT independent profile: {profile['profile']}", flush=True)
+                continue
             if isclose(candidate.volume_mm3, 11654.439532946024, abs_tol=0.05, rel_tol=0):
                 # The historical dog predates the accepted logo and Installed state.
                 # Do not silently relax the historical STEP gate for the other six.
@@ -146,8 +150,23 @@ def _check_original_reference(model):
                 assert len(picks["hits"]) == len(heights) and all(picks["hits"])
                 for hit, z in zip(picks["hits"], heights, strict=True):
                     near(hit["point"][2], z)
-                kind = "current_installed_dog_with_approved_logo"
-            elif isclose(candidate.minimum[0], -402.5, abs_tol=0.0001, rel_tol=0) and isclose(candidate.maximum[0], -384.5, abs_tol=0.0001, rel_tol=0):
+                # The old sampled result was not an assertion: the approved
+                # current logo/installed geometry intentionally differs.
+                # Retain exact original stock signature and archived comparison,
+                # and the independent current geometry and eleven logo picks.
+                near(reference.volume_mm3, 11711.202666878027, 0.05)
+                model.edits[-1]["checks"].append({
+                    "kind": "current_installed_dog_with_approved_logo",
+                    "candidate": asdict(candidate), "historical_reference": asdict(reference),
+                    "migration_evidence_run": 47880199845, "logo_hits": picks["hits"],
+                })
+                continue
+            comparison = query(model.backend, "inspect.compare", {
+                "a": candidate.name, "b": reference.name,
+                "tolerance": 0.05, "spacing": 1,
+                "measure_regions": False,
+            })
+            if isclose(candidate.minimum[0], -402.5, abs_tol=0.0001, rel_tol=0) and isclose(candidate.maximum[0], -384.5, abs_tol=0.0001, rel_tol=0):
                 # Historical command requests five repeats, but retained STEP
                 # contains only the seed four openings. Preserve the source
                 # intent rather than copying the old missing sixteen cuts.
@@ -168,3 +187,5 @@ def _check_original_reference(model):
                 kind = "historical_unchanged_body"
             model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
             print(f"Simple MFT {kind}: {comparison}", flush=True)
+        assert used_profiles == set(expected_profiles), "Missing independent MFT profiles"
+        assert not remaining, "Unmatched historical MFT bodies"
