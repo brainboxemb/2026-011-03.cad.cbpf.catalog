@@ -1,7 +1,7 @@
-"""Independent convex polygon extrusion oracle; no CAD compiler or sampling.
+"""Independent line/arc profile extrusion oracle; no CAD compiler or sampling.
 
-The contract describes world-space XZ profiles and their Y extrusion interval.
-Use exact planar face topology and the complete straight-edge inventory. The
+The contract describes world-space profiles and their extrusion interval.
+Use analytic plane/cylinder faces and the complete line/arc edge inventory. The
 same independent expectation can verify a generated solid and a historical STEP
 solid without a distance field. Unsupported topology is not accepted.
 """
@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 from .snapshot_batch import query
+from .profile_boundary import boundary_expectation
 
 # Tight numerical allowance, not the much looser sampled STEP tolerance.
 LINEAR_EPS = 1e-5
@@ -50,6 +51,10 @@ def prism_expectation(profile):
     """Build the independent expected vertices, edges, face planes and volume."""
     if not isinstance(profile.get("id"), str) or not profile["id"]:
         raise RuntimeError("Profile needs an independent identifier")
+    if "loops" in profile:
+        if "xz" in profile or "y" in profile:
+            raise RuntimeError("Specify exactly one profile form")
+        return boundary_expectation(profile)
     polygon = [_vector(p, 2) for p in profile["xz"]]
     if len(polygon) != 4 or len(set(polygon)) != 4:
         raise RuntimeError("Expected a four-vertex convex profile")
@@ -107,23 +112,37 @@ def _unique_inventory(actual, expected, matches, label):
 
 
 def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
-    """Check all boundary planes and edges, not just bounding box and volume."""
+    """Check all boundary faces and edges, not just bounding box and volume."""
     if (body.get("closed") is not True or not matches_profile_bounds(body, expected)
             or not math.isclose(body["volume_mm3"], expected["volume_mm3"],
                                 rel_tol=0, abs_tol=volume_tolerance)):
         raise RuntimeError("Profile body bounds, volume or closure mismatch")
 
     def edge_matches(row, wanted):
-        a, b = wanted
+        a, b, expected_mid, length = wanted
         start, end = _vector(row["start"], 3), _vector(row["end"], 3)
         mid = _vector(row["mid"], 3)
         return (((_near(start, a) and _near(end, b)) or (_near(start, b) and _near(end, a)))
-                and _near(mid, tuple((x+y)/2 for x, y in zip(a, b, strict=True)))
-                and math.isclose(row["length"], math.dist(a, b), rel_tol=0, abs_tol=LINEAR_EPS))
+                and _near(mid, expected_mid)
+                and math.isclose(row["length"], length, rel_tol=0, abs_tol=LINEAR_EPS))
 
     def face_matches(row, wanted):
-        normal, point, area = wanted
-        if row.get("surface_type") != "plane" or row.get("plane_normal") is None:
+        kind, values = wanted
+        if row.get("surface_type") != kind:
+            return False
+        if kind == "cylinder":
+            axis, center, radius, area = values
+            cylinder = row.get("cylinder")
+            if not isinstance(cylinder, dict):
+                return False
+            direction = _vector(cylinder["axis"], 3)
+            origin = _vector(cylinder["origin"], 3)
+            return (min(math.dist(direction, axis), math.dist(direction, tuple(-v for v in axis))) <= NORMAL_EPS
+                    and math.hypot(*_cross(_sub(origin, center), axis)) <= LINEAR_EPS
+                    and math.isclose(cylinder["radius"], radius, rel_tol=0, abs_tol=LINEAR_EPS)
+                    and math.isclose(row["area"], area, rel_tol=0, abs_tol=AREA_EPS))
+        normal, point, area = values
+        if row.get("plane_normal") is None:
             return False
         observed = _vector(row["plane_normal"], 3)
         center = _vector(row["centroid"], 3)
@@ -131,8 +150,13 @@ def verify_prism_geometry(body, faces, edges, expected, volume_tolerance):
                 and abs(_dot(normal, _sub(center, point))) <= LINEAR_EPS
                 and math.isclose(row["area"], area, rel_tol=0, abs_tol=AREA_EPS))
 
-    _unique_inventory(faces, expected["faces"], face_matches, "face")
-    _unique_inventory(edges, expected["edges"], edge_matches, "edge")
+    face_expectations = [("plane", face) for face in expected["faces"]]
+    face_expectations.extend(("cylinder", face) for face in expected.get("cylinders", []))
+    edge_expectations = [(a, b, tuple((x+y)/2 for x, y in zip(a, b, strict=True)), math.dist(a, b))
+                         for a, b in expected["edges"]]
+    edge_expectations.extend(expected.get("arc_edges", []))
+    _unique_inventory(faces, face_expectations, face_matches, "face")
+    _unique_inventory(edges, edge_expectations, edge_matches, "edge")
 
 
 def verify_profile_pairs(backend, rows, profiles, *, volume_tolerance):

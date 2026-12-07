@@ -62,9 +62,9 @@ Unmerged historical PRs and issues are linked in #1.
 
 ## CI follow-up (#10)
 
-- Continue direct independent model-owned profile verification (#111 accepted):
-  extend to the rectangular Wood LED Display boards and panel envelopes; see
-  [change record](changes/issue-10-rectangular-profile-verification.md).
+- Continue direct independent model-owned profile verification (#111 and #112
+  accepted): extend to rounded boards and slotted V2 side boards; see
+  [change record](changes/issue-10-rounded-and-slotted-profiles.md).
   Keep historical migration evidence and all remaining verification gates.
 
 - Complete permanent dev qualification of model-local shared edit assertions
