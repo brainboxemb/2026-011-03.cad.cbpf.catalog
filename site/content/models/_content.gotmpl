@@ -93,9 +93,21 @@ Generic model page adapter.
       {{ $slug := index $variant "id" }}
       {{ $meta := $rootMeta }}
       {{ with $metaVariants }}
-        {{ $meta = index . $slug }}
-        {{ if not $meta }}
+        {{ if not (isset . $slug) }}
           {{ errorf "%s: model.yml has no metadata for build variant %s" $modelRoot $slug }}
+        {{ end }}
+        {{ $variantMeta := index . $slug }}
+        {{ if not (reflect.IsMap $variantMeta) }}
+          {{ errorf "%s: presentation metadata for build variant %s must be a mapping" $modelRoot $slug }}
+        {{ end }}
+        {{/* Inherit only owner presentation; preserve explicit variant values,
+             including empty values (the verifier may reject required fields).
+             Source lists, aliases and resource metadata remain variant-owned. */}}
+        {{ $meta = $variantMeta }}
+        {{ range $key := slice "title" "tagline" "description" "parameters" "stages" }}
+          {{ if and (not (isset $variantMeta $key)) (isset $rootMeta $key) }}
+            {{ $meta = merge (dict $key (index $rootMeta $key)) $meta }}
+          {{ end }}
         {{ end }}
       {{ end }}
       {{ $entries = $entries | append (dict

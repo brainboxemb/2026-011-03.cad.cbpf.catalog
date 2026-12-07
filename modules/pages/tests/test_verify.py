@@ -259,8 +259,7 @@ groups:
 
 
     def test_variant_presentation_has_its_own_required_parameters(self):
-        # The Hugo adapter and verifier both select the variant mapping.
-        # Owner metadata alone cannot supply its rendered dimensions.
+        # Explicit variant presentation takes precedence over owner defaults.
         root = {
             "parameters": "owner-only dimensions",
             "variants": {"basic": {"title": "Basic", "parameters": "Fixed envelope"}},
@@ -268,6 +267,44 @@ groups:
         selected = _metadata_for_variant(root, "basic", Path("model.yml"))
         self.assertEqual(selected["parameters"], "Fixed envelope")
         self.assertEqual(selected["title"], "Basic")
+
+    def test_variant_presentation_inherits_only_missing_owner_fields(self):
+        root = {
+            "title": "Shared title",
+            "tagline": "Shared tagline",
+            "description": "Shared description",
+            "parameters": "Shared dimensions",
+            "stages": ["Shared stage"],
+            "aliases": ["owner-only"],
+            "source_files": ["cbpf/shared.py"],
+            "extra_views": {"items": []},
+            "variants": {
+                "inherited": {"title": "Variant title", "stages": []},
+                "empty": {},
+                "override": {"parameters": "", "description": None},
+            },
+        }
+        selected = _metadata_for_variant(root, "inherited", Path("model.yml"))
+        self.assertEqual(selected, {
+            "title": "Variant title",
+            "tagline": "Shared tagline",
+            "description": "Shared description",
+            "parameters": "Shared dimensions",
+            "stages": [],
+        })
+        empty = _metadata_for_variant(root, "empty", Path("model.yml"))
+        self.assertEqual(empty["title"], "Shared title")
+        self.assertEqual(empty["stages"], ["Shared stage"])
+        override = _metadata_for_variant(root, "override", Path("model.yml"))
+        self.assertEqual(override["parameters"], "")
+        self.assertIsNone(override["description"])
+        self.assertNotIn("aliases", empty)
+        self.assertNotIn("source_files", empty)
+        self.assertNotIn("extra_views", empty)
+        with self.assertRaises(PagesVerificationError):
+            _metadata_for_variant(root, "missing", Path("model.yml"))
+        self.assertEqual(root["variants"]["inherited"],
+                         {"title": "Variant title", "stages": []})
 
     def test_extra_sources_combine_shared_and_variant_files(self):
         with tempfile.TemporaryDirectory() as tmp:
