@@ -1,6 +1,8 @@
 schema: 1
-branch: feature/42-simple-mft-assembly-s114
-modules: []
-models: [simple-mft-assembly]
-tasks: [build]
+branch: feature/s115-catalog-integration
+modules: [build]
+models: all
+tasks: [test, build]
 verification: full
+output:
+  scope: test
