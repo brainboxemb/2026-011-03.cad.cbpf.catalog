@@ -1,6 +1,6 @@
 schema: 1
-branch: feature/s116-latch-linked-reuse
-modules: []
-models: [latch]
-tasks: [build]
+branch: issue/10-s116-mft-source-dependency-scheduling
+modules: [build]
+models: [latch, mounting-rail-m8, mft-rail-corner-bracket, mft-rail-corner-assembly, simple-mft-assembly]
+tasks: [test, build]
 verification: full
