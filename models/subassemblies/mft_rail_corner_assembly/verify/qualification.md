@@ -39,3 +39,7 @@ at Y212.5 and 237.5, 222.4104647545537 mm³ removed, no added material, no
 unlisted regions. Both 150 mm linked rails similarly have two complete
 additional cuts; original insert and intentional bracket delta unchanged.
 Reconcile onto S116 Latch DEV cfd2b45c; requalify exact head and consumers.
+
+## Obsolete diagnostic retirement
+
+The actual linked length-driven corner verifies its three native length states, linked ownership, bracket fit, initially absent transverse cut after edit, edited reopen and the immutable original assembly reference including the approved geometry differences. Retire the obsolete explicit-repeat wrapper and its duplicate test data; the old geometry and its evidence remain in Git. Neither the accepted corner nor the full Simple MFT source changes. Focused full qualification is pending.

@@ -1,4 +1,4 @@
-"""Internal S116 diagnostic, directly construct short stock at 50 mm."""
+"""Actual 50 mm short-stock rail, constructed with the transverse slot absent."""
 from cbpf import Material, Parameter
 from MountingRailLengthDriven import MountingRailLengthDriven
 

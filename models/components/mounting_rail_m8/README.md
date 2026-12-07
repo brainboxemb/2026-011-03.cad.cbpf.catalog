@@ -27,12 +27,12 @@ profile-end thresholds are inclusive; a tangent profile at the edge has no
 manufacturing ligament. The geometric model does not assert such a part is
 suitable for load-bearing use.
 
-The unchanged historical `MountingRailM8` explicit-repeat class remains for
-the immutable original 250 mm STEP regression and the existing full Simple
-MFT assembly, which needs fixed-length and multiple independent switch
-binding support upstream (#620). Do not copy its count-based API for new
-consumers. Remove the production dependency after that consumer qualifies;
-keep the historical case separately. No additional public product variant.
+The corner and full Simple MFT assemblies both use the same length-driven
+component. The obsolete explicit-repeat implementation and its diagnostic
+entrypoints are retired; the original STEP and historical source remain
+independent reference evidence. The 50 mm short-stock variant verifies direct
+construction with the transverse opening initially absent, not a second rail
+implementation. It does not create an additional public product listing.
 
 The 250 mm length-only default has 10 openings, rather than the historical
 eight. The two exact additional complete cuts are checked against the
