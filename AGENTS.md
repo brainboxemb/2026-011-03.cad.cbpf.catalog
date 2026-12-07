@@ -369,6 +369,12 @@ change an old snapshot, or mix the identity migration with geometry.
 
 ## CBPF model authoring boundary
 
+Every CBPF model owner commits one schema-1 `cbpf/proj.yml` with an existing
+public source as entry and explicit ordered import paths consistent with
+root CI. Self-contained scripts use an empty list. Use recognizable flat
+module names; do not make test-only diagnostics or helpers separate Remote
+projects. See [manual](docs/manual.md#remote-projects).
+
 Normal model sources, including imported model helpers, use only documented
 public CBPF APIs. Do not import cbpf.frontend, cbpf.ir, cbpf.backend, or
 other internal implementation modules, even for typing or temporary fixes.

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ast
 from dataclasses import dataclass
 from pathlib import Path
+from posixpath import relpath
 import re
+import sys
 from typing import Any
 
 import yaml
@@ -231,6 +234,64 @@ def _resolved_group(
     return _DEFAULT_MODEL_PRIORITY, None
 
 
+def _uses_project_imports(source: Path) -> bool:
+    """Classify self-contained entry scripts; never resolve or execute imports."""
+    trusted = sys.stdlib_module_names | {"cbpf", "__future__"}
+    for node in ast.walk(ast.parse(source.read_text(encoding="utf-8"), filename=str(source))):
+        if isinstance(node, ast.Import):
+            if any(alias.name.split(".")[0] not in trusted for alias in node.names):
+                return True
+        elif isinstance(node, ast.ImportFrom):
+            if node.level or (node.module or "").split(".")[0] not in trusted:
+                return True
+    return False
+
+
+def _validate_project_descriptor(repo: Path, project: ProjectConfig, child: Path,
+                                 data: dict[str, Any]) -> None:
+    public = [Path(data["source"])] if "source" in data else [
+        Path(variant["source"]) for variant in data["variants"]]
+    cbpf_sources = [source for source in public if source.parts[0] == "cbpf"]
+    if not cbpf_sources:
+        return
+    if len(cbpf_sources) != len(public):
+        raise ConfigError(f"mixed CBPF and historical public sources: {child}")
+    base = child / "cbpf"
+    path = base / "proj.yml"
+    if not path.is_file() or path.is_symlink():
+        raise ConfigError(f"missing tracked project descriptor: {path}")
+    try:
+        raw = path.read_text(encoding="utf-8")
+        node = yaml.compose(raw, Loader=yaml.SafeLoader)
+        if not isinstance(node, yaml.MappingNode) or any(
+            not isinstance(key, yaml.ScalarNode) for key, _ in node.value
+        ):
+            raise ConfigError(f"project descriptor must be a mapping: {path}")
+        keys = [key.value for key, _ in node.value]
+        if len(keys) != len(set(keys)) or set(keys) != {"schema", "entry", "import_paths"}:
+            raise ConfigError(f"project descriptor requires schema, entry, import_paths once: {path}")
+        settings = yaml.safe_load(raw)
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"invalid project YAML: {path}: {exc}") from exc
+    entries = {source.relative_to("cbpf").as_posix() for source in cbpf_sources}
+    entry = settings.get("entry")
+    if (type(settings.get("schema")) is not int or settings["schema"] != 1
+            or not isinstance(entry, str) or entry not in entries
+            or not entry.endswith(".py")
+            or (base / entry).resolve() != (base / entry).absolute()):
+        raise ConfigError(f"project entry must be an existing public CBPF source: {path}")
+    try:
+        uses_imports = any(_uses_project_imports(child / source) for source in cbpf_sources)
+    except (OSError, SyntaxError) as exc:
+        raise ConfigError(f"invalid CBPF project source: {path}: {exc}") from exc
+    # Match the configured CI path order lexically. No second resolver,
+    # directory expansion, source execution or CAD calls belong here.
+    expected = [relpath(pattern, base.relative_to(repo).as_posix())
+                for pattern in project.import_paths] if uses_imports else []
+    if (uses_imports and not expected) or settings.get("import_paths") != expected:
+        raise ConfigError(f"project import_paths must match CI scope {expected!r}: {path}")
+
+
 def discover_models(repo: Path, project: ProjectConfig) -> tuple[CadModel, ...]:
     root = repo / project.models_root
     groups = _group_priorities(root)
@@ -254,6 +315,7 @@ def discover_models(repo: Path, project: ProjectConfig) -> tuple[CadModel, ...]:
         if builder != "forge":
             raise ConfigError(f"unsupported model builder {builder!r}: {path}")
         source = _validate_model_sources(child, data, path)
+        _validate_project_descriptor(repo, project, child, data)
 
         relative = child.relative_to(repo).as_posix()
         priority, group_config = _resolved_group(

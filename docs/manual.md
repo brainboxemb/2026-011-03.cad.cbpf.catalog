@@ -28,6 +28,27 @@ For local CLI use from the repository root, pass
 `--import-path "models/**/cbpf"`. Keep dependency IDs in the model-local
 `ci.yml`; presentation-only `model.yml` is not a loader configuration.
 
+## Remote projects
+
+Each real CBPF owner commits `cbpf/proj.yml` alongside its source. Schema 1
+contains `entry` (one existing public model/variant script) and ordered
+`import_paths` relative to the descriptor. For a self-contained model use
+`import_paths: []`. If any public variant imports project modules, translate
+the existing root CI import path patterns into descriptor-relative paths,
+preserving order; e.g. `../../../**/cbpf` from a normal owner directory.
+Open the catalog root in Remote's local Explorer before opening a project
+with cross-owner paths; the descriptor does not grant filesystem access.
+Group configs, historical SCPF-only owners, helper files and qualification-only
+entrypoints do not become independent projects.
+
+The first registered public variant is the initial default for families.
+Other public scripts remain unchanged. Current Remote requires the active
+script to be the descriptor entry ([Remote #285](https://github.com/brainboxemb/tool.cad.forge.remote/issues/285)).
+The shared Runtime preprocessor currently supports flat imports, not
+legacy dotted catalog imports. Descriptor presence is not end-to-end CAD
+qualification. See [change record](changes/issue-119-project-descriptors.md)
+for the remaining catalog import and Remote acceptance work.
+
 ## Local bootstrap
 
 Run after cloning or whenever the pinned CBPF source changes:

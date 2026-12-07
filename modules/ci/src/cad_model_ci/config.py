@@ -37,6 +37,7 @@ class ProjectConfig:
     modules_root: Path
     models_root: Path
     output_root: Path
+    import_paths: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -132,6 +133,18 @@ def load_project(repo: Path) -> ProjectConfig:
     ):
         raise ConfigError(f"Forge DEV requires an exact snapshot and commit SHA: {path}")
 
+    execution = data.get("execution", {})
+    if not isinstance(execution, dict):
+        raise ConfigError(f"execution must be a mapping: {path}")
+    import_paths = execution.get("import_paths", [])
+    if not isinstance(import_paths, list) or not all(
+        isinstance(value, str) and value and value.strip() == value
+        and not value.startswith(("~", "/")) and "\\" not in value and ":" not in value
+        and ".." not in value.split("/")
+        for value in import_paths
+    ):
+        raise ConfigError(f"execution.import_paths must be repository-relative patterns: {path}")
+
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
@@ -139,6 +152,7 @@ def load_project(repo: Path) -> ProjectConfig:
         modules_root=_relative(roots.get("modules"), "roots.modules", path),
         models_root=_relative(roots.get("models"), "roots.models", path),
         output_root=_relative(roots.get("output"), "roots.output", path),
+        import_paths=tuple(import_paths),
     )
 
 

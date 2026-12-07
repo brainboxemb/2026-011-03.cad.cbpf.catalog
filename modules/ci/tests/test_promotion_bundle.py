@@ -39,6 +39,7 @@ class PromotionBundleTests(unittest.TestCase):
                         "allowed_paths": ["/usr/share/fonts"]}
         self.write(self.root / "ci.yml", {"dependencies": {"solidcraft": self.runtime}})
         self.source.write_text("# geometry")
+        self.write(self.source.parent / "proj.yml", {"schema": 1, "entry": "model.py", "import_paths": []})
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})
         self.write(self.verify_source.with_suffix(".expected.json"),
@@ -204,6 +205,7 @@ class PromotionBundleTests(unittest.TestCase):
         other = self.root / "models/other"
         (other / "cbpf").mkdir(parents=True)
         (other / "cbpf/model.py").write_text("# another active model")
+        self.write(other / "cbpf/proj.yml", {"schema": 1, "entry": "model.py", "import_paths": []})
         self.write(other / "ci.yml", {"schema": 1, "id": "other", "builder": "forge",
                                      "source": "cbpf/model.py"})
         models = tuple(model for model in discover_models(self.root, self.project)

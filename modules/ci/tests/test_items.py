@@ -154,6 +154,7 @@ variants:
             (model / "cbpf").mkdir(parents=True)
             for name in ("model.py", "marked.py"):
                 (model / "cbpf" / name).write_text("object()\n", encoding="utf-8")
+            (model / "cbpf/proj.yml").write_text("schema: 1\nentry: model.py\nimport_paths: []\n")
             path = model / "ci.yml"
             raw = """schema: 1
 id: box
@@ -171,6 +172,49 @@ qualifications:
                 path.write_text(bad, encoding="utf-8")
                 with self.assertRaises(Exception):
                     discover_models(repo, self.project())
+
+    def test_project_descriptor_covers_public_variants_and_ci_scope(self):
+        from dataclasses import replace
+        from cad_model_ci.config import ConfigError
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            model = repo / "models" / "components" / "box"
+            base = model / "cbpf"
+            base.mkdir(parents=True)
+            (base / "model.py").write_text("from cbpf import Box\nmodel = Box(1, 1, 1)\n")
+            (base / "alternate.py").write_text("from Helper import make\nmodel = make()\n")
+            (base / "diagnostic.py").write_text("# not a public entry\n")
+            (model / "ci.yml").write_text(
+                "schema: 1\nid: box\nbuilder: forge\nprocess: false\n"
+                "variants:\n  - id: box\n    source: cbpf/model.py\n"
+                "  - id: alternate\n    source: cbpf/alternate.py\n"
+                "qualifications:\n  - id: diagnostic\n    source: cbpf/diagnostic.py\n"
+            )
+            project = replace(self.project(), import_paths=("models/**/cbpf",))
+            descriptor = base / "proj.yml"
+            good = "schema: 1\nentry: model.py\nimport_paths: [../../../**/cbpf]\n"
+            with self.assertRaisesRegex(ConfigError, "missing tracked project descriptor"):
+                discover_models(repo, project)
+            descriptor.write_text(good)
+            self.assertEqual(len(discover_models(repo, project)), 1)
+            descriptor.write_text(good.replace("model.py", "alternate.py"))
+            self.assertEqual(len(discover_models(repo, project)), 1)
+            for bad in (
+                good.replace("model.py", "diagnostic.py"),
+                good.replace("model.py", "../model.py"),
+                good.replace("model.py", "missing.py"),
+                good.replace("../../../**/cbpf", "[]"),
+                good.replace("../../../**/cbpf", "/tmp"),
+                good.replace("../../../**/cbpf", "../../../../**/cbpf"),
+                good + "entry: alternate.py\n",
+                good + "unknown: true\n",
+                good.replace("schema: 1", "schema: true"),
+            ):
+                with self.subTest(bad=bad):
+                    descriptor.write_text(bad)
+                    with self.assertRaises(ConfigError):
+                        discover_models(repo, project)
 
     def test_model_dependencies_are_discovered_and_validated(self):
         with tempfile.TemporaryDirectory() as tmp:
