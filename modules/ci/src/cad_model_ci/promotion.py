@@ -97,6 +97,18 @@ def _expected_variants(repo, project, owners):
     return inventory
 
 
+def _independent_receipt_matches(observed, expected):
+    """Primary promotion retests every module; extended proof must cover every model."""
+    if not isinstance(observed, dict):
+        return False
+    modules = observed.get("modules")
+    return (isinstance(modules, list)
+            and all(isinstance(module, str) for module in modules)
+            and modules == sorted(set(modules))
+            and set(modules) <= set(expected["modules"])
+            and observed == {**expected, "pull_request": None, "modules": modules})
+
+
 def validate_bundle(repo, bundle, expected, project, *, namespace=None):
     """Check that the receipt is accompanied by its full model evidence."""
     if _read_json(bundle / RECEIPT) != expected:
@@ -106,7 +118,7 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         if namespace != project.stable_branch or expected.get("pull_request") is None:
             raise ValueError("Unexpected qualification origin")
         origin = _read_json(bundle / ORIGIN)
-        if (origin.get("receipt") != {**expected, "pull_request": None}
+        if (not _independent_receipt_matches(origin.get("receipt"), expected)
                 or origin.get("kind") != "exact-dev-full-qualification"
                 or any(type(origin.get(k)) is not int or origin[k] < 1
                        for k in ("run_id", "run_attempt"))):
@@ -240,8 +252,13 @@ def retain_full_publication(repo, project, branch, selection, modules, models):
 def retain_dev_qualification(repo, project, branch, selection, modules, models):
     """Make complete, successful independent DEV evidence reusable by promotion."""
     if (branch != project.development_branch or not project.forge.snapshot
-            or selection.verification != "full" or selection.modules is not None
-            or selection.models is not None or set(selection.tasks) != {"test", "build"}):
+            or selection.verification != "full" or selection.forge_ref is not None
+            or set(selection.tasks) != {"test", "build"}):
+        return
+    # An impacted build-module change may cover all models while selecting
+    # only its own module tests. Promotion retests every module independently.
+    active = {m.id for m in discover_models(repo, project) if m.process}
+    if not active or {m.id for m in models} != active:
         return
     data = receipt(project, git(repo, "rev-parse", "HEAD"),
                    git(repo, "rev-parse", "HEAD^{tree}"), None, modules, models)
@@ -306,10 +323,14 @@ def _download_dev_bundle(repository, run, repo, project, expected):
         subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
                         "--name", name, "--dir", str(staged)], check=True,
                        capture_output=True, text=True)
-        validate_bundle(repo, staged, expected, project, namespace=project.development_branch)
+        observed = _read_json(staged / RECEIPT)
+        if not _independent_receipt_matches(observed, expected):
+            raise ValueError("Independent qualification receipt mismatch")
+        validate_bundle(repo, staged, observed, project, namespace=project.development_branch)
         if (staged / ORIGIN).exists() or destination.exists():
             raise ValueError("Invalid independent qualification staging")
         staged.rename(destination)
+        return observed
 
 
 def reusable_dev_qualification(repo, project, modules, models):
@@ -339,10 +360,10 @@ def reusable_dev_qualification(repo, project, modules, models):
                            for k in ("id", "run_attempt"))):
                 continue
             try:
-                _download_dev_bundle(repository, run, repo, project, expected)
+                observed = _download_dev_bundle(repository, run, repo, project, expected)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
                 continue
-            return {"kind": "exact-dev-full-qualification", "receipt": expected,
+            return {"kind": "exact-dev-full-qualification", "receipt": observed,
                     "run_id": run["id"], "run_attempt": run["run_attempt"]}, "exact-dev-full-qualification"
         return None, "no-complete-exact-dev-evidence"
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
@@ -353,7 +374,7 @@ def retain_reused_dev_bundle(repo, project, expected, origin):
     """After the primary promotion succeeds, bind the original full proof to its PR."""
     output = repo / project.output_root
     source = output / DEV_REUSED
-    if origin.get("receipt") != {**expected, "pull_request": None}:
+    if not _independent_receipt_matches(origin.get("receipt"), expected):
         raise ValueError("Independent receipt differs from promotion")
     validate_bundle(repo, source, origin["receipt"], project,
                     namespace=project.development_branch)

@@ -1,5 +1,6 @@
 schema: 1
 branch: issue/10-combined-s115-performance
-modules: [ci]
-models: []
-tasks: [test]
+modules: [ci, build]
+models: all
+tasks: [test, build]
+verification: full

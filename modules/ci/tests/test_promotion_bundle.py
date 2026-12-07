@@ -7,11 +7,11 @@ import unittest
 from unittest.mock import patch
 
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
-from cad_model_ci.items import discover_models
+from cad_model_ci.items import PythonModule, discover_models
 from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
                                     receipt, retain_dev_qualification, retain_full_dev_candidate,
                                     retain_full_publication,
-                                    reusable_dev_qualification, stage_bundle, validate_bundle,
+                                    reusable_dev_qualification, reusable_promotion, stage_bundle, validate_bundle,
                                     write_receipt)
 
 
@@ -201,10 +201,25 @@ class PromotionBundleTests(unittest.TestCase):
         return models, selection
 
     def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
-        selection = BuildSelection("dev", (), ("box",), ("test", "build"), verification="full")
-        retain_dev_qualification(self.root, self.project, "dev", selection, (),
-                                 discover_models(self.root, self.project))
+        selection = BuildSelection("dev", (), (), ("test", "build"), verification="full")
+        retain_dev_qualification(self.root, self.project, "dev", selection, (), ())
         self.assertFalse((self.output / DEV_BUNDLE).exists())
+
+    def test_all_active_models_with_subset_module_tests_can_be_archived(self):
+        scope = self.output / "dev"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        self.write(path, {**plan, "namespace": "dev"})
+        models = discover_models(self.root, self.project)
+        modules = (PythonModule("build", self.root / "modules/build"),)
+        selection = BuildSelection("dev", ("build",), ("box",),
+                                   ("test", "build"), verification="full")
+        with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            retain_dev_qualification(self.root, self.project, "dev", selection, modules, models)
+        expected = receipt(self.project, "source", "tree", None, modules, models)
+        validate_bundle(self.root, self.output / DEV_BUNDLE, expected, self.project, namespace="dev")
+        self.assertEqual(expected["modules"], ["build"])
 
     def test_exact_independent_evidence_survives_promotion_without_relabeling_plan(self):
         models, selection = self.independent_evidence()
@@ -248,7 +263,8 @@ class PromotionBundleTests(unittest.TestCase):
             with patch.dict(os.environ, context, clear=True), \
                  patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]), \
                  patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [candidate]}), \
-                 patch("cad_model_ci.promotion._download_dev_bundle", side_effect=download_error) as download:
+                 patch("cad_model_ci.promotion._download_dev_bundle", side_effect=download_error,
+                       return_value=receipt(self.project, "source", "tree", None, (), models)) as download:
                 result = reusable_dev_qualification(self.root, self.project, (), models)
                 return result, download.call_count
         (origin, reason), calls = reuse(run)
@@ -271,6 +287,100 @@ class PromotionBundleTests(unittest.TestCase):
         self.assertIsNone(origin)
         self.assertEqual(calls, 0)
 
+
+    def test_full_reuse_roundtrip_preserves_native_evidence_and_baseline_scope(self):
+        # Exercise the actual staging/download/rebind/install implementations.
+        # Only the external GitHub metadata/transport and Git identities are mocked.
+        models, _ = self.independent_evidence()
+        independent = receipt(self.project, "source", "tree", None, (), models)
+        primary_modules = (PythonModule("build", self.root / "modules/build"),
+                           PythonModule("ci", self.root / "modules/ci"))
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": "source"},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo",
+                   "GITHUB_EVENT_NAME": "pull_request", "GITHUB_HEAD_REF": "dev",
+                   "GITHUB_BASE_REF": "main", "GITHUB_REF": "refs/pull/17/merge",
+                   "GITHUB_EVENT_PATH": str(event)}
+        independent_run = {"id": 25, "run_attempt": 2, "event": "workflow_dispatch",
+                           "head_branch": "dev", "head_repository": {"full_name": "owner/repo"},
+                           "path": ".github/workflows/ci.yml",
+                           "display_title": "Catalog qualification source",
+                           "status": "completed", "conclusion": "success"}
+        promotion_run = {"id": 123, "run_attempt": 3, "event": "pull_request",
+                         "head_sha": "source", "head_branch": "dev",
+                         "head_repository": {"full_name": "owner/repo"},
+                         "path": ".github/workflows/ci.yml",
+                         "display_title": "CI 17/merge", "status": "completed",
+                         "conclusion": "success"}
+        merged_pr = {"number": 17, "merged_at": "date", "merge_commit_sha": "target",
+                     "head": {"ref": "dev", "sha": "source", "repo": {"full_name": "owner/repo"}},
+                     "base": {"ref": "main", "repo": {"full_name": "owner/repo"}}}
+        archived = {
+            "dev-full-qualification-source-25-2": (25, self.output / DEV_BUNDLE),
+            "stable-promotion-source-123-3": (123, self.output / BUNDLE),
+        }
+
+        def download(command, **kwargs):
+            self.assertEqual(command[:3], ["gh", "run", "download"])
+            self.assertEqual(command[command.index("--repo") + 1], "owner/repo")
+            name = command[command.index("--name") + 1]
+            run, bundle = archived[name]
+            self.assertEqual(command[3], str(run))
+            destination = Path(command[command.index("--dir") + 1])
+            shutil.copytree(bundle, destination, dirs_exist_ok=True)
+
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]), \
+             patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [independent_run]}), \
+             patch("cad_model_ci.promotion.subprocess.run", side_effect=download):
+            origin, reason = reusable_dev_qualification(self.root, self.project, primary_modules, models)
+        self.assertEqual(reason, "exact-dev-full-qualification")
+        self.assertEqual(origin["receipt"], independent)
+        baseline = BuildSelection("dev", None, None, ("test", "build"), verification="baseline")
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
+            write_receipt(self.root, self.project, "dev", baseline, primary_modules, models, reused_dev=origin)
+
+        # The primary stable build's own scope is truthful and separate.
+        self.write(self.model / "verification-scope.json",
+                   {"profile": "baseline", "qualification": "deferred"})
+        expected = receipt(self.project, "source", "tree", 17, primary_modules, models)
+
+        def publish_reuse():
+            with patch.dict(os.environ, context, clear=True), \
+                 patch("cad_model_ci.promotion.git",
+                       side_effect=["target", "parent source", "tree", "tree"]), \
+                 patch("cad_model_ci.promotion._json",
+                       side_effect=[[merged_pr], {"workflow_runs": [promotion_run]}]), \
+                 patch("cad_model_ci.promotion.subprocess.run", side_effect=download):
+                return reusable_promotion(self.root, self.project, primary_modules, models)
+
+        reused, reason = publish_reuse()
+        self.assertEqual(reason, "exact-promotion-receipt")
+        self.assertEqual(reused["receipt"], expected)
+        installed = self.scope / "qualification"
+        validate_bundle(self.root, installed, expected, self.project)
+        self.assertEqual(json.loads((installed / ORIGIN).read_text()), origin)
+        self.assertEqual(origin["receipt"]["modules"], [])
+        self.assertEqual(expected["modules"], ["build", "ci"])
+        # The independent receipt must not invent unrelated modules.
+        for invalid in (["unknown"], ["build", "build"], ["ci", "build"]):
+            self.write(installed / ORIGIN, {**origin, "receipt": {**independent, "modules": invalid}})
+            with self.assertRaisesRegex(ValueError, "origin"):
+                validate_bundle(self.root, installed, expected, self.project)
+        self.write(installed / ORIGIN, origin)
+        self.assertEqual(json.loads((installed / "build-plan.json").read_text())["namespace"], "dev")
+        self.assertEqual(json.loads((self.model / "verification-scope.json").read_text())["profile"],
+                         "baseline")
+        # A subsequently incomplete archive must not install partial proof.
+        shutil.rmtree(installed)
+        (self.output / BUNDLE / "models/box/assembly-verification.json").unlink()
+        reused, reason = publish_reuse()
+        self.assertIsNone(reused)
+        self.assertEqual(reason, "no-successful-matching-receipt")
+        self.assertFalse(installed.exists())
 
     def test_complete_full_pr_candidate_archive_preserves_test_namespace(self):
         scope = self.output / "test"
