@@ -8,6 +8,11 @@ from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 from runpy import run_path
 
+_profile = run_path(str(Path(__file__).with_name("folded_rail_profile.py")))
+observe_rail = _profile["observe_rail"]
+length_stations = _profile["length_stations"]
+repeat_stations = _profile["repeat_stations"]
+
 exercise = run_path(str(Path(__file__).with_name("length_driven_checks.py")))["exercise"]
 
 
@@ -49,23 +54,18 @@ def _check_original_repeat_reference(model):
         delta = 1.25 * (round_area + slot_area)
         assert isclose(original.volume_mm3 - candidate.volume_mm3,
                        delta, rel_tol=0, abs_tol=0.05)
-        comparison = query(model.backend, "inspect.compare", {
-            "a": candidate.name, "b": original.name, "tolerance": 0.05,
-            "spacing": 0.25, "measure_regions": False,
-        })
-        assert comparison["identical"] is False
-        assert comparison["only_in_a"]["regions"] == 0
-        assert comparison["only_in_b"]["regions"] == 2
-        assert comparison.get("unlisted_regions") == 0
-        assert isclose(comparison["difference"]["volume_mm3"], delta,
-                       rel_tol=0, abs_tol=0.05)
-        regions = comparison["regions"]
-        assert len(regions) == 2
-        y_bounds = sorted((r["bbox"]["min"][1], r["bbox"]["max"][1]) for r in regions)
-        for actual, expected in zip(y_bounds, ((206.25, 218.75), (232.5, 242.5)), strict=True):
-            assert all(isclose(a, b, rel_tol=0, abs_tol=0.05)
-                       for a, b in zip(actual, expected, strict=True))
+        current, previous = length_stations(250), repeat_stations(2)
+        assert all(set(old) <= set(new) for new, old in zip(current, previous, strict=True))
+        missing = [set(new)-set(old) for new, old in zip(current, previous, strict=True)]
+        assert missing == [{212.5}, {237.5}, set()]
+        y_bounds = [(y-6.25, y+6.25) for y in missing[0]] + [
+                    (y-5, y+5) for y in missing[1]]
+        assert y_bounds == [(206.25, 218.75), (232.5, 242.5)]
+        observed = observe_rail(model.backend, candidate, length=250, stations=current)
+        historical = observe_rail(model.backend, original, length=250, stations=previous)
         model.edits[-1]["checks"].append({
-            "kind": "approved_complete_opening_delta", "comparison": comparison,
+            "kind": "approved_complete_opening_delta", "candidate": observed,
+            "reference": historical, "volume_delta_mm3": delta,
+            "historical_missing_openings": 2, "added_y_bounds_mm": y_bounds,
         })
-        print(f"Length-driven rail source delta: {comparison}", flush=True)
+        print(f"Length-driven rail source delta: two openings, {delta} mm3", flush=True)

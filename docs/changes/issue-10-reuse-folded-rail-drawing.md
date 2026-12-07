@@ -1,0 +1,5 @@
+# Reuse the independent folded rail drawing (issue #10)
+
+Move the finished-section and complete opening-boundary oracle qualified in #121 to its component owner. The Simple MFT assembly retains all three world placements, the historical left seed discrepancy and the real-observation mutation check. Reuse the drawing for the 250 mm standalone rail and the two explicit 150 mm corner rails. The explicit-repeat saved baseline is verified before editing, with the original immutable STEP blob; all existing edit and reopen checks remain. For the length-driven rail, independently prove both full geometries, the exact two added stations and their volume delta. Retain the corner bracket and insert sampled checks, including the approved driver clearance discrepancy. No model geometry, STEP bytes or tolerance changes.
+
+Baseline evidence: DEV c6a52e6f full run 47889348500: standalone length-driven sampled comparison 20.51 s; explicit-repeat 17.47 s; corner four sampled calls 36.67 s. Candidate must remove the two standalone and two corner rail sampled calls, preserve remaining checks, and requalify all affected owners including Simple MFT. Timing is runner dependent.
