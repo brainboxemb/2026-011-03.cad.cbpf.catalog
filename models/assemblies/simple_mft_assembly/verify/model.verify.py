@@ -2,11 +2,12 @@
 from dataclasses import asdict
 from hashlib import sha256
 from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
+from models.assemblies.simple_mft_assembly.verify.rail_profiles import verify_rail_pair
 from math import isclose, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from cad_model_build.reference_verification import reference_bytes, verify_comparison
+from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 
 REFERENCE = {
@@ -117,6 +118,7 @@ def _check_original_reference(model):
         names = {b.name for b in candidates}
         remaining = [b for b in bodies if b.name not in names]
         expected_profiles, used_profiles = profiles(), set()
+        used_rails = set()
         for candidate in original_candidates:
             (reference,) = [b for b in remaining if all(
                 isclose(a, e, abs_tol=0.0001, rel_tol=0)
@@ -161,31 +163,12 @@ def _check_original_reference(model):
                     "migration_evidence_run": 47880199845, "logo_hits": picks["hits"],
                 })
                 continue
-            comparison = query(model.backend, "inspect.compare", {
-                "a": candidate.name, "b": reference.name,
-                "tolerance": 0.05, "spacing": 1,
-                "measure_regions": False,
-            })
-            if isclose(candidate.minimum[0], -402.5, abs_tol=0.0001, rel_tol=0) and isclose(candidate.maximum[0], -384.5, abs_tol=0.0001, rel_tol=0):
-                # Historical command requests five repeats, but retained STEP
-                # contains only the seed four openings. Preserve the source
-                # intent rather than copying the old missing sixteen cuts.
-                section = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
-                cut = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
-                       + 6.6 * 8.4 + pi * 4.2**2) * 1.25
-                near(reference.volume_mm3, 519 * section - cut, 0.05)
-                additional = 1.25 * pi * 6.25**2
-                near(candidate.volume_mm3, 519 * section - 5 * cut - additional, 0.05)
-                near(reference.volume_mm3 - candidate.volume_mm3, 4 * cut + additional, 0.05)
-                assert comparison["identical"] is False
-                assert comparison["only_in_a"]["regions"] == 0
-                assert comparison["only_in_b"]["regions"] == 17
-                assert comparison.get("unlisted_regions") == 0
-                kind = "historical_left_rail_missing_sixteen_cuts_and_partial_round"
-            else:
-                verify_comparison(comparison, REFERENCE)
-                kind = "historical_unchanged_body"
-            model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
-            print(f"Simple MFT {kind}: {comparison}", flush=True)
+            rail = verify_rail_pair(model.backend, candidate, reference)
+            assert rail is not None, "Unrecognized original MFT rail"
+            assert rail["position"] not in used_rails
+            used_rails.add(rail["position"])
+            model.edits[-1]["checks"].append(rail)
+            print(f"Simple MFT independent folded rail: {rail['position']}", flush=True)
+        assert used_rails == {"upper", "lower", "left"}
         assert used_profiles == set(expected_profiles), "Missing independent MFT profiles"
         assert not remaining, "Unmatched historical MFT bodies"
