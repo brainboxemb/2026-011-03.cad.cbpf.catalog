@@ -62,6 +62,12 @@ Unmerged historical PRs and issues are linked in #1.
 
 ## CI follow-up (#10)
 
+- Replace unnecessary dense STEP sampling with independent model-owned profile
+  verification where the geometry is fully specified by the design. First
+  implementation: both Wood LED Display glazing frames and windows; see
+  [change record](changes/issue-10-independent-profile-verification.md).
+  Keep historical migration evidence and all remaining verification gates.
+
 - Complete permanent dev qualification of model-local shared edit assertions
   and representative assembly persistence. Keep independent STEP evidence
   unchanged; investigate repeated definition comparisons only after the

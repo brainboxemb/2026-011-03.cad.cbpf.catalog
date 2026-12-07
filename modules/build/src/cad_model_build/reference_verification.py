@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 
 from .snapshot_batch import SnapshotBatch, query, reset_document
 from .performance import phase
+from .profile_verification import verify_profile_pairs
 from .reference_occurrence_audit import ROT_TOL, audit_occurrences
 
 
@@ -315,6 +316,16 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
             report["occurrence_audit"] = {
                 "status": "unsupported", "error": f"{type(exc).__name__}: {exc}"}
 
+    # A model-owned independent profile proves these physical pairs directly.
+    # Do not silently fall back to a passing sampled result on a profile mismatch.
+    with phase("reference_profile"):
+        profile_keys = verify_profile_pairs(
+            backend, rows, contract.get("profile_prisms", []),
+            volume_tolerance=contract["volume_tolerance_mm3"],
+        )
+    if correction_key in profile_keys:
+        raise RuntimeError("Historical correction must remain a direct comparison")
+
     def compare(key):
         row = rows[key]
         with phase("reference_compare"):
@@ -336,11 +347,15 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
 
     if not groups:
         for key in rows:
-            compare(key)
+            if key not in profile_keys:
+                compare(key)
     else:
         candidate_by_name = {c.name: c for c in candidates}
         for group in groups:
-            keys = [(m["candidate"], m["reference"]) for m in group["members"]]
+            keys = [(m["candidate"], m["reference"]) for m in group["members"]
+                    if (m["candidate"], m["reference"]) not in profile_keys]
+            if not keys:
+                continue
             first = keys[0]
             comparison = compare(first)
             bound = _pose_error_bound(group, candidate_by_name)
@@ -360,12 +375,14 @@ def _verify_multi_reference(engine, backend, candidates, contract, report, *,
                     })
     if correction_key and rows[correction_key].get("verification") != "direct":
         raise RuntimeError("Historical correction must remain a direct comparison")
-    if any(row.get("verification") not in {"direct", "linked-definition"}
+    if any(row.get("verification") not in {"direct", "linked-definition", "independent-profile"}
            for row in rows.values()):
         raise RuntimeError("Unverified physical reference pair")
     report["direct_comparisons"] = sum(row["verification"] == "direct" for row in rows.values())
-    report["linked_occurrences"] = len(rows) - report["direct_comparisons"]
-    report["comparison_mode"] = ("linked-definitions" if report["linked_occurrences"]
+    report["profile_comparisons"] = len(profile_keys)
+    report["linked_occurrences"] = sum(row["verification"] == "linked-definition" for row in rows.values())
+    report["comparison_mode"] = ("profile-and-step" if profile_keys else
+                                 "linked-definitions" if report["linked_occurrences"]
                                  else "physical-bodies")
     report["passed_pairs"] = sum(row["status"] == "passed" for row in report["pairs"])
     correction = contract.get("source_correction")
@@ -398,6 +415,8 @@ def verify_saved_reference(*, saved: Path, source: Path, batch: SnapshotBatch,
     """Compare the default saved body in an isolated reopened native document."""
     if "source_correction" in contract and "body_count" not in contract:
         raise RuntimeError("Source correction requires an explicit multi-body reference")
+    if "profile_prisms" in contract and "body_count" not in contract:
+        raise RuntimeError("Profile pairs require an explicit multi-body reference")
     data = reference_bytes(source, contract)
     translation = reference_translation(contract)
     engine, backend = batch.session("verify")
