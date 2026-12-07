@@ -194,6 +194,41 @@ def observe_sheet_definitions(backend, tree, mass, matched):
     return list(reports.values())
 
 
+def _sheet_geometry_matches(actual, wanted, *, tolerance=1e-7):
+    """Match explicitly specified native geometry fields, not incidental metadata."""
+    if isinstance(wanted, dict):
+        return isinstance(actual, dict) and bool(wanted) and all(
+            key in actual and _sheet_geometry_matches(
+                actual[key], value, tolerance=1e-6 if key == "center" else tolerance)
+            for key, value in wanted.items())
+    if isinstance(wanted, list):
+        return isinstance(actual, list) and len(actual) == len(wanted) and all(
+            _sheet_geometry_matches(a, b, tolerance=tolerance)
+            for a, b in zip(actual, wanted, strict=True))
+    if type(wanted) in (int, float):
+        return type(actual) in (int, float) and _near(actual, wanted, tolerance)
+    return type(actual) is type(wanted) and actual == wanted
+
+
+def _sheet_rows_match(actual, wanted):
+    """Compare complete unordered rows one-to-one, allowing native metadata."""
+    if not isinstance(actual, list) or not isinstance(wanted, list) or len(actual) != len(wanted):
+        return False
+    # Match each expected row to a distinct observation, including coincident
+    # or overlapping expectations. Counts alone cannot prove geometric parity.
+    assigned = {}
+    def match(index, seen):
+        for i, row in enumerate(actual):
+            if i in seen or not _sheet_geometry_matches(row, wanted[index]):
+                continue
+            seen.add(i)
+            if i not in assigned or match(assigned[i], seen):
+                assigned[i] = index
+                return True
+        return False
+    return all(match(index, set()) for index in range(len(wanted)))
+
+
 def verify_sheet_flat_pattern(flat, expected):
     """Check a native sheet development against independent body expectations."""
     counts = {"bend_count": "bends", "cutout_count": "cutout_shapes",
@@ -211,6 +246,19 @@ def verify_sheet_flat_pattern(flat, expected):
             size = flat.get(key)
             valid = isinstance(size, list) and len(size) == len(wanted) == 3 and all(
                 _near(a, b, 1e-6) for a, b in zip(size, wanted, strict=True))
+        elif key in ("cutout_shapes", "pockets"):
+            valid = _sheet_rows_match(flat.get(key), wanted)
+        elif key == "uniform_bends":
+            rows = flat.get("bends")
+            valid = (isinstance(rows, list) and bool(rows)
+                     and isinstance(wanted, dict)
+                     and set(wanted) == {"radius", "absolute_angle_deg"}
+                     and all(isinstance(row, dict)
+                             and type(row.get("radius")) in (int, float)
+                             and type(row.get("angle_deg")) in (int, float)
+                             and _near(row["radius"], wanted["radius"], 1e-7)
+                             and _near(abs(row["angle_deg"]), wanted["absolute_angle_deg"], 1e-7)
+                             for row in rows))
         elif key == "rolls":
             rows = flat.get("roll_table")
             valid = isinstance(rows, list) and len(rows) == len(wanted) and all(

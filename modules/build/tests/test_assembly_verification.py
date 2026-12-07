@@ -291,6 +291,31 @@ class SheetFlatPatternTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "cutout_count"):
             verify_sheet_flat_pattern(flat, expected)
 
+    def test_native_flat_geometry_is_order_independent_and_exact(self):
+        circles = [{"circle": {"center": [10, 0], "radius": 2}},
+                   {"circle": {"center": [20, 0], "radius": 1.6}}]
+        pocket = {"depth_mm": 0.4, "z0_mm": 0, "z1_mm": 0.4,
+                  "outline_shape": {"circle": {"center": [20, 0], "radius": 2}},
+                  "cutout_shapes": [circles[1]]}
+        flat = {"bends": [{"radius": 0.6, "angle_deg": -90},
+                          {"radius": 0.6, "angle_deg": 90}],
+                "cutout_shapes": list(reversed(circles)), "pockets": [pocket]}
+        expected = {"bend_count": 2, "uniform_bends": {"radius": 0.6, "absolute_angle_deg": 90},
+                    "cutout_shapes": circles, "pockets": [pocket]}
+        verify_sheet_flat_pattern(flat, expected)
+        for key, value in (
+            ("cutout_shapes", [circles[0], circles[0]]),
+            ("cutout_shapes", [{"circle": {"center": [10.01, 0], "radius": 2}}, circles[1]]),
+            ("pockets", [{**pocket, "depth_mm": 0.5}]),
+            ("pockets", [{**pocket, "cutout_shapes": []}]),
+            ("uniform_bends", {"radius": 0.8, "absolute_angle_deg": 90}),
+            ("uniform_bends", {"radius": 0.6, "absolute_angle_deg": 45}),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "flat-pattern mismatch"):
+                verify_sheet_flat_pattern(flat, {**expected, key: value})
+        with self.assertRaisesRegex(RuntimeError, "cutout_shapes"):
+            verify_sheet_flat_pattern({**flat, "cutout_shapes": None}, expected)
+
     def linked_fixture(self):
         fixture = AssemblyVerificationTests()
         fixture.setUp()

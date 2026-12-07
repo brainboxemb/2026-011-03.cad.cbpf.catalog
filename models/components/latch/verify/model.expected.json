@@ -169,7 +169,99 @@
               "k_factor": 0.4,
               "bend_count": 4,
               "cutout_count": 7,
-              "pocket_count": 1
+              "pocket_count": 1,
+              "uniform_bends": {
+                "radius": 0.6,
+                "absolute_angle_deg": 90
+              },
+              "cutout_shapes": [
+                {
+                  "circle": {
+                    "center": [
+                      38.5,
+                      0
+                    ],
+                    "radius": 2.1
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      52.5,
+                      0
+                    ],
+                    "radius": 2.1
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      45.5,
+                      0
+                    ],
+                    "radius": 1.6
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      45.5,
+                      -15.299114858
+                    ],
+                    "radius": 2.05
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      45.5,
+                      15.299114858
+                    ],
+                    "radius": 2.05
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      20.5,
+                      -10.699114858
+                    ],
+                    "radius": 1.95
+                  }
+                },
+                {
+                  "circle": {
+                    "center": [
+                      20.5,
+                      10.699114858
+                    ],
+                    "radius": 1.95
+                  }
+                }
+              ],
+              "pockets": [
+                {
+                  "depth_mm": 0.4,
+                  "z0_mm": 0,
+                  "z1_mm": 0.4,
+                  "outline_shape": {
+                    "circle": {
+                      "center": [
+                        45.5,
+                        0
+                      ],
+                      "radius": 2
+                    }
+                  },
+                  "cutout_shapes": [
+                    {
+                      "circle": {
+                        "radius": 1.6
+                      }
+                    }
+                  ]
+                }
+              ]
             }
           },
           {
@@ -211,7 +303,19 @@
                   "radius": 1,
                   "length": 8.4
                 }
-              ]
+              ],
+              "cutout_shapes": [
+                {
+                  "circle": {
+                    "center": [
+                      2.5,
+                      -4.2
+                    ],
+                    "radius": 1.6
+                  }
+                }
+              ],
+              "pockets": []
             }
           },
           {
