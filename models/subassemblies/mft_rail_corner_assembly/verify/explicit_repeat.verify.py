@@ -1,5 +1,4 @@
 """Independent corner assembly fit and retained historical geometry."""
-from dataclasses import asdict
 from hashlib import sha256
 from math import isclose, pi
 from pathlib import Path
@@ -7,20 +6,7 @@ from tempfile import TemporaryDirectory
 
 from cad_model_build.reference_verification import reference_bytes, verify_comparison
 from cad_model_build.snapshot_batch import query
-from cad_model_build.profile_verification import matches_profile_bounds
-from runpy import run_path
-from pathlib import Path
-_shared = run_path(str(Path(__file__).resolve().parents[3] / "components" /
-                       "mounting_rail_m8" / "verify" / "folded_rail_profile.py"))
-expectation = _shared["expectation"]
-observe_rail = _shared["observe_rail"]
-length_stations = _shared["length_stations"]
-repeat_stations = _shared["repeat_stations"]
-RAIL_PLACEMENTS = {
-    "x": ((0,0,-13.5), (0,0,-1), (1,0,0), (0,-1,0)),
-    "y": ((0,0,-13.5), (0,0,1), (0,1,0), (-1,0,0)),
-}
-
+from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, verify_corner_rail
 
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
@@ -96,21 +82,10 @@ def _check_original_assembly_reference(model):
             )]
             remaining.remove(reference)
             assert reference.closed
-            stations = repeat_stations(1)
-            matches = [k for k,p in RAIL_PLACEMENTS.items() if matches_profile_bounds(
-                asdict(candidate), expectation(150, p, stations))]
-            if matches:
-                (position,) = matches
-                assert position not in used_rails
-                used_rails.add(position)
-                placement = RAIL_PLACEMENTS[position]
-                model.edits[-1]["checks"].append({
-                    "kind": "independent_folded_rail", "position": position,
-                    "candidate": observe_rail(model.backend, candidate, length=150,
-                                              placement=placement, stations=stations),
-                    "reference": observe_rail(model.backend, reference, length=150,
-                                              placement=placement, stations=stations),
-                })
+            rail = verify_corner_rail(model.backend, candidate, reference, used_rails,
+                                      length_driven=False)
+            if rail is not None:
+                model.edits[-1]["checks"].append(rail)
                 continue
             comparison = query(model.backend, "inspect.compare", {
                 "a": candidate.name, "b": reference.name,
