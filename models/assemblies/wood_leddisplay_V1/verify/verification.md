@@ -163,3 +163,12 @@ identity and pose evidence; near-boundary and failed representatives
 trigger direct group comparisons. Historical source corrections cannot
 use this shortcut. V2 remains direct comparison only, with an occurrence
 audit for profiling. Sampling invariance remains a review gate before merge.
+
+Exact S115 candidate run 47798027798 passed 191 build tests and both
+models. V1: 9 direct / 14 linked, all 23 accepted, 24 parameter edits;
+V2: direct-only diagnostic found 11 one-to-one definition pairs and all
+26 physical placements, including a unique singleton historical rear-board
+defect. The next prototype permits reuse for strictly matched V2 groups
+only if that singleton remains directly compared and its independent source
+correction passes unchanged. Any missing proof or additional mismatch
+falls back to all direct comparisons.
