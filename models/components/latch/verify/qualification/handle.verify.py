@@ -5,7 +5,7 @@ from runpy import run_path
 
 from cad_model_build.snapshot_batch import query
 
-compare_part = run_path(str(Path(__file__).with_name("reference_checks.py")))["compare_part"]
+compare_part = run_path(str(Path(__file__).resolve().parents[1] / "reference_checks.py"))["compare_part"]
 
 # Original outline polygon plus two R3.6 semicircles, less six circular
 # pivot openings and the 3.8 x 9 mm rectangular locking opening.
@@ -31,5 +31,5 @@ def test_sheet_rule_and_reference(model):
         assert len(flat["bends"]) == 2
         model.edits[-1]["checks"].append({"kind": "sheet_rule", "observed": flat})
 
-    compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "handle.py",
+    compare_part(model, Path(__file__).resolve().parents[2] / "cbpf" / "qualification" / "handle.py",
                  "handle", [1, 0, 0], 180, [-36.5, 0, 14.5])

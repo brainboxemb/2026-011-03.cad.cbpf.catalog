@@ -5,7 +5,7 @@ from runpy import run_path
 
 from cad_model_build.snapshot_batch import query
 
-compare_part = run_path(str(Path(__file__).with_name("reference_checks.py")))["compare_part"]
+compare_part = run_path(str(Path(__file__).resolve().parents[1] / "reference_checks.py"))["compare_part"]
 
 # Exact source flat pattern independently recovered from original latch.sc.
 FLAT_LENGTH_MM = 13.85 + 12.8 + 1.15 * pi / 2 + 1.35 * 262 * pi / 180
@@ -37,5 +37,5 @@ def test_native_rolls_and_source_reference(model):
         model.edits[-1]["checks"].append({"kind": "native_contour_rolls_with_hole",
                                            "observed": flat})
 
-    compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "locking_spring.py",
+    compare_part(model, Path(__file__).resolve().parents[2] / "cbpf" / "qualification" / "locking_spring.py",
                  "locking_spring", [1, 0, 0], 180, [-36.5, -4.2, 0])

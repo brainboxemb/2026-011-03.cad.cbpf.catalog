@@ -10,7 +10,7 @@ BLANK_AREA_MM2 = 677.6771571767292
 FOLD_VOLUME_CORRECTION_MM3 = 2 * 2 * (1 - 0.40 * 2) * (
     2 * 25 * pi / 180 * 9.3 + pi / 2 * 4.9
 )
-compare_part = run_path(str(Path(__file__).with_name("reference_checks.py")))["compare_part"]
+compare_part = run_path(str(Path(__file__).resolve().parents[1] / "reference_checks.py"))["compare_part"]
 
 
 def test_pin_hole_edit_and_reference(model):
@@ -34,6 +34,6 @@ def test_pin_hole_edit_and_reference(model):
         assert len(flat["bends"]) == 6
         model.edits[-1]["checks"].append({"kind": "six_folds", "observed": flat})
 
-    compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "pull_bail.py",
+    compare_part(model, Path(__file__).resolve().parents[2] / "cbpf" / "qualification" / "pull_bail.py",
                  "bail", [1, 1, 1], 120, [-36.5, 0, 0])
 

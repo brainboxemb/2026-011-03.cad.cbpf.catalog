@@ -5,7 +5,7 @@ from runpy import run_path
 
 from cad_model_build.snapshot_batch import query
 
-compare_part = run_path(str(Path(__file__).with_name("reference_checks.py")))["compare_part"]
+compare_part = run_path(str(Path(__file__).resolve().parents[1] / "reference_checks.py"))["compare_part"]
 
 # Independent source flat pattern, recovered from latch.sc. Exact line/arc
 # area with four neutral-axis bend corrections; no candidate geometry input.
@@ -50,5 +50,5 @@ def test_flat_holes_and_formed_reference(model):
         assert isclose(inner["circle"]["radius"], 1.6, rel_tol=0, abs_tol=1e-7)
         model.edits[-1]["checks"].append({"kind": "flat_stock_with_native_seat", "observed": flat})
 
-    compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "mounting_foot.py",
+    compare_part(model, Path(__file__).resolve().parents[2] / "cbpf" / "qualification" / "mounting_foot.py",
                  "mounting_foot", [0, 0, 1], 0, [-36.5, 0, 0])

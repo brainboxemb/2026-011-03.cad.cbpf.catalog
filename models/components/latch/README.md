@@ -95,3 +95,12 @@ locking-rivet cut is represented as matching cuts in the two owning physical
 parts; geometry and location remain source-derived.
 
 See the repository-wide `docs/plan.md` for execution order.
+
+## Current CBPF model layout
+
+`cbpf/Latch.py` is the single reusable modeling module. It defines the public
+Latch assembly, Base, Handle and Bail, and all eight physical body constructors.
+`cbpf/model.py` is only the standalone presentation entrypoint.
+`cbpf/LatchQualification.py` contains test-only root adapters; the independent
+native test entrypoints live in `cbpf/qualification/` with their mirrored
+contracts in `verify/qualification/`. They are not additional product variants.
