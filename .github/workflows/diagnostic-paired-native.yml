@@ -1,0 +1,58 @@
+name: Diagnostic paired native benchmark
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/diagnostic-paired-native.yml'
+      - 'modules/build/src/cad_model_build/paired_benchmark.py'
+jobs:
+  paired:
+    if: github.head_ref == 'issue/10-paired-native-benchmark' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    concurrency:
+      group: diagnostic-paired-native
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: ad1447f9227647cded4d15a9e06a75c9a86b3d9b
+          path: build/paired/s115
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 6c5a1ac65bd488d9c74fe17684fabe6f83d27e4a
+          path: build/paired/s119
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Warm common native image
+        run: docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.13
+      - name: S115 full native qualification
+        run: python modules/build/src/cad_model_build/paired_benchmark.py s115 build/paired
+      - name: S119 full native qualification on same runner
+        run: python modules/build/src/cad_model_build/paired_benchmark.py s119 build/paired
+      - name: Compare exact evidence
+        run: |
+          python modules/build/src/cad_model_build/paired_benchmark.py compare build/paired | tee build/paired/comparison.md
+          cat build/paired/comparison.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: paired-native-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/paired/comparison.md
+            build/paired/*/build/dev/build-plan.json
+            build/paired/*/build/dev/performance.json
+            build/paired/*/build/dev/host-performance.json
+            build/paired/*/build/dev/native-batch-sessions.json
+          if-no-files-found: warn
