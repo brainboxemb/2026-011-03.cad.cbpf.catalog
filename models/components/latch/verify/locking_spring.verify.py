@@ -1,4 +1,4 @@
-"""Verify the actual native rolls and isolate the pre-punch capability gap."""
+"""Verify the native rolls, ordinary hole and original STEP."""
 from math import isclose, pi
 from pathlib import Path
 from runpy import run_path
@@ -17,7 +17,7 @@ def test_native_rolls_and_source_reference(model):
         model.edit_sequence((("width_mm", 9.4), ("width_mm", 8.4))),
         strict=True,
     ):
-        assert isclose(state.volume, FLAT_LENGTH_MM * width * 0.7,
+        assert isclose(state.volume, (FLAT_LENGTH_MM * width - pi * 1.6**2) * 0.7,
                        rel_tol=0, abs_tol=0.05)
         flat = query(model.backend, "sheet.flat_pattern", {"body": state.body["name"]})
         assert flat["rolls"] == 2
@@ -29,25 +29,13 @@ def test_native_rolls_and_source_reference(model):
         assert all(isclose(a, e, rel_tol=0, abs_tol=1e-7)
                    for a, e in zip(flat["flat_size_mm"],
                                    (FLAT_LENGTH_MM, width, 0.7), strict=True))
-        assert not flat["cutout_shapes"]
-        model.edits[-1]["checks"].append({"kind": "native_contour_rolls_without_hole",
+        (hole,) = flat["cutout_shapes"]
+        assert isclose(hole["circle"]["radius"], 1.6, rel_tol=0, abs_tol=1e-7)
+        assert all(isclose(a, b, rel_tol=0, abs_tol=1e-6)
+                   for a, b in zip(hole["circle"]["center"], (2.5, -width / 2), strict=True))
+        assert not flat["pockets"]
+        model.edits[-1]["checks"].append({"kind": "native_contour_rolls_with_hole",
                                            "observed": flat})
 
-    # Verification-only operation on a copy: the hole is on the undeformed
-    # straight mounting leg. This establishes geometry equivalence, not an
-    # authored manufacturing history or a complete CBPF spring.
-    (before,) = model.engine.measure()
-    query(model.backend, "solid.cylinder", {
-        "height": 2.9, "diameter": 3.2, "base": [45.5, -4.2, -2.9],
-        "axis": "Z", "operation": "cut", "targets": [before.name],
-    })
-    (after,) = model.engine.measure()
-    assert after.closed and isclose(before.volume_mm3 - after.volume_mm3,
-                                    pi * 1.6**2 * 0.7, rel_tol=0, abs_tol=0.05)
-    model.edits[-1]["checks"].append({
-        "kind": "verification_only_mounting_hole",
-        "removed_mm3": before.volume_mm3 - after.volume_mm3,
-    })
     compare_part(model, Path(__file__).resolve().parents[1] / "cbpf" / "locking_spring.py",
-                 "locking_spring_with_verification_only_hole",
-                 [1, 0, 0], 180, [-36.5, -4.2, 0])
+                 "locking_spring", [1, 0, 0], 180, [-36.5, -4.2, 0])

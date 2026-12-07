@@ -1,14 +1,12 @@
 """Reusable native parts of the source-faithful Latch.
 
-The mounting foot and locking spring still lack one standard hole operation
-each. Their current definitions are qualification-only and must not be used
-in a published product until those operations are authored and verified.
+Native sheet geometry; material and assembly placements belong to consumers.
 """
 from math import pi, sqrt
 
 from cbpf import (
-    ArcTo, Axis, Circle2D, Close, Cylinder, LineTo, Path2D, Plane,
-    Polygon2D, Sketch, Start, component,
+    ArcTo, Axis, Circle2D, Close, CounterboreHole, Cylinder, Hole, LineTo, Path2D, Plane,
+    Polygon2D, Sketch, Start, Vector, component,
 )
 
 
@@ -268,15 +266,18 @@ class LatchMountingFoot:
         with Sketch("Mounting foot through-holes", plane=Plane.XY, offset=THICKNESS_MM) as holes:
             for x_mm in (38.5, 52.5):
                 Circle2D(d=self.mounting_hole_diameter_mm).move(x=x_mm)
-            Circle2D(d=3.2).move(x=45.5)
             for side in (-1, 1):
                 Circle2D(d=4.1).move(x=45.5, y=side * REAR_AXIS_MM)
                 Circle2D(d=3.9).move(x=20.5, y=side * FRONT_AXIS_MM)
         foot = foot - holes.extrude(-2 * THICKNESS_MM)
 
-        # The original shallow underside seat must be machined in the flat stock.
-        # S110 only supports a full-thickness multi-profile cut; do not substitute
-        # a through-hole. The diagnostic remains parked until that pocket is native.
+        # Drill the locking rivet bore and its shallow underside seat in flat stock.
+        foot = foot + CounterboreHole(
+            d=3.2, counterbore_d=4.0, counterbore_depth=0.4,
+            through_all=True, direction=Vector(0, 0, 1),
+        ).at(45.5, 0, 0)
+
+        # Form the four tabs after machining the blank.
         for line in (
             ((40, 8.25), (51, 8.25)),
             ((51, -8.25), (40, -8.25)),
@@ -317,8 +318,10 @@ class LatchLockingSpring:
             k_factor=K_FACTOR, rule_name="Locking spring 0.7 mm",
         )
 
-        # The physical Ø3.2 pre-punch belongs on the flat mounting leg, centered
-        # 2.5 mm from its start and halfway across the width. S110 cannot author
-        # that cut on a native contour-flange receiver. Keep this diagnostic parked.
+        # The contour operation creates the native rolls first; drill the straight
+        # mounting leg at the equivalent developed pre-punch location.
+        spring = spring + Hole(d=3.2, through_all=True).at(
+            45.5, -self.width_mm / 2, -2,
+        )
 
         return spring
