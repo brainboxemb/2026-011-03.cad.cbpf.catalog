@@ -1,6 +1,8 @@
 schema: 1
-branch: feature/42-simple-mft-assembly-s114
+branch: feature/43-mft-installed-corners
 modules: []
-models: [simple-mft-assembly]
+models: [mft-rail-corner-bracket, mft-rail-corner-assembly, simple-mft-assembly]
 tasks: [build]
 verification: full
+output:
+  scope: test

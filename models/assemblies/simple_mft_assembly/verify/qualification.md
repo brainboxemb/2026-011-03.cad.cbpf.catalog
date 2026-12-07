@@ -25,3 +25,16 @@ axes (100 openings), five unchanged historical STEP matches (max deviation
 bench dog/approved logo. Native 107.28 s, host 121.15 s. Activate canonical
 owner on current dev including Latch #86, then qualify the exact activation
 commit before merge. Partial 21st left-rail opening remains in #175/#594.
+
+## Installed left corner sets (2026-12-07)
+
+Maintainer requested the corner pieces. Add the two existing functional
+brackets and linked inserts at (-384.5, ±259.5) using the accepted standalone
+corner interface. No right cross rail exists. The upper corner is rotated
+−90° about Z; the cross-rail end phase puts its last transverse slot and
+adjacent round hole at 31.5/56.5 from the upper end, so add optional independent
+X-arm hole centres to the existing bracket class. Default bracket geometry
+and public parameters remain unchanged. Preserve all seven previous body
+checks/reference bytes and add independent geometry and local bore checks
+for four new bodies, zero interference and native root edits. Nominal M8
+slot fit is a geometry check, not a physical load test. Candidate pending CI.
