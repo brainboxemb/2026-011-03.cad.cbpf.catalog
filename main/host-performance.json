@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "e1d831fe6b3ddcfbc90ec72394f3c20864088e68",
+  "source_sha": "b5ca145520428702b8f22c3f6d92d16237382d4d",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "version": "a0ad4a9671e7a16ed09b910b6077c0315fe8f391",
-    "snapshot": "step0116"
+    "version": "84e953381052c73319491a52aea43ddcc3c7234a",
+    "snapshot": "step0121"
   },
   "solidcraft": {
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
@@ -15,29 +15,29 @@
     ]
   },
   "verification": "baseline",
-  "variant_count": 63,
-  "elapsed_seconds": 118.749823792,
+  "variant_count": 64,
+  "elapsed_seconds": 110.57048364900004,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "Intel(R) Xeon(R) 6975P-C",
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 4.798611694999998,
+      "elapsed_seconds": 4.9194396280000205,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 7.421065338999995,
+      "elapsed_seconds": 8.580631026999981,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 106.52368620600001,
+      "elapsed_seconds": 97.06527129,
       "failures": 0
     }
   }
