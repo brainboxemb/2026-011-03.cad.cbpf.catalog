@@ -5,46 +5,18 @@
         "comment": "",
         "display_value": 250.0,
         "error": null,
-        "expression": "250",
+        "expression": "250.0 mm",
         "favorite": false,
         "name": "length_mm",
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flat rail blank"
+          "Feature:Flat rail blank",
+          "Feature:Round and longitudinal openings",
+          "Feature:Optional transverse openings"
         ],
         "uses": [],
         "value": 250.0
-      },
-      "repeat_count": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "2",
-        "favorite": false,
-        "name": "repeat_count",
-        "source": "user",
-        "unit": "",
-        "used_by": [
-          "d12"
-        ],
-        "uses": [],
-        "value": 2.0
-      },
-      "repeat_pitch_mm": {
-        "comment": "",
-        "display_value": 100.0,
-        "error": null,
-        "expression": "100",
-        "favorite": false,
-        "name": "repeat_pitch_mm",
-        "source": "user",
-        "unit": "mm",
-        "used_by": [
-          "d13"
-        ],
-        "uses": [],
-        "value": 100.0
       }
     },
     "all": {
@@ -52,46 +24,18 @@
         "comment": "",
         "display_value": 250.0,
         "error": null,
-        "expression": "250",
+        "expression": "250.0 mm",
         "favorite": false,
         "name": "length_mm",
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "Feature:Flat rail blank"
+          "Feature:Flat rail blank",
+          "Feature:Round and longitudinal openings",
+          "Feature:Optional transverse openings"
         ],
         "uses": [],
         "value": 250.0
-      },
-      "repeat_count": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "2",
-        "favorite": false,
-        "name": "repeat_count",
-        "source": "user",
-        "unit": "",
-        "used_by": [
-          "d12"
-        ],
-        "uses": [],
-        "value": 2.0
-      },
-      "repeat_pitch_mm": {
-        "comment": "",
-        "display_value": 100.0,
-        "error": null,
-        "expression": "100",
-        "favorite": false,
-        "name": "repeat_pitch_mm",
-        "source": "user",
-        "unit": "mm",
-        "used_by": [
-          "d13"
-        ],
-        "uses": [],
-        "value": 100.0
       },
       "d1": {
         "comment": "",
@@ -132,44 +76,31 @@
         "uses": [],
         "value": 3.2
       },
-      "d4": {
+      "d5": {
         "comment": "",
         "display_value": 6.6,
         "error": null,
         "expression": "6.6",
-        "favorite": false,
-        "name": "d4",
-        "source": "sketch",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 6.6
-      },
-      "d5": {
-        "comment": "",
-        "display_value": 3.3,
-        "error": null,
-        "expression": "3.3 mm",
         "favorite": false,
         "name": "d5",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 3.3
+        "value": 6.6
       },
       "d6": {
         "comment": "",
-        "display_value": 87.5,
+        "display_value": 3.3,
         "error": null,
-        "expression": "87.5 mm",
+        "expression": "3.3 mm",
         "favorite": false,
         "name": "d6",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 87.5
+        "value": 3.3
       },
       "d7": {
         "comment": "",
@@ -186,18 +117,31 @@
       },
       "d8": {
         "comment": "",
-        "display_value": 83.3,
+        "display_value": 87.5,
         "error": null,
-        "expression": "83.3 mm",
+        "expression": "87.5 mm",
         "favorite": false,
         "name": "d8",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 83.3
+        "value": 87.5
       },
       "d9": {
+        "comment": "",
+        "display_value": 83.3,
+        "error": null,
+        "expression": "83.3 mm",
+        "favorite": false,
+        "name": "d9",
+        "source": "sketch",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 83.3
+      },
+      "d4": {
         "comment": "",
         "display_value": 2.5,
         "error": null,
@@ -205,7 +149,7 @@
         "favorite": false,
         "feature": "Extrude1",
         "input": "Distance",
-        "name": "d9",
+        "name": "d4",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -214,69 +158,20 @@
       },
       "d10": {
         "comment": "",
-        "display_value": 1.0,
+        "display_value": 2.5,
         "error": null,
-        "expression": "1",
+        "expression": "2.5",
         "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Quantity",
+        "feature": "Extrude2",
+        "input": "Distance",
         "name": "d10",
         "source": "feature",
-        "unit": "",
+        "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 1.0
+        "value": 2.5
       },
       "d11": {
-        "comment": "",
-        "display_value": 25.0,
-        "error": null,
-        "expression": "25",
-        "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Spacing",
-        "name": "d11",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 25.0
-      },
-      "d12": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "repeat_count",
-        "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Quantity 2",
-        "name": "d12",
-        "source": "feature",
-        "unit": "",
-        "used_by": [],
-        "uses": [
-          "repeat_count"
-        ],
-        "value": 2.0
-      },
-      "d13": {
-        "comment": "",
-        "display_value": 100.0,
-        "error": null,
-        "expression": "repeat_pitch_mm",
-        "favorite": false,
-        "feature": "RectangularPattern1",
-        "input": "Spacing 2",
-        "name": "d13",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "repeat_pitch_mm"
-        ],
-        "value": 100.0
-      },
-      "d14": {
         "comment": "",
         "display_value": 90.0,
         "error": null,
@@ -284,14 +179,14 @@
         "favorite": false,
         "feature": "Fold1",
         "input": "Angle",
-        "name": "d14",
+        "name": "d11",
         "source": "feature",
         "unit": "deg",
         "used_by": [],
         "uses": [],
         "value": 90.0
       },
-      "d15": {
+      "d12": {
         "comment": "",
         "display_value": 90.0,
         "error": null,
@@ -299,14 +194,14 @@
         "favorite": false,
         "feature": "Fold2",
         "input": "Angle",
-        "name": "d15",
+        "name": "d12",
         "source": "feature",
         "unit": "deg",
         "used_by": [],
         "uses": [],
         "value": 90.0
       },
-      "d16": {
+      "d13": {
         "comment": "",
         "display_value": 90.0,
         "error": null,
@@ -314,14 +209,14 @@
         "favorite": false,
         "feature": "Fold3",
         "input": "Angle",
-        "name": "d16",
+        "name": "d13",
         "source": "feature",
         "unit": "deg",
         "used_by": [],
         "uses": [],
         "value": 90.0
       },
-      "d17": {
+      "d14": {
         "comment": "",
         "display_value": 90.0,
         "error": null,
@@ -329,7 +224,7 @@
         "favorite": false,
         "feature": "Fold4",
         "input": "Angle",
-        "name": "d17",
+        "name": "d14",
         "source": "feature",
         "unit": "deg",
         "used_by": [],
@@ -342,10 +237,10 @@
     "body": {
       "closed": true,
       "density_g_cm3": 7.85,
-      "mass_kg": 0.1557462966584249,
+      "mass_kg": 0.15400037451010198,
       "material": "Galvanized steel",
       "name": "Body1",
-      "volume_mm3": 19840.29256795222
+      "volume_mm3": 19617.88210319771
     },
     "definition": {
       "appearance": {

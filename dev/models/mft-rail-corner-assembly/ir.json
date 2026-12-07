@@ -3,11 +3,11 @@
   "objects": [
     {
       "type": "component",
-      "name": "MFTRailCornerAssembly",
+      "name": "MFTRailCornerLengthDriven",
       "objects": [
         {
           "type": "component",
-          "name": "MountingRailM8",
+          "name": "MountingRailLengthDriven",
           "objects": [
             {
               "geometry": {
@@ -23,8 +23,9 @@
                             "type": "sheet_fold",
                             "source": {
                               "geometry": {
-                                "type": "body_pattern",
-                                "source": {
+                                "type": "boolean",
+                                "operation": "cut",
+                                "left": {
                                   "geometry": {
                                     "type": "boolean",
                                     "operation": "cut",
@@ -127,7 +128,7 @@
                                         "type": "extrude",
                                         "source": {
                                           "type": "sketch",
-                                          "name": "Repeat openings",
+                                          "name": "Round and longitudinal openings",
                                           "plane": "XY",
                                           "entities": [
                                             {
@@ -154,34 +155,127 @@
                                                 0,
                                                 0
                                               ]
-                                            },
-                                            {
-                                              "type": "circle2d",
-                                              "diameter": 12.5,
-                                              "position": [
-                                                0,
-                                                62.5
-                                              ]
-                                            },
-                                            {
-                                              "type": "straight_slot2d",
-                                              "construction": "center_to_center",
-                                              "p0": [
-                                                -3.3,
-                                                87.5
-                                              ],
-                                              "p1": [
-                                                3.3,
-                                                87.5
-                                              ],
-                                              "width": 8.4,
-                                              "position": [
-                                                0,
-                                                0
-                                              ]
                                             }
                                           ],
-                                          "offset": 1.25
+                                          "offset": 1.25,
+                                          "patterns": [
+                                            {
+                                              "type": "rectangular_pattern",
+                                              "source": {
+                                                "kind": "entity",
+                                                "index": 0
+                                              },
+                                              "count": {
+                                                "type": "binary",
+                                                "operator": "+",
+                                                "left": {
+                                                  "type": "function",
+                                                  "name": "floor",
+                                                  "arguments": [
+                                                    {
+                                                      "type": "binary",
+                                                      "operator": "/",
+                                                      "left": {
+                                                        "type": "binary",
+                                                        "operator": "-",
+                                                        "left": {
+                                                          "type": "parameter",
+                                                          "name": "rail_length_mm",
+                                                          "unit": "mm",
+                                                          "expression": {
+                                                            "type": "literal",
+                                                            "value": 150.0
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "type": "literal",
+                                                          "value": 18.75
+                                                        }
+                                                      },
+                                                      "right": {
+                                                        "type": "literal",
+                                                        "value": 50.0
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                "right": {
+                                                  "type": "literal",
+                                                  "value": 1.0
+                                                }
+                                              },
+                                              "spacing": 50,
+                                              "count2": 1,
+                                              "spacing2": null,
+                                              "direction": [
+                                                0,
+                                                1
+                                              ],
+                                              "direction2": null,
+                                              "alignment": "start",
+                                              "alignment2": "start",
+                                              "reversed": false,
+                                              "reversed2": false
+                                            },
+                                            {
+                                              "type": "rectangular_pattern",
+                                              "source": {
+                                                "kind": "entity",
+                                                "index": 1
+                                              },
+                                              "count": {
+                                                "type": "binary",
+                                                "operator": "+",
+                                                "left": {
+                                                  "type": "function",
+                                                  "name": "floor",
+                                                  "arguments": [
+                                                    {
+                                                      "type": "binary",
+                                                      "operator": "/",
+                                                      "left": {
+                                                        "type": "binary",
+                                                        "operator": "-",
+                                                        "left": {
+                                                          "type": "parameter",
+                                                          "name": "rail_length_mm",
+                                                          "unit": "mm",
+                                                          "expression": {
+                                                            "type": "literal",
+                                                            "value": 150.0
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "type": "literal",
+                                                          "value": 42.5
+                                                        }
+                                                      },
+                                                      "right": {
+                                                        "type": "literal",
+                                                        "value": 100.0
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                "right": {
+                                                  "type": "literal",
+                                                  "value": 1.0
+                                                }
+                                              },
+                                              "spacing": 100,
+                                              "count2": 1,
+                                              "spacing2": null,
+                                              "direction": [
+                                                0,
+                                                1
+                                              ],
+                                              "direction2": null,
+                                              "alignment": "start",
+                                              "alignment2": "start",
+                                              "reversed": false,
+                                              "reversed2": false
+                                            }
+                                          ]
                                         },
                                         "distance": -2.5,
                                         "direction": null
@@ -199,52 +293,113 @@
                                     0.0
                                   ]
                                 },
-                                "kind": "rectangular",
-                                "counts": [
-                                  1,
-                                  {
-                                    "type": "parameter",
-                                    "name": "rail_repeat_count",
-                                    "unit": "",
-                                    "expression": {
-                                      "type": "literal",
-                                      "value": 1.0
-                                    }
-                                  }
-                                ],
-                                "spacing": [
-                                  25,
-                                  {
-                                    "type": "parameter",
-                                    "name": "rail_repeat_pitch_mm",
-                                    "unit": "mm",
-                                    "expression": {
-                                      "type": "literal",
-                                      "value": 100.0
-                                    }
-                                  }
-                                ],
-                                "direction": [
-                                  1.0,
-                                  0.0,
-                                  0.0
-                                ],
-                                "direction2": [
-                                  0.0,
-                                  1.0,
-                                  0.0
-                                ],
-                                "angle": 360,
-                                "alignment": [
-                                  "start",
-                                  "start"
-                                ],
-                                "reversed": [
-                                  false,
-                                  false
-                                ],
-                                "feature": null,
-                                "source_step": 0
+                                "right": {
+                                  "geometry": {
+                                    "type": "extrude",
+                                    "source": {
+                                      "type": "sketch",
+                                      "name": "Optional transverse openings",
+                                      "plane": "XY",
+                                      "entities": [
+                                        {
+                                          "type": "straight_slot2d",
+                                          "construction": "center_to_center",
+                                          "p0": [
+                                            -3.3,
+                                            87.5
+                                          ],
+                                          "p1": [
+                                            3.3,
+                                            87.5
+                                          ],
+                                          "width": 8.4,
+                                          "position": [
+                                            0,
+                                            0
+                                          ]
+                                        }
+                                      ],
+                                      "offset": 1.25,
+                                      "patterns": [
+                                        {
+                                          "type": "rectangular_pattern",
+                                          "source": {
+                                            "kind": "entity",
+                                            "index": 0
+                                          },
+                                          "count": {
+                                            "type": "function",
+                                            "name": "max",
+                                            "arguments": [
+                                              {
+                                                "type": "literal",
+                                                "value": 1.0
+                                              },
+                                              {
+                                                "type": "binary",
+                                                "operator": "+",
+                                                "left": {
+                                                  "type": "function",
+                                                  "name": "floor",
+                                                  "arguments": [
+                                                    {
+                                                      "type": "binary",
+                                                      "operator": "/",
+                                                      "left": {
+                                                        "type": "binary",
+                                                        "operator": "-",
+                                                        "left": {
+                                                          "type": "parameter",
+                                                          "name": "rail_length_mm",
+                                                          "unit": "mm",
+                                                          "expression": {
+                                                            "type": "literal",
+                                                            "value": 150.0
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "type": "literal",
+                                                          "value": 91.7
+                                                        }
+                                                      },
+                                                      "right": {
+                                                        "type": "literal",
+                                                        "value": 100.0
+                                                      }
+                                                    }
+                                                  ]
+                                                },
+                                                "right": {
+                                                  "type": "literal",
+                                                  "value": 1.0
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "spacing": 100,
+                                          "count2": 1,
+                                          "spacing2": null,
+                                          "direction": [
+                                            0,
+                                            1
+                                          ],
+                                          "direction2": null,
+                                          "alignment": "start",
+                                          "alignment2": "start",
+                                          "reversed": false,
+                                          "reversed2": false
+                                        }
+                                      ]
+                                    },
+                                    "distance": -2.5,
+                                    "direction": null
+                                  },
+                                  "position": [
+                                    0.0,
+                                    0.0,
+                                    0.0
+                                  ]
+                                }
                               },
                               "position": [
                                 0.0,
@@ -1731,24 +1886,27 @@
         "type": "literal",
         "value": 150.0
       }
-    },
-    {
-      "type": "parameter",
-      "name": "rail_repeat_count",
-      "unit": "",
-      "expression": {
-        "type": "literal",
-        "value": 1.0
-      }
-    },
-    {
-      "type": "parameter",
-      "name": "rail_repeat_pitch_mm",
-      "unit": "mm",
-      "expression": {
-        "type": "literal",
-        "value": 100.0
-      }
     }
-  ]
+  ],
+  "configuration": {
+    "active": "Default",
+    "columns": [
+      "parameter:rail_length_mm",
+      "feature:@sheet:0/0/0:4"
+    ],
+    "rows": {
+      "Default": [
+        150.0,
+        false
+      ]
+    },
+    "drives": [],
+    "switches": [
+      {
+        "feature": "feature:@sheet:0/0/0:4",
+        "parameter": "rail_length_mm",
+        "below": 91.7
+      }
+    ]
+  }
 }
