@@ -42,7 +42,7 @@ class PromotionBundleTests(unittest.TestCase):
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})
         self.write(self.verify_source.with_suffix(".expected.json"),
-                   {"parameters": {}, "reference_step": {}, "assembly": {}})
+                   {"bodies": [{}], "parameters": {}, "reference_step": {}, "assembly": {}})
         self.verify_source.with_suffix(".verify.py").write_text("# tests")
         self.write(self.output / RECEIPT, self.expected)
         self.write(self.scope / "build-plan.json", {
@@ -58,8 +58,13 @@ class PromotionBundleTests(unittest.TestCase):
             "profile": "full", "model_contract": True, "qualification": "performed",
             "model_checks": True,
         })
-        self.write(self.model / "measurements.json", [])
-        self.write(self.model / "assembly-verification.json", {})
+        self.measurements = [{"name": "Body", "closed": True, "volume_mm3": 1.0,
+                              "minimum": [0, 0, 0], "maximum": [1, 1, 1]}]
+        self.assembly = {"identities": [], "components": [], "mass": {"occurrences": []},
+                         "placement_labels": {}, "interference": [], "appearances": [],
+                         "cylinder_axes": [], "body_geometry": self.measurements}
+        self.write(self.model / "measurements.json", self.measurements)
+        self.write(self.model / "assembly-verification.json", self.assembly)
         for name in ("parameter-verification.json", "reference-comparison.json", "model-checks.json"):
             self.write(self.model / name, {"status": "passed"})
 
@@ -73,6 +78,22 @@ class PromotionBundleTests(unittest.TestCase):
         self.write(self.model / "reference-comparison.json", {"status": "failed"})
         with self.assertRaises(ValueError):
             stage_bundle(self.root, self.project, self.expected)
+
+    def test_readable_but_incomplete_native_reports_rejected(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        model = bundle / "models/box"
+        for filename, value, reason in (
+                ("measurements.json", [], "measurements"),
+                ("measurements.json", [{}], "measurements"),
+                ("assembly-verification.json", {}, "assembly"),
+                ("assembly-verification.json", {**self.assembly, "body_geometry": []}, "assembly")):
+            with self.subTest(filename=filename, value=value):
+                original = json.loads((model / filename).read_text())
+                self.write(model / filename, value)
+                with self.assertRaisesRegex(ValueError, reason):
+                    validate_bundle(self.root, bundle, self.expected, self.project)
+                self.write(model / filename, original)
 
     def test_migrated_contract_and_model_checks_cannot_be_omitted(self):
         stage_bundle(self.root, self.project, self.expected)

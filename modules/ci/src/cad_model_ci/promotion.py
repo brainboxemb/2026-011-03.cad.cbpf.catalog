@@ -163,9 +163,25 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
                 or scope.get("model_contract") != expectation.is_file()
                 or scope.get("qualification") != ("performed" if expectation.is_file() else "no-contract")):
             raise ValueError("Promotion model verification scope mismatch")
-        _read_json(model_dir / "measurements.json")
+        measurements = _read_json(model_dir / "measurements.json")
+        # A readable JSON file is not necessarily a complete native report.
+        # These are the fields written by snapshot.py and observe_assembly().
+        if (not isinstance(measurements, list)
+                or any(not isinstance(body, dict)
+                       or not {"name", "closed", "volume_mm3", "minimum", "maximum"} <= body.keys()
+                       for body in measurements)
+                or (expectation.is_file()
+                    and len(measurements) != len(contract["bodies"]))):
+            raise ValueError(f"Incomplete native measurements: {model_id}")
         if "assembly" in contract:
-            _read_json(model_dir / "assembly-verification.json")
+            assembly = _read_json(model_dir / "assembly-verification.json")
+            if (not isinstance(assembly, dict)
+                    or not {"identities", "components", "mass", "placement_labels",
+                            "interference", "appearances", "cylinder_axes", "body_geometry"} <= assembly.keys()
+                    or not isinstance(assembly["mass"], dict)
+                    or not isinstance(assembly["mass"].get("occurrences"), list)
+                    or assembly["body_geometry"] != measurements):
+                raise ValueError(f"Incomplete native assembly evidence: {model_id}")
         required = []
         if "parameters" in contract:
             required.append("parameter-verification.json")
