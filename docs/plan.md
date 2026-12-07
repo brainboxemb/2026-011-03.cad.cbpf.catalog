@@ -62,6 +62,17 @@ Unmerged historical PRs and issues are linked in #1.
 
 ## CI follow-up (#10)
 
+- S119 regression: compare accepted S115 (59 cases, 417.41 s) with S119
+  (63 cases, 546.19 s) on a single runner, exact source and native pins.
+  Record per-model/RPC counts, durations, inventory differences, CPU and worker
+  constraints. Treat #109 scheduling as maintenance, not a performance fix.
+- Proposed budgets: full native <300 s (stretch <240 s); baseline <120 s
+  (stretch <90 s). Keep all independent design assertions, tolerances,
+  edit/reopen coverage and reference assets intact. First isolate compare and
+  recomputation costs; then qualify specific improvements with comparable runs.
+- Disposable paired benchmark branch is diagnostic only; no release proof or
+  production workflow changes may be inferred from its results.
+
 - Complete permanent dev qualification of model-local shared edit assertions
   and representative assembly persistence. Keep independent STEP evidence
   unchanged; investigate repeated definition comparisons only after the
