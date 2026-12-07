@@ -17,6 +17,7 @@ from .parameter_verification import (
     verify_planar_faces,
     verify_table,
 )
+from .performance import phase
 from .snapshot_batch import query, reset_document
 from .verification_paths import verification_path
 
@@ -143,8 +144,9 @@ class NativeModelProbe:
         """Yield cumulative states after one native transaction per tuple or change map."""
         expected = {name: dict(row) for name, row in self.contract["parameters"].items()}
         forbidden = self.contract.get("forbidden_parameters", [])
-        reset_document(self.engine, self.backend)
-        query(self.backend, "doc.open", {"path": str(self.saved.resolve())})
+        with phase("verify_document_reset_open"):
+            reset_document(self.engine, self.backend)
+            query(self.backend, "doc.open", {"path": str(self.saved.resolve())})
         verify_table(_parameter_table(self.backend), expected, forbidden)
         for change in changes:
             if isinstance(change, dict):
@@ -157,7 +159,8 @@ class NativeModelProbe:
             request, values = _edit_request(authored, expected)
             if not any(expected[name]["value"] != value for name, value in values.items()):
                 raise RuntimeError(f"Focused test requires a changed native parameter: {values}")
-            response = query(self.backend, "parameters.change", request)
+            with phase("parameter_edit"):
+                response = query(self.backend, "parameters.change", request)
             edit = {**identity, "native_response": response, "checks": []}
             self.edits.append(edit)
             if self.labels is None:
