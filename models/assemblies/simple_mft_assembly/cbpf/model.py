@@ -3,7 +3,7 @@ from cbpf import BOTTOM, Box, Material, assembly, component
 
 from SimpleMFT import SimpleMFT
 from FlexBenchDog import FlexBenchDog
-from MountingRailM8 import MountingRailM8
+from MountingRailLengthDriven import MountingRailLengthDriven
 from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
 from models.components.guide_rail.cbpf.component import GuideRail, GuideRailProfile
@@ -58,19 +58,16 @@ class SimpleMFTAssembly:
         rail_z_mm = -PROFILE_WIDTH_MM / 2
 
         # Both long rails share one definition; local +Y maps to world +X.
-        # Full-repeat counts remain explicit until CBPF #175/#594 are resolved.
-        rail = MountingRailM8.with_material(STEEL)
+        # Each independent definition derives its complete openings from length.
+        rail = MountingRailLengthDriven.with_material(STEEL)
         rail.instance(
             name="Upper rail", length_mm=SUPPORT_LENGTH_MM,
-            repeat_count=10, repeat_pitch_mm=100,
         ).at(x=rail_x_mm, y=rail_y_mm, z=rail_z_mm, rotation=(0, -90, -90))
         rail.instance(
             name="Lower rail", length_mm=SUPPORT_LENGTH_MM,
-            repeat_count=10, repeat_pitch_mm=100,
         ).at(x=rail_x_mm, y=-rail_y_mm, z=rail_z_mm, rotation=(0, 90, -90))
         rail.instance(
             name="Left rail", length_mm=WORKTOP_DEPTH_MM - 2 * PROFILE_DEPTH_MM,
-            repeat_count=5, repeat_pitch_mm=100,
         ).at(x=rail_x_mm, y=-rail_y_mm, z=rail_z_mm, rotation=(0, -90, 0))
 
         # Reuse the qualified two-rail corner interface, not the short test rails.

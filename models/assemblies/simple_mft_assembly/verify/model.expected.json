@@ -85,7 +85,7 @@
         259.5,
         0
       ],
-      "volume_mm3": 40752.25256978776
+      "volume_mm3": 40598.85449099919
     },
     {
       "closed": true,
@@ -294,7 +294,7 @@
       },
       {
         "label": "Upper rail",
-        "definition": "MountingRailM8",
+        "definition": "MountingRailLengthDriven",
         "definition_key": "long_rail",
         "parent_definition": "SimpleMFTAssembly",
         "no_children": true,
@@ -338,7 +338,7 @@
       },
       {
         "label": "Lower rail",
-        "definition": "MountingRailM8",
+        "definition": "MountingRailLengthDriven",
         "definition_key": "long_rail",
         "parent_definition": "SimpleMFTAssembly",
         "no_children": true,
@@ -382,7 +382,7 @@
       },
       {
         "label": "Left rail",
-        "definition": "MountingRailM8",
+        "definition": "MountingRailLengthDriven",
         "definition_key": "left_rail",
         "parent_definition": "SimpleMFTAssembly",
         "no_children": true,
@@ -418,7 +418,7 @@
           259.5,
           0
         ],
-        "volume_mm3": 40752.25256978776,
+        "volume_mm3": 40598.85449099919,
         "closed": true,
         "material": "Galvanized steel",
         "density_g_cm3": 7.85,
@@ -654,5 +654,15 @@
       "value": 800
     }
   },
-  "model_checks": true
+  "model_checks": true,
+  "forbidden_parameters": [
+    "length_mm",
+    "repeat_count",
+    "repeat_pitch_mm",
+    "long_rail_length_mm",
+    "cross_rail_length_mm",
+    "round_count",
+    "longitudinal_count",
+    "transverse_count"
+  ]
 }

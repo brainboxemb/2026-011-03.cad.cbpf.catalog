@@ -47,15 +47,25 @@ def test_native_assembly_edits(model):
             near(rail.maximum[2], 0)
             near(rail.minimum[2], -27)
             near(rail.size[length_axis], rail_length)
-            # Every round and slot-end cylinder, in the component local frame.
-            count = 10 if rail_length == 1000 else 5
+            # Independently enumerate every complete profile and its arc axes.
+            rounds = [12.5 + 50 * i for i in range(41)
+                      if 12.5 + 50 * i + 6.25 <= rail_length]
+            longitudinal = [37.5 + 100 * i for i in range(21)
+                            if 42.5 + 100 * i <= rail_length]
+            transverse = [87.5 + 100 * i for i in range(21)
+                          if 91.7 + 100 * i <= rail_length]
+            assert len(rounds) + len(longitudinal) + len(transverse) == (40 if rail_length == 1000 else 21)
+            stations = ([(0, y, 6.25) for y in rounds]
+                        + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                        + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+            area = (len(rounds) * pi * 6.25**2
+                    + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+                    + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+            near(rail.volume, (55 * 1.25 + pi * (2.5**2 - 1.25**2))
+                 * rail_length - 1.25 * area, 0.05)
             rail.require_bores([
-                {"axis": "z", "point_mm": [x, y + 100 * station, 0],
-                 "radius_mm": radius}
-                for station in range(count)
-                for x, y, radius in ((0, 12.5, 6.25), (0, 35.7, 3.2),
-                                      (0, 39.3, 3.2), (0, 62.5, 6.25),
-                                      (-3.3, 87.5, 4.2), (3.3, 87.5, 4.2))
+                {"axis": "z", "point_mm": [x, y, 0], "radius_mm": radius}
+                for x, y, radius in stations
             ])
         lower_insert = state.part("Lower left insert")
         upper_insert = state.part("Upper left insert")
@@ -145,13 +155,14 @@ def _check_original_reference(model):
                 cut = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
                        + 6.6 * 8.4 + pi * 4.2**2) * 1.25
                 near(reference.volume_mm3, 519 * section - cut, 0.05)
-                near(candidate.volume_mm3, 519 * section - 5 * cut, 0.05)
-                near(reference.volume_mm3 - candidate.volume_mm3, 4 * cut, 0.05)
+                additional = 1.25 * pi * 6.25**2
+                near(candidate.volume_mm3, 519 * section - 5 * cut - additional, 0.05)
+                near(reference.volume_mm3 - candidate.volume_mm3, 4 * cut + additional, 0.05)
                 assert comparison["identical"] is False
                 assert comparison["only_in_a"]["regions"] == 0
-                assert comparison["only_in_b"]["regions"] == 16
+                assert comparison["only_in_b"]["regions"] == 17
                 assert comparison.get("unlisted_regions") == 0
-                kind = "historical_left_rail_missing_sixteen_cuts"
+                kind = "historical_left_rail_missing_sixteen_cuts_and_partial_round"
             else:
                 verify_comparison(comparison, REFERENCE)
                 kind = "historical_unchanged_body"

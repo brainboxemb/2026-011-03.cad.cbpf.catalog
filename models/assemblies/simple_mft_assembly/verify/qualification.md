@@ -38,3 +38,18 @@ and public parameters remain unchanged. Preserve all seven previous body
 checks/reference bytes and add independent geometry and local bore checks
 for four new bodies, zero interference and native root edits. Nominal M8
 slot fit is a geometry check, not a physical load test. Candidate pending CI.
+
+## S121 actual length-driven consumer candidate
+
+The accepted S121 snapshot is 84e953381052c73319491a52aea43ddcc3c7234a.
+Restore the previously rejected exact consumer diagnostic, preserving the
+canonical assembly name and reference ownership. No native success claimed
+until the actual candidate passes; see docs/changes/s121-catalog-mft.md.
+
+Focused actual S121 run [47880199845](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47880199845)
+at a02da896 passed 11 closed bodies, independent poses, linked pair,
+40/40/21 openings, four edits and two exposed root parameters. Original
+STEP difference of exactly 17 missing regions and 2210.920725 mm³ passed;
+other unchanged reference checks and current Installed dog passed.
+Native 121.12 s / host 135.24 s; 213 build tests. Await final full S121
+qualification and permanent integration, not yet accepted DEV.
