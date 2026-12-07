@@ -1,0 +1,43 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        -11.75,
+        2.2,
+        0
+      ],
+      "maximum": [
+        11.75,
+        11.5,
+        38.15
+      ],
+      "volume_mm3": 1315.194288265069
+    }
+  ],
+  "parameters": {
+    "pin_hole_diameter_mm": {
+      "unit": "mm",
+      "value": 4.1
+    }
+  },
+  "native_commands": {
+    "sheet.manage_rules": 1,
+    "sheet.flange": 1,
+    "solid.extrude": 1,
+    "sheet.fold": 6,
+    "sheet.perforate": 0,
+    "solid.combine": 0,
+    "material.create": 1,
+    "material.assign": 1,
+    "component.create": 1
+  },
+  "presentation": {
+    "material": "Galvanized steel",
+    "density_g_cm3": 7.85,
+    "color": "#B7BDC2"
+  },
+  "model_checks": true
+}

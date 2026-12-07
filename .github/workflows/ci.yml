@@ -102,16 +102,29 @@ jobs:
             build/*/models/*/*verification*.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
+            build/*/models/*/drawing-artifacts.json
+            build/*/models/*/drawings/**
           if-no-files-found: warn
 
       - name: Detect rolling test output
         id: test-output
+        env:
+          PYTHONPATH: modules/ci/src
+          PR_HEAD: ${{ github.head_ref }}
         run: |
-          if [ -s build/test/build-plan.json ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-          fi
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import os
+          from pathlib import Path
+          from cad_model_ci.config import load_build
+
+          branch = os.environ["PR_HEAD"]
+          selection = load_build(Path("."), branch)
+          plan = Path("build/test/build-plan.json")
+          exists = plan.is_file() and plan.stat().st_size > 0
+          if branch not in {"main", "dev"} and selection and selection.output_scope == "test" and not exists:
+              raise SystemExit("Requested rolling test candidate was not built")
+          print(f"enabled={'true' if exists else 'false'}")
+          PY
 
       - name: Upload rolling test candidate
         if: steps.test-output.outputs.enabled == 'true'

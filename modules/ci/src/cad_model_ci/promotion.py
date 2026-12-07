@@ -82,7 +82,8 @@ def _expected_variants(repo, project, owners):
                 if variant_id in inventory:
                     raise ValueError("Duplicate expected promotion variant")
                 source = (model.root / entry["source"]).relative_to(repo).as_posix()
-                inventory[variant_id] = (model.id, source, qualification)
+                inventory[variant_id] = (model.id, source, qualification,
+                                         model.root.relative_to(repo).as_posix())
     if observed_owners != set(owners):
         raise ValueError("Promotion owner configuration mismatch")
     return inventory
@@ -97,15 +98,24 @@ def validate_bundle(repo, bundle, expected, project):
             or plan.get("source_sha") != expected["source_sha"]
             or plan.get("verification") != "full"
             or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
-            or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]):
+            or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]
+            or plan.get("forge", {}).get("repository") != project.forge.repository):
         raise ValueError("Promotion build plan mismatch")
+    configured_runtime = yaml.safe_load((repo / "ci.yml").read_text(encoding="utf-8"))["dependencies"]["solidcraft"]
+    runtime = {key: configured_runtime[key] for key in ("image", "version")}
+    if configured_runtime.get("allowed_paths"):
+        runtime["allowed_paths"] = configured_runtime["allowed_paths"]
+    if plan.get("solidcraft") != runtime:
+        raise ValueError("Promotion runtime configuration mismatch")
     rows = plan["models"]
     ids = [row["id"] for row in rows]
     inventory = _expected_variants(repo, project, expected["models"])
     if (not rows or len(set(ids)) != len(ids) or set(ids) != set(inventory)
-            or any((row["owner"], row["source"], row.get("qualification_only", False))
+            or any((row["owner"], row["source"], row.get("qualification_only", False), row["root"])
                    != inventory[row["id"]] for row in rows)):
         raise ValueError("Promotion model inventory mismatch")
+    if {entry.name for entry in (bundle / "models").iterdir()} != set(ids):
+        raise ValueError("Unexpected promotion model evidence directories")
     for row in rows:
         model_id = row["id"]
         if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
@@ -115,7 +125,18 @@ def validate_bundle(repo, bundle, expected, project):
         source = (repo / row["source"]).resolve()
         if not source.is_relative_to(repo.resolve()) or not source.is_file():
             raise ValueError("Promotion model source mismatch")
-        expectation = source.with_suffix(".expected.json")
+        owner = (repo / row["root"]).resolve()
+        cbpf = owner / "cbpf"
+        if not source.is_relative_to(cbpf):
+            raise ValueError("Promotion source is outside the owner CBPF directory")
+        # Same owner-local mapping as the build verifier. Reject obsolete
+        # adjacent files rather than accepting a missing migrated contract.
+        for suffix in (".expected.json", ".verify.py"):
+            if source.with_suffix(suffix).exists():
+                raise ValueError("Obsolete source-adjacent verification sidecar")
+        verify_source = owner / "verify" / source.relative_to(cbpf)
+        expectation = verify_source.with_suffix(".expected.json")
+        model_checks = verify_source.with_suffix(".verify.py").is_file()
         contract = _read_json(expectation) if expectation.is_file() else {}
         model_dir = bundle / "models" / model_id
         scope = _read_json(model_dir / "verification-scope.json")
@@ -129,7 +150,7 @@ def validate_bundle(repo, bundle, expected, project):
         required = []
         if "parameters" in contract:
             required.append("parameter-verification.json")
-        if source.with_suffix(".verify.py").is_file():
+        if model_checks:
             if scope.get("model_checks") is not True:
                 raise ValueError("Promotion model checks missing")
             required.append("model-checks.json")
@@ -190,7 +211,14 @@ def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project
         # Preserve evidence separately from the publication build's actual
         # baseline verification-scope.json; never relabel that build as full.
         destination = repo / project.output_root / project.stable_branch / "qualification"
-        shutil.copytree(bundle, destination)
+        # Install atomically so a failed copy cannot contaminate the full fallback.
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+            staged = Path(staging) / "bundle"
+            shutil.copytree(bundle, staged)
+            if destination.exists():
+                raise ValueError("Promotion evidence destination already exists")
+            staged.rename(destination)
         return _read_json(bundle / RECEIPT)
 
 

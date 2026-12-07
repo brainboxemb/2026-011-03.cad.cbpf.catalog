@@ -76,7 +76,11 @@ class SelectionTests(unittest.TestCase):
 
 
     def test_owner_local_verification_does_not_expand_to_consumers(self):
-        for path in ("models/box/cbpf/model.expected.json",
+        for path in ("models/box/verify/model.expected.json",
+                     "models/box/verify/variants/sharp.verify.py",
+                     "models/box/verify/verification.py",
+                     "models/box/verify/qualification.md",
+                     "models/box/cbpf/model.expected.json",
                      "models/box/cbpf/model.verify.py",
                      "models/box/cbpf/verification.md",
                      "models/box/cbpf/qualification.md"):
@@ -129,9 +133,14 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(set(result.models), {"hub75-panel", "benchdog-clamp"})
         self.assertEqual(result.modules, ())
         source_change = expand_model_dependents(changed_selection(
-            branch="dev", paths=("models/components/hub75_panel/cbpf/component.py",),
+            branch="dev", paths=("models/components/hub75_panel/cbpf/HubPanel.py",),
             modules=modules, models=models), models)
-        self.assertTrue({"hub75-panel", "hub75-wood-frame"} <= set(source_change.models))
+        self.assertTrue({"hub75-panel", "wood-leddisplay-v1", "wood-leddisplay-v2"} <= set(source_change.models))
+        local_change = expand_model_dependents(changed_selection(
+            branch="dev", paths=("models/assemblies/wood_leddisplay_V1/cbpf/WoodDisplayV1Assemblies.py",),
+            modules=modules, models=models), models)
+        self.assertIn("wood-leddisplay-v1", local_change.models)
+        self.assertNotIn("wood-leddisplay-v2", local_change.models)
 
     def test_selected_component_expands_to_transitive_dependents(self):
         selection = BuildSelection(

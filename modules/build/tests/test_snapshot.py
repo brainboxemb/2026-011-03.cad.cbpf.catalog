@@ -13,17 +13,21 @@ class SnapshotVerificationTests(unittest.TestCase):
                 fail_checks=False, required_checks=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = root / "model.py"
+            source = root / "cbpf" / "model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
             if sidecar:
-                source.with_suffix(".verify.py").write_text("def test_example(model): pass\n")
+                (root / "verify" / "model.verify.py").write_text("def test_example(model): pass\n")
             if contract:
-                source.with_suffix(".expected.json").write_text(json.dumps({
+                (root / "verify" / "model.expected.json").write_text(json.dumps({
                     "parameters": {}, "reference_step": {},
                     "model_checks": required_checks,
                 }))
             engine, backend = Mock(), Mock(trace=[])
             engine.measure.return_value = []
             engine.load_file_model.return_value.to_dict.return_value = {}
+            engine.load_file_model.return_value.drawings = ()
             engine.execute.return_value.simulated = False
             batch = Mock(models=[])
             batch.session.return_value = (engine, backend)

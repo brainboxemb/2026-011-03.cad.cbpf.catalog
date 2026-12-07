@@ -37,6 +37,24 @@ class NativeBatchTests(unittest.TestCase):
             self.assertEqual(len(docker_runs), 1)
             self.assertEqual(commands[0][:2], ["docker", "pull"])
             self.assertIn("EXPECTED_SOLIDCRAFT_VERSION=0.48.1", docker_runs[0])
+            self.assertIn("CBPF_SOLIDCRAFT_ALLOWED_PATHS=", docker_runs[0])
+            run.reset_mock()
+            run_native_batch(
+                repo=root, output_root=output, plan_path=plan,
+                forge_wheel=wheel, image="ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+                solidcraft_version="0.57.0", allowed_paths=("/usr/share/fonts",),
+            )
+            command = run.call_args.args[0]
+            self.assertIn("CBPF_SOLIDCRAFT_ALLOWED_PATHS=/usr/share/fonts", command)
+            self.assertNotIn("--allow-any-path", command)
+            run.reset_mock()
+            with self.assertRaisesRegex(ValueError, "unapproved"):
+                run_native_batch(
+                    repo=root, output_root=output, plan_path=plan,
+                    forge_wheel=wheel, image="unused", solidcraft_version="0.57.0",
+                    allowed_paths=("/",),
+                )
+            run.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 from pathlib import Path
+from dataclasses import replace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -69,6 +70,28 @@ class BuildPlanTests(unittest.TestCase):
                 row["snapshots"][0]["exploded_view"],
                 "Assembly review",
             )
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_s110_import_paths_are_recorded_in_plan(self, _source_sha):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            model = ModelConfig(
+                id="box", root=repo / "models" / "box",
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
+                artifacts=(), snapshots=(),
+            )
+            project = replace(
+                self.project(),
+                forge=ForgePin("brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0110"),
+                native_workers=3,
+                import_paths=("models/components/*/cbpf", "models/**/cbpf"),
+            )
+            plan = resolve_plan(repo=repo, project=project, models=(model,),
+                                selected_ids=("box",), namespace="dev")
+            self.assertEqual(plan["execution"], {
+                "native_workers": 3,
+                "import_paths": ["models/components/*/cbpf", "models/**/cbpf"],
+            })
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_explicit_stl_quality_is_preserved_as_artifact_intent(self, _source_sha):

@@ -180,8 +180,11 @@ class ModelProbeTests(unittest.TestCase):
     def test_model_test_without_native_edit_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = root / "model.py"
-            source.with_suffix(".verify.py").write_text("def test_empty(model): pass\n")
+            source = root / "cbpf" / "model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify" / "model.verify.py").write_text("def test_empty(model): pass\n")
             batch = Mock()
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"

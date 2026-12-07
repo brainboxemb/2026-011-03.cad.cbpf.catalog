@@ -22,6 +22,10 @@ def _local_verification_change(path: str, model: CadModel) -> bool:
     """
     if not model.watch or not _matches(path, (model.watch[0],)):
         return False
+    # Verification helpers and reports never enter the CAD import path.
+    if path.startswith(model.watch[0].removesuffix("**") + "verify/"):
+        return True
+    # Recognize deletions of historical sidecars during layout migration.
     return (path.endswith((".expected.json", ".verify.py"))
             or path.rsplit("/", 1)[-1] in {"verification.md", "qualification.md"})
 

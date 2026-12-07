@@ -1,0 +1,43 @@
+{
+  "tolerance_mm": 0.0001,
+  "tolerance_mm3": 0.05,
+  "bodies": [
+    {
+      "closed": true,
+      "minimum": [
+        16.9,
+        -8.25,
+        0
+      ],
+      "maximum": [
+        73,
+        8.25,
+        12.1
+      ],
+      "volume_mm3": 2511.06368709236
+    }
+  ],
+  "parameters": {
+    "k_factor": {
+      "unit": "",
+      "value": 0.4
+    }
+  },
+  "native_commands": {
+    "sheet.manage_rules": 1,
+    "sheet.flange": 1,
+    "solid.extrude": 1,
+    "sheet.fold": 2,
+    "sheet.perforate": 0,
+    "solid.combine": 0,
+    "material.create": 1,
+    "material.assign": 1,
+    "component.create": 1
+  },
+  "presentation": {
+    "material": "Galvanized steel",
+    "density_g_cm3": 7.85,
+    "color": "#B7BDC2"
+  },
+  "model_checks": true
+}

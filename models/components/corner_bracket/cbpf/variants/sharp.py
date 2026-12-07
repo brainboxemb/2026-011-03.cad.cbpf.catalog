@@ -1,5 +1,5 @@
 """CornerBracket catalog entry (sharp inner corner)."""
 
-from models.components.corner_bracket.cbpf.corner_bracket import CornerBracket, CornerType
+import CornerBracket
 
-model = CornerBracket(inner_corner_type=CornerType.SHARP)
+model = CornerBracket.CornerBracket(inner_corner_type=CornerBracket.CornerType.SHARP)

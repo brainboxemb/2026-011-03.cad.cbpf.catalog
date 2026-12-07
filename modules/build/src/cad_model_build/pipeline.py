@@ -9,6 +9,7 @@ import re
 import tempfile
 
 from .config import BuildConfigError, discover_models, load_project
+from .drawing_artifacts import attach_drawing_artifacts
 from .forge import build_wheel, compile_plan, tested_solidcraft_version
 from .native import run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
@@ -87,7 +88,11 @@ def execute(
                 forge_wheel=wheel,
                 image=project.solidcraft.image,
                 solidcraft_version=project.solidcraft.version,
+                allowed_paths=project.solidcraft.allowed_paths,
             )
+        if project.forge.snapshot:
+            attach_drawing_artifacts(output_root, plan)
+            write_plan(output_root, plan)
         passed = True
     finally:
         report = {
