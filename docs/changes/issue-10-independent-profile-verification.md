@@ -27,11 +27,29 @@ mitres give 119808 mm³. Its six planar faces require no dense distance field.
   an explicit follow-up based on the risk each check protects.
 
 ## Acceptance checklist
-- [ ] Unit tests: correct profile; same bounds/volume with wrong boundary;
+- [x] Unit tests: correct profile; same bounds/volume with wrong boundary;
   wrong geometry, topology, placement, missing pair; both independent bodies.
-- [ ] Full native qualification of both existing display owners at exact pin.
-- [ ] Inspect independent-profile evidence for all ten physical pairs;
+- [x] Full native qualification of both existing display owners at exact pin.
+- [x] Inspect independent-profile evidence for all ten physical pairs;
   confirm original historic V2 correction and remaining STEP checks execute.
-- [ ] Compare measured RPC counts and phase times to prior full S119 evidence;
+- [x] Compare measured RPC counts and phase times to prior full S119 evidence;
   do not call independent runner differences controlled speedup.
-- [ ] Integrate only after exact candidate qualification and policy review.
+- [x] Integrate only after exact candidate qualification and policy review.
+
+## Accepted evidence — 2026-12-07
+
+PR [#111](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/111),
+exact head `55fb9856682ee8a03db4c6ad2f407009a6b8bfe3`, full focused
+[CI 47874878747](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47874878747):
+209/209 build tests, both native model cases passed at S119. All ten physical
+profile pairs accepted, 23/23 V1 and 26/26 V2 bodies, historical V2 rear correction
+passed. All 52 edit states and 12 edited reopen checkpoints preserved.
+
+Measured native profile phase 0.0991 s total; remaining sampled comparisons
+21 -> 15 RPCs, 246960528 -> 180913680 bidirectional sample points (exactly
+66046848 eliminated). Remaining compare time 166.73 s vs prior 246.37 s;
+independent runner and scope, not a controlled wall-time speedup. Merged by
+policy to DEV `374db42ae1a2ab84a13a23d428aab6550d84d7ac`.
+Independent local CadQuery 2.8 / OCCT test generated and STEP-reimported each
+of the ten expected solids; all accepted, a mirrored mitre with identical bounds
+and volume was rejected. This is supplementary evidence, not SolidCraft CI.
