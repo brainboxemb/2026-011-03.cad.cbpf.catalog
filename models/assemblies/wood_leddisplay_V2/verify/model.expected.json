@@ -163,6 +163,176 @@
       "corrected_volume_mm3": 2662194.266447077,
       "historical_deviation_mm": 50,
       "missing_cut_regions": 2,
+      "profiles": {
+        "corrected": {
+          "id": "Rear",
+          "axis": "y",
+          "extent": [
+            111,
+            120
+          ],
+          "loops": [
+            {
+              "start": [
+                -422,
+                82
+              ],
+              "segments": [
+                {
+                  "line": [
+                    422,
+                    82
+                  ]
+                },
+                {
+                  "line": [
+                    422,
+                    174
+                  ]
+                },
+                {
+                  "line": [
+                    392,
+                    174
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      372,
+                      194
+                    ],
+                    "center": [
+                      392,
+                      194
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    372,
+                    356
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      392,
+                      376
+                    ],
+                    "center": [
+                      392,
+                      356
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    422,
+                    376
+                  ]
+                },
+                {
+                  "line": [
+                    422,
+                    456
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    456
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    376
+                  ]
+                },
+                {
+                  "line": [
+                    -392,
+                    376
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      -372,
+                      356
+                    ],
+                    "center": [
+                      -392,
+                      356
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    -372,
+                    194
+                  ]
+                },
+                {
+                  "arc": {
+                    "end": [
+                      -392,
+                      174
+                    ],
+                    "center": [
+                      -392,
+                      194
+                    ],
+                    "sweep_deg": -90
+                  }
+                },
+                {
+                  "line": [
+                    -422,
+                    174
+                  ]
+                },
+                {
+                  "line": [
+                    -422,
+                    82
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "historical": {
+          "id": "HistoricalRear",
+          "xz": [
+            [
+              -422,
+              82
+            ],
+            [
+              422,
+              82
+            ],
+            [
+              422,
+              456
+            ],
+            [
+              -422,
+              456
+            ]
+          ],
+          "y": [
+            111,
+            120
+          ]
+        },
+        "migration_evidence": "https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/47573712942"
+      },
       "historical_faces": 6,
       "corrected_faces": 18,
       "provenance": "Original production source 02cda9b13966053e248c0cd2316a713636918cd5, rear_board.py blob f71fa5277cebc368e5d85b71545f97caaa08a936; independently reconstructed with CadQuery 2.8.0 / OpenCASCADE by reference/hand_opening_oracle.py; original STEP unchanged. Diagnostic run 47573712942 identified exactly two material regions missing from the source-intended cuts."
