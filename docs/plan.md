@@ -84,8 +84,10 @@ Direct merge API calls, auto-merge and UI/manual merge fallback are forbidden.
 - independent changed/impacted dev regression, with full fallback for shared
   infrastructure/toolchain changes or missing qualification ancestry;
 - `dev` -> `main` promotion requires complete full evidence; reuse only an
-  exact independent full DEV bundle after a successful primary build, else
-  perform full verification. Main publication builds all active owners and
+  exact independent full-model DEV bundle after a successful primary build and
+  all module tests, else perform full verification. Keep the actual independent
+  module selection in the origin; partial model evidence is insufficient.
+  Main publication builds all active owners and
   reuses only an exact successful promotion receipt, else runs full verification;
 - `process: false` keeps a model owner discoverable and explicitly selectable
   on a matching work branch while excluding it from automatic/full permanent-lane

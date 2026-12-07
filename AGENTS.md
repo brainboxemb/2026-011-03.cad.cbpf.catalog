@@ -221,8 +221,11 @@ and baseline SHA, even if dev advances. Different source SHAs do not cancel
 each other. Do not block unrelated work on this job; inspect its actual outcome
 and retain independent reference evidence. Dev-to-main promotion requires full
 qualification evidence: an exact successful independent DEV full bundle may
-be reused with a primary baseline build; otherwise run full verification.
-Incomplete/impacted-only evidence is not a full release qualification. Main publication builds all
+be reused with a primary baseline build and all module tests; otherwise run full
+verification. An impacted regression can supply this proof only when it covers
+every active owner and all declared cases at the exact source. Its actual
+module-test subset is preserved in the origin, not relabeled as all modules.
+Partial model evidence cannot qualify a release. Main publication builds all
 active owners and may use baseline verification only when the successful
 promotion PR's receipt matches the exact merged tree, pin and owner selection.
 A missing or mismatched receipt forces full main verification.

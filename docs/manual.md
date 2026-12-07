@@ -124,15 +124,18 @@ No safe ancestor means full. Use workflow dispatch mode `qualification`,
 exact `source_sha`, and `qualification_scope: full` (default) for an explicit
 full catalog check. Each run retains `qualification-selection.json` with the
 source SHA, baseline SHA, selection and fallback reason. The job does not
-publish artifacts or advance the incremental baseline. A complete independent
-qualification additionally retains a run-attempt-scoped full evidence bundle.
-A same-repository work PR that already ran full verification of every active
-owner retains a separate complete candidate bundle (including qualification-only
-cases). This is traceable source evidence only; it does not yet replace the
-independent DEV regression after squash integration.
-Stable promotion reuses it only for the exact same source/tree, pins and
-complete owner/module inventory; otherwise it runs full verification. The
-promotion still runs primary native baseline and module tests and uploads a successful
+publish artifacts or advance the incremental baseline. An independent qualification covering every active owner and every declared
+case retains a run-attempt-scoped full evidence bundle, even when the impacted
+module-test selection is smaller. A same-repository work PR that already ran
+full verification of every active owner retains a separate complete candidate
+bundle (including qualification-only cases). The candidate is traceable source
+evidence only; it does not yet replace the independent DEV regression after
+squash integration.
+Stable promotion reuses only the complete independent DEV bundle for the exact
+same source/tree, pins and complete owner/variant inventory; otherwise it runs
+full verification. The promotion still runs primary native baseline and all
+module tests. The original module-test scope is preserved in the provenance,
+rather than claimed to be complete independently. Promotion uploads a successful
 `promotion-qualification.json` receipt. Main always rebuilds all active owners;
 baseline verification is permitted only for an identical promoted tree with
 an exact successful same-repository promotion receipt (source SHA, PR number,
