@@ -45,7 +45,8 @@ def render(root: Path) -> str:
         weights = native.get("scheduling_weights")
         if weights is not None:
             missing = weights.get("missing_variants", [])
-            lines.extend([f"Scheduling weights: **{weights['covered_variants']}/{len(models)}** "
+            scheduled_count = weights["covered_variants"] + len(missing)
+            lines.extend([f"Scheduling weights: **{weights['covered_variants']}/{scheduled_count}** "
                           "variants covered.", ""])
             if missing:
                 lines.extend(["Missing scheduling hints: " + ", ".join(f"`{v}`" for v in missing), ""])

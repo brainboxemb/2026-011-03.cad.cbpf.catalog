@@ -47,8 +47,7 @@ class PerformanceSummaryTests(unittest.TestCase):
                     {"worker": 2, "variants": ["new"], "estimated_seconds": 1,
                      "error": "failed"},
                 ],
-                "models": [{"id": name, "elapsed_seconds": 1, "direct_rpc": {}}
-                           for name in ("box", "new")],
+                "models": [{"id": "box", "elapsed_seconds": 1, "direct_rpc": {}}],
             }))
             text = render(root)
             self.assertIn("Scheduling weights: **1/2**", text)
