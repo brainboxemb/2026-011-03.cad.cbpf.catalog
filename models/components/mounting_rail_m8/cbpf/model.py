@@ -1,7 +1,7 @@
-"""Standalone presentation of the reusable M8 mounting rail."""
+"""Internal S116 diagnostic at the original 250 mm nominal length."""
 from cbpf import Material
-from MountingRailM8 import MountingRailM8
+from MountingRailLengthDriven import MountingRailLengthDriven
 
-GALVANIZED_STEEL = Material("Galvanized steel", density_g_cm3=7.85, color="#9EA6AA")
+STEEL = Material("Galvanized steel", density_g_cm3=7.85, color="#9EA6AA")
 
-model = MountingRailM8().with_material(GALVANIZED_STEEL)
+model = MountingRailLengthDriven().with_material(STEEL)
