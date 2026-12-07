@@ -1,0 +1,161 @@
+"""S116: linked length-driven corner rails and independent source delta."""
+from hashlib import sha256
+from math import isclose, pi
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from cad_model_build.reference_verification import reference_bytes, verify_comparison
+from cad_model_build.snapshot_batch import query
+
+CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
+REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
+                   + 6.6 * 8.4 + pi * 4.2**2)
+REFERENCE = {
+    "file": "reference/production-reference.step",
+    "git_blob": "c4fb39ba3440a55e04aa8b9548ef52bd835ca01e",
+    "tolerance_mm": 0.05, "volume_tolerance_mm3": 0.05, "spacing_mm": 0.25,
+}
+
+
+def near(actual, expected, tolerance=0.0001):
+    assert isclose(actual, expected, abs_tol=tolerance, rel_tol=0), (actual, expected)
+
+
+def openings(length):
+    rounds = [12.5 + 50 * i for i in range(41)
+              if 12.5 + 50 * i + 6.25 <= length]
+    longitudinal = [37.5 + 100 * i for i in range(21)
+                    if 37.5 + 100 * i + 5 <= length]
+    transverse = [87.5 + 100 * i for i in range(21)
+                  if 87.5 + 100 * i + 4.2 <= length]
+    area = (len(rounds) * pi * 6.25**2
+            + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+            + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+    stations = ([(0, y, 6.25) for y in rounds]
+                + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+    return area, stations, bool(transverse)
+
+
+def switch_state(model, present, identity=None):
+    table = query(model.backend, "config.table", {})
+    (switch,) = [row["target"]["suppress"] for row in table["targets"]
+                 if "suppress" in row["target"]]
+    if identity is not None:
+        assert switch == identity
+    feature = query(model.backend, "timeline.inspect", {"feature": switch})
+    assert feature["error"] is None and feature["suppressed"] == (not present)
+    return switch
+
+
+def test_rail_length_and_fit(model):
+    # The 85 mm stock is long enough for the 75 mm bracket but has no
+    # transverse slot. Both linked occurrences must share one switch.
+    identity = switch_state(model, True)
+    lengths = (85, 175, 150)
+    for length, state in zip(
+        lengths, model.edit_sequence(tuple(("rail_length_mm", n) for n in lengths)),
+        strict=True,
+    ):
+        x_rail, y_rail = state.part("X rail"), state.part("Y rail")
+        assert x_rail.component == y_rail.component
+        area, stations, present = openings(length)
+        volume = CROSS_SECTION_MM2 * length - area * 1.25
+        for rail, axis in ((x_rail, 0), (y_rail, 1)):
+            near(rail.size[axis], length)
+            near(rail.maximum[2], 0)
+            near(rail.minimum[2], -27)
+            near(rail.volume, volume, 0.05)
+            rail.require_bores([
+                {"axis": "z", "point_mm": [x, y, 0], "radius_mm": radius}
+                for x, y, radius in stations
+            ])
+        bracket, insert = state.part("Corner bracket"), state.part("Corner insert")
+        near(bracket.maximum[2], 0)
+        near(bracket.minimum[2], -33)
+        near(bracket.volume, 49683.07342572093, 0.05)
+        near(insert.minimum[2], -26.8)
+        near(insert.volume, 6544.030830062914, 0.05)
+        bracket.require_bores([
+            {"axis": axis, "point_mm": point, "radius_mm": 4.25}
+            for p in (12.5, 62.5)
+            for axis, point in (("x", [0, p, 19.5]), ("y", [p, 0, 19.5]))
+        ])
+        switch_state(model, present, identity)
+        model.edits[-1]["checks"].append({"kind": "linked_length_driven_rail",
+                                        "length_mm": length, "axes": len(stations)})
+        if length == 85:
+            from cad_model_build.snapshot_batch import reset_document
+            before = sorted((b.minimum, b.maximum, b.volume_mm3)
+                            for b in model.engine.measure())
+            with TemporaryDirectory(prefix="corner-reopen-", dir=model.saved.parent) as tmp:
+                path = Path(tmp) / "edited.sc"
+                model.engine.save(path)
+                reset_document(model.engine, model.backend)
+                query(model.backend, "doc.open", {"path": str(path.resolve())})
+                after = sorted((b.minimum, b.maximum, b.volume_mm3)
+                               for b in model.engine.measure())
+                assert len(after) == len(before) == 4
+                for a, b in zip(after, before, strict=True):
+                    for av, bv in zip((*a[0], *a[1], a[2]), (*b[0], *b[1], b[2]), strict=True):
+                        near(av, bv, 0.0001)
+                switch_state(model, False, identity)
+                model.edits[-1]["checks"].append({"kind": "absent_linked_reopen"})
+    _check_original_assembly_reference(model)
+
+
+def _check_original_assembly_reference(model):
+    # Original SCPF assembly has no lower gusset screwdriver clearance
+    # (catalog #28 is the intentional subsequent design change).
+    # Both rails now contain two additional source-intended complete openings.
+    # The insert still strictly matches the immutable old world-space STEP.
+    candidates = model.engine.measure()
+    assert len(candidates) == 4 and all(body.closed for body in candidates)
+    source = Path(__file__).resolve().parents[1] / "cbpf" / "length_driven.py"
+    data = reference_bytes(source, REFERENCE)
+    with TemporaryDirectory(prefix="mft-corner-reference-", dir=model.saved.parent) as tmp:
+        target = Path(tmp) / "production-reference.step"
+        target.write_bytes(data)
+        imported = query(model.backend, "file.insert_step", {
+            "path": str(target.resolve()), "name": "OriginalMFTCorner", "link": False,
+        })
+        assert imported["content_sha256"] == sha256(data).hexdigest()
+        bodies = model.engine.measure()
+        assert len(bodies) == 8
+        remaining = [body for body in bodies if body.name not in {b.name for b in candidates}]
+        for candidate in candidates:
+            (reference,) = [b for b in remaining if all(
+                isclose(a, e, abs_tol=0.0001, rel_tol=0)
+                for key in ("minimum", "maximum")
+                for a, e in zip(getattr(candidate, key), getattr(b, key), strict=True)
+            )]
+            remaining.remove(reference)
+            assert reference.closed
+            comparison = query(model.backend, "inspect.compare", {
+                "a": candidate.name, "b": reference.name,
+                "tolerance": 0.05, "spacing": 0.25,
+                "measure_regions": False,
+            })
+            if isclose(candidate.volume_mm3, 49683.07342572093, abs_tol=0.05, rel_tol=0):
+                # The present bracket has the approved Ø14 x 5 driver opening;
+                # no historical-identical assertion for that changed design.
+                near(reference.volume_mm3 - candidate.volume_mm3, pi * 7**2 * 5, 0.05)
+                assert comparison["identical"] is False
+                kind = "approved_bracket_driver_access_delta"
+            elif isclose(candidate.volume_mm3,
+                         CROSS_SECTION_MM2 * 150 - openings(150)[0] * 1.25,
+                         abs_tol=0.05, rel_tol=0):
+                near(reference.volume_mm3, CROSS_SECTION_MM2 * 150
+                     - REPEAT_AREA_MM2 * 1.25, 0.05)
+                near(reference.volume_mm3 - candidate.volume_mm3,
+                     (pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2) * 1.25, 0.05)
+                assert comparison["identical"] is False
+                assert comparison["only_in_a"]["regions"] == 0
+                assert comparison["only_in_b"]["regions"] == 2
+                assert comparison.get("unlisted_regions") == 0
+                kind = "two_complete_additional_rail_openings"
+            else:
+                verify_comparison(comparison, REFERENCE)
+                kind = "original_unchanged_assembly_body"
+            model.edits[-1]["checks"].append({"kind": kind, "comparison": comparison})
+            print(f"MFT corner {kind}: {comparison}", flush=True)

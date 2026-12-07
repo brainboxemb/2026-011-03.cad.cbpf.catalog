@@ -17,3 +17,7 @@ Maintainer approved activation of the bounded explicit-repeat rail on
 2026-12-07. It supports a minimum 100 mm rail; shorter and automatic partial
 repeats remain in CBPF #175/#594. The existing corner geometry is unchanged.
 Requalify the exact activated owners on the integrated S114 dev pin.
+
+## S116 linked length-driven diagnostic
+
+Independent internal case only. Reuse the new owner-local length-driven rail at 150 mm (3 round, 2 longitudinal, 1 transverse), keep the historical explicit-repeat case intact. Check exact two additional cut regions per rail, no added material, unchanged insert and already approved bracket clearance delta. One shared native rail definition, one automatic switch, edit/reopen at 85 mm (bracket fits; transverse absent), restore via 175 and 150. No change to public case pending qualification.
