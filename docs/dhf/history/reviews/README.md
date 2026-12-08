@@ -4,3 +4,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 
 - [i001 — Catalog stabilization](i001-stabilization.md)
 - [i002 — Engineering quality and verification documentation](i002-engineering-quality.md)
+- [i003 — Independent verification plan and regression](i003-independent-verification.md)

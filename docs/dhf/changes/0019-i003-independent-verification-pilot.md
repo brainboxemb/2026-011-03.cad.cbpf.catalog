@@ -406,6 +406,4 @@ this final correction.
 
 ## Status
 
-Regression implementation qualified; final documentation correction
-requires exact-head qualification and permanent DEV acceptance.
-Numerical tolerance redesign is deferred, not approved.
+Accepted on DEV on 2026-12-08 via PR #173 at `4fdedd45ac093457285b2bc81f0ef957512b06ea`. Exact final full candidate [48115720023](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48115720023), permanent DEV build [48117802480](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48117802480) and independent full qualification [48117821608](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48117821608) all passed. Numerical tolerance redesign and additional boundary evidence are deferred to #174, not approved. See [final retrospective](../history/reviews/i003-independent-verification.md). No MAIN promotion or wider rollout.
