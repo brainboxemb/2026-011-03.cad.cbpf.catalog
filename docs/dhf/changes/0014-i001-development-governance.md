@@ -20,6 +20,6 @@ No change to geometry, public variant IDs, toolchain pins, verification toleranc
 5. Promote DEV to MAIN via /merge after full exact promotion CI; verify permanent MAIN and Pages. No experimental changes included. 
 6. Write final i001 retrospective as separate Markdown-only follow-up after permanent acceptance. Record exact revisions, runs, scope, failures, elapsed and CI time if observed, unknown active time and unresolved work. No new step or snapshot for the report.
 
-## Status
+## Accepted
 
-Planned; #163 is merged, permanent verification and i001 implementation/acceptance not yet confirmed. Prior multiline /merge comment did not match the workflow's exact command predicate; corrected with standalone /merge. Do not report completion early.
+#163 and #166 merged to DEV; #167 merged to MAIN 14063069. Permanent MAIN and Pages passed. See [final retrospective](../history/reviews/i001-stabilization.md) for exact evidence, process deviations and deferred work.
