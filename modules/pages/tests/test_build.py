@@ -46,7 +46,7 @@ class PagesBuildTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            staged = _stage_build_scope(source, scope)
+            staged = _stage_build_scope(source, scope, {"models": []})
 
             self.assertEqual(staged, scope.resolve())
             self.assertTrue((staged / "build-plan.json").is_file())
@@ -63,13 +63,39 @@ class PagesBuildTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
-            staged = _stage_build_scope(source, build_scope)
+            model = build_scope / "models/box"
+            model.mkdir(parents=True)
+            (model / "solidcraft.json").write_text('{"commands": []}')
+            for name in ("model.sc", "model.step", "model.png", "model.stl"):
+                (model / name).write_bytes(b"native")
+            stale = source / "prepared-build/main/models/old"
+            stale.mkdir(parents=True)
+            (stale / "solidcraft.json").write_text("{}")
+            plan = {"models": [{"id": "box", "commands": "models/box/solidcraft.json"}]}
+            staged = _stage_build_scope(source, build_scope, plan)
 
             self.assertEqual(staged, source / "prepared-build/main")
             self.assertEqual(
-                (staged / "build-plan.json").read_text(encoding="utf-8"),
-                '{"schema": 1}',
+                {p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()},
+                {"build-plan.json", "models/box/solidcraft.json"},
             )
+            self.assertEqual((staged / "build-plan.json").read_text(), '{"schema": 1}')
+            self.assertEqual((staged / "models/box/solidcraft.json").read_text(), '{"commands": []}')
+            self.assertTrue((model / "model.step").is_file())
+
+    def test_invalid_input_does_not_replace_previous_mount(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, scope = root / "source", root / "dev"
+            mount = source / "prepared-build/main"
+            mount.mkdir(parents=True)
+            (mount / "keep").touch()
+            scope.mkdir()
+            (scope / "build-plan.json").write_text("{}")
+            for command in ("../outside.json", "models/other/solidcraft.json", "models/box/solidcraft.json"):
+                with self.subTest(command=command), self.assertRaises(PagesVerificationError):
+                    _stage_build_scope(source, scope, {"models": [{"id": "box", "commands": command}]})
+                self.assertTrue((mount / "keep").exists())
 
 
 if __name__ == "__main__":

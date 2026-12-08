@@ -15,16 +15,43 @@ from .verify import PagesVerificationError, read_build_plan, verify
 _HEXTRA = "github.com/imfing/hextra@v0.13.0"
 
 
-def _stage_build_scope(source_root: Path, build_scope: Path) -> Path:
-    """Stage one build scope at the mount path expected by the site config."""
-    target = (source_root / "prepared-build" / "main").resolve()
+def _stage_build_scope(source_root: Path, build_scope: Path, plan: dict) -> Path:
+    """Stage only the JSON files Hugo reads; native files stay in the build scope."""
+    target = source_root.resolve() / "prepared-build" / "main"
     build_scope = build_scope.resolve()
+    if target.is_symlink() or target.parent.is_symlink():
+        raise PagesVerificationError("Pages input mount must not be a symlink")
     if build_scope == target:
         return target
+    if build_scope.is_relative_to(target):
+        raise PagesVerificationError("build scope overlaps the Pages input mount")
+
+    paths = [Path("build-plan.json")]
+    for row in plan["models"]:
+        variant = row.get("id")
+        command = row.get("commands")
+        if (not isinstance(variant, str) or not variant or Path(variant).name != variant
+                or variant in (".", "..") or not isinstance(command, str)
+                or Path(command) != Path("models") / variant / "solidcraft.json"):
+            raise PagesVerificationError("invalid Pages command path")
+        paths.append(Path(command))
+    if len(set(paths)) != len(paths):
+        raise PagesVerificationError("duplicate Pages input path")
+    for path in paths:
+        source = build_scope / path
+        if not source.is_file() or source.resolve() != source:
+            raise PagesVerificationError(f"missing or external Pages input: {source}")
+
     if target.exists():
         shutil.rmtree(target)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(build_scope, target)
+    target.mkdir(parents=True)
+    total_bytes = 0
+    for path in paths:
+        destination = target / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(build_scope / path, destination)
+        total_bytes += destination.stat().st_size
+    print(f"Pages input: {len(paths)} JSON files, {total_bytes} bytes", flush=True)
     return target
 
 
@@ -54,7 +81,7 @@ def build(
     if not site_root.is_dir():
         raise PagesVerificationError(f"missing site root: {site_root}")
 
-    staged_scope = _stage_build_scope(source_root, build_scope)
+    _stage_build_scope(source_root, build_scope, plan)
     write_manifest(source_root, build_manifest(source_root))
 
     if destination.exists():
@@ -97,7 +124,7 @@ def build(
     verify(
         repo=source_root,
         site=destination,
-        build_scope=staged_scope,
+        build_scope=build_scope,
         source_repository=source_repository,
     )
 

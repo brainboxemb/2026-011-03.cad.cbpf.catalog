@@ -43,8 +43,8 @@ source = "../models"
 target = "assets/cad-source"
 files = ["**/model.yml", "**/ci.yml", "**/page.md", "**/*.py", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp"]
 
-# CI checks out the generated build branch here. Only the stable main scope is
-# mounted for the first Pages slice.
+# The Pages builder stages only the selected scope's build plan and command JSON
+# at this fixed mount. Native CAD files stay in the original build scope.
 [[mounts]]
 source = "../prepared-build/main"
 target = "assets/build"

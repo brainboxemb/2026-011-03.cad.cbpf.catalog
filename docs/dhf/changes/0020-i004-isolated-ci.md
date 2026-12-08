@@ -218,3 +218,27 @@ for model dates. Render below build/pages/exp and retain HTML as an artifact.
 The generated links describe the intended durable exp location; remote
 files are intentionally not published and their availability is not asserted.
 A successful render is local website verification, not production publication.
+
+### Iteration 9 checkpoint A
+
+[48145829026](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48145829026), source
+`cc23c9cf55df294b8d1880a226374bc4b71b3b20`, passed 115 CI and 267 build tests, 30 Pages tests (five production
+workflow tests skipped on EXP), and the actual one-variant Bolted Flange full
+run. Native 4.44 s, host pipeline 19.07 s. Hugo 0.169.0 rendered and verified
+the EXP site in the same read-only job; Hugo reports 277 ms for generation.
+The site and verification artifacts were retained. No actual durable EXP
+directory exists on the generated branch; the links are checked against local
+native files, not a deployed website. Hugo emits the existing home JSON
+layout warning; the HTML catalog is verified.
+
+### Iteration 9 checkpoint B — do not copy native files for Hugo
+
+Hugo reads the plan and each model's command JSON, but the existing staging
+helper copies every CAD file to a second directory. The website links the
+native output instead of embedding it. Stage only the JSON files used by
+the templates and verify the actual CAD artifacts in the original scope.
+Keep the fixed Hugo mount path and existing renderer. Validate the complete
+input list before replacing the stage, and reject external/duplicate command
+paths. Record staged byte and file counts. This saves an unnecessary copy,
+not native execution or verification. Test that STEP/STL/SC/PNG files remain
+in the source scope and do not enter the mount.

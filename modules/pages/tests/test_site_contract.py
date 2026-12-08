@@ -233,6 +233,8 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn('env["HUGO_PARAMS_BUILDSCOPE"] = build_namespace', build)
+        self.assertIn("_stage_build_scope(source_root, build_scope, plan)", build)
+        self.assertIn("build_scope=build_scope,", build)
         self.assertIn(
             'env["HUGO_PARAMS_CADSOURCEREPOSITORY"] = source_repository',
             build,
