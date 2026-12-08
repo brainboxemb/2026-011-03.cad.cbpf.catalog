@@ -1,7 +1,16 @@
 """Design envelope and retained independent complex-solid volumes."""
-from math import isclose
 
-def test_parameter_sequence(model):
+from __future__ import annotations
+
+from math import isclose
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
+
+
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check all five cumulative enclosure edits and the atomic nominal restore."""
     changes = ({"board_width_mm":87},
                {"board_depth_mm":58},
                {"height_mm":26},

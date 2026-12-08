@@ -1,5 +1,11 @@
 """Independent design checks; inspect native edited geometry, not Forge IR."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from math import isclose, pi
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
 
 
 # Full qualification observes these states in the retained 24-edit sequence.
@@ -20,27 +26,8 @@ REUSE_ASSEMBLY_EDITS = {
 }
 
 
-def near(actual, expected, label, tolerance=0.0001):
-    if not isclose(actual, expected, rel_tol=0, abs_tol=tolerance):
-        raise AssertionError(f"{label}: {actual} != {expected}")
-
-
-def brackets(state):
-    return [state.part(f"{corner}-{side}")
-            for corner in ("TopLeft", "TopRight", "BottomRight", "BottomLeft")
-            for side in ("Front", "Rear")]
-
-
-def opening(state, width, thickness):
-    left, right = state.part("Left"), state.part("Right")
-    near(right.minimum[0] - left.maximum[0], width, "clear opening")
-    for wall in (left, right):
-        near(wall.size[0], thickness, "side thickness")
-    for name in ("Bottom", "Roof", "Rear"):
-        near(state.part(name).size[0], width + 2 * thickness, f"{name} width")
-
-
-def test_wood_thickness(model):
+def test_wood_thickness(model: NativeModelProbe) -> None:
+    """Verify wood thickness against independent cabinet geometry."""
     state = model.edit("frame_wood_thickness_mm", 13)
     opening(state, 844, 13)
     near(state.part("Bottom").size[2], 13, "bottom thickness")
@@ -62,7 +49,8 @@ def test_wood_thickness(model):
         state.part(name).require_bores(holes)
 
 
-def test_opening_width(model):
+def test_opening_width(model: NativeModelProbe) -> None:
+    """Verify opening width against independent cabinet geometry."""
     state = model.edit("opening_width_mm", 854)
     opening(state, 854, 12)
     near(state.part("GlassTop").size[0], 854, "glazing strip follows opening")
@@ -71,7 +59,8 @@ def test_opening_width(model):
         near(abs(bracket.origin[0]), 439, "bracket follows outside width")
 
 
-def test_panel_recess(model):
+def test_panel_recess(model: NativeModelProbe) -> None:
+    """Verify panel recess against independent cabinet geometry."""
     state = model.edit("panel_recess_depth_mm", 27)
     for index in range(1, 6):
         panel = state.part(f"Panel-{index}")
@@ -81,7 +70,8 @@ def test_panel_recess(model):
     near(state.part("Window").minimum[1], 12, "window stays fixed")
 
 
-def test_cabinet_depth(model):
+def test_cabinet_depth(model: NativeModelProbe) -> None:
+    """Verify cabinet depth against independent cabinet geometry."""
     state = model.edit("cabinet_depth_mm", 105)
     for name in ("Bottom", "Left", "Right"):
         near(state.part(name).size[1], 105, f"{name} depth")
@@ -91,7 +81,8 @@ def test_cabinet_depth(model):
         near(state.part(f"{corner}-Rear").origin[1], 93, "rear bracket follows depth")
 
 
-def test_bracket_width(model):
+def test_bracket_width(model: NativeModelProbe) -> None:
+    """Verify bracket width against independent cabinet geometry."""
     state = model.edit("bracket_width_mm", 26)
     linked = {b.component for b in brackets(state)}
     if len(linked) != 1:
@@ -103,7 +94,8 @@ def test_bracket_width(model):
     near(state.part("TopLeft-Rear").origin[1], 87, "rear bracket datum")
 
 
-def test_corner_radius(model):
+def test_corner_radius(model: NativeModelProbe) -> None:
+    """Verify corner radius against independent cabinet geometry."""
     state = model.edit("corner_radius_mm", 5)
     for name, depth in (("Bottom", 100), ("Roof", 120)):
         expected = 868 * depth * 12 - 2 * depth * 5**2 * (1 - pi / 4)
@@ -112,7 +104,8 @@ def test_corner_radius(model):
         near(bracket.volume, 35182.89299351899, "independent radius volume", 0.05)
 
 
-def test_opening_height(model):
+def test_opening_height(model: NativeModelProbe) -> None:
+    """Verify opening height against independent cabinet geometry."""
     state = model.edit("opening_height_mm", 366)
     lower, upper = 12, 12 + 366
     for name in ("Left", "Right"):
@@ -140,7 +133,65 @@ def test_opening_height(model):
     glazing(state, height=366)
 
 
+def test_rear_board_thickness(model: NativeModelProbe) -> None:
+    """Verify rear board thickness against independent cabinet geometry."""
+    state = model.edit("panel_wood_thickness_mm", 10)
+    rear = state.part("Rear")
+    near(rear.minimum[1], 100, "rear board starts behind frame")
+    near(rear.maximum[1], 110, "rear stock grows outward")
+    near(rear.volume, 868 * 374 * 10, "rear stock volume", 0.05)
+    roof_geometry(state, rear_thickness=10)
+
+
+def test_roof_front_overhang(model: NativeModelProbe) -> None:
+    """Verify roof front overhang against independent cabinet geometry."""
+    state = model.edit("roof_front_overhang_mm", 12)
+    roof_geometry(state, front=12)
+    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
+
+
+def test_roof_rear_overhang(model: NativeModelProbe) -> None:
+    """Verify roof rear overhang against independent cabinet geometry."""
+    state = model.edit("roof_rear_overhang_mm", 2)
+    roof_geometry(state, rear_overhang=2)
+    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
+
+
+def test_glazing_depth(model: NativeModelProbe) -> None:
+    """Verify glazing depth against independent cabinet geometry."""
+    glazing(model.edit("glazing_wood_depth_mm", 13), depth=13)
+
+
+def test_glazing_width(model: NativeModelProbe) -> None:
+    """Verify glazing width against independent cabinet geometry."""
+    glazing(model.edit("glazing_wood_width_mm", 13), width=13)
+
+
+def near(actual, expected, label, tolerance=0.0001):
+    """Assert a numerical relationship with a useful diagnostic."""
+    if not isclose(actual, expected, rel_tol=0, abs_tol=tolerance):
+        raise AssertionError(f"{label}: {actual} != {expected}")
+
+
+def brackets(state):
+    """Return all eight physical bracket occurrences."""
+    return [state.part(f"{corner}-{side}")
+            for corner in ("TopLeft", "TopRight", "BottomRight", "BottomLeft")
+            for side in ("Front", "Rear")]
+
+
+def opening(state, width, thickness):
+    """Check clear width and stock thickness relationships."""
+    left, right = state.part("Left"), state.part("Right")
+    near(right.minimum[0] - left.maximum[0], width, "clear opening")
+    for wall in (left, right):
+        near(wall.size[0], thickness, "side thickness")
+    for name in ("Bottom", "Roof", "Rear"):
+        near(state.part(name).size[0], width + 2 * thickness, f"{name} width")
+
+
 def roof_geometry(state, *, rear_thickness=9, front=10, rear_overhang=1):
+    """Derive roof geometry from cabinet and overhang dimensions."""
     roof = state.part("Roof")
     near(roof.minimum[1], -front, "roof front edge")
     near(roof.maximum[1], 100 + rear_thickness + rear_overhang, "roof rear edge")
@@ -150,28 +201,8 @@ def roof_geometry(state, *, rear_thickness=9, front=10, rear_overhang=1):
     near(state.part("Bottom").maximum[1], 100, "cabinet datum unchanged")
 
 
-def test_rear_board_thickness(model):
-    state = model.edit("panel_wood_thickness_mm", 10)
-    rear = state.part("Rear")
-    near(rear.minimum[1], 100, "rear board starts behind frame")
-    near(rear.maximum[1], 110, "rear stock grows outward")
-    near(rear.volume, 868 * 374 * 10, "rear stock volume", 0.05)
-    roof_geometry(state, rear_thickness=10)
-
-
-def test_roof_front_overhang(model):
-    state = model.edit("roof_front_overhang_mm", 12)
-    roof_geometry(state, front=12)
-    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
-
-
-def test_roof_rear_overhang(model):
-    state = model.edit("roof_rear_overhang_mm", 2)
-    roof_geometry(state, rear_overhang=2)
-    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
-
-
 def glazing(state, *, width=12, depth=12, height=362):
+    """Verify mitred strips and the fixed window relationship."""
     # Independent mitred trapezoid area, per original GlassStrip.
     for name in ("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"):
         strip = state.part(name)
@@ -188,11 +219,3 @@ def glazing(state, *, width=12, depth=12, height=362):
     near(window.size[1], 4, "window stock thickness")
     for index in range(1, 6):
         near(state.part(f"Panel-{index}").minimum[1], 25, "panel setback unchanged")
-
-
-def test_glazing_depth(model):
-    glazing(model.edit("glazing_wood_depth_mm", 13), depth=13)
-
-
-def test_glazing_width(model):
-    glazing(model.edit("glazing_wood_width_mm", 13), width=13)

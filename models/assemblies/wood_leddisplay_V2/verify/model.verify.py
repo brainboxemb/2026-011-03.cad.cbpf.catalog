@@ -4,7 +4,13 @@ Historical SCPF design intent: scpf/model.py, assemblies/wood_frame.py,
 parts/side_board.py and parts/rear_board.py. No imports from model geometry.
 Full qualification reuses the already observed native edit states.
 """
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from math import isclose, pi
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
 
 
 REUSE_ASSEMBLY_EDITS = {
@@ -25,7 +31,128 @@ REUSE_ASSEMBLY_EDITS = {
 }
 
 
+def test_frame_thickness(model: NativeModelProbe) -> None:
+    """Verify frame thickness against independent cabinet geometry."""
+    state = model.edit("frame_wood_thickness_mm", 13)
+    lower_bays(state, thickness=13)
+    display_stack(state, thickness=13)
+    side_volume(state, thickness=13, height=445)
+    rear_volume(state, height=375)
+
+
+def test_opening_width(model: NativeModelProbe) -> None:
+    """Verify opening width against independent cabinet geometry."""
+    state = model.edit("opening_width_mm", 854)
+    lower_bays(state, width=854)
+    rear_volume(state, width=854)
+
+
+def test_lower_compartment_height(model: NativeModelProbe) -> None:
+    """Verify lower compartment height against independent cabinet geometry."""
+    state = model.edit("lower_compartment_height_mm", 75)
+    lower_bays(state, height=75)
+    display_stack(state, height=75)
+    side_volume(state, height=449)
+    rear_volume(state)
+
+
+def test_cabinet_depth(model: NativeModelProbe) -> None:
+    """Verify cabinet depth against independent cabinet geometry."""
+    state = model.edit("cabinet_depth_mm", 125)
+    lower_bays(state, depth=125)
+    rear_volume(state, depth=125)
+    side_volume(state)  # Side depth is a separate input, not cabinet depth.
+    near(state.part("Roof").maximum[1], 121, "roof follows side depth")
+
+
+def test_side_panel_depth(model: NativeModelProbe) -> None:
+    """Verify side panel depth against independent cabinet geometry."""
+    state = model.edit("side_panel_depth_mm", 122)
+    lower_bays(state)
+    rear_volume(state)
+    side_volume(state, depth=122)
+    near(state.part("Bottom").maximum[1], 122, "bottom follows side depth")
+    near(state.part("Roof").maximum[1], 123, "rear roof overhang")
+
+
+def test_rear_board_thickness(model: NativeModelProbe) -> None:
+    """Verify rear board thickness against independent cabinet geometry."""
+    state = model.edit("panel_wood_thickness_mm", 10)
+    rear_volume(state, thickness=10)
+    lower_bays(state)
+
+
+def test_corner_radius(model: NativeModelProbe) -> None:
+    """Verify corner radius against independent cabinet geometry."""
+    state = model.edit("corner_radius_mm", 5)
+    for name, depth in (("Bottom", 120), ("Roof", 131)):
+        expected = 868 * 12 * depth - 2 * 5**2 * (1 - pi / 4) * depth
+        near(state.part(name).volume, expected, f"{name} rounded corners", 0.05)
+
+
+def test_bracket_width(model: NativeModelProbe) -> None:
+    """Verify bracket width against independent cabinet geometry."""
+    state = model.edit("bracket_width_mm", 26)
+    linked = set()
+    for corner, x, z in (
+        ("TopLeft", -434, 468), ("TopRight", 434, 468),
+        ("BottomLeft", -434, 0), ("BottomRight", 434, 0),
+    ):
+        for side, y in (("Front", 13), ("Rear", 107)):
+            bracket = state.part(f"{corner}-{side}")
+            linked.add(bracket.component)
+            near(bracket.size[1], 26, "bracket width")
+            for actual, expected in zip(bracket.origin, (x, y, z), strict=True):
+                near(actual, expected, "bracket seat follows width")
+    if len(linked) != 1:
+        raise AssertionError("Eight brackets must reuse one native definition")
+
+
+def test_opening_height(model: NativeModelProbe) -> None:
+    """Verify opening height against independent cabinet geometry."""
+    state = model.edit("opening_height_mm", 366)
+    lower_bays(state)
+    display_stack(state, opening_height=366)
+    side_volume(state, height=448)
+    rear_volume(state, height=378)
+
+
+def test_panel_recess(model: NativeModelProbe) -> None:
+    """Verify panel recess against independent cabinet geometry."""
+    state = model.edit("panel_recess_depth_mm", 27)
+    for i in range(1, 6):
+        panel = state.part(f"Panel-{i}")
+        near(panel.minimum[1], 27, "panel front setback")
+        near(panel.size[1], 14.5, "fixed panel depth")
+        near(panel.origin[0], (i - 3) * 160, "panel pitch")
+    near(state.part("Window").minimum[1], 12, "window stays fixed")
+    display_stack(state)
+
+
+def test_glazing_depth(model: NativeModelProbe) -> None:
+    """Verify glazing depth against independent cabinet geometry."""
+    state = model.edit("glazing_wood_depth_mm", 13)
+    glazing(state, depth=13)
+
+
+def test_glazing_width(model: NativeModelProbe) -> None:
+    """Verify glazing width against independent cabinet geometry."""
+    state = model.edit("glazing_wood_width_mm", 13)
+    glazing(state, width=13)
+
+
+def test_roof_front_overhang(model: NativeModelProbe) -> None:
+    """Verify roof front overhang against independent cabinet geometry."""
+    roof_overhang(model.edit("roof_front_overhang_mm", 12), front=12)
+
+
+def test_roof_rear_overhang(model: NativeModelProbe) -> None:
+    """Verify roof rear overhang against independent cabinet geometry."""
+    roof_overhang(model.edit("roof_rear_overhang_mm", 2), rear=2)
+
+
 def near(actual, expected, label, tolerance=0.0001):
+    """Assert a numerical relationship with a useful diagnostic."""
     if not isclose(actual, expected, rel_tol=0, abs_tol=tolerance):
         raise AssertionError(f"{label}: {actual} != {expected}")
 
@@ -59,6 +186,7 @@ def lower_bays(state, *, width=844, thickness=12, height=70, depth=120):
 
 
 def display_stack(state, *, thickness=12, height=70, opening_height=362):
+    """Verify vertical datums and panel/window placement."""
     opening_bottom = 2 * thickness + height
     opening_top = opening_bottom + opening_height
     near(state.part("Shelf").maximum[2], opening_bottom, "display opening floor")
@@ -79,6 +207,7 @@ def display_stack(state, *, thickness=12, height=70, opening_height=362):
 
 
 def side_volume(state, *, thickness=12, depth=120, height=444):
+    """Compute side wall volumes after the fixed slots."""
     # The fixed 30 x 202 slot is a 172 x 30 rectangle plus two R15 ends.
     slot_area = (202 - 30) * 30 + pi * 15**2
     for name in ("Left", "Right"):
@@ -90,6 +219,7 @@ def side_volume(state, *, thickness=12, depth=120, height=444):
 
 
 def rear_volume(state, *, width=844, thickness=9, height=374, depth=120):
+    """Compute rear board volume after its two recesses."""
     # One open 50 x 202 recess with two internal rounded R20 corners.
     recess_area = 50 * 202 - 2 * 20**2 * (1 - pi / 4)
     rear = state.part("Rear")
@@ -99,95 +229,8 @@ def rear_volume(state, *, width=844, thickness=9, height=374, depth=120):
          "rear board with both recesses", 0.05)
 
 
-def test_frame_thickness(model):
-    state = model.edit("frame_wood_thickness_mm", 13)
-    lower_bays(state, thickness=13)
-    display_stack(state, thickness=13)
-    side_volume(state, thickness=13, height=445)
-    rear_volume(state, height=375)
-
-
-def test_opening_width(model):
-    state = model.edit("opening_width_mm", 854)
-    lower_bays(state, width=854)
-    rear_volume(state, width=854)
-
-
-def test_lower_compartment_height(model):
-    state = model.edit("lower_compartment_height_mm", 75)
-    lower_bays(state, height=75)
-    display_stack(state, height=75)
-    side_volume(state, height=449)
-    rear_volume(state)
-
-
-def test_cabinet_depth(model):
-    state = model.edit("cabinet_depth_mm", 125)
-    lower_bays(state, depth=125)
-    rear_volume(state, depth=125)
-    side_volume(state)  # Side depth is a separate input, not cabinet depth.
-    near(state.part("Roof").maximum[1], 121, "roof follows side depth")
-
-
-def test_side_panel_depth(model):
-    state = model.edit("side_panel_depth_mm", 122)
-    lower_bays(state)
-    rear_volume(state)
-    side_volume(state, depth=122)
-    near(state.part("Bottom").maximum[1], 122, "bottom follows side depth")
-    near(state.part("Roof").maximum[1], 123, "rear roof overhang")
-
-
-def test_rear_board_thickness(model):
-    state = model.edit("panel_wood_thickness_mm", 10)
-    rear_volume(state, thickness=10)
-    lower_bays(state)
-
-
-def test_corner_radius(model):
-    state = model.edit("corner_radius_mm", 5)
-    for name, depth in (("Bottom", 120), ("Roof", 131)):
-        expected = 868 * 12 * depth - 2 * 5**2 * (1 - pi / 4) * depth
-        near(state.part(name).volume, expected, f"{name} rounded corners", 0.05)
-
-
-def test_bracket_width(model):
-    state = model.edit("bracket_width_mm", 26)
-    linked = set()
-    for corner, x, z in (
-        ("TopLeft", -434, 468), ("TopRight", 434, 468),
-        ("BottomLeft", -434, 0), ("BottomRight", 434, 0),
-    ):
-        for side, y in (("Front", 13), ("Rear", 107)):
-            bracket = state.part(f"{corner}-{side}")
-            linked.add(bracket.component)
-            near(bracket.size[1], 26, "bracket width")
-            for actual, expected in zip(bracket.origin, (x, y, z), strict=True):
-                near(actual, expected, "bracket seat follows width")
-    if len(linked) != 1:
-        raise AssertionError("Eight brackets must reuse one native definition")
-
-
-def test_opening_height(model):
-    state = model.edit("opening_height_mm", 366)
-    lower_bays(state)
-    display_stack(state, opening_height=366)
-    side_volume(state, height=448)
-    rear_volume(state, height=378)
-
-
-def test_panel_recess(model):
-    state = model.edit("panel_recess_depth_mm", 27)
-    for i in range(1, 6):
-        panel = state.part(f"Panel-{i}")
-        near(panel.minimum[1], 27, "panel front setback")
-        near(panel.size[1], 14.5, "fixed panel depth")
-        near(panel.origin[0], (i - 3) * 160, "panel pitch")
-    near(state.part("Window").minimum[1], 12, "window stays fixed")
-    display_stack(state)
-
-
 def glazing(state, *, width=12, depth=12):
+    """Verify mitred strips and the fixed window relationship."""
     # Four mitred strips: trapezoid area = width * (outer length - width).
     for name in ("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"):
         strip = state.part(name)
@@ -204,17 +247,8 @@ def glazing(state, *, width=12, depth=12):
     near(window.size[1], 4, "fixed window thickness")
 
 
-def test_glazing_depth(model):
-    state = model.edit("glazing_wood_depth_mm", 13)
-    glazing(state, depth=13)
-
-
-def test_glazing_width(model):
-    state = model.edit("glazing_wood_width_mm", 13)
-    glazing(state, width=13)
-
-
 def roof_overhang(state, *, front=10, rear=1):
+    """Verify roof extent and independent rounded volume."""
     roof = state.part("Roof")
     near(roof.minimum[1], -front, "roof front edge")
     near(roof.maximum[1], 120 + rear, "roof rear edge")
@@ -222,11 +256,3 @@ def roof_overhang(state, *, front=10, rear=1):
     near(roof.volume, area * (120 + front + rear), "roof volume", 0.05)
     near(state.part("Bottom").maximum[1], 120, "bottom depth unchanged")
     near(state.part("Rear").maximum[1], 120, "rear datum unchanged")
-
-
-def test_roof_front_overhang(model):
-    roof_overhang(model.edit("roof_front_overhang_mm", 12), front=12)
-
-
-def test_roof_rear_overhang(model):
-    roof_overhang(model.edit("roof_rear_overhang_mm", 2), rear=2)

@@ -1,27 +1,24 @@
-# Vent Plate qualification
+# Vent Plate — design verification
 
-Preserve the original 120 × 80 × 4 mm shape, R8 vertical fillets and
-18 through openings of 6 × 14 mm. At maintainer request, use Anchor.BOTTOM
-only: the plate is centered in XY with bounds (-60,-40,0) to (60,40,4).
-The seed offsets (21,19) remain measured from the left/front plate edges;
-subtract half the plate dimensions to get the centered seed (-39,-21).
-Pitch remains 16 × 22 mm. Geometry is unchanged apart from the deliberate
-XY origin translation. The independent wall-coordinate expectations are
-translated by (-60,-40) for the default and all nine existing edit states.
-Centered-frame native qualification passed in S62 run 47092295904
-and again in 47092775938.
+## Design intent and independent basis
 
-One rectangle, one through-all cut, and one native solid feature pattern
-referencing the applied cut. No feature context and no sketch pattern.
-Independent volume = thickness * (length*width - (4-pi)*fillet² -
-columns*rows*vent_length*vent_width). Default volume 32132.247719318984 mm³.
-Check bounds, closed body, native command counts, user parameters and
-sequential save/reopen edits. Volume alone does not distinguish translated
-openings or equal-volume pitch changes; the exact upstream S58 native
-direct-vent regression additionally checks all vent side-face coordinates,
-pattern feature binding and through-all cut flags. The catalog now independently checks native axis-normal internal wall
-positions and multiplicity, before and after each of nine parameter edits.
+Centered rectangular plate with rounded outer corners and regularly spaced rectangular through openings. Seed center = edge offsets minus half the plate dimensions; subsequent centers add pitch. Independent volume = thickness × (length×width − (4−π)×fillet² − columns×rows×vent_length×vent_width). Wall coordinate multiplicities detect translations even when volume remains unchanged.
 
-Upstream S58 permanent dev CI 47066036902 passed. Independent catalog
-CI 47067665303 passed default volume, command counts, twelve user
-parameters and nine reopen edits. Expanded wall-position gate passed in 47068561456: 36 X-normal and 36 Y-normal internal faces at default; all nine edit states passed.
+## Requirements and proof
+
+| ID | Observable requirement and acceptance | Verification |
+| --- | --- | --- |
+| VP-01 | Closed 120×80×4 mm plate, R8, bounds (−60,−40,0) to (60,40,4), error ≤0.0001 mm. | YAML and edited bounds. |
+| VP-02 | Nominal 6×3 openings of 6×14 mm, volume 32132.247719318984 mm³; error ≤0.01 mm³. | Analytic volume. |
+| VP-03 | Seed (−39,−21), pitch 16×22; X/Y plane coordinates and multiplicities for all 18 openings at nominal, computed from changed dimensions at edits. | Nominal and edited planar-face checks. |
+| VP-04 | Twelve named native inputs and retained one-cut/one-feature-pattern witness. | Native table and YAML. |
+
+## Edit coverage and limitations
+
+Nine cumulative edits: columns 5, X pitch 18, rows 2, thickness 6, vent length 8, vent width 12, X offset 23, Y offset 21, Y pitch 24. Three independent edits: rows 2, X pitch 18, thickness 6. All 12 states check envelope, volume and internal planes. No separate open-ray check for each rectangle or edited save/reopen is asserted.
+
+[Nominal executable contract](model.expected.yml) and [behavioral tests](model.verify.py) define exact current numeric expectations. Baseline checks nominal conditions; focused/full run behavioral checks; full includes declared reference comparisons. Numeric tolerances are inherited verification limits, not manufacturing tolerances.
+
+## Historical evidence
+
+[verification.md (retained original)](../../../../docs/dhf/history/design/models/basic/vent_plate/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/basic/vent_plate/verify/verification.md)). These are historical evidence, not current requirements. See the [verification guide](../../../../docs/verification.md).

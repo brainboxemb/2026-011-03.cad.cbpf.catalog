@@ -1,4 +1,8 @@
 """Native assembly edits, source comparison and fit of the current installed dog."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from dataclasses import asdict
 from hashlib import sha256
 from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
@@ -10,6 +14,9 @@ from tempfile import TemporaryDirectory
 from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
+
 REFERENCE = {
     "file": "reference/production-reference.step",
     "git_blob": "bd448bd374ceb9560e8eb011d239a93a6c8813a8",
@@ -17,11 +24,8 @@ REFERENCE = {
 }
 
 
-def near(a, b, tol=0.0001):
-    assert isclose(a, b, abs_tol=tol, rel_tol=0), (a, b)
-
-
-def test_native_assembly_edits(model):
+def test_native_assembly_edits(model: NativeModelProbe) -> None:
+    """Verify all root edits and the original reference with explicit design deltas."""
     # Both original root settings remain native; no recompile of model source.
     changes = (("guide_rail_length_mm", 820), ("guide_rail_length_mm", 800),
                ("worktop_thickness_mm", 20), ("worktop_thickness_mm", 18))
@@ -96,7 +100,13 @@ def test_native_assembly_edits(model):
     _check_original_reference(model)
 
 
-def _check_original_reference(model):
+def near(a, b, tol=0.0001):
+    """Assert an independently derived numerical relationship."""
+    assert isclose(a, b, abs_tol=tol, rel_tol=0), (a, b)
+
+
+def _check_original_reference(model: NativeModelProbe) -> None:
+    """Verify the immutable original assembly and documented design differences."""
     candidates = model.engine.measure()
     assert len(candidates) == 11 and all(body.closed for body in candidates)
     original_candidates = [b for b in candidates if not any(

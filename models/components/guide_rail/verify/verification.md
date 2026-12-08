@@ -1,23 +1,23 @@
-# S100 guide rail migration candidate
+# Guide Rail — design verification
 
-Keep the two original catalog variants and the single measured/reference profile
-data set from scpf/profiles. Those files contain only fixed cross-section data,
-not production Forge code. No duplicate geometry or new measured dimensions.
-One reusable GuideRail component, ordinary profile enum and thin material
-variant instance wrappers; only length_mm (old production length) is editable.
-The local X/Z coordinates and symmetric extrusion along Y are unchanged.
+## Design intent and independent basis
 
-Independent expected volumes use the shoelace area of the retained source
-polygon times extrusion length; expected bounds use its exact extrema and
-±length/2 along Y. Not generated from the candidate IR or backend.
-- festool: 59 points; area 446.773700000 mm²; volume 268064.220000000 mm³ at 600 mm; X/Z 184.2 × 10.5 mm
-- makita: 99 points; area 461.281795500 mm²; volume 276769.077300000 mm³ at 600 mm; X/Z 182.5 × 10.28 mm
+Retained measured source polygons (59 Festool points and 99 Makita points) define the XZ profiles; independently compute shoelace area times extrusion length. No third-party original STEP is available, so this is not an official manufacturing profile qualification.
 
-Require one closed body, the original material density and color, one native
-extrusion, exact bounds and volume at 600, 400, 1000, and restored 600 mm,
-with saved edit/reopen checks. Third-party original STEP files are absent
-from the repository; this qualifies the retained measured approximation,
-not official manufacturing geometry. Leave the existing owner parked
-until independent qualification and activation review. No upstream change.
+## Requirements and proof
 
-Focused S100 run 47559670250 passed both variants, all six saved length edits, original aluminium material/appearance, native command counts (one extrusion each), exact default volumes 268064.22 / 276769.0773 mm³, one parameter per variant. Native 2.49 s, host 17.86 s, 120 build / 28 Pages tests. Reconcile accepted display integration 45d028a3 before activation gate. No geometry changes.
+| ID | Observable requirement and acceptance | Verification |
+| --- | --- | --- |
+| GR-01 | Festool at 600 mm: bounds (0,−300,0)..(184.2,300,10.5), area 446.7737 mm², volume 268064.22 mm³. Makita: (0,−300,0)..(182.5,300,10.28), area 461.2817955 mm², volume 276769.0773 mm³. One closed body each. | Variant YAML and length tests; geometry error ≤0.0001 mm, volume ≤0.05 mm³. |
+| GR-02 | Only length_mm=600 is a user input. At 400,1000,600 mm, X/Z cross-section stays fixed, Y spans ±length/2, volume equals profile area×length. | Native table and three cumulative edits per variant. |
+| GR-03 | Aluminium 2.7 g/cm³, #C4C8CB; one native extrusion at nominal. | Nominal presentation and edited presentation checks. |
+
+## Coverage and limitations
+
+Both [Festool](festool.expected.yml) and [Makita](makita.expected.yml) use the same [length verifier](verification.py); six total transactions. Bounds and volume do not prove every vertex of an edited profile, and no edited save/reopen is asserted by the current Python tests.
+
+Exact current expectations reside in the adjacent expected YAML and behavioral Python files. Baseline verifies nominal geometry; focused/full run behavioral checks; full includes declared references. Numeric tolerances are verification limits, not manufacturing tolerances. See [verification guide](../../../../docs/verification.md).
+
+## Historical evidence
+
+[Original note](../../../../docs/dhf/history/design/models/components/guide_rail/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/guide_rail/verify/verification.md)), retained unchanged.

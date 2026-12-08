@@ -1,7 +1,17 @@
 """Both Free clamp interfaces share the same bore and envelope."""
+
+from __future__ import annotations
+
 from math import isclose, sqrt
 
-def verify_clamp(model, volumes):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
+
+
+def verify_clamp(model: NativeModelProbe, volumes: list[float]) -> None:
+    """Verify the four edit states against independent interface volumes."""
     changes = ({"clamp_interference_mm": 0.3}, {"clamp_interference_mm": 0.5},
                {"tube_d_mm": 11, "clamp_interference_mm": 0.4}, {"tube_d_mm": 10})
     p = {"tube_d_mm": 10, "clamp_interference_mm": 0.4}

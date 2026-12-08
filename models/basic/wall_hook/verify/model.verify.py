@@ -1,5 +1,12 @@
 """Wall hook: screw bores and retained profile/fillet volume oracles."""
+
+from __future__ import annotations
+
 from math import isclose
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 DEFAULTS = {
     "overall_height_mm": 57,
@@ -32,15 +39,17 @@ CHANGES = (
 )
 
 
-def test_parameter_sequence(model):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check four screw-hole edit/restore pairs against the independent reference."""
     p = DEFAULTS.copy()
     changes = tuple((row[0], row[1]) for row in CHANGES)
     for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
         p[row[0]] = row[1]
-        check_design(body, p, row[2])
+        _check_design(body, p, row[2])
 
 
-def check_design(body, p, volume):
+def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
+    """Check WH-01–02 and color at the specified independent volume state."""
     thickness = p["thickness_mm"]
     height = p["overall_height_mm"]
     rib = p["rib_mm"]

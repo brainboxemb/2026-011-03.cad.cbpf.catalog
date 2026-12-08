@@ -1,5 +1,12 @@
 """Independent MFT design relationships, including the historic edit sequence."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from math import isclose, pi, sqrt
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 # Preserve the previous native cumulative edit order.
 CHANGES = (
@@ -12,8 +19,24 @@ CHANGES = (
 )
 
 
-def check_board(body, *, width_mm=805, depth_mm=555, thickness_mm=18,
-                hole_diameter_mm=20, corner_chamfer_mm=20, hole_pitch_mm=76):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Verify the complete cumulative board edit sequence."""
+    changed = {}
+    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
+        changed[name] = value
+        check_board(body, **changed)
+
+
+def test_independent_pitch(model: NativeModelProbe) -> None:
+    """Verify pitch changes independently from other parameter edits."""
+    # The diagonal slot placement previously failed on pitch changes.
+    check_board(model.edit("hole_pitch_mm", 75), hole_pitch_mm=75)
+
+
+def check_board(body: Body, *, width_mm: float = 805, depth_mm: float = 555,
+                thickness_mm: float = 18, hole_diameter_mm: float = 20,
+                corner_chamfer_mm: float = 20, hole_pitch_mm: float = 76) -> None:
+    """Verify board envelope, independent cut volume, walls and presentation."""
     for actual, expected in (
         (body.minimum, (-width_mm / 2, -depth_mm / 2, 0)),
         (body.maximum, (width_mm / 2, depth_mm / 2, thickness_mm)),
@@ -31,7 +54,8 @@ def check_board(body, *, width_mm=805, depth_mm=555, thickness_mm=18,
     body.require_presentation({"material": "MDF", "density_g_cm3": 0.70, "color": "#C8A46A"})
 
 
-def walls(pitch, diameter, thickness):
+def walls(pitch: float, diameter: float, thickness: float) -> list[dict]:
+    """Derive circular and slot-end wall contracts from the grid."""
     common = {"axis": "z", "axial_interval_mm": [0, thickness],
               "axial_centroid_tolerance_mm": 0.02}
     result = [
@@ -50,15 +74,3 @@ def walls(pitch, diameter, thickness):
                                "radius_mm": 12, "sweep_deg": 180,
                                "radial_direction": [sx * sign / sqrt(2), sy * sign / sqrt(2)]})
     return result
-
-
-def test_parameter_sequence(model):
-    changed = {}
-    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
-        changed[name] = value
-        check_board(body, **changed)
-
-
-def test_independent_pitch(model):
-    # The diagonal slot placement previously failed on pitch changes.
-    check_board(model.edit("hole_pitch_mm", 75), hole_pitch_mm=75)
