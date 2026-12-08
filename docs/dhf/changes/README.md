@@ -27,3 +27,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | DEV temporary scope and publication freeze | [0021-dev-publication-freeze.md](0021-dev-publication-freeze.md) |
 | Explicit model test selection | [0022-explicit-model-test-selection.md](0022-explicit-model-test-selection.md) |
 | DEV CBPF S128 dependency update | [0023-step0001-s128.md](0023-step0001-s128.md) |
+| S128 full catalog requalification | [0024-step0002-s128-catalog.md](0024-step0002-s128-catalog.md) |
