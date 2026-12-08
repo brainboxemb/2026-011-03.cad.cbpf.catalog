@@ -36,7 +36,6 @@ jobs:
         run: python -m cad_model_ci
 
       - name: Set up Hugo for local Pages verification
-        if: success() && hashFiles('build/exp/build-plan.json') != ''
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: "0.169.0"
@@ -62,6 +61,24 @@ jobs:
           name: exp-pages-${{ github.sha }}-${{ github.run_id }}
           path: build/pages/exp/
           if-no-files-found: error
+
+      - name: Check out immutable historical CAD output
+        uses: actions/checkout@v7
+        with:
+          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
+          path: build/compatibility/durable
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: |
+            main
+            dev
+            test
+
+      - name: Qualify real website assembly and local Git publication
+        env:
+          PYTHONPATH: modules/pages/src
+          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/durable
+        run: python -m unittest discover -s modules/pages/tests/integration -v
 
       - name: Retain experiment evidence
         if: always() && hashFiles('build/exp/build-plan.json') != ''
