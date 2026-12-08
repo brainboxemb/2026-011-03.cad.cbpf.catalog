@@ -315,19 +315,6 @@ class AssemblyVerificationTests(unittest.TestCase):
             self.verify()
 
 
-class LocalCylinderAxisTests(unittest.TestCase):
-    def test_quarter_turn_and_reversed_native_axis(self):
-        pose = {"origin": [100, 12, 200], "x": [0, 0, -1],
-                "y": [0, 1, 0], "z": [1, 0, 0]}
-        expected = [{"axis": "z", "point_mm": [25, 0, 0], "radius_mm": 2.7},
-                    {"axis": "x", "point_mm": [0, 0, -43], "radius_mm": 2.7}]
-        faces = [{"cylinder": {"origin": [110, 12, 175], "axis": [-1, 0, 0], "radius": 2.7}},
-                 {"cylinder": {"origin": [57, 12, 195], "axis": [0, 0, 1], "radius": 2.7}}]
-        self.assertEqual(len(verify_local_cylinder_axes(faces, pose, expected, 1e-4)), 2)
-        faces[0]["cylinder"]["origin"][2] += 1
-        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
-            verify_local_cylinder_axes(faces, pose, expected, 1e-4)
-
     def test_nested_body_cylindrical_wall_uses_the_matched_physical_body(self):
         self.multi_body_fixture()
         housing = self.contract["placements"][0]["bodies"][0]
@@ -347,6 +334,20 @@ class LocalCylinderAxisTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Expected cylindrical wall"):
             self.observe_bores([bad])
 
+
+
+class LocalCylinderAxisTests(unittest.TestCase):
+    def test_quarter_turn_and_reversed_native_axis(self):
+        pose = {"origin": [100, 12, 200], "x": [0, 0, -1],
+                "y": [0, 1, 0], "z": [1, 0, 0]}
+        expected = [{"axis": "z", "point_mm": [25, 0, 0], "radius_mm": 2.7},
+                    {"axis": "x", "point_mm": [0, 0, -43], "radius_mm": 2.7}]
+        faces = [{"cylinder": {"origin": [110, 12, 175], "axis": [-1, 0, 0], "radius": 2.7}},
+                 {"cylinder": {"origin": [57, 12, 195], "axis": [0, 0, 1], "radius": 2.7}}]
+        self.assertEqual(len(verify_local_cylinder_axes(faces, pose, expected, 1e-4)), 2)
+        faces[0]["cylinder"]["origin"][2] += 1
+        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
+            verify_local_cylinder_axes(faces, pose, expected, 1e-4)
 
 class SheetFlatPatternTests(unittest.TestCase):
     def test_exact_native_sheet_contract(self):
