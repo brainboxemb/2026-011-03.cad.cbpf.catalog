@@ -34,6 +34,15 @@ scope, checkpoints, and [post-acceptance reviews](docs/dhf/history/reviews/READM
 The upstream dependency step in ci.yml is not a catalog step. No new milestone
 or snapshot is created for a retrospective.
 
+## Engineering quality
+
+Follow the shared [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md)
+and [engineering principles](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/engineering-principles.md).
+For maintained verification, use the Stepdown Rule, document the independent
+design contract and test purpose, and keep historical evidence separate from
+current model requirements. See [verification](docs/verification.md).
+Do not introduce a second specification or test framework just for cleanup.
+
 ## Continuous work and reporting
 
 When the maintainer requests an uninterrupted work block, treat the requested

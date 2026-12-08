@@ -15,13 +15,21 @@ my-model/
   verify/
     model.expected.yml    # independent nominal expectations
     model.verify.py       # optional behavioral design checks
-    qualification.md      # accepted evidence and limitations
+    verification.md       # current design requirements and methods
   reference/              # immutable independent design references
 ```
 
 Nested variants use matching paths: `cbpf/variants/short.py` maps to
 `verify/variants/short.expected.yml` and optionally `short.verify.py`.
 Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
+Use one current model verification contract, `verify/verification.md`, separating
+requirements and independent derivations from historical qualification notes.
+During i002 reconcile existing `requirements.md` and `qualification.md` by
+owner; preserve original historical evidence in DHF history and link to it.
+Do not treat historical test counts as current coverage. Follow the shared
+[Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
+explicit types where available and useful failure diagnostics. See the
+[Bolted Flange pilot](../models/basic/bolted_flange/verify/verification.md).
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 

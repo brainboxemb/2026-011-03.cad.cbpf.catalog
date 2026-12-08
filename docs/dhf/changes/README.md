@@ -18,3 +18,5 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | s121-native-hinge-consumer.md | [0012-s121-native-hinge-consumer.md](0012-s121-native-hinge-consumer.md) |
 | verification-source-cleanup.md | [0013-verification-source-cleanup.md](0013-verification-source-cleanup.md) |
 | New governance | [0014-i001-development-governance.md](0014-i001-development-governance.md) |
+
+| Engineering quality pilot | [0015-i002-engineering-quality.md](0015-i002-engineering-quality.md) |
