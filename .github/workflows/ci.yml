@@ -118,6 +118,20 @@ jobs:
             build/*/models/*/drawings/**
           if-no-files-found: warn
 
+      - name: Retain exploratory HUB75 source benchmark
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hub75-source-benchmark-${{ github.run_id }}
+          path: |
+            build/dev/hub75-benchmark.json
+            build/dev/hub75-benchmark/*-signature.json
+            build/dev/hub75-benchmark/*-performance.json
+            build/dev/hub75-benchmark/trial-*/native-batch-sessions.json
+            build/dev/hub75-benchmark/trial-*/models/*/parameter-verification.json
+            build/dev/hub75-benchmark/trial-*/models/*/assembly-verification.json
+          if-no-files-found: warn
+
       - name: Detect rolling test output
         id: test-output
         env:
