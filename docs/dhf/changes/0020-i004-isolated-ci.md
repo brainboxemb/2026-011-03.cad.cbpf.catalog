@@ -33,3 +33,5 @@ First `exp` setup run 48125235605 passed 110 CI tests but failed one legacy buil
 ## Iteration 1 — Explicit test groups
 
 Carry the accepted Change 0022 (PR #181, DEV `d77174fb87fa8da996e9912b417c1304a8ca04be`) onto `exp` before redesign. Transfer only the model test configuration, verifier, build implementation, unit tests and relevant documentation. Preserve the EXP-only namespace checks, workflow, selection, geometry, expected values, pins and publication freeze. Require full (nine functions, 16 edits) and regression (one function, one edit) native evidence on EXP; unconfigured owners retain all tests. The original experiment baseline was green in [48125376161](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48125376161). No production acceptance is implied.
+
+EXP full [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084) passed: 110 CI tests, 254 build tests, one native variant, 16 edits, native 6.34 s, host 23.76 s. Regression remains open. See [CI comparison and design direction](../architecture/i004-ci-comparison.md) for the four-repository review before any further refactoring.

@@ -1,0 +1,54 @@
+# i004 — CI comparison and design direction
+
+Change 0020, issue #177. Review on 2026-12-08. EXP only; this is a proposal, not an accepted production contract.
+
+## Repositories reviewed
+
+| Repository | Source | ci.yml (root / workflow lines) | CI Python files | Build Python files |
+| --- | --- | ---: | ---: | ---: |
+| [SCPF library](https://github.com/brainboxemb/lib.py.solidcraft.forge/tree/92a32a8d08ae7dd50579a19f72edfaf21c3ce5f9) | main, 92a32a8d | 39 / 155 | 14 | 3 |
+| [SCPF catalog](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/tree/02cda9b13966053e248c0cd2316a713636918cd5) | main, 02cda9b1 | 29 / 179 | 7 | 9 |
+| [CBPF library](https://github.com/brainboxemb/lib.py.cad.cbpf/tree/598d0b3dc234f2ecadc57196d584324e21b802e0) | dev, 598d0b3d (S128) | 5 / 425 | 4 | 17 |
+| [CBPF catalog](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/tree/0b0d58f0129067c62889c9cf80f618ef02559e1a) | exp, 0b0d58f0 | 37 / 49 | 9 | 28 |
+
+Counts include package/CLI files under the respective modules' src directories; they exclude other modules and composite actions. They measure structure, not quality or total effort. SCPF library has 17 verification source files, CBPF library has 13, and the catalog implements verification within build. CBPF's short root ci.yml also relies on runtime.yml, qualification.yml and other inputs. These are not comparable total complexity scores.
+
+## What to retain
+
+| Subject | Existing example | Direction for EXP |
+| --- | --- | --- |
+| Branch naming | Old catalog root ci.yml has branches.experimental: exp | Restore the explicit experimental branch setting instead of hard-coding it throughout Python. Preserve exp output isolation. |
+| Work selection | Both SCPF repositories and EXP use build.yml with branch, modules, models, tasks | Keep this familiar contract. CBPF library uses steps and layers because it qualifies an API, not a catalog. Do not copy step/layer selection to model owners. |
+| Configuration ownership | All four use module ci.yml with id, kind, impact, watch; modules have pyproject.toml and tests | Keep owner-local metadata. Evaluate CBPF's dependency closure derived from package metadata, rather than duplicate dependencies. Keep model dependencies explicit where not Python package dependencies. |
+| Model ownership | Old catalog plate ci.yml has id, builder, source, process | Keep this structure and the accepted explicit verification.model/regression groups. Do not introduce a central catalog or qualification inventory for individual model tests. |
+| Execution | Old catalog CI entrypoint: discover, select, expand, execute (110 lines) | Use it as the reference for a short readable entrypoint. Keep new verification and exact-source obligations but separate their decisions. |
+| Qualification reuse | SCPF library ci/reuse.py checks matching tree and reviewed PR parents, rejects targeted library tests; CBPF also supports exact qualification reuse | Reuse the principle, not the whole implementation. First prove one full run per selected source; later evaluate reuse against full coverage, toolchain, scope and trusted provenance. |
+| Independent modules | CBPF ci/module_selection.py selects owner tests and reverse dependencies, uses conservative fallback and derives installation closure from pyproject.toml | Adopt the selection principles where useful. Do not automatically copy matrix jobs or the 425-line library workflow. |
+| Verification | SCPF and CBPF libraries have modules/verification; catalog mixes CAD execution, product checks and verification helpers in modules/build | Evaluate a verification boundary after tracing dependencies and measuring existing behavior. Move only coherent reusable functions; do not create a module merely to move complexity. |
+| Publication | Old catalog, SCPF library and CBPF library separate Pages work from CAD execution | Keep publication independent, disabled on EXP for now. Never publish from a qualification-only run. |
+| Output | Old catalog recognizes exp as a permanent scope | Keep local build/exp, generated build branch exp/, website /exp/. No generated writes in this experiment. |
+
+## Consistent terms and configuration
+
+Use CI for selection and orchestration, build for CAD execution and artifacts, verification for checks against independent expectations, qualification for complete acceptance evidence at an exact source and runtime, publication for delivering accepted artifacts, and Pages for website generation.
+
+Retain the module names ci, build, pages, merge-policy, branch-cleanup. Consider verification only after a dependency audit. Do not rename installed Python packages merely for cosmetic uniformity (cad_library_ci, cad_model_ci, forge_dev_ci differ today). No new shared runtime package or repository is proposed in this iteration.
+
+Keep ci.yml (project or owner configuration), build.yml (requested work), model.yml (presentation), and verify/model.expected.yml, model.verify.py, verification.md. Use stable/development/experimental for branch roles, main/dev/exp for actual refs. A model test is the complete declared group; regression is the declared subset. Existing baseline/focused/full/regression modes must retain their current coverage until reviewed; consider reducing the number of modes only with equivalent evidence. Keep library primary/extended and catalog full/regression distinct because they represent different acceptance requirements.
+
+Runtime naming differs: SCPF library uses runtimes, old/current catalogs use dependencies.forge and dependencies.solidcraft, CBPF library uses runtime.yml. Audit the consumers before changing keys. A future common runtime schema is worth considering but must not duplicate pins or require changes to the other repositories in this experiment.
+
+## Next experiments
+
+1. Confirm EXP full and regression evidence at the carried-forward test selection. Keep the same CBPF S121 and SolidCraft 0.57.0 pins.
+2. Trace the existing path from build.yml to selected owners to resolved build plan. Identify duplicate parsing, selection and obsolete branches in the EXP path. Keep a single readable execution path, with explicit inputs and a recorded plan.
+3. Review build/verification functions by actual responsibility, dependencies and call sites. Compare with library implementations and remove proven redundant work, not independent design evidence. Measure startup, CAD execution and verification separately.
+4. Only after the local path is simple and qualified, review permanent-branch acceptance and independent publication. Do not bring historical workflow branches back automatically. Test cross-scope isolation before publication is proposed.
+
+Acceptance requires unchanged nominal and full/regression design checks, deterministic selection, conservative fallback, exact source and toolchain evidence, no cross-scope writes, and measured before/after results. A reduction in file or workflow count alone is not acceptance.
+
+## Current evidence
+
+EXP full run [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084), source 0b0d58f0: 110 CI tests, 254 build tests, one native variant, 16 edits; native 6.34 s, host pipeline 23.76 s. Prior baseline 48125376161: 110/251 tests, one variant, native 4.32 s, host 21.94 s. Single-run timing difference is not a controlled performance conclusion. EXP regression still requires native evidence; DEV's accepted result is not EXP qualification.
+
+This review covers live configuration, workflow structure, source inventory and selected implementation paths, not a line-by-line audit or comparative runtime benchmark. No other repository was changed; no new implementation or publication was authorized by this comparison.
