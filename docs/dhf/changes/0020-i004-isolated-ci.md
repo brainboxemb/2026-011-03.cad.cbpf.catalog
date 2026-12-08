@@ -364,3 +364,5 @@ Protect source directories and the entire separate generated checkout from
 Pages destination replacement. Add sentinel-based negative tests. Update the
 integration review with the remaining production compatibility and policy
 requirements. No workflow activation or changes to the model selection.
+
+The first iteration 13 run [48150232818](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48150232818) failed before native execution: the updated overlap test retained an obsolete `staged` variable. Correct the test to check preservation of the original scope. No gate or production implementation is relaxed.

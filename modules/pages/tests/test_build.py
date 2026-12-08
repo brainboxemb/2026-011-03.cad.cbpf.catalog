@@ -107,7 +107,7 @@ class PagesBuildTests(unittest.TestCase):
 
             with self.assertRaisesRegex(PagesVerificationError, "overlaps"):
                 _stage_build_scope(source, scope, {"models": []})
-            self.assertTrue((staged / "build-plan.json").is_file())
+            self.assertTrue((scope / "build-plan.json").is_file())
 
     def test_stages_any_build_scope_at_site_mount_path(self):
         with tempfile.TemporaryDirectory() as tmp:
