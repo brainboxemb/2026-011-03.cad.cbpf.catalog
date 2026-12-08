@@ -279,6 +279,13 @@ class PromotionBundleTests(unittest.TestCase):
             retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
         return models, selection
 
+    def test_regression_cannot_create_full_reuse_artifact(self):
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("dev", None, None, ("test", "build"),
+                                   verification="regression")
+        retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
+
     def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
         other = self.root / "models/other"
         (other / "cbpf").mkdir(parents=True)

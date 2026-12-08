@@ -274,9 +274,10 @@ design reasons, never merely to make CI green or meet a timing target.
 
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
-model-owned Python checks, or `verification: full` in matching `build.yml`
-for model qualification (required for activation and new native capability).
-Explicit focused/full selections on temporary dev-targeted work branches
+model-owned Python checks, `verification: regression` for named regression
+cases, or `verification: full` in matching `build.yml` for model qualification
+(required for activation and new native capability).
+Explicit focused/regression/full selections on temporary dev-targeted work branches
 are exact; select additional consumers when the change affects their design.
 Baseline work selections and rolling test output expand downstream
 dependencies. Automatic permanent integration and regression propagate source
@@ -285,12 +286,16 @@ deletions retain verification-only classification. These files are verification-
 geometry. Explicit external watches and all unclassified paths remain
 conservative.
 
-A separate catalog regression is dispatched after dev integration; it uses
-full model verification only for changed owners and their declared consumers
-since a successful qualified ancestor. Root toolchain/CI changes select the
-full catalog; shared build changes select all active models. Missing or unsafe
-qualification history falls back to full. An explicit manual qualification
-defaults to full. A successful build alone is never regression evidence.
+A separate catalog regression is dispatched after dev integration. It uses
+full tests for directly changed owners and regression tests for unchanged
+affected downstream consumers since a successful qualified ancestor.
+A single-body model may declare its shorter regression cases with
+`test_regression_*` names. Full verification includes these cases; models
+without separate regression cases and assemblies keep their full coverage.
+Root toolchain/CI changes select the full catalog; shared build changes
+select all active models for full testing. Missing or unsafe qualification
+history falls back to full. An explicit manual qualification defaults to
+full. A successful build alone is never regression evidence.
 The job does not publish artifacts or advance the incremental build baseline.
 It qualifies the exact immutable requested dev source and retains the selection
 and baseline SHA, even if dev advances. Different source SHAs do not cancel
@@ -298,8 +303,9 @@ each other. Do not block unrelated work on this job; inspect its actual outcome
 and retain independent reference evidence. Dev-to-main promotion requires full
 qualification evidence: an exact successful independent DEV full bundle may
 be reused with a primary baseline build and all module tests; otherwise run full
-verification. An impacted regression can supply this proof only when it covers
-every active owner and all declared cases at the exact source. Its actual
+verification. An impacted run can supply this proof only when its mode is full and it
+covers every active owner and all declared cases at the exact source.
+A mixed or explicitly shortened regression cannot supply promotion proof. Its actual
 module-test subset is preserved in the origin, not relabeled as all modules.
 Partial model evidence cannot qualify a release. Main publication builds all
 active owners and may use baseline verification only when the successful

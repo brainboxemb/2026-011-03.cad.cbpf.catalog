@@ -113,6 +113,18 @@ class BuildPlanTests(unittest.TestCase):
             source_plan = resolve_plan(**{**kwargs, "models": (model, source_only),
                 "selected_ids": ("box", "assembly")}, qualification=True)
             self.assertIsNone(source_plan["models"][0]["native"]["png"])
+            mixed = resolve_plan(**{**kwargs, "models": (model, consumer),
+                "selected_ids": ("box", "assembly"), "verification": "regression"},
+                qualification=True, full_models=("box",))
+            self.assertEqual(mixed["verification"], "regression")
+            self.assertEqual([(row["owner"], row["verification"]) for row in mixed["models"]],
+                             [("box", "full"), ("assembly", "regression")])
+            self.assertIs(mixed["publication_previews"], False)
+            for owners in (("missing",), ("box", "box")):
+                with self.assertRaisesRegex(BuildConfigError, "full-model overrides"):
+                    resolve_plan(**kwargs, verification="regression", full_models=owners)
+            with self.assertRaisesRegex(BuildConfigError, "full-model overrides"):
+                resolve_plan(**kwargs, full_models=("box",))
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_s110_import_paths_are_recorded_in_plan(self, _source_sha):

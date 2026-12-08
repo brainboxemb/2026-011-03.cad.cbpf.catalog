@@ -61,6 +61,14 @@ class SnapshotVerificationTests(unittest.TestCase):
     def test_full_runs_both_model_owned_and_legacy_suites(self):
         self.assertEqual(self.execute("full"), (0, 1, 1, 1, True))
 
+    def test_regression_preserves_saved_and_reference_checks(self):
+        self.assertEqual(self.execute("regression"), (0, 1, 1, 1, True))
+        self.assertEqual(self.execute("regression", sidecar=False), (0, 1, 0, 1, False))
+
+    def test_regression_failure_is_not_swallowed(self):
+        with self.assertRaisesRegex(RuntimeError, "design assertion failed"):
+            self.execute("regression", fail_checks=True)
+
     def test_full_without_sidecar_preserves_legacy_checks(self):
         self.assertEqual(self.execute("full", sidecar=False), (0, 1, 0, 1, False))
 
@@ -73,7 +81,7 @@ class SnapshotVerificationTests(unittest.TestCase):
             self.execute("full", contract=False)
 
     def test_migrated_contract_cannot_silently_lose_model_checks(self):
-        for profile in ("baseline", "focused", "full"):
+        for profile in ("baseline", "focused", "regression", "full"):
             with self.subTest(profile=profile):
                 with self.assertRaisesRegex(RuntimeError, "requires its model-owned Python tests"):
                     self.execute(profile, sidecar=False, required_checks=True)

@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import qualification_selection, model_selection
+from cad_model_ci.__main__ import qualification_selection, model_selection, verification_mode
 from cad_model_ci.config import ForgeDependency, ProjectConfig
 from cad_model_ci.history import successful_qualification_shas
 from test_selection import MODULES, MODELS
@@ -25,6 +25,9 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_selects_affected_consumers_from_valid_ancestor(self, diff, history):
         selection, baseline, reason = self.choose()
         self.assertEqual(selection.models, ("box", "screen", "case"))
+        self.assertEqual(selection.full_models, ("box",))
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "regression")
         self.assertEqual(baseline, "a" * 40)
         self.assertEqual(reason, "changed-impact")
         self.assertEqual(diff.call_args.args[-1], "c" * 40)
@@ -35,6 +38,8 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_model_test_only_qualifies_owner_not_consumers(self, diff, history):
         selection, baseline, _ = self.choose()
         self.assertEqual(selection.models, ("box",))
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
         self.assertEqual(baseline, "a" * 40)
 
     @patch.dict(os.environ, context, clear=True)
@@ -43,6 +48,8 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_toolchain_change_qualifies_all(self, diff, history):
         selection, baseline, _ = self.choose()
         self.assertIsNone(selection.models)
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
         self.assertEqual(baseline, "a" * 40)
 
     @patch.dict(os.environ, context, clear=True)
@@ -51,6 +58,8 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_shared_build_qualifies_all_active_models(self, diff, history):
         selection, _, _ = self.choose()
         self.assertEqual(set(selection.models), {"box", "screen", "case", "plate"})
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))

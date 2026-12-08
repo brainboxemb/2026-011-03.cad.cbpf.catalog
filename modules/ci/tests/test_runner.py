@@ -68,6 +68,19 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(command[command.index("--verification") + 1], "full")
 
     @patch("cad_model_ci.runner._run")
+    def test_impacted_regression_passes_full_owner_override(self, run):
+        box = CadModel("box", Path("models/box"), "forge", Path("cbpf/model.py"))
+        assembly = CadModel("assembly", Path("models/assembly"), "forge")
+        execute(repo=Path("."), project=self.project(),
+                selection=BuildSelection("dev", (), ("box", "assembly"), ("build",),
+                                         verification="regression", full_models=("box",)),
+                namespace="dev", modules=(), models=(box, assembly), qualification=True)
+        command = run.call_args.args[0]
+        self.assertIn("--qualification", command)
+        self.assertEqual(command[command.index("--verification") + 1], "regression")
+        self.assertEqual(command[command.index("--full-model") + 1], "box")
+
+    @patch("cad_model_ci.runner._run")
     def test_model_batch_passes_forge_qualification_ref(self, run):
         model = CadModel(
             id="box",

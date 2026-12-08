@@ -37,11 +37,13 @@ class VerificationModeTests(unittest.TestCase):
         self.assertEqual(verification_mode(self.project(), "dev", self.selection()), "full")
         with self.assertRaises(ValueError):
             verification_mode(self.project(), "feature/test", self.selection("focused"))
+        with self.assertRaises(ValueError):
+            verification_mode(self.project(), "feature/test", self.selection("regression"))
 
     def test_explicit_work_branch_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            for mode in ("baseline", "full", "unknown"):
+            for mode in ("baseline", "regression", "full", "unknown"):
                 (repo / "build.yml").write_text(
                     "schema: 1\nbranch: feature/test\nmodules: []\nmodels: all\ntasks: [build]\n"
                     f"verification: {mode}\n",
@@ -82,7 +84,7 @@ class DevelopmentModelScopeTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_explicit_focused_and_full_development_work_scope_is_exact(self):
-        for mode in ("focused", "full"):
+        for mode in ("focused", "regression", "full"):
             with self.subTest(mode=mode):
                 selection = self.scope(mode)
                 self.assertIs(model_selection(self.project, selection.branch,
