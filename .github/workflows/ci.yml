@@ -117,6 +117,16 @@ jobs:
             build/*/models/*/drawings/**
           if-no-files-found: warn
 
+      - name: Retain exploratory native worker benchmark
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-executor-benchmark-${{ github.run_id }}
+          path: |
+            build/dev/native-benchmark.json
+            build/dev/native-benchmark-logs/
+          if-no-files-found: warn
+
       - name: Detect rolling test output
         id: test-output
         env:
