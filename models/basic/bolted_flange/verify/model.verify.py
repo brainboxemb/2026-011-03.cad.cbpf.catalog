@@ -75,6 +75,13 @@ def test_bore_diameter(model: NativeModelProbe) -> None:
     _check_flange(model.edit("bore_diameter_mm", 26), bore_diameter_mm=26)
 
 
+def test_regression_combined_parameters(model: NativeModelProbe) -> None:
+    """TC-04: Change all eight parameters in one transaction."""
+    changes = dict(CHANGES)
+    body = next(model.edit_sequence((changes,)))
+    _check_flange(body, **changes)
+
+
 def _check_flange(
     body: Body,
     *,

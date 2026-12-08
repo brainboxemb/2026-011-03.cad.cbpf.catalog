@@ -192,8 +192,22 @@ class NativeModelProbe:
             yield state
 
 
+def select_model_tests(namespace: dict, *, regression: bool = False) -> list:
+    """Use named regression tests when present; otherwise keep all tests."""
+    tests = [(name, fn) for name, fn in sorted(namespace.items())
+             if name.startswith("test_") and callable(fn)]
+    if not tests:
+        raise RuntimeError("No focused model tests")
+    if regression:
+        selected = [(name, fn) for name, fn in tests if name.startswith("test_regression_")]
+        if selected:
+            return selected
+    return tests
+
+
 def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
-                        assembly_before: dict | None, evidence: Path):
+                        assembly_before: dict | None, evidence: Path,
+                        regression: bool = False):
     """Run explicit Python tests against saved native geometry, not model source."""
     path = verification_path(source, ".verify.py")
     if not path.is_file() or "parameters" not in contract:
@@ -206,14 +220,16 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
     elif len(contract["bodies"]) != 1:
         raise RuntimeError("Focused non-assembly verification needs one body")
     namespace = runpy.run_path(str(path))
-    tests = [(name, fn) for name, fn in sorted(namespace.items())
-             if name.startswith("test_") and callable(fn)]
-    if not tests:
-        raise RuntimeError("No focused model tests")
+    # Assembly tests keep their current full coverage, including shared edits.
+    tests = select_model_tests(namespace, regression=regression and labels is None)
     engine, backend = batch.session("verify")
     probe = NativeModelProbe(saved, engine, backend, contract,
                              labels)
-    report = {"profile": "focused", "status": "failed", "tests": []}
+    report = {"profile": "regression" if regression else "focused",
+              "status": "failed", "tests": []}
+    if regression:
+        report["test_selection"] = ("regression" if labels is None and all(
+            name.startswith("test_regression_") for name, _ in tests) else "all")
     try:
         for name, test in tests:
             start = len(probe.edits)

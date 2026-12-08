@@ -48,6 +48,7 @@ def build_models(
     forge_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
+    full_models: tuple[str, ...] = (),
 ) -> None:
     if not models:
         return
@@ -71,6 +72,8 @@ def build_models(
 
     for model in models:
         command.extend(["--model", model.id])
+    for owner in full_models:
+        command.extend(["--full-model", owner])
 
     _run(command, env=_source_env(build_module_root))
 
@@ -99,4 +102,5 @@ def execute(
             forge_ref=selection.forge_ref,
             verification=selection.verification or "full",
             qualification=qualification,
+            **({"full_models": selection.full_models} if selection.full_models else {}),
         )

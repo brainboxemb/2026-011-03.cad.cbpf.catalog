@@ -271,18 +271,21 @@ individual parameter change.
 | Activity | Test cases | Model states | Edit transactions |
 | --- | --- | ---: | ---: |
 | Normal build | TC-01 | 1 | 0 |
-| Full model test | TC-01, TC-02, TC-03 | 16 | 15 |
+| Full model test | TC-01, TC-02, TC-03, TC-04 | 17 | 16 |
 | Routine regression | TC-01, TC-04 | 2 | 1 |
 
-Run the full model test for a new model or when the design or relevant
-parameter behaviour changes, or when previous qualification evidence
-is missing. Also qualify TC-04 before using it for routine regression.
+Run the full model test for a new model, when its design or tests change,
+or when previous qualification evidence is missing. The full test also
+runs TC-04 so the shorter regression case is qualified.
 A combined edit does not prove that every parameter can be changed
 independently; that is the purpose of the full model test.
 
-This test selection is proposed. Until the runner can distinguish
-these activities and the regression test has been qualified, keep
-the existing focused/full execution and release checks unchanged.
+The routine DEV regression runs full tests for directly changed model
+owners and the shorter regression tests for unchanged affected consumers.
+Models without a separate regression case keep their full tests.
+Changes to the CAD toolchain or shared test infrastructure require full
+qualification. Stable promotion still requires full qualification.
+The proposed numerical limits in this plan are not yet in use.
 
 ## 6. Results
 

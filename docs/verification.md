@@ -229,6 +229,13 @@ exploded states. Evidence distinguishes direct and derived observations.
 For the fixed Latch the YAML nominal contract is sufficient; no Python edit
 test is needed.
 
+For a model that has separate regression tests, use names beginning with
+`test_regression_`. Full verification runs those tests as well as the other
+model tests. Regression runs only these named tests for a single-body model;
+assemblies and models without such tests retain their existing coverage.
+The [Bolted Flange plan](../models/basic/bolted_flange/verify/verification.md)
+shows a combined parameter change as a regression case.
+
 ## Running and reviewing tests
 
 Use the repository's existing project runner with a matching `build.yml`.
@@ -252,7 +259,8 @@ PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
 | --- | --- |
 | baseline | Build once, check nominal geometry, native parameters and declared baseline assembly/joint evidence. |
 | focused | Baseline plus model-owned Python edit checks; no full STEP or legacy edit table. |
-| full | Baseline, declared native edit/reopen and behavioral checks, independent STEP comparison. |
+| regression | Same saved-document, reference and geometry checks as full; run only named `test_regression_*` Python tests for parts that provide them. Otherwise run all tests. |
+| full | Baseline, declared native edit/reopen and all Python tests (including regression cases), independent STEP comparison. |
 
 The full result contains separate measurement, parameter, assembly, model-check
 and reference evidence as applicable. A build passing is not the same as

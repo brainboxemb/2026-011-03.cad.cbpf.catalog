@@ -119,11 +119,11 @@ def _output_namespace(project, branch: str, selection) -> str:
 def verification_mode(project, branch, selection, *, qualification=False):
     """Split ordinary CBPF development from immutable full qualification."""
     if qualification:
-        return "full"
+        return "regression" if selection.verification == "regression" else "full"
     target = os.environ.get("GITHUB_BASE_REF", "").strip()
     if not project.forge.snapshot or project.stable_branch in (branch, target):
-        if selection.verification in ("baseline", "focused"):
-            raise ValueError("focused/baseline verification is restricted to CBPF development")
+        if selection.verification in ("baseline", "focused", "regression"):
+            raise ValueError("reduced verification is restricted to CBPF development")
         return "full"
     return selection.verification or "baseline"
 
@@ -135,10 +135,18 @@ def model_selection(project, branch, selection, models, *, qualification=False):
     if (not qualification and project.forge.snapshot
             and branch not in permanent
             and target in ("", project.development_branch)
-            and selection.verification in ("focused", "full")
+            and selection.verification in ("focused", "regression", "full")
             and selection.output_scope is None):
         return selection
-    return expand_model_dependents(selection, models)
+    expanded = expand_model_dependents(selection, models)
+    # Only unchanged downstream consumers may use shorter regression tests.
+    # A full selection (e.g. toolchain/CI change or missing history) stays full.
+    if (qualification and project.forge.snapshot and selection.models is not None
+            and expanded.models is not None
+            and set(expanded.models) - set(selection.models)):
+        return replace(expanded, verification="regression",
+                       full_models=tuple(selection.models))
+    return expanded
 
 
 def main(argv=None) -> None:
@@ -203,6 +211,7 @@ def main(argv=None) -> None:
             "requested_scope": args.qualification_scope,
             "reason": reason,
             "verification": selection.verification,
+            "full_models": list(selection.full_models),
             "modules": [item.id for item in selected_modules],
             "models": [item.id for item in selected_models],
         }

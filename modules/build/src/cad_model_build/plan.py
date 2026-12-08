@@ -62,8 +62,9 @@ def resolve_plan(
     forge_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
+    full_models: tuple[str, ...] = (),
 ) -> dict:
-    if verification not in ("baseline", "focused", "full"):
+    if verification not in ("baseline", "focused", "regression", "full"):
         raise BuildConfigError("invalid verification mode")
     allowed = {
         project.stable_branch,
@@ -77,13 +78,20 @@ def resolve_plan(
     if len(set(selected_ids)) != len(selected_ids):
         raise BuildConfigError("selected model ids must be unique")
 
-    if qualification and (not project.forge.snapshot or verification != "full"
+    if qualification and (not project.forge.snapshot or verification not in ("full", "regression")
                           or namespace != project.development_branch
                           or source_ref not in (None, project.development_branch)):
-        raise BuildConfigError("Preview-free qualification requires full CBPF DEV verification")
+        raise BuildConfigError("Preview-free qualification requires full CBPF DEV verification or regression")
     built_source_sha = source_sha(repo)
     rows = []
     selected = _selected_in_build_order(models, selected_ids)
+    if (len(set(full_models)) != len(full_models)
+            or (full_models and verification != "regression")
+            or not set(full_models) <= {model.id for model in selected}):
+        raise BuildConfigError("full-model overrides require selected regression owners")
+    if verification == "regression" and (not project.forge.snapshot
+            or namespace != project.development_branch):
+        raise BuildConfigError("regression requires CBPF development")
     # Retain previews for owners that supply generated artifacts to consumers.
     execution_inputs = {dep for model in selected for dep in
                         (model.dependencies if model.execution_dependencies is None
@@ -97,7 +105,7 @@ def resolve_plan(
                 {
                     "id": variant.id,
                     "owner": model.id,
-                    "verification": verification,
+                    "verification": "full" if model.id in full_models else verification,
                     **({"qualification_only": True} if variant.qualification_only else {}),
                     "priority": model.priority,
                     "dependencies": list(model.dependencies),

@@ -294,11 +294,12 @@ decision.
   force; no reduced coverage is inferred for those.
 - Explicit full qualification and stable promotion remain full; regression
   evidence must never produce a full promotion receipt.
-- Automatic impacted DEV regression may use the shorter test selection
-  after a successful ancestor exists. Direct changes to model files,
-  verification files, CI/build code or project configuration require
-  full testing in this pilot. Missing/unsafe history also requires full.
-  Use an explicit development regression selection to qualify the pilot.
+- Automatic impacted DEV regression uses a mixed plan: full tests for
+  directly selected owners and regression tests for unchanged downstream
+  consumers. A shared build or CI change, project configuration change,
+  or missing/unsafe history retains full testing. Use an explicit
+  development regression selection to qualify the pilot. Each row records
+  its actual mode; mixed regression plans cannot produce full receipts.
 - Record actual selected profile and executed tests. Test the selection,
   fallback and full-promotion guard with host tests; run real SolidCraft
   full and regression cases on Bolted Flange. Report timing with the
