@@ -13,7 +13,7 @@ pressure flange. Lengths are in mm.
 | BF-02 | Circular hub of the specified diameter and height, concentric with the flange and joined to its top. |
 | BF-03 | Concentric central bore of the specified diameter through the complete part. |
 | BF-04 | Specified number of equal-diameter through holes in the flange, equally spaced on the specified bolt circle. |
-| BF-05 | One closed solid. |
+| BF-05 | One closed solid with the specified geometry only; no unintended cuts or additions. |
 | BF-06 | The eight design inputs can be edited independently; the resulting geometry continues to satisfy BF-01–05. |
 
 The bolt pattern starts at +X as a model coordinate convention (proposed
@@ -90,8 +90,13 @@ mm³. This yields ±126 mm³ nominal and ±161 mm³ in the final changed state.
 Use the same calculation for intermediate/isolated states. This is a
 conservative consistency check; a small missing or extra volume could
 pass it. The separate dimension, position and passage checks remain
-necessary. A tighter volume criterion would require a separately justified
-design or numerical accuracy requirement.
+necessary. The volume limit must not be used in isolation. A local negative witness
+based on the actual exported part demonstrated that an unintended 4 mm³
+pocket can pass the expected-dimension and broad volume checks. Therefore
+retain the existing 0.01 mm³ executable limit until a replacement also
+checks for unintended geometry. A tighter independent volume criterion
+is an alternative, but would reject some otherwise allowed dimensional
+variations. The derived limits remain proposals, not accepted criteria.
 
 ## 3. Strategy and actual inspection
 
@@ -112,7 +117,7 @@ each inspected state; the proposal is to reuse them, not invent new APIs.
 | Observation | Existing implementation | Intended use |
 | --- | --- | --- |
 | `engine.measure()` | Native body count, closure, bounds, volume | BF-01,02,05 and volume |
-| `model.faces` | Cylinder radius, axis/origin, face area and centroid | BF-01–04 dimensions and locations |
+| `model.faces` | Cylinder radius, axis/origin, face area and centroid; planar point/normal and surface type | BF-01–04 dimensions and locations; proposed BF-05 extra-geometry check |
 | `view.pick` | One batch of rays, two directions per bore axis | BF-03,04 accessibility |
 
 ### How dimensions and passages are inspected
@@ -140,6 +145,13 @@ each inspected state; the proposal is to reuse them, not invent new APIs.
 - Identify the distinct bolt-hole axes, match them one-to-one against the
   independently calculated centres and verify their diameter and extent.
   Do not simply count faces: one cylinder can be split into several faces.
+- For BF-05, use the same face inventory to identify unexpected boundary
+  groups: the expected outer cylinders and all internal passages (not just
+  holes of the nominal bolt radius), and horizontal planar boundaries at
+  Z=0, t and t+h. Reject additional cylindrical groups, unexpected plane
+  levels/orientations or other surface types for this simple design. Do not
+  depend on raw face counts or native face IDs. This targeted extra-geometry
+  check is proposed for this part, not a universal topology contract.
 - Check every bore axis for unobstructed access using the existing batched
   rays. A clear centre ray alone cannot prove a complete through-cylinder;
   use it with the wall checks. Retain the current bidirectional batch unless
@@ -169,6 +181,12 @@ leave much stricter implicit dimensional checks in place. The existing
 hole-centre comparison is per-coordinate, not the proposed Euclidean
 comparison. These are real implementation differences to resolve
 after approval, not current acceptance claims.
+The current native face response supplies area, centroid, cylinder radius,
+axis/origin, surface type, planar point and normal. It does not expose a
+trimmed face bounding box in the observed response. An independent STEP
+reader can measure the trimmed extents directly; native inspection must
+use its available geometry or targeted edge evidence. Do not equate the
+STEP prototype implementation with a native API.
 
 ## 4. Parameter cases and verification coverage
 
@@ -216,6 +234,23 @@ missing mounting hole and blocked/blind bore are rejected; distinguish
 host observation tests from native negative geometry. Existing positive
 qualification and generic host negatives are useful, but do not by
 themselves qualify new acceptance limits or reduced edit coverage.
+
+Supplementary independent inspection of the actual published SolidCraft
+STEP succeeded with CadQuery/OCCT: one valid closed solid, nine expected
+cylinder groups, clear bore axes, volume 87,289.15 mm³. Seven locally
+mutated bodies were rejected by the existing assertion logic when fed
+OCCT observations, and by the proposed local direct-inspection method
+when its unexpected-boundary check was enabled. The existing face/ray/
+expected-radius-hole checks alone accepted an extra 1 mm hole and a
+2×2×1 mm pocket. The old volume limit rejected them. Merely relaxing
+that limit would lose evidence. A +0.008 mm thickness change was rejected
+by the existing fixed surface-area epsilon even with 0.01 mm linear
+comparison; the proposed direct-inspection method accepted a valid
+within-limit six-dimension witness. These are local review experiments,
+not new SolidCraft qualification or proof of arbitrary topology.
+The detailed results and reproduction scripts are linked from the change
+record. Existing code assertion IDs still refer to the i002 contract;
+update them to the accepted specification during implementation.
 See [Change 0019](../../../../docs/dhf/changes/0019-i003-independent-verification-pilot.md)
 for the current review evidence and decisions.
 

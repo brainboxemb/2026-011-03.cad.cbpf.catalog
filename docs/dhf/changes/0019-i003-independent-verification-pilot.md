@@ -86,6 +86,122 @@ or active labor duration can be substantiated. Record this in the final
 retrospective. The later status query confirmed the same unchanged draft
 head. No additional i003 deliverable was accepted at that time.
 
+## Supplementary review experiment — actual published STEP
+
+Work resumed 2026-12-08 14:43:32 UTC. The existing PR candidate
+`63ab53fed` had passed [CI 48084083720](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48084083720):
+245 host tests, one native case, 15 edits, 16 face and 16 ray RPCs,
+248 rays, 6.55 s native wall and 25.40 s host wheel/runtime pipeline.
+No executable changes; the previous 3.49 s run is runner variation,
+not a measured code regression or speedup.
+
+### Direct inspection of the existing exchange artifact
+
+The independently defined nominal design was compared with the
+actual published native export at
+[build 1c72c239 / model.step](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/1c72c239cf3d3045a01d2febdd880218bccd86e1/dev/models/bolted-flange/model.step).
+The exact 34,250-byte local copy was verified against Git blob
+`a7b57f81e06465656c1de14715b504e2c719f717`.
+The corresponding
+[native body measurement](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/1c72c239cf3d3045a01d2febdd880218bccd86e1/dev/models/bolted-flange/measurements.json)
+has blob `cc5bd955970a3543dc1c24df8aa254056be78fb8`.
+
+CadQuery 2.8.0 / cadquery-ocp 7.9.3.1.1 read the candidate STEP:
+one valid closed solid, bounds (-50,-50,0) to (50,50,26) within
+floating point error, nine expected cylindrical walls (two outer,
+central bore and six mounting bores), three horizontal plane faces,
+all seven bore axes open. Volume measured 87289.15187999234 mm³;
+independent expected 87289.15187999241 mm³; published native measurement
+87289.15187999237 mm³. The exported candidate is not an independent
+reference. Its comparison with the independently authored expectation
+is the proof; the second reader is the observation method.
+
+A temporary local script also constructed 15 independent edited-design
+geometries from the prescribed inputs, exported and reimported each STEP,
+and accepted all 15. These are local positive geometry witnesses,
+not native parameter edits or native qualification.
+
+Seven deliberate local modifications of the **actual imported native STEP**
+were inspected with the proposed direct-dimension method and with the
+existing model assertion code supplied actual OCCT geometric observations.
+Two original source files in the replay were verified against their Git
+blobs (model.verify.py `03a43f504270be53bb17d9b62f928ffddaed0018`,
+cylindrical_verification.py `5ac98fbd5cd9ba2e02cfff3b26310700390da85d`).
+The existing hole-centre function was copied from the same pinned revision.
+The adapter is not SolidCraft; no claim of native negative qualification.
+
+| Deliberate defect | Volume difference, mm³ | Existing complete assertions | Existing wall/ray/hole checks alone (linear limit 0.01) | Proposed direct inspection including extra-boundary check |
+| --- | ---: | --- | --- | --- |
+| Hub 1 mm short | -1068.14 | Reject | Reject | Reject |
+| Missing mounting hole | +636.17 | Reject | Reject | Reject |
+| Mounting hole moved 2 mm | ~0 | Reject | Reject | Reject |
+| Blind mounting hole, 1 mm floor | +63.62 | Reject | Reject | Reject |
+| Central bore blocked by 0.1 mm disc | +45.24 | Reject | Reject | Reject |
+| Extra Ø1 through hole | -7.85 | Reject | **Accept** | Reject |
+| Extra 2×2×1 pocket | -4.00 | Reject | **Accept** | Reject |
+
+The last two are caught by the strict volume check in the existing complete
+verifier. The extra pocket also passed the proposed broader dimensional,
+expected-hole and volume checks **without** the additional boundary check.
+Thus the proposed ±126 mm³ nominal volume limit is not a sufficient
+replacement by itself. Retain the current executable volume criterion
+until a qualified replacement is agreed. The model draft now proposes
+targeted coverage of unintended geometry from the same face inventory.
+
+A local geometry with +0.008 mm on six dimensional inputs was within
+the proposed independent dimensions and derived volume limits (volume
++71.49 mm³) and passed the proposed direct-inspection prototype, but
+failed the existing complete and existing geometry-only checks.
+The current geometry-only helper also rejected an isolated +0.008 mm
+thickness change even with a 0.01 mm linear tolerance: the central bore
+area changed by about 0.603 mm², versus the 0.01 mm² fixed area epsilon.
+A hub diameter +0.011 mm failed the proposed dimensional check. These
+are useful positive/negative tolerance controls, not approval of the
+proposed numerical values.
+
+### Local timing and strategy decision
+
+Seven warm repetitions, one actual published STEP file, same local
+CadQuery/OCCT environment. Median and observed min–max; build/export
+excluded.
+
+| Operation | Median ms | Range ms |
+| --- | ---: | ---: |
+| STEP import | 11.000 | 10.158–14.237 |
+| Direct geometry/axis inspection (including validity) | 11.125 | 9.196–15.877 |
+| Import and inspection | 23.951 | 19.527–28.571 |
+| Body measurement (including validity) | 4.087 | 3.607–5.694 |
+
+The separate medians need not sum to the combined median.
+Do not compare these local times directly to CI or SolidCraft RPC times.
+This demonstrates that direct STEP inspection is an actual usable
+alternative for this artifact, not that it is faster than native
+measurement. Native remains the proposed default for this simple editable
+example; STEP inspection adds evidence of the exported geometry but cannot
+verify native parametric behavior.
+
+The published native authoring
+[trace](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/1c72c239cf3d3045a01d2febdd880218bccd86e1/dev/models/bolted-flange/session.json)
+(blob de103685169d6094dd00f12e64777c230cf3be89) contains intermediate
+`model.faces` observations. Its cylinder entries expose radius, axis,
+origin, area and centroid; planar entries expose point and normal.
+They do not expose a trimmed face bounding box in these responses.
+The direct STEP prototype uses OCCT trimmed-face bounds and full-wrap
+individual cylinders. It does not handle arbitrary split/trimmed faces;
+it is not a drop-in native verifier. Reuse existing native observations,
+with justified derived axial dimensions and targeted boundary evidence
+rather than invent a new CAD runner. The proposed extra-boundary checks
+have not been native-qualified.
+
+Reproducible local scripts, input and results (not production test code):
+[direct STEP witness and timings](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/172#issuecomment-7520997860),
+[replay of existing assertions](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/172#issuecomment-7521170195).
+The first retrieval attempt from the local network failed; the STEP was
+subsequently retrieved through GitHub and transferred byte-exactly.
+One manual source-transfer line formatting discrepancy was corrected and
+both original source blobs verified before the replay. No production code,
+dependency, verification criterion, CI selection or other model changed.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

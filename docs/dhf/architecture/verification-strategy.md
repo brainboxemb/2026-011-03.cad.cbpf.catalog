@@ -55,9 +55,11 @@ STEP can be inspected without comparing it to another STEP: apply the same
 independently authored dimensions, volume and boundary expectations to the
 exported solid. A different reader/kernel may add independence from native
 measurement. It cannot replace native parameter, joint or editability tests.
-The prior measurements do not provide a complete controlled SolidCraft versus
-independent STEP-reader timing for this method; do not assign it the much
-larger sampled-comparison cost. Select it when the exchange file is the
+The earlier measurements do not provide a complete controlled SolidCraft
+versus independent STEP-reader timing for this method; do not assign it
+the much larger sampled-comparison cost. The supplementary Bolted Flange
+review below measures direct STEP reading/inspection in a separate local
+environment, not a native-versus-STEP performance comparison. Select it when the exchange file is the
 verification target or an independent reader provides needed assurance.
 
 An existing independent STEP remains a valuable design reference. If
@@ -164,6 +166,30 @@ profile. Ten physical pairs passed; direct sampled comparisons fell from
 compare time changed from 246.37 to 166.73 s across different runs; this is
 not a controlled end-to-end speedup. Immutable references and other
 obligations remained unchanged.
+
+### Supplementary i003 direct STEP witness (Bolted Flange)
+
+The published native STEP candidate was read by CadQuery/OCCT and
+compared with the independent design dimensions, not with a second
+STEP or a candidate-derived expectation. One closed solid, bounds,
+volume, expected cylindrical geometry and open bore axes passed.
+Median import plus direct inspection was 23.951 ms over seven warm
+local repetitions (import 11.000 ms, inspection 11.125 ms measured
+separately). The inspection included validity, geometry and line/face
+intersections. Export/build time and SolidCraft RPC overhead were
+excluded; these numbers are not a controlled comparison with the
+native benchmark.
+
+The example also exposed a coverage gap: a broad volume band consistent
+with the proposed dimensional tolerance can admit an unintended
+small pocket. Expected holes alone do not rule out additional features.
+Any such relaxed volume criterion requires sufficient independent
+geometry coverage, not simply fewer or less strict numeric assertions.
+The existing complete verifier remains unchanged.
+
+See [Change 0019](../changes/0019-i003-independent-verification-pilot.md)
+for exact STEP provenance, actual results and local reproduction scripts.
+No CadQuery dependency or new recurring verification gate is introduced.
 
 ## 5. Choosing and justifying the method per model
 
