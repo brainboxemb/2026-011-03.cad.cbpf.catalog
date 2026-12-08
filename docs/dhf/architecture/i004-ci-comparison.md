@@ -64,6 +64,6 @@ Acceptance requires unchanged nominal and full/regression design checks, determi
 
 ## Current evidence
 
-EXP full run [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084), source 0b0d58f0: 110 CI tests, 254 build tests, one native variant, 16 edits; native 6.34 s, host pipeline 23.76 s. Prior baseline 48125376161: 110/251 tests, one variant, native 4.32 s, host 21.94 s. Single-run timing difference is not a controlled performance conclusion. EXP regression still requires native evidence; DEV's accepted result is not EXP qualification.
+EXP full run [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084), source 0b0d58f0: 110 CI tests, 254 build tests, one native variant, 16 edits; native 6.34 s, host pipeline 23.76 s. Prior baseline 48125376161: 110/251 tests, one variant, native 4.32 s, host 21.94 s. Single-run timing difference is not a controlled performance conclusion. EXP regression passed independently in [48133380005](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48133380005): 111 CI tests, 255 build tests, one native variant, one combined edit, 1.75 s native and 19.50 s host. The subsequent full run at the restored selection is still to be checked.
 
 This review covers live configuration, workflow structure, source inventory and selected implementation paths, not a line-by-line audit or comparative runtime benchmark. No other repository was changed; no new implementation or publication was authorized by this comparison.
