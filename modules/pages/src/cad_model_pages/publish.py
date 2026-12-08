@@ -13,7 +13,7 @@ import tempfile
 
 import yaml
 
-from .build import build_checkout_commit
+from .build import build_checkout_commit, require_clean_input
 from .history import git_head
 from .verify import PUBLIC_SCOPES, PagesVerificationError, read_durable_scopes
 
@@ -204,6 +204,10 @@ def publish(
     build_sha = _verified_site_inputs(repo, site, build_root, source_sha)
 
     def require_fresh_inputs():
+        try:
+            require_clean_input(repo, source_sha, "ci.yml", "site", "modules/pages")
+        except PagesVerificationError as exc:
+            raise PagesPublishError(str(exc)) from exc
         _require_fresh_source(repo, source_ref, source_sha)
         _require_fresh_source(repo, build_branch, build_sha)
 

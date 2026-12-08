@@ -203,7 +203,9 @@ The EXP job renders the one selected model and retains verified HTML as
 an Actions artifact. Hugo mounts the build plan, command JSON and model
 source files directly. The builder creates temporary configuration and
 model history inputs only. It does not copy native files or write into
-model source. The Pages destination must not overlap a source checkout,
+model source. Both source and renderer input paths must be clean at their
+recorded Git revisions before and after rendering. Hugo runs without its
+persistent source-directory lock file. The Pages destination must not overlap a source checkout,
 CAD scope or separate generated Git checkout.
 
 To render an existing generated checkout without running CAD, use:

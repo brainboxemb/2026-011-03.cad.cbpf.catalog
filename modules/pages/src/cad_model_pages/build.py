@@ -21,6 +21,18 @@ from .verify import PagesVerificationError, read_build_plan, verify
 _HEXTRA = "github.com/imfing/hextra@v0.13.0"
 
 
+def require_clean_input(repo: Path, expected_sha: str, *paths: str) -> None:
+    """Refuse to label changed source files as an immutable Git revision."""
+    if git_head(repo) != expected_sha:
+        raise PagesVerificationError("source checkout moved during Pages generation")
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--", *paths],
+        cwd=repo, check=True, capture_output=True, text=True,
+    )
+    if status.stdout.strip():
+        raise PagesVerificationError(f"Pages input is not clean: {repo}: {status.stdout.strip()}")
+
+
 def build_checkout_commit(build_scope: Path) -> str | None:
     """Identify a separate generated Git checkout, not uncommitted local output."""
     root = build_scope.parent
@@ -120,6 +132,8 @@ def build(
                    for path in protected)):
         raise PagesVerificationError("Pages destination overlaps an input directory")
 
+    require_clean_input(source_root, source_commit, "models")
+    require_clean_input(renderer_root, renderer_commit, "site")
     paths = _build_inputs(build_scope, plan)
     manifest = build_manifest(source_root, source_commit=source_commit)
     print(f"Pages input: {len(paths)} JSON files mounted directly", flush=True)
@@ -147,7 +161,7 @@ def build(
         if _HEXTRA not in graph.stdout:
             raise PagesVerificationError(f"site does not resolve accepted Hextra version {_HEXTRA}")
         subprocess.run(
-            ["hugo", "--configDir", str(config), "--minify", "--printPathWarnings",
+            ["hugo", "--configDir", str(config), "--noBuildLock", "--minify", "--printPathWarnings",
              "--destination", str(destination)],
             cwd=site_root, env=env, check=True,
         )
@@ -161,6 +175,8 @@ def build(
         source_commit=source_commit,
         renderer_root=renderer_root,
     )
+    require_clean_input(source_root, source_commit, "models")
+    require_clean_input(renderer_root, renderer_commit, "site")
     if build_commit is not None and build_checkout_commit(build_scope) != build_commit:
         raise PagesVerificationError("generated build checkout moved during rendering")
     evidence = {

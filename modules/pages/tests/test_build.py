@@ -6,7 +6,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 
-from cad_model_pages.build import _build_inputs, _hugo_config, build, build_checkout_commit
+from cad_model_pages.build import (
+    _build_inputs, _hugo_config, build, build_checkout_commit, require_clean_input,
+)
 from cad_model_pages.verify import PagesVerificationError
 
 
@@ -32,6 +34,35 @@ class PagesBuildTests(unittest.TestCase):
             with self.assertRaisesRegex(PagesVerificationError, "not clean"):
                 build_checkout_commit(scope)
 
+    def test_source_inputs_must_match_clean_git_revision(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            def git(*args):
+                return subprocess.run(["git", *args], cwd=repo, check=True,
+                                      capture_output=True, text=True).stdout.strip()
+            git("init")
+            git("config", "user.name", "Local Test")
+            git("config", "user.email", "test@example.invalid")
+            (repo / "site").mkdir()
+            (repo / "site/layout.html").write_text("template")
+            git("add", ".")
+            git("commit", "-m", "renderer")
+            sha = git("rev-parse", "HEAD")
+            require_clean_input(repo, sha, "site")
+            (repo / "unrelated.txt").write_text("not renderer input")
+            require_clean_input(repo, sha, "site")
+            (repo / "site/new.html").write_text("untracked template")
+            with self.assertRaisesRegex(PagesVerificationError, "not clean"):
+                require_clean_input(repo, sha, "site")
+            (repo / "site/new.html").unlink()
+            (repo / "site/layout.html").write_text("modified")
+            with self.assertRaisesRegex(PagesVerificationError, "not clean"):
+                require_clean_input(repo, sha, "site")
+            git("add", "site")
+            git("commit", "-m", "updated")
+            with self.assertRaisesRegex(PagesVerificationError, "moved"):
+                require_clean_input(repo, sha, "site")
+
     def test_render_uses_actual_checkout_revisions_and_retains_evidence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -43,6 +74,7 @@ class PagesBuildTests(unittest.TestCase):
             (scope / "build-plan.json").write_text(json.dumps(plan))
             with (patch("cad_model_pages.build.git_head", return_value="b" * 40),
                   patch("cad_model_pages.build.build_checkout_commit", return_value="c" * 40),
+                  patch("cad_model_pages.build.require_clean_input"),
                   patch("cad_model_pages.build._build_inputs", return_value=["build-plan.json"]),
                   patch("cad_model_pages.build.build_manifest"),
                   patch("cad_model_pages.build._hugo_config", return_value=root / "config"),
@@ -141,6 +173,7 @@ class PagesBuildTests(unittest.TestCase):
             (scope / "build-plan.json").write_text(json.dumps(plan))
             with (patch("cad_model_pages.build.git_head", side_effect=["a" * 40, "b" * 40]),
                   patch("cad_model_pages.build.build_checkout_commit", return_value=None),
+                  patch("cad_model_pages.build.require_clean_input"),
                   patch("cad_model_pages.build._build_inputs", return_value=["build-plan.json"]),
                   patch("cad_model_pages.build.build_manifest"),
                   patch("cad_model_pages.build._hugo_config", return_value=root / "config"),

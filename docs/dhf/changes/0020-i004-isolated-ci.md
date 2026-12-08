@@ -426,3 +426,9 @@ Iteration 21 corrected [48158550876](https://github.com/brainboxemb/2026-011-04.
 ## Iteration 22 — Reuse one assembly path for PR presentation verification
 
 A PR may need to verify just its base scope or an exact rolling TEST candidate. Reuse the same source-worktree/renderer path rather than duplicate it in workflow shell logic. Add optional scope selection; the one-scope destination is the requested directory itself. A TEST preview must explicitly match the requested source SHA, and must fail before rendering if another rolling review has replaced it. Keep full assembly behavior unchanged. Run the existing real historical local-remote integration and add a real TEST-only preview. Log whether the renderer checkout was modified by Hugo to inform the next exact-input check. No new workflow or CAD build.
+
+Iteration 22 [48159049207](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48159049207), source `df6a845ec62a0f91a14b4d08742f82441d5d6819`, passed 48 Pages tests (five skipped) and the real local-remote integration. All three scopes assembled in 5.79 s; exact TEST-only preview 1.10 s. No native CAD. The diagnostic found one untracked `site/.hugo_build.lock` after rendering.
+
+## Iteration 23 — Require clean source and renderer inputs
+
+The generated checkout is already checked, but a dirty model-source or renderer checkout could produce an HTML receipt labeled with an unrelated HEAD. Check model input and site input paths before and after rendering; also require the trusted publication checkout's policy and renderer files to remain clean. Disable Hugo's persistent build lock file for these sequential one-shot renders, as measured in iteration 22. Test tracked and untracked modifications and moved revisions with real Git, refusal of dirty publication, and actual historical assembly plus TEST preview with a clean renderer checkout. No tolerance, model or runtime change.

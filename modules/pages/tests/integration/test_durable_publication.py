@@ -91,7 +91,8 @@ class DurablePublicationIntegration(unittest.TestCase):
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/gh-pages"), commit)
             status = self.git(source, "status", "--porcelain", "--untracked-files=all",
                               "--", "site", "models", "ci.yml")
-            print(f"Renderer worktree status after Hugo: {status or 'clean'}", flush=True)
+            self.assertEqual(status, "")
+            print("Renderer worktree status after Hugo: clean", flush=True)
             print(f"Local publication: {len(scopes)} scopes, "
                   f"{sum(len(p['models']) for p in scopes.values())} variants; "
                   f"renderer {stable}; generated {build_sha}", flush=True)

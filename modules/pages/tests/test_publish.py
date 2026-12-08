@@ -220,6 +220,14 @@ class LocalPagesPublicationTests(unittest.TestCase):
                 self.publish()
         self.assertEqual(self.pages_sha(), before)
 
+    def test_dirty_renderer_cannot_publish(self):
+        before = self.pages_sha()
+        (self.repo / "site").mkdir()
+        (self.repo / "site/untracked.html").write_text("changed renderer")
+        with self.assertRaisesRegex(PagesPublishError, "not clean"):
+            self.publish()
+        self.assertEqual(self.pages_sha(), before)
+
     def test_dirty_generated_checkout_rejected(self):
         before = self.pages_sha()
         (self.build_root / "dev/build-plan.json").write_text("{}")
