@@ -5,7 +5,10 @@ from __future__ import annotations
 import base64
 import hashlib
 import struct
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+from contextvars import ContextVar
+import json
+from math import isfinite
 from pathlib import Path
 import subprocess
 
@@ -125,12 +128,57 @@ def supports_snapshot_camera(camera: dict | None) -> bool:
     return required.issubset(camera) and set(camera).issubset(allowed)
 
 
+# Temporary research instrumentation, not a production verification path.
+_edit_profile = ContextVar("research_edit_profile", default=None)
+
+
+@contextmanager
+def research_edit_profile(model, mode, rows):
+    token = _edit_profile.set((model, mode, rows))
+    try:
+        yield
+    finally:
+        _edit_profile.reset(token)
+
+
 def query(backend, command: str, params: dict) -> dict:
     """Use the existing native transport, pending a public Forge lifecycle API."""
     items = len(params["rays"]) if command == "view.pick" and "rays" in params else None
+    study = _edit_profile.get() if command == "parameters.change" else None
     with native_command(command, items=items):
-        return backend._payload(backend._require_session().call(
-            "execute", {"command": command, "params": params}))
+        session = backend._require_session()
+        if study is None:
+            return backend._payload(session.call("execute", {"command": command, "params": params}))
+        model, mode, rows = study
+        start = perf_counter()
+        if mode == "direct":
+            response = backend._payload(session.call("execute", {"command": command, "params": params}))
+            timing = {}
+        else:
+            result = backend._payload(session.call("batch", {
+                "commands": [{"command": command, "params": params}],
+                "profile": True, "rollback": False, "coalesce_parameters": False,
+            }))
+            if result.get("ok") is not True or result.get("completed") != 1:
+                raise RuntimeError(f"Native research batch failed: {result}")
+            (response,) = result["results"]
+            (step,) = result["timings"]
+            if step["index"] != 0 or step["command"] != command:
+                raise RuntimeError(f"Wrong native timing step: {step}")
+            profile = step.get("profile")
+            if not isinstance(profile, dict):
+                raise RuntimeError("Pinned native server does not expose in-process kernel timings")
+            numbers = [step["ms"], *(profile[k] for k in ("boolean_ms", "tessellate_ms", "other_ms"))]
+            if any(type(n) not in (int, float) or not isfinite(n) or n < 0 for n in numbers):
+                raise RuntimeError(f"Invalid native timings: {step}")
+            timing = {"native_ms": step["ms"], **profile, "batch_ms": result["total_ms"]}
+        row = {"model": model, "mode": mode, "index": len(rows), "request": params,
+               "wall_ms": (perf_counter() - start) * 1000, **timing,
+               "recomputed": response.get("recomputed"), "restored": response.get("restored"),
+               "errors": response.get("errors")}
+        rows.append(row)
+        print("EDIT_PROFILE " + json.dumps(row, sort_keys=True), flush=True)
+        return response
 
 
 def reset_document(engine, backend):

@@ -15,7 +15,7 @@ from .model_probe import load_shared_assembly_checks, verify_model_checks
 from .assembly_verification import observe_assembly
 from .performance import phase
 from .parameter_verification import verify_current_parameters, verify_saved_parameters
-from .snapshot_batch import SnapshotBatch, reset_document
+from .snapshot_batch import SnapshotBatch, reset_document, research_edit_profile
 from .reference_verification import verify_saved_reference
 from .joint_verification import verify_current_joint, verify_saved_joint
 
@@ -84,31 +84,34 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             _write(commands.with_name("assembly-verification.json"), assembly_before)
             if "parameters" not in contract:
                 raise RuntimeError("Assembly contract requires explicit parameters (empty for fixed models)")
-        if "parameters" in contract:
-            if verification == "full":
-                if has_model_checks and assembly_before is not None:
-                    shared_checks = load_shared_assembly_checks(
-                        source, contract, assembly_before, commands.with_name("model-checks.json"))
-                extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
-                try:
-                    with phase("parameter_verification"):
-                        verify_saved_parameters(saved=saved, batch=batch, contract=contract,
-                                                evidence=commands.with_name("parameter-verification.json"),
-                                                assembly_before=assembly_before, **extra)
-                    if shared_checks:
-                        shared_checks.finish()
-                finally:
-                    if shared_checks:
-                        shared_checks.write()
-            else:
-                with phase("baseline_parameter_verification"):
-                    _write(commands.with_name("parameter-baseline.json"),
-                           verify_current_parameters(backend, measured, contract))
-        if run_model_checks and shared_checks is None:
-            with phase("focused_model_checks"):
-                verify_model_checks(saved=saved, source=source, batch=batch,
-                                    contract=contract, assembly_before=assembly_before,
-                                    evidence=commands.with_name("model-checks.json"))
+        # Paired full checks on fresh documents from the same saved model.
+        # Alternate pass order for V2, retain both raw reports separately.
+        study = verification == "full" and any(
+            owner in source.parts for owner in ("wood_leddisplay_V1", "wood_leddisplay_V2", "simple_mft_assembly"))
+        if study:
+            model_id = source.parent.parent.name
+            modes = ("profile", "direct") if model_id == "wood_leddisplay_V2" else ("direct", "profile")
+            rows = {mode: [] for mode in modes}
+            for mode in modes:
+                output = commands if mode == "direct" else commands.parent / "research-profile" / commands.name
+                output.parent.mkdir(parents=True, exist_ok=True)
+                # Separate fresh native processes for both paired passes.
+                with SnapshotBatch(batch.workspace, import_paths=batch.import_paths,
+                                   allowed_paths=batch.allowed_paths) as fresh:
+                    with research_edit_profile(model_id, mode, rows[mode]):
+                        checks = _verify_parameters_and_model(
+                            source, saved, output, fresh, verification, contract, assembly_before,
+                            has_model_checks, run_model_checks)
+                if mode == "direct":
+                    shared_checks = checks
+            if not rows["direct"] or [r["request"] for r in rows["direct"]] != [r["request"] for r in rows["profile"]]:
+                raise RuntimeError("Research replay did not use identical ordered parameter edits")
+            _write(commands.with_name("research-edit-profile.json"), rows)
+            print(f"EDIT_PROFILE_PAIRED {model_id}: {len(rows['direct'])} identical edits", flush=True)
+        else:
+            shared_checks = _verify_parameters_and_model(
+                source, saved, commands, batch, verification, contract, assembly_before,
+                has_model_checks, run_model_checks)
         if verification == "full" and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,
@@ -143,6 +146,37 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         "replayable": False,
         "commands": observed,
     })
+
+
+def _verify_parameters_and_model(source, saved, commands, batch, verification, contract,
+                                 assembly_before, has_model_checks, run_model_checks):
+    shared_checks = None
+    if "parameters" in contract:
+        if verification == "full":
+            if has_model_checks and assembly_before is not None:
+                shared_checks = load_shared_assembly_checks(
+                    source, contract, assembly_before, commands.with_name("model-checks.json"))
+            extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
+            try:
+                with phase("parameter_verification"):
+                    verify_saved_parameters(saved=saved, batch=batch, contract=contract,
+                                            evidence=commands.with_name("parameter-verification.json"),
+                                            assembly_before=assembly_before, **extra)
+                if shared_checks:
+                    shared_checks.finish()
+            finally:
+                if shared_checks:
+                    shared_checks.write()
+        else:
+            with phase("baseline_parameter_verification"):
+                _write(commands.with_name("parameter-baseline.json"),
+                       verify_current_parameters(backend, measured, contract))
+    if run_model_checks and shared_checks is None:
+        with phase("focused_model_checks"):
+            verify_model_checks(saved=saved, source=source, batch=batch,
+                                contract=contract, assembly_before=assembly_before,
+                                evidence=commands.with_name("model-checks.json"))
+    return shared_checks
 
 
 def _write(path: Path, value: object) -> None:
