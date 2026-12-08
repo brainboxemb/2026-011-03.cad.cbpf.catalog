@@ -11,6 +11,12 @@ REUSE_ASSEMBLY_EDITS = {
     "test_cabinet_depth": ("cabinet_depth_mm", 105),
     "test_bracket_width": ("bracket_width_mm", 26),
     "test_corner_radius": ("corner_radius_mm", 5),
+    "test_opening_height": ("opening_height_mm", 366),
+    "test_rear_board_thickness": ("panel_wood_thickness_mm", 10),
+    "test_roof_front_overhang": ("roof_front_overhang_mm", 12),
+    "test_roof_rear_overhang": ("roof_rear_overhang_mm", 2),
+    "test_glazing_depth": ("glazing_wood_depth_mm", 13),
+    "test_glazing_width": ("glazing_wood_width_mm", 13),
 }
 
 
@@ -104,3 +110,89 @@ def test_corner_radius(model):
         near(state.part(name).volume, expected, f"{name} rounded corners", 0.05)
     for bracket in brackets(state):
         near(bracket.volume, 35182.89299351899, "independent radius volume", 0.05)
+
+
+def test_opening_height(model):
+    state = model.edit("opening_height_mm", 366)
+    lower, upper = 12, 12 + 366
+    for name in ("Left", "Right"):
+        wall = state.part(name)
+        near(wall.minimum[2], lower, "side wall sits on bottom")
+        near(wall.maximum[2], upper, "side wall reaches roof")
+        near(wall.volume, 12 * 100 * 366, "side board volume", 0.05)
+    near(state.part("Roof").minimum[2], upper, "roof on side walls")
+    near(state.part("Roof").maximum[2], upper + 12, "cabinet height")
+    near(state.part("Rear").maximum[2], upper, "rear reaches underside of roof")
+    near(state.part("Rear").volume, 868 * 9 * upper, "rear board volume", 0.05)
+    window = state.part("Window")
+    near(window.size[2], 360, "window stock height")
+    near(window.minimum[2] - lower, 3, "window bottom clearance")
+    near(upper - window.maximum[2], 3, "window top clearance")
+    for index in range(1, 6):
+        panel = state.part(f"Panel-{index}")
+        near(panel.origin[0], (index - 3) * 160, "panel pitch")
+        near((panel.minimum[2] + panel.maximum[2]) / 2,
+             (lower + upper) / 2, "panel center follows opening")
+    for corner in ("TopLeft", "TopRight"):
+        for side in ("Front", "Rear"):
+            near(state.part(f"{corner}-{side}").origin[2], upper + 12,
+                 "top bracket follows roof")
+    glazing(state, height=366)
+
+
+def roof_geometry(state, *, rear_thickness=9, front=10, rear_overhang=1):
+    roof = state.part("Roof")
+    near(roof.minimum[1], -front, "roof front edge")
+    near(roof.maximum[1], 100 + rear_thickness + rear_overhang, "roof rear edge")
+    area = 868 * 12 - 2 * 4**2 * (1 - pi / 4)
+    near(roof.volume, area * (100 + rear_thickness + front + rear_overhang),
+         "rounded roof volume", 0.05)
+    near(state.part("Bottom").maximum[1], 100, "cabinet datum unchanged")
+
+
+def test_rear_board_thickness(model):
+    state = model.edit("panel_wood_thickness_mm", 10)
+    rear = state.part("Rear")
+    near(rear.minimum[1], 100, "rear board starts behind frame")
+    near(rear.maximum[1], 110, "rear stock grows outward")
+    near(rear.volume, 868 * 374 * 10, "rear stock volume", 0.05)
+    roof_geometry(state, rear_thickness=10)
+
+
+def test_roof_front_overhang(model):
+    state = model.edit("roof_front_overhang_mm", 12)
+    roof_geometry(state, front=12)
+    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
+
+
+def test_roof_rear_overhang(model):
+    state = model.edit("roof_rear_overhang_mm", 2)
+    roof_geometry(state, rear_overhang=2)
+    near(state.part("Rear").maximum[1], 109, "rear board unchanged")
+
+
+def glazing(state, *, width=12, depth=12, height=362):
+    # Independent mitred trapezoid area, per original GlassStrip.
+    for name in ("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"):
+        strip = state.part(name)
+        horizontal = name in ("GlassBottom", "GlassTop")
+        length = 844 if horizontal else height
+        near(strip.size[0 if horizontal else 2], length, "glazing outer length")
+        near(strip.size[2 if horizontal else 0], width, "glazing strip width")
+        near(strip.minimum[1], 0, "glazing front datum")
+        near(strip.maximum[1], depth, "glazing depth")
+        near(strip.volume, width * (length - width) * depth,
+             "mitred glazing volume", 0.05)
+    window = state.part("Window")
+    near(window.minimum[1], depth, "window follows rear face of glazing")
+    near(window.size[1], 4, "window stock thickness")
+    for index in range(1, 6):
+        near(state.part(f"Panel-{index}").minimum[1], 25, "panel setback unchanged")
+
+
+def test_glazing_depth(model):
+    glazing(model.edit("glazing_wood_depth_mm", 13), depth=13)
+
+
+def test_glazing_width(model):
+    glazing(model.edit("glazing_wood_width_mm", 13), width=13)

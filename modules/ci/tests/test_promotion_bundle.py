@@ -99,6 +99,60 @@ class PromotionBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Invalid promotion verification contract"):
             validate_bundle(self.root, bundle, self.expected, self.project)
 
+    def test_joint_motion_evidence_is_retained_and_complete(self):
+        path = self.verify_source.with_suffix(".expected.yml")
+        contract = yaml.safe_load(path.read_text())
+        geometry = [{k: v for k, v in self.measurements[0].items() if k != "name"}]
+        initial = {"requested_deg": 60, "value_deg": 60, "bodies": geometry}
+        states = [{"requested_deg": 90, "value_deg": 90, "bodies": geometry},
+                  initial]
+        contract["joint_motion"] = {"initial": initial, "states": states,
+                                     "reopen_after": 0}
+        path.write_text(yaml.safe_dump(contract))
+        identity = [1, 2, 3, 4, 5]
+        observed = {"identity": identity, "joint": {}, "fixed": {}, "moving": {},
+                    "geometry": self.measurements}
+        report = {"identity": identity, "status": "passed", "initial_reopened": observed,
+                  "states": [{**{k: state[k] for k in ("requested_deg", "value_deg")},
+                              "status": "passed", "drive": {}, "observation": observed,
+                              **({"reopened": observed} if i == 0 else {})}
+                             for i, state in enumerate(states)]}
+        self.write(self.model / "joint-baseline.json", observed)
+        self.write(self.model / "joint-verification.json", report)
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        model = bundle / "models/box"
+        self.assertEqual(json.loads((model / "joint-baseline.json").read_text()), observed)
+        self.assertEqual(json.loads((model / "joint-verification.json").read_text()), report)
+        validate_bundle(self.root, bundle, self.expected, self.project)
+        for key in ("joint-baseline.json", "joint-verification.json"):
+            original = json.loads((model / key).read_text())
+            (model / key).unlink()
+            with self.assertRaises(FileNotFoundError):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+            self.write(model / key, original)
+        invalid = (
+            {**report, "status": "failed"},
+            {**report, "states": report["states"][:1]},
+            {**report, "identity": [0, 2, 3, 4, 5]},
+            {**report, "initial_reopened": {}},
+            {**report, "states": [{**report["states"][0], "requested_deg": 91},
+                                  report["states"][1]]},
+            {**report, "states": [{k: v for k, v in report["states"][0].items()
+                                   if k != "reopened"}, report["states"][1]]},
+            {**report, "states": [{**report["states"][0], "observation": {}},
+                                  report["states"][1]]},
+        )
+        for incomplete in invalid:
+            with self.subTest(report=incomplete):
+                self.write(model / "joint-verification.json", incomplete)
+                with self.assertRaisesRegex(ValueError, "joint"):
+                    validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(model / "joint-verification.json", report)
+        self.write(model / "joint-baseline.json", {**observed, "geometry": []})
+        with self.assertRaisesRegex(ValueError, "joint"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
     def test_missing_or_failed_model_evidence_rejected(self):
         self.write(self.model / "reference-comparison.json", {"status": "failed"})
         with self.assertRaises(ValueError):
