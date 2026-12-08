@@ -1,192 +1,226 @@
 # Bolted Flange — design and verification specification
 
-**Review draft — i003.** This is an example CAD part, not a pressure-rated
-or production-qualified flange. All lengths are in millimetres.
+**Review draft — i003.** A round flange with a concentric raised hub,
+a central through bore and a circular pattern of mounting holes.
+This is a parametrically editable CAD example, not a production-qualified
+pressure flange. Lengths are in mm.
 
 ## 1. Design requirements
 
-A round flange with a concentric raised hub, a central through bore and
-a circular pattern of mounting holes. The hub and flange form one solid.
-The eight design inputs are independently adjustable.
-
 | ID | Requirement |
 | --- | --- |
-| BF-01 | A circular flange has the specified diameter and thickness. Its centre is at the model origin and its bottom is at Z=0. |
-| BF-02 | The circular hub is concentric with the flange, sits on its top, and has the specified diameter and height. |
-| BF-03 | A concentric bore of the specified diameter passes through the entire part. |
-| BF-04 | The specified number of equally spaced mounting holes of the specified diameter lie on the bolt circle and pass through the flange. |
-| BF-05 | The part is one closed solid. |
-| BF-06 | The geometry follows changes to the eight design inputs while retaining BF-01–05. |
+| BF-01 | Circular flange of the specified diameter and thickness, centred at X=Y=0 and resting at Z=0. |
+| BF-02 | Circular hub of the specified diameter and height, concentric with the flange and joined to its top. |
+| BF-03 | Concentric central bore of the specified diameter through the complete part. |
+| BF-04 | Specified number of equal-diameter through holes in the flange, equally spaced on the specified bolt circle. |
+| BF-05 | One closed solid. |
+| BF-06 | The eight design inputs can be edited independently; the resulting geometry continues to satisfy BF-01–05. |
 
-Overall height is flange thickness plus hub height. Mounting holes must
-fit inside the flange, outside the hub, without overlapping one another.
-The central bore must fit inside the hub. These conditions describe the
-intended geometry; enforcement of all invalid or boundary inputs is not assumed.
+The bolt pattern starts at +X as a model coordinate convention (proposed
+retention of the existing convention, not a functional requirement).
+Mounting holes must remain within the flange, outside the hub and separate
+from one another. The central bore must fit within the hub.
+No arbitrary input-range or invalid-input handling is asserted.
 
-## 2. Verification matrix
+## 2. Expected values and verification method
 
-The nominal and alternate columns specify the independent expected
-geometry. The eight rows marked *input* also define the design inputs
-for the two test cases. The alternate case is proposed, not yet approved.
+The nominal values are the independent design specification. The changed
+column uses the final state of the existing cumulative test, so that a
+new arbitrary alternate design is not needed. The eight input rows also
+define the values used for single-input edits.
 
-| Check | Requirement | Quantity | Nominal | Alternate | Proposed acceptance |
-| --- | --- | --- | ---: | ---: | --- |
-| V01 | BF-01 | Flange diameter (input) | 100 | 120 | ±0.01 mm |
-| V02 | BF-01 | Flange thickness (input) | 10 | 12 | ±0.01 mm |
-| V03 | BF-01 | Flange centre XY / bottom Z | (0,0) / 0 | (0,0) / 0 | 0.01 mm positional error |
-| V04 | BF-02 | Hub diameter (input) | 44 | 50 | ±0.01 mm |
-| V05 | BF-02 | Hub height (input) | 16 | 20 | ±0.01 mm |
-| V06 | BF-02 | Hub centre XY / bottom Z | (0,0) / 10 | (0,0) / 12 | 0.01 mm positional error |
-| V07 | BF-01,02 | Overall height | 26 | 32 | ±0.02 mm (sum of two height tolerances) |
-| V08 | BF-03 | Central bore diameter (input) | 24 | 28 | ±0.01 mm |
-| V09 | BF-03 | Bore centre XY / through height | (0,0) / 26 | (0,0) / 32 | 0.01 mm positional error; through |
-| V10 | BF-04 | Number of mounting holes (input) | 6 | 8 | Exact |
-| V11 | BF-04 | Mounting hole diameter (input) | 9 | 10 | ±0.01 mm |
-| V12 | BF-04 | Bolt circle diameter (input) | 70 | 84 | ±0.01 mm |
-| V13 | BF-04 | Hole angular spacing | 60° | 45° | See centre-position comparison below |
-| V14 | BF-04 | Mounting holes open through flange | All 6 | All 8 | Exact |
-| V15 | BF-05 | Closed solids | 1 | 1 | Exact |
-| V16 | BF-01–05 | Material volume (derived), mm³ | 87,289.15 | 147,742.82 | Proposed ±126 / ±182 mm³ |
+| Requirement | Quantity | Nominal | Changed | Inspect using |
+| --- | --- | ---: | ---: | --- |
+| BF-01 | Flange diameter (input) | 100 | 110 | Outer cylindrical face diameter |
+| BF-01 | Flange thickness (input) | 10 | 12 | Flange axial extent |
+| BF-01 | Flange centre / bottom | (0,0) / 0 | (0,0) / 0 | Cylinder axis and bottom datum |
+| BF-02 | Hub diameter (input) | 44 | 48 | Outer cylindrical face diameter |
+| BF-02 | Hub height (input) | 16 | 20 | Hub axial extent |
+| BF-02 | Hub centre / bottom | (0,0) / 10 | (0,0) / 12 | Cylinder axis and joining plane |
+| BF-01,02 | Overall height | 26 | 32 | Body bounds |
+| BF-01,02 | Bounding box min / max | (-50,-50,0) / (50,50,26) | (-55,-55,0) / (55,55,32) | Body bounds |
+| BF-03 | Central bore diameter (input) | 24 | 26 | Internal cylindrical face diameter |
+| BF-03 | Bore centre / through interval | (0,0) / 0–26 | (0,0) / 0–32 | Cylinder axis, extent and access |
+| BF-04 | Mounting-hole count (input) | 6 | 8 | Distinct mounting passages |
+| BF-04 | Mounting-hole diameter (input) | 9 | 10 | Internal cylindrical face diameters |
+| BF-04 | Bolt circle diameter (input) | 70 | 76 | Hole-axis XY positions |
+| BF-04 | Angular increment | 60° | 45° | Compare hole centres with calculated positions |
+| BF-04 | Through interval | 0–10 | 0–12 | Extent and access of each mounting passage |
+| BF-05 | Closed solids | 1 | 1 | Body inventory and closed flag |
+| BF-01–05 | Material volume (derived), mm³ | 87,289.15 | 125,701.41 | Body volume |
 
-The 0.01 mm limit applies to the actual dimension (for example diameter,
-not radius) or Euclidean positional error as specified. Through-opening
-and body-count checks are pass/fail. These are digital verification
-tolerances, not manufacturing tolerances.
+**Proposed acceptance:** diameter and thickness/height differences
+≤ 0.01 mm; centre/axis positional error ≤ 0.01 mm at the relevant end
+planes; bolt circle diameter difference ≤ 0.01 mm; hole centre matching
+≤ 0.01 mm Euclidean distance. Bottom datum and absolute joining-plane
+position within 0.01 mm. Overall height and top Z within 0.02 mm of
+nominal (separate direct bottom-datum check remains mandatory); compare
+XY bounding coordinates within 0.01 mm. Count and closed flag are exact;
+each specified passage must be through. These are digital verification
+limits, not manufacturing tolerances. Volume limits are derived below.
+All proposed limits require review; they are not yet the executable limits.
 
-### Independent volume calculation (V16)
+### Independent calculations
 
-Let D, t be flange diameter and thickness; H, h be hub diameter and
-height; B be central bore diameter; d and n be mounting-hole diameter and
-count. The solid consists of two cylinders less the bore and mounting holes:
+Use D, t for flange diameter and thickness; H, h for hub diameter and
+height; B for central bore diameter; d, P, n for mounting-hole diameter,
+bolt-circle diameter and count. For any specified valid state:
 
 ```text
-V = pi/4 * ((D² - B² - n*d²)*t + (H² - B²)*h)
+overall height = t + h
+bounds = (-D/2, -D/2, 0) to (D/2, D/2, t+h)
+hole centre i = (P/2*cos(2*pi*i/n), P/2*sin(2*pi*i/n)), i = 0..n-1
+volume = pi/4 * ((D²-B²-n*d²)*t + (H²-B²)*h)
 ```
 
-Nominal: V = 27785*pi mm³, approximately 87,289.15 mm³.
-Alternate: V = 47028*pi mm³, approximately 147,742.82 mm³.
+The nominal six centres in XY are (35,0), (17.5,30.31089),
+(-17.5,30.31089), (-35,0), (-17.5,-30.31089), (17.5,-30.31089).
+The changed centres use radius 38 and angles 0°,45°,...,315°.
+The formula, not the rounded example, governs the expected result.
 
-The displayed values are rounded for readability; the formula defines the
-expectation. Volume supplements the dimensional and hole checks, rather
-than replacing them (a displaced hole can preserve volume).
+Volume is the sum of the two outer cylinders minus the central bore and
+the mounting holes. Nominal volume is 27785*pi mm³; final cumulative
+volume is 40012*pi mm³. Neither is measured from the candidate.
 
-Proposed volume tolerance is derived, not inherited from the old tests:
-evaluate the formula at the extreme permitted input dimensions, increasing
-outer diameters and thicknesses by 0.01 mm and decreasing bore/hole diameters
-by 0.01 mm for maximum volume; reverse those changes for minimum volume.
-Keep hole count exact. For these valid designs the formula is monotonic
-over that interval. The resulting deviations are approximately
-−125.90/+125.96 mm³ (nominal) and −181.57/+181.66 mm³ (alternate).
-Round outward to the proposed symmetric limits in V16. This is a conservative
-dimensional-consistency check, not an engine precision requirement.
+The proposed volume check allows the combined dimensional variation:
+evaluate the volume formula at the extreme permitted dimensions
+(outer diameters and heights +0.01, hole diameters -0.01, and vice versa;
+count exact), and round the largest absolute deviation outward to a whole
+mm³. This yields ±126 mm³ nominal and ±161 mm³ in the final changed state.
+Use the same calculation for intermediate/isolated states. This is a
+conservative consistency check; a small missing or extra volume could
+pass it. The separate dimension, position and passage checks remain
+necessary. A tighter volume criterion would require a separately justified
+design or numerical accuracy requirement.
 
-## 3. Method selection
+## 3. Strategy and actual inspection
 
-Apply the [catalog verification strategy](../../../../docs/dhf/architecture/verification-strategy.md).
-This example is analytically defined and has no independent retained STEP
-reference in its owner. Native measurement is sufficient for body count,
-closure, envelope and volume, but not for a displaced hole with unchanged
-volume. Native face inspection supplies radii, axes and plane locations;
-targeted boundary/access evidence supplies the missing extent and bore
-opening information. This is the existing inspection approach, not a new
-CAD verification mechanism.
+Follow the [catalog verification strategy](../../../../docs/dhf/architecture/verification-strategy.md).
+This model has an analytic design and no independently retained STEP
+reference. Native measurements plus targeted face/access checks are
+appropriate: a moved hole leaves the envelope and volume unchanged.
+A top image or silhouette may detect it but does not establish depth.
+Inspecting the exported STEP is an alternative if the exchange artifact
+or cross-kernel verification is required; it adds an export/read boundary.
+Comparing a STEP self-export to the same native model does not provide an
+independent design oracle. No additional image or STEP comparison is
+proposed for these design requirements.
 
-A top silhouette or image can reveal a missing or displaced visible hole,
-but cannot prove flange/hub height or the internal passage independently.
-A screenshot is useful as visual evidence, not as the numerical oracle.
-STEP export/reimport would add an exchange check; a self-export is not an
-independent design reference. No new STEP comparison is justified for this
-example's stated design requirements. Retain existing numerical and
-through-bore checks until an equivalent simpler implementation is proven.
-The general comparative evidence is from S123; no new performance
-measurement has been made for Bolted Flange in i003.
+The current implementation uses the following three observations for
+each inspected state; the proposal is to reuse them, not invent new APIs.
 
-### Current implementation versus proposed verification
+| Observation | Existing implementation | Intended use |
+| --- | --- | --- |
+| `engine.measure()` | Native body count, closure, bounds, volume | BF-01,02,05 and volume |
+| `model.faces` | Cylinder radius, axis/origin, face area and centroid | BF-01–04 dimensions and locations |
+| `view.pick` | One batch of rays, two directions per bore axis | BF-03,04 accessibility |
 
-The existing nominal and changed-state checks use `engine.measure()` for
-body count/closure, bounds and volume; `model.faces` for cylinder radius
-and axis, hole centres, cylindrical wall area and axial centroid; and
-batched `view.pick` rays along the bore axes from both directions.
-Changed-state verification currently performs 15 native edits. The area
-and axial centroid checks are the existing means of establishing wall
-geometry, not separate product requirements. Do not assume that merely
-dropping them proves the same geometry. The proposed procedure below is
-the intended evidence, not yet an implemented or qualified replacement.
+### How dimensions and passages are inspected
 
-### Verification procedure
+- Read body measurements, require one closed body and compare actual bounds
+  and volume with the independent values.
+- Match the flange, hub and bore cylinder axes/radii from the native face
+  inventory. The current wall helper sums matched cylindrical face areas
+  and computes their area-weighted axial centroid. For a full cylindrical
+  wall, axial length = area / (pi * diameter); the endpoints are the
+  axial centroid ± half the length. This is the reason for the existing
+  area and centroid checks: they are measurement intermediates, not
+  independent product requirements.
+- The current helper compares area computed from **expected** radius and
+  length, plus expected axial centroid. To apply the proposed dimensional
+  acceptance consistently, compare observed diameter and inferred axial
+  extent using the **measured** diameter, rather than impose an unrelated
+  fixed area epsilon. Only infer length for a complete full-wrap wall
+  (including legitimate split faces). Area and centroid alone do not prove
+  continuity of an arbitrary trimmed or disconnected surface. If that
+  assumption is not established by the current geometry, use targeted
+  boundary/edge evidence or retain the existing checks until adequate
+  proof is established. This is a proposed adjustment, not an implemented
+  verifier.
+- Identify the distinct bolt-hole axes, match them one-to-one against the
+  independently calculated centres and verify their diameter and extent.
+  Do not simply count faces: one cylinder can be split into several faces.
+- Check every bore axis for unobstructed access using the existing batched
+  rays. A clear centre ray alone cannot prove a complete through-cylinder;
+  use it with the wall checks. Retain the current bidirectional batch unless
+  a sufficient cheaper alternative is demonstrated.
+- Change native inputs in the saved document and inspect the changed
+  geometry. Verify the actual native parameter table against the requested
+  values and units; parameter readback is not a geometry substitute.
 
-1. **Prepare the test case.** Build the nominal part using the eight
-   specified inputs in the nominal column. Expected values come from this
-   specification, not from parameters read back from the candidate or
-   from its measured geometry.
-2. **Inspect solid count and outer geometry (V01–V07, V15).** Identify the
-   flange and hub outer circular surfaces in the resulting solid. Measure
-   their diameters, axis locations and axial extents; determine the bottom,
-   joining plane and top. Compare against the specified values and check
-   that the surfaces are coaxial along Z. Check one closed solid. Use
-   direct geometric inspection rather than construction-command counts.
-3. **Inspect the central bore (V08–V09).** Measure the internal cylindrical
-   diameter and axis; confirm that the cylindrical passage extends between
-   the bottom and top planes. Check both ends are openings and that the
-   passage is unobstructed. A blind or blocked bore must fail, even if its
-   visible entrance has the correct diameter.
-4. **Inspect the bolt circle (V10–V14).** Identify the distinct mounting
-   passages; count them, measure their diameters and XY centres, and check
-   that each opens at both flange faces with an unobstructed passage.
-   Calculate the expected centres independently using radius PCD/2 and
-   angular increment 360°/n. Match measured centres one-to-one to those
-   points with at most 0.01 mm Euclidean error. Also verify the specified
-   bolt-circle diameter. For this draft, propose retaining the existing
-   +X starting position as the coordinate convention; if it is not
-   required, compare the regular pattern up to a common rotation instead.
-   No separate angle tolerance is necessary with the centre comparison.
-5. **Compare material volume (V16).** Measure the solid's volume once and
-   compare it with the independently calculated expectation and limit.
-   Do not derive the expected volume from a saved copy of the candidate.
-6. **Verify changed geometry (BF-06).** Change the eight inputs to the
-   alternate column in the existing parametric document; recompute, inspect
-   and repeat the same applicable comparisons against that column. Do not
-   replace the edited document with a newly authored independent candidate.
-7. **Record results.** For each check and test case record its ID, expected
-   value, measured value (or observed pass/fail condition), acceptance
-   limit and pass/fail result. A failed check must identify the discrepancy.
-   Qualification evidence is separate from this specification.
+Existing implementation: [body measurements](../../../../modules/build/src/cad_model_build/measurements.py),
+[cylindrical walls and access](../../../../modules/build/src/cad_model_build/cylindrical_verification.py),
+[parameter and hole checks](../../../../modules/build/src/cad_model_build/parameter_verification.py),
+[model probe](../../../../modules/build/src/cad_model_build/model_probe.py).
+Use the existing evidence files; do not require a separate native session,
+new runner or redundant query per assertion.
 
-The geometric observations above specify what must be established, not a
-particular CAD engine API. Choose the simplest sufficient measurement
-implementation after review; no duplicate surface-area, centroid or
-bidirectional ray checks are prescribed as mandatory. An isolated centre
-ray alone is not proof of the complete cylindrical passage.
+### Why changing only the YAML tolerance is insufficient
 
-## 4. Qualification and recurring verification
+The current global tolerance is 0.0001 mm for coordinate/radius checks
+(and the same numerical value for dimensionless axis components); volume
+uses 0.01 mm³. The wall helper also compares area with 0.01 mm² absolute
+or 1e-7 relative tolerance, whichever is larger. At exact nominal
+diameter this corresponds to a flange length difference of only
+0.0000318 mm and a hub length difference of 0.0000723 mm.
+A 0.01 mm flange thickness difference would change its outer area by
+3.14 mm². Simply changing the YAML linear tolerance would therefore
+leave much stricter implicit dimensional checks in place. The existing
+hole-centre comparison is per-coordinate, not the proposed Euclidean
+comparison. These are real implementation differences to resolve
+after approval, not current acceptance claims.
 
-Initial positive evidence consists of the nominal and alternate cases.
-The second case changes all eight inputs; it is not by itself proof of
-independent parameter behavior over a continuous range. Determine any
-necessary isolated edits from specific parameter-independence risks before
-replacing the existing suite.
+## 4. Parameter cases and verification coverage
 
-Demonstrate the verification method rejects representative incorrect
-geometry: a wrong hub height (V05), a shifted mounting hole with unchanged
-volume (V12–V13), a missing hole (V10), and a blind/blocked hole (V09 or V14).
-Select suitable controlled negative evidence without changing the product
-geometry or introducing permanent synthetic catalog model roots.
+Current nominal verification uses the first column and runs in all
+verification modes. Full/focused behavioral checks execute one cumulative
+sequence and seven separate edits from the nominal saved document.
+The sequence changes t, h, P, n, d, B, H, D in that order to the changed
+column. Each cumulative state retains the preceding changes. The first
+edit also serves as the independent thickness test.
 
-Recurring verification should exercise the accepted requirements and
-relevant changed-state risks. The proposed two cases are not authorization
-to remove any existing tests; final coverage, numerical acceptance limits
-and implementation require review.
+For an isolated test, replace only one input in the nominal column; for
+a cumulative state, replace the indicated input and all preceding ones.
+Apply the formulas in section 2 to each state. There is no need to store
+16 independently duplicated geometry tables.
 
-## 5. Provenance and review
+**Proposal for review:** keep existing coverage for now. Consider eight
+single-input edits from nominal plus one atomic combined edit only if
+independent-input and interaction proof is sufficient and the intermediate
+sequence is not a requirement. A cumulative-only sequence can miss a
+defect that occurs only with other inputs still at nominal; an atomic
+combined edit cannot prove independent response. A nine-edit alternative
+does not prove every existing intermediate state. No edit is removed
+until the coverage decision is accepted and representative errors are
+demonstrably rejected.
 
-The nominal design intent and dimensions are documented in the published
-[model description](../model.yml). The coordinate convention is consistent
-with the existing example design. No numerical verification expectation was
-derived from measured CAD output.
+The normal full gate reopens the nominal document and verifies its
+geometry; the edited states in the Python probe are in-memory states,
+not save/reopen checks of each changed design. There is no changed-state
+persistence claim here. Baseline does not execute the Python edits.
+Current command-count witnesses describe the authoring implementation,
+not BF-01–06; propose removing these only after acceptance.
 
-The alternate case, proposed tolerances (including the derived volume
-limits), angular convention and recurring coverage remain review proposals.
-Existing executable verification remains unchanged pending approval.
-[Previous i002 specification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/c70506a1c4d87b0efca32adec714230805e8cd3b/models/basic/bolted_flange/verify/verification.md)
-and [historical evidence](../../../../docs/dhf/history/design/bolted-flange-pre-i002.md)
-are retained separately.
+## 5. Evidence and review
+
+Qualification records expected/observed geometry, parameter values and
+pass/fail evidence separately from this document. The current reports
+retain measured body geometry, actual hole centres, wall area/centroid
+and edit status; a wall report's radius and centre fields are the
+**expected** matching identifiers, not raw measured values. Do not call
+them observed values. Any revised checks must give useful actual-versus-
+expected diagnostics without duplicating all raw trace data.
+
+For a proposed replacement, show that wrong hub height, shifted or
+missing mounting hole and blocked/blind bore are rejected; distinguish
+host observation tests from native negative geometry. Existing positive
+qualification and generic host negatives are useful, but do not by
+themselves qualify new acceptance limits or reduced edit coverage.
+See [Change 0019](../../../../docs/dhf/changes/0019-i003-independent-verification-pilot.md)
+for the current review evidence and decisions.
+
+Nominal design provenance: [model description](../model.yml).
+[Prior i002 specification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/c70506a1c4d87b0efca32adec714230805e8cd3b/models/basic/bolted_flange/verify/verification.md);
+[historical model record](../../../../docs/dhf/history/design/bolted-flange-pre-i002.md).
+The proposed tolerances, coordinate convention and any test reduction
+remain pending maintainer acceptance. Executable verification is unchanged.
