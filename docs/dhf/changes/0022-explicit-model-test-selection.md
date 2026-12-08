@@ -1,0 +1,15 @@
+# Change 0022 — Explicit model test selection
+
+Issue #180. Maintainer approved DEV-first delivery on 2026-12-08.
+
+## Objective
+Make the model's ci.yml the visible source of model and regression test membership. The regression selection must not depend on Python function names.
+
+## Implementation and acceptance
+- Bolted Flange declares all nine existing tests and the single combined regression test. Rename the combined function to an ordinary test name.
+- Full and focused modes execute all declared model tests; regression executes the declared subset. Without a declaration, all discovered tests run, including for assemblies. Baseline runs no Python edits.
+- Reject invalid schema, duplicate names, unknown tests, missing full tests and regression names outside the full set. Retain the existing nominal, saved-document and reference checks. Do not change geometry, tolerances or parameter edits.
+- Verify full mode (16 edits) and regression (1 edit) on the work branch, then integrate through /merge and check permanent DEV. Publication stays frozen. MAIN and EXP remain untouched.
+
+## Status
+In progress.
