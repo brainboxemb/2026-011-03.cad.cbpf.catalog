@@ -42,6 +42,14 @@ def write_source(model: Path, relative: str) -> None:
 
 
 class BuildConfigTests(unittest.TestCase):
+    def test_generated_branch_must_not_alias_a_source_or_review_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for name in ("main", "dev", "exp", "test"):
+                (repo / "ci.yml").write_text(PROJECT.replace("build_branch: build", f"build_branch: {name}"))
+                with self.subTest(name=name), self.assertRaisesRegex(BuildConfigError, "distinct generated branch"):
+                    load_project(repo)
+
     def test_inventory_reads_each_owner_and_group_once(self):
         from unittest.mock import patch
         from cad_model_build import config

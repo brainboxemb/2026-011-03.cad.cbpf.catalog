@@ -422,8 +422,9 @@ def load_project(repo: Path) -> ProjectConfig:
             or len({stable, development, experimental, "test"}) != 4):
         raise BuildConfigError(f"branch names must be distinct valid output scopes: {path}")
     build_branch = generated.get("build_branch")
-    if not isinstance(build_branch, str) or not _ID.fullmatch(build_branch):
-        raise BuildConfigError(f"generated.build_branch is invalid: {path}")
+    if (not isinstance(build_branch, str) or not _ID.fullmatch(build_branch)
+            or build_branch in {stable, development, experimental, "test"}):
+        raise BuildConfigError(f"generated.build_branch must be a distinct generated branch: {path}")
 
     forge = dependencies.get("forge")
     solidcraft = dependencies.get("solidcraft")

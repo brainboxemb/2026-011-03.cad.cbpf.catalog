@@ -1,11 +1,13 @@
 import json
 from pathlib import Path
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
 from cad_model_build.publish import _update_scope, _update_test_scope, publish, publish_permanent, PublishError
+from test_config import write_project, write_source
 
 
 def write_plan(path: Path, namespace: str, source_sha: str, models: list[dict]) -> dict:
@@ -317,10 +319,6 @@ class PublishScopeTests(unittest.TestCase):
                 self.assertEqual(len(plan["models"]), 2)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class PermanentPublicationTests(unittest.TestCase):
     def test_experiment_cannot_publish_any_scope(self):
         project = SimpleNamespace(stable_branch="main", development_branch="dev",
@@ -370,3 +368,126 @@ class PermanentPublicationTests(unittest.TestCase):
                 publish.assert_called_once_with(**args, full=True)
                 with self.assertRaises(PublishError):
                     publish_permanent(**{**args, "namespace": "test", "source_ref": "test"})
+
+
+
+class LocalGitPublicationTests(unittest.TestCase):
+    """Exercise the real publisher against a disposable local bare repository."""
+
+    def git(self, cwd, *args):
+        return subprocess.run(["git", *args], cwd=cwd, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.remote = root / "origin.git"
+        self.repo = root / "source"
+        self.seed = root / "generated"
+        self.repo.mkdir()
+        self.seed.mkdir()
+        self.git(root, "init", "--bare", str(self.remote))
+        for checkout, branch in ((self.repo, "dev"), (self.seed, "build")):
+            self.git(checkout, "init", "-b", branch)
+            self.git(checkout, "config", "user.name", "Local Test")
+            self.git(checkout, "config", "user.email", "test@example.invalid")
+            self.git(checkout, "remote", "add", "origin", str(self.remote))
+        write_project(self.repo)
+        for name in ("a", "b"):
+            owner = self.repo / "models" / name
+            write_source(owner, "cbpf/model.py")
+            (owner / "ci.yml").write_text(
+                f"schema: 1\nid: {name}\nbuilder: forge\nsource: cbpf/model.py\n")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "source")
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        for branch in ("dev", "main", "exp", "topic"):
+            self.git(self.repo, "push", "origin", f"HEAD:refs/heads/{branch}")
+        for scope in ("main", "dev", "exp", "test"):
+            self.materialize(self.seed / scope, scope, scope, ("a", "b"), "old")
+        self.git(self.seed, "add", ".")
+        self.git(self.seed, "commit", "-m", "generated baseline")
+        self.git(self.seed, "push", "origin", "build")
+
+    def materialize(self, path, namespace, source_ref, ids, content):
+        for name in ids:
+            directory = path / "models" / name
+            directory.mkdir(parents=True)
+            (directory / "model.sc").write_text(f"{content}-{name}")
+        plan = write_plan(path / "build-plan.json", namespace, self.sha,
+                          [{"id": name, "built_source_sha": self.sha} for name in ids])
+        plan["source_ref"] = source_ref
+        (path / "build-plan.json").write_text(json.dumps(plan))
+
+    def trees(self):
+        return {name: self.git(self.remote, "rev-parse", f"refs/heads/build:{name}")
+                for name in ("main", "dev", "exp", "test")}
+
+    def show(self, path):
+        return self.git(self.remote, "show", f"refs/heads/build:{path}")
+
+    def test_real_scope_updates_preserve_sibling_trees_and_source_refs(self):
+        for namespace, source, ids, full in (
+            ("dev", "dev", ("a",), False),
+            ("main", "main", ("a", "b"), True),
+            ("test", "topic", ("a",), True),
+        ):
+            with self.subTest(namespace=namespace):
+                before = self.trees()
+                self.materialize(self.repo / "build" / namespace, namespace, source, ids, namespace)
+                commit = publish(repo=self.repo, namespace=namespace, source_ref=source,
+                                 source_sha=self.sha, full=full)
+                self.assertEqual(commit, self.git(self.remote, "rev-parse", "refs/heads/build"))
+                after = self.trees()
+                self.assertNotEqual(before[namespace], after[namespace])
+                for sibling in set(before) - {namespace}:
+                    self.assertEqual(before[sibling], after[sibling])
+                self.assertEqual(self.show(f"{namespace}/models/a/model.sc"), f"{namespace}-a")
+                self.assertEqual(self.show(f"{namespace}/models/b/model.sc"),
+                                 "main-b" if namespace == "main" else "old-b")
+                plan = json.loads(self.show(f"{namespace}/build-plan.json"))
+                self.assertEqual(plan["source_ref"], source)
+                self.assertEqual([row["id"] for row in plan["models"]], ["a", "b"])
+        for branch in ("main", "dev", "exp", "topic"):
+            self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_stale_source_never_writes_generated_branch(self):
+        self.materialize(self.repo / "build/dev", "dev", "dev", ("a",), "candidate")
+        self.git(self.repo, "commit", "--allow-empty", "-m", "new source")
+        self.git(self.repo, "push", "origin", "dev")
+        before = self.git(self.remote, "rev-parse", "refs/heads/build")
+        with self.assertRaisesRegex(PublishError, "source ref moved"):
+            publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
+
+    def test_non_fast_forward_retry_preserves_concurrent_sibling_update(self):
+        from cad_model_build import publish as publisher
+        self.materialize(self.repo / "build/dev", "dev", "dev", ("a",), "candidate")
+        original_run = publisher._run
+        pushes = []
+
+        def concurrent_push(command, *, cwd, check=True):
+            if command[:3] == ["git", "push", "origin"]:
+                pushes.append(command)
+                if len(pushes) == 1:
+                    (self.seed / "exp" / "new.txt").write_text("concurrent")
+                    self.git(self.seed, "add", "exp/new.txt")
+                    self.git(self.seed, "commit", "-m", "concurrent sibling update")
+                    self.git(self.seed, "push", "origin", "build")
+            return original_run(command, cwd=cwd, check=check)
+
+        before = self.trees()
+        with patch("cad_model_build.publish._run", side_effect=concurrent_push):
+            publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+        self.assertEqual(len(pushes), 2)
+        self.assertEqual(self.show("exp/new.txt"), "concurrent")
+        self.assertEqual(self.show("dev/models/a/model.sc"), "candidate-a")
+        after = self.trees()
+        for sibling in ("main", "test"):
+            self.assertEqual(before[sibling], after[sibling])
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/dev"), self.sha)
+
+
+if __name__ == "__main__":
+    unittest.main()

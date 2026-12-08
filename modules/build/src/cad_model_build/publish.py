@@ -159,6 +159,8 @@ def _publication_plan(candidate: dict, candidate_scope: Path,
     private = []
     seen = set()
     for row in candidate["models"]:
+        if not isinstance(row, dict):
+            raise PublishError("invalid candidate model row")
         model_id = row.get("id")
         if (not isinstance(model_id, str)
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
@@ -175,9 +177,9 @@ def _publication_plan(candidate: dict, candidate_scope: Path,
                 raise PublishError(f"candidate model is not active: {model_id}")
             public.append(row)
     model_root = candidate_scope / "models"
-    directories = {child.name for child in model_root.iterdir()
-                   if child.is_dir() and not child.is_symlink()} if model_root.is_dir() else set()
-    if seen != directories or (model_root.is_dir() and any(child.is_symlink() for child in model_root.iterdir())):
+    entries = list(model_root.iterdir()) if model_root.is_dir() else []
+    if (model_root.is_symlink() or any(not child.is_dir() or child.is_symlink() for child in entries)
+            or seen != {child.name for child in entries}):
         raise PublishError("candidate model directories do not match build plan")
     return {**candidate, "models": public}, private
 
@@ -226,6 +228,7 @@ def _update_scope(
 
 def _copy_run_reports(candidate_scope: Path, published_scope: Path) -> None:
     """Retain the current candidate run, never stale run-level reports from the baseline."""
+    published_scope.mkdir(parents=True, exist_ok=True)
     for name in ("host-performance.json", "performance.json", "native-batch-sessions.json"):
         target = published_scope / name
         target.unlink(missing_ok=True)
