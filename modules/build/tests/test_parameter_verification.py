@@ -134,6 +134,30 @@ class CompactAssemblyEditTests(unittest.TestCase):
         self.assertEqual(restore["bodies"], self.contract["bodies"])
         self.assertEqual(restore["assembly"], self.contract["assembly"])
 
+    def test_explicit_multi_body_edit_projects_identical_geometry(self):
+        from cad_model_build.parameter_verification import expand_placement_edit
+
+        other = {**self.body, "minimum": [3, 0, 0], "maximum": [5, 3, 4]}
+        housing = {**self.body, "maximum": [2, 3, 5], "volume_mm3": 30}
+        placement = {"definition": "Housing", "frame": self.placement["frame"],
+                     "bodies": [housing, other]}
+        contract = {**self.contract, "unordered_bodies": True}
+        edit = {"name": "height_mm", "value": 5,
+                "assembly": {"placements": [placement], "contacts": []}}
+        result = expand_placement_edit(contract, edit)
+        self.assertEqual(result, {**edit, "bodies": [housing, other]})
+        self.assertNotIn("bodies", edit)
+        for bad in (
+            {**contract, "unordered_bodies": False},
+            {k: v for k, v in contract.items() if k != "assembly"},
+        ):
+            with self.assertRaises(RuntimeError):
+                expand_placement_edit(bad, edit)
+        for broken in ({}, {"placements": []},
+                       {"placements": [{**placement, "bodies": [{"closed": True}]}]}):
+            with self.assertRaises(RuntimeError):
+                expand_placement_edit(contract, {**edit, "assembly": broken})
+
     def test_legacy_and_explicit_telemetry_are_preserved(self):
         from cad_model_build.parameter_verification import expand_placement_edit
 
