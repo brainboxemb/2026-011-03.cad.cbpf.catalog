@@ -326,6 +326,16 @@ backslash-n characters instead of newlines into a temporary Python
 test file. Correct the test fixture, retain the failure in the work log,
 and re-run the regression case with the new selection tests.
 
+The corrected host and native regression run 48096399440 passed
+(107 CI tests, 249 build tests, 1 model edit, 2.15 s native wall).
+Run 48096662328 additionally passed the pin comparison tests.
+The next regression scope includes the unchanged Sample Plate and
+Simple MFT Assembly as controls: no regression tests were authored for
+either, so all their previously required checks must still run.
+Full verification must subsequently cover the complete catalog because
+shared CI and build modules changed. The temporary build.yml scope is
+not the permanent CI policy.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

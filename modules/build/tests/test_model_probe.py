@@ -63,6 +63,30 @@ class ModelProbeTests(unittest.TestCase):
                              ["test_regression_combined"])
             self.assertEqual(len(report["tests"][0]["edits"]), 1)
 
+    @patch("cad_model_build.model_probe.NativeModelProbe")
+    def test_assembly_regression_keeps_all_tests(self, probe_class):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf/model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify/model.verify.py").write_text(
+                "def test_individual(model): model.edits.append({'a': 1})\n"
+                "def test_regression_combined(model): model.edits.append({'a': 2})\n")
+            probe_class.return_value.edits = []
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            verify_model_checks(saved=root / "model.sc", source=source,
+                                batch=batch, contract={"parameters": {}, "assembly": {}},
+                                assembly_before={"placement_labels": self.labels},
+                                evidence=evidence, regression=True)
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["test_selection"], "all")
+            self.assertEqual([row["name"] for row in report["tests"]],
+                             ["test_individual", "test_regression_combined"])
+
     def state(self):
         return AssemblyState(self.measured, self.mass, self.labels, object(), 1e-4)
 
