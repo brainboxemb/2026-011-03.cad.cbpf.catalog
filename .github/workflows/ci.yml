@@ -75,68 +75,16 @@ jobs:
             dev
             test
 
-      - name: Check out exact MAIN model source
-        uses: actions/checkout@v7
-        with:
-          ref: 1406306940079163fd1e4afed89d9a1b7fa65be8
-          path: build/compatibility/source-main
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify existing MAIN site with EXP renderer
+      - name: Assemble existing durable sites with EXP renderer
         env:
           PYTHONPATH: modules/pages/src
         run: >-
-          python -m cad_model_pages.build
-          --source-root build/compatibility/source-main
-          --renderer-root .
-          --build-scope build/compatibility/durable/main
+          python -m cad_model_pages.assemble
+          --repo .
+          --build-root build/compatibility/durable
           --destination build/compatibility/site
           --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
           --source-repository "${{ github.repository }}"
-          --source-ref 1406306940079163fd1e4afed89d9a1b7fa65be8
-
-      - name: Check out exact DEV model source
-        uses: actions/checkout@v7
-        with:
-          ref: 4fdedd45ac093457285b2bc81f0ef957512b06ea
-          path: build/compatibility/source-dev
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify existing DEV site with EXP renderer
-        env:
-          PYTHONPATH: modules/pages/src
-        run: >-
-          python -m cad_model_pages.build
-          --source-root build/compatibility/source-dev
-          --renderer-root .
-          --build-scope build/compatibility/durable/dev
-          --destination build/compatibility/site/dev
-          --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/dev/"
-          --source-repository "${{ github.repository }}"
-          --source-ref 4fdedd45ac093457285b2bc81f0ef957512b06ea
-
-      - name: Check out exact TEST model source
-        uses: actions/checkout@v7
-        with:
-          ref: 76b61b49c9307e8a74d539db6df419730c4ba3ef
-          path: build/compatibility/source-test
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify existing TEST site with EXP renderer
-        env:
-          PYTHONPATH: modules/pages/src
-        run: >-
-          python -m cad_model_pages.build
-          --source-root build/compatibility/source-test
-          --renderer-root .
-          --build-scope build/compatibility/durable/test
-          --destination build/compatibility/site/test
-          --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/test/"
-          --source-repository "${{ github.repository }}"
-          --source-ref 76b61b49c9307e8a74d539db6df419730c4ba3ef
 
       - name: Retain verified historical site assembly
         uses: actions/upload-artifact@v7

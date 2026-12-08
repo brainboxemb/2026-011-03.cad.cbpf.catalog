@@ -1,0 +1,87 @@
+"""Assemble all existing durable CAD scopes using one explicit site renderer."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import subprocess
+import tempfile
+from time import perf_counter
+
+from .build import build, build_checkout_commit
+from .history import git_head
+from .verify import PagesVerificationError, read_durable_scopes
+
+
+def _git(repo: Path, *args: str, check: bool = True):
+    return subprocess.run(["git", "-C", str(repo), *args], check=check,
+                          capture_output=True, text=True)
+
+
+def assemble(*, repo: Path, build_root: Path, destination: Path, base_url: str,
+             source_repository: str | None = None) -> None:
+    """Render the existing scopes; never build CAD or publish remote output.
+
+    The current source checkout supplies the renderer. Each durable plan
+    identifies its own model source, which is checked out in a temporary
+    Git worktree. The renderer and model source revisions stay distinct.
+    """
+    started = perf_counter()
+    repo, build_root, destination = repo.resolve(), build_root.resolve(), destination.resolve()
+    if build_root == repo or not (build_root / ".git").exists():
+        raise PagesVerificationError("assembly requires a separate generated Git checkout")
+    if (repo.is_relative_to(destination)
+            or (destination.is_relative_to(repo) and not destination.is_relative_to(repo / "build"))
+            or destination.is_relative_to(build_root) or build_root.is_relative_to(destination)):
+        raise PagesVerificationError("Pages destination overlaps an input directory")
+
+    scopes = read_durable_scopes(build_root)
+    renderer_commit = git_head(repo)
+    build_commit = git_head(build_root)
+    for scope in scopes:
+        if build_checkout_commit(build_root / scope) != build_commit:
+            raise PagesVerificationError("generated build checkout moved before assembly")
+
+    # Fetch only a historical source absent from the existing repository.
+    # This never writes to the remote. Resolve all sources before rendering.
+    for sha in dict.fromkeys(plan["source_sha"] for plan in scopes.values()):
+        if _git(repo, "cat-file", "-e", sha + "^{commit}", check=False).returncode:
+            _git(repo, "fetch", "--no-tags", "origin", sha)
+        _git(repo, "cat-file", "-e", sha + "^{commit}")
+
+    base_url = base_url.rstrip("/") + "/"
+    with tempfile.TemporaryDirectory(prefix="cad-pages-source-") as tmp:
+        source = Path(tmp) / "source"
+        for scope, plan in scopes.items():
+            sha = plan["source_sha"]
+            print(f"Pages {scope}: model source {sha}; renderer {renderer_commit}", flush=True)
+            _git(repo, "worktree", "add", "--detach", str(source), sha)
+            try:
+                build(source_root=source, renderer_root=repo,
+                      build_scope=build_root / scope,
+                      destination=destination if scope == "main" else destination / scope,
+                      base_url=base_url if scope == "main" else base_url + scope + "/",
+                      source_ref=sha, source_repository=source_repository)
+            finally:
+                _git(repo, "worktree", "remove", "--force", str(source))
+
+    if git_head(repo) != renderer_commit or git_head(build_root) != build_commit:
+        raise PagesVerificationError("site inputs moved during assembly")
+    print(f"Pages assembly: {len(scopes)} scopes, {perf_counter() - started:.2f} s", flush=True)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--build-root", type=Path, required=True)
+    parser.add_argument("--destination", type=Path, required=True)
+    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--source-repository")
+    args = parser.parse_args(argv)
+    assemble(repo=args.repo, build_root=args.build_root, destination=args.destination,
+             base_url=args.base_url, source_repository=args.source_repository)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

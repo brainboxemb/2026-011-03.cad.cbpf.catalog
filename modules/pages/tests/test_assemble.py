@@ -1,0 +1,93 @@
+from pathlib import Path
+import json
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from cad_model_pages.assemble import assemble
+from cad_model_pages.history import git_head
+from cad_model_pages.verify import PagesVerificationError
+
+
+class AssemblyTests(unittest.TestCase):
+    def git(self, repo, *args):
+        return subprocess.run(["git", "-C", str(repo), *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def init(self, path):
+        path.mkdir()
+        self.git(path, "init")
+        self.git(path, "config", "user.name", "Local Test")
+        self.git(path, "config", "user.email", "test@example.invalid")
+
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        self.repo, self.generated, self.destination = root / "source", root / "generated", root / "site"
+        self.init(self.repo)
+        (self.repo / "model.txt").write_text("old")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "old model")
+        self.old = git_head(self.repo)
+        (self.repo / "model.txt").write_text("new")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "new model")
+        self.current = git_head(self.repo)
+        self.init(self.generated)
+        for scope, sha in (("main", self.old), ("dev", self.current), ("test", self.old)):
+            directory = self.generated / scope
+            directory.mkdir()
+            (directory / "build-plan.json").write_text(json.dumps({
+                "schema": 1, "namespace": scope, "source_sha": sha,
+                "models": [{"id": "box"}],
+            }))
+        self.git(self.generated, "add", ".")
+        self.git(self.generated, "commit", "-m", "durable")
+        self.build_sha = git_head(self.generated)
+
+    def test_exact_model_sources_and_one_renderer_without_extra_checkouts(self):
+        observed = []
+
+        def render(**kwargs):
+            source = kwargs["source_root"]
+            self.assertNotEqual(source, self.repo)
+            self.assertEqual(git_head(source), kwargs["source_ref"])
+            self.assertEqual(kwargs["renderer_root"], self.repo)
+            observed.append((kwargs["build_scope"].name, (source / "model.txt").read_text(),
+                             kwargs["destination"], kwargs["base_url"]))
+
+        with patch("cad_model_pages.assemble.build", side_effect=render):
+            assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                     base_url="https://example.test/catalog")
+        self.assertEqual(observed, [
+            ("main", "old", self.destination, "https://example.test/catalog/"),
+            ("dev", "new", self.destination / "dev", "https://example.test/catalog/dev/"),
+            ("test", "old", self.destination / "test", "https://example.test/catalog/test/"),
+        ])
+        self.assertEqual(git_head(self.repo), self.current)
+        self.assertEqual(git_head(self.generated), self.build_sha)
+        self.assertEqual(self.git(self.repo, "worktree", "list", "--porcelain").count("worktree "), 1)
+
+    def test_bad_scope_is_rejected_before_render(self):
+        path = self.generated / "dev/build-plan.json"
+        plan = json.loads(path.read_text())
+        plan["namespace"] = "main"
+        path.write_text(json.dumps(plan))
+        with patch("cad_model_pages.assemble.build") as render:
+            with self.assertRaisesRegex(PagesVerificationError, "generated source identity"):
+                assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                         base_url="https://example.test/")
+            render.assert_not_called()
+
+    def test_failed_render_releases_worktree(self):
+        with patch("cad_model_pages.assemble.build", side_effect=RuntimeError("render failed")):
+            with self.assertRaisesRegex(RuntimeError, "render failed"):
+                assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                         base_url="https://example.test/")
+        self.assertEqual(self.git(self.repo, "worktree", "list", "--porcelain").count("worktree "), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

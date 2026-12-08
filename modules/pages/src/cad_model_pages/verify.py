@@ -234,6 +234,24 @@ def read_build_plan(build_scope: Path) -> dict:
     return plan
 
 
+def read_durable_scopes(build_root: Path) -> dict[str, dict]:
+    """Read the required MAIN/DEV plans and any optional EXP/TEST plans."""
+    scopes = {}
+    for scope in PUBLIC_SCOPES:
+        path = build_root / scope
+        if scope in ("exp", "test") and not path.exists() and not path.is_symlink():
+            continue
+        if path.is_symlink():
+            raise PagesVerificationError(f"generated scope must be a real directory: {scope}")
+        plan = read_build_plan(path)
+        sha = plan.get("source_sha")
+        if (plan["namespace"] != scope or not isinstance(sha, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", sha)):
+            raise PagesVerificationError(f"invalid generated source identity: {scope}")
+        scopes[scope] = plan
+    return scopes
+
+
 def _model_runtime_version(row: dict, plan: dict) -> str | None:
     """Use per-model evidence, not the most recent batch's pins for old output."""
     if "built_toolchain" in row:

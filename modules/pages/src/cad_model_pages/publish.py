@@ -15,7 +15,7 @@ import yaml
 
 from .build import build_checkout_commit
 from .history import git_head
-from .verify import PUBLIC_SCOPES, PagesVerificationError, read_build_plan
+from .verify import PUBLIC_SCOPES, PagesVerificationError, read_durable_scopes
 
 
 class PagesPublishError(RuntimeError):
@@ -139,23 +139,24 @@ def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
     if not (build_root / ".git").exists():
         raise PagesPublishError("publication requires a separate generated Git checkout")
     build_sha = git_head(build_root)
+    try:
+        scopes = read_durable_scopes(build_root)
+    except PagesVerificationError as exc:
+        raise PagesPublishError(f"invalid generated scopes: {exc}") from exc
     for scope in PUBLIC_SCOPES:
         build_scope = build_root / scope
         site_scope = site if scope == "main" else site / scope
-        if scope in ("exp", "test") and not build_scope.exists():
+        if scope not in scopes:
             if site_scope.exists():
                 raise PagesPublishError(f"unexpected Pages scope: {scope}")
             continue
         try:
-            plan = read_build_plan(build_scope)
             if build_checkout_commit(build_scope) != build_sha:
                 raise PagesPublishError("generated build checkout moved")
         except PagesVerificationError as exc:
             raise PagesPublishError(f"invalid generated scope {scope}: {exc}") from exc
-        plan_source = plan.get("source_sha")
-        if (plan.get("namespace") != scope or not isinstance(plan_source, str)
-                or not re.fullmatch(r"[0-9a-f]{40}", plan_source)
-                or (scope == "main" and plan_source != source_sha)):
+        plan_source = scopes[scope]["source_sha"]
+        if scope == "main" and plan_source != source_sha:
             raise PagesPublishError(f"invalid generated source identity: {scope}")
         path = site_scope / "pages-build.json"
         try:
