@@ -235,3 +235,9 @@ The selected scope's JSON input is staged in `build/pages-input`; the original
 CAD scope remains untouched. A Pages destination inside the source checkout
 must be generated output under `build/`, separate from the input stage and
 CAD scope. A separate generated Git checkout is protected in its entirety.
+
+Local CAD output is disposable. Each invocation replaces only its selected
+scope below `build/` after resolving the new plan. It does not reuse native
+files or reports left by an earlier invocation. Other local scopes, source
+files and separate generated Git checkouts are not touched. Durable model
+reuse remains the responsibility of publication, not the native build.

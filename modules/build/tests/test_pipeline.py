@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from cad_model_build.config import BuildConfigError, ForgePin, ProjectConfig, SolidCraftPin
-from cad_model_build.pipeline import execute
+from cad_model_build.pipeline import _prepare_output, execute
 from cad_model_build.plan import plan_digest
 
 
@@ -122,6 +122,44 @@ class PipelineTests(unittest.TestCase):
             self.assertNotIn("forge_compile", profile["phases"])
 
 
+    def test_repeated_build_replaces_only_its_local_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve()
+            scope = repo / "build/exp"
+            old = scope / "models/old"
+            old.mkdir(parents=True)
+            (old / "model.sc").write_text("stale")
+            (scope / "host-performance.json").write_text('{"status": "passed"}')
+            for sibling in ("main", "dev", "test", "pages", "pages-input"):
+                path = repo / "build" / sibling
+                path.mkdir()
+                (path / "keep").touch()
+            _prepare_output(repo, scope)
+            self.assertFalse(scope.exists())
+            for sibling in ("main", "dev", "test", "pages", "pages-input"):
+                self.assertTrue((repo / "build" / sibling / "keep").exists())
+
+    def test_replacement_refuses_source_and_generated_checkouts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp).resolve()
+            source = repo / "models/exp"
+            source.mkdir(parents=True)
+            (source / "keep").touch()
+            build = repo / "build"
+            build.mkdir()
+            (build / "exp").symlink_to(source, target_is_directory=True)
+            for path in (source, build, build / "exp"):
+                with self.subTest(path=path), self.assertRaises(BuildConfigError):
+                    _prepare_output(repo, path)
+                self.assertTrue((source / "keep").exists())
+            generated = build / "generated"
+            (generated / ".git").mkdir(parents=True)
+            (generated / "dev").mkdir()
+            (generated / "dev/keep").touch()
+            with self.assertRaisesRegex(BuildConfigError, "separate Git checkout"):
+                _prepare_output(repo, generated / "dev")
+            self.assertTrue((generated / "dev/keep").exists())
+
     @patch("cad_model_build.pipeline.build_wheel", side_effect=RuntimeError("wheel failed"))
     @patch("cad_model_build.pipeline.resolve_plan", return_value={"models": [{"id": "box"}]})
     def test_failed_retry_replaces_previous_completion_report(self, resolve_plan, build_wheel):
@@ -130,9 +168,13 @@ class PipelineTests(unittest.TestCase):
             report = repo / "build/dev/host-performance.json"
             report.parent.mkdir(parents=True)
             report.write_text(json.dumps({"status": "passed"}))
+            old = repo / "build/dev/models/old"
+            old.mkdir(parents=True)
+            (old / "model.sc").write_text("old geometry")
 
             def fail_after_invalidation(*args):
                 self.assertFalse(report.exists())
+                self.assertFalse(old.exists())
                 raise RuntimeError("wheel failed")
 
             build_wheel.side_effect = fail_after_invalidation

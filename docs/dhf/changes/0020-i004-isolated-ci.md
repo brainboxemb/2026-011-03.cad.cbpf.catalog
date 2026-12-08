@@ -366,3 +366,9 @@ integration review with the remaining production compatibility and policy
 requirements. No workflow activation or changes to the model selection.
 
 The first iteration 13 run [48150232818](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48150232818) failed before native execution: the updated overlap test retained an obsolete `staged` variable. Correct the test to check preservation of the original scope. No gate or production implementation is relaxed.
+
+Iteration 13 corrected [48150414516](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48150414516), source `56287721b31840472cff0164de659d771c3a5fd1`, passed 115 CI, 270 build and 39 Pages tests (five production-only workflow tests skipped). Native full 4.94 s; host pipeline 23.88 s; Hugo 332 ms; Pages total 1.86 s. The first run failed in the updated test fixture before CAD execution; the corrected run retained both artifacts.
+
+## Iteration 14 — Make local build output disposable
+
+The build pipeline invalidates the previous completion report but leaves old model directories and native files in the local scope. Repeated local builds can therefore contain files not produced by the current plan; the publisher subsequently rejects an unexpected directory, or an earlier native file can remain in a candidate. CI's fresh checkout masks this behavior. Replace the selected local scope after validating the new plan, before native execution. Keep sibling scopes intact; reject paths outside build/, symlinked paths and separate Git checkouts. Local generated-artifact reuse is not a supported qualification shortcut; durable incremental reuse stays in the publisher. Add tests for repeated output, failure and path isolation. Keep Bolted Flange as the only active owner; do not activate publication or modify other branches.

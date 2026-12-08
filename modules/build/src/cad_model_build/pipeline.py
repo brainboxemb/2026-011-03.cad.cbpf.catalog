@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 from time import perf_counter
 import tempfile
 
@@ -13,6 +14,23 @@ from .forge import build_wheel
 from .native import run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
 from .plan import plan_digest, resolve_plan, write_plan
+
+
+def _prepare_output(repo: Path, output_root: Path) -> None:
+    """Replace one local build scope, never a source or durable Git checkout."""
+    build_root = repo / "build"
+    if (output_root == build_root or not output_root.is_relative_to(build_root)
+            or output_root.resolve() != output_root):
+        raise BuildConfigError("local build scope must be a real directory below build/")
+    for path in (output_root, *output_root.parents):
+        if path == repo:
+            break
+        if (path / ".git").exists():
+            raise BuildConfigError("local build scope must not be a separate Git checkout")
+    if output_root.exists():
+        if not output_root.is_dir():
+            raise BuildConfigError("local build scope is not a directory")
+        shutil.rmtree(output_root)
 
 
 def execute(
@@ -50,9 +68,10 @@ def execute(
     )
 
     output_root = repo / project.output_root / namespace
+    # Each candidate contains only the output of this invocation. Inherited
+    # artifacts belong to durable publication, not to the local native run.
+    _prepare_output(repo, output_root)
     report_path = output_root / "host-performance.json"
-    # Never leave an earlier successful report valid while a new build runs.
-    report_path.unlink(missing_ok=True)
     plan_path = write_plan(output_root, plan)
     if not plan["models"]:
         return plan_path
