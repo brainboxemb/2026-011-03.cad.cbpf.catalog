@@ -176,3 +176,25 @@ Exercise the actual publisher, including fetch, worktree, commit and non-force p
 Checkpoint B full [48143744076](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48143744076), source `31312f12a2e394b053ff9e1a6aa217d3cc9a3904`, passed 115 CI and 263 build tests; one variant, nine functions, 16 edits; native 5.01 s, host pipeline 27.63 s. All three local Git tests passed, including a real rejected non-fast-forward push followed by successful sibling-preserving retry. No actual repository publication.
 
 The production workflow already requires a successful build before publication, but a direct publisher call accepted a matching plan written before native execution even without a completion report. Bind the existing host report to the exact resolved plan with a digest and invalidate old completion evidence before a new build starts. Require the exact checked-out source and a passed report matching source, pins, mode, variant count and plan digest. Missing or failed reports and changed plans must leave the local generated Git ref unchanged. This adds no CAD operation, job or separate receipt; it is not an independent release qualification. Existing historical durable scopes are not subject to the new candidate report requirement.
+
+Checkpoint C full [48144256514](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48144256514), source `db53a6779dc8e53b8860d4fa15ee5fcb00b792a1`, passed 115 CI and 265 build tests; one variant, nine functions, 16 edits; native 6.47 s, host pipeline 23.08 s. The actual host report contains the plan digest. Local Git tests rejected missing, failed and mismatched completion reports, and the failed-retry test verified prior completion invalidation. Add direct negative tests for a changed plan with the original passed report and a local checkout different from the still-current remote source.
+
+## Iteration 8 — Integration review and acceptance boundary
+
+Record the result and proposed production acceptance sequence in
+[CI comparison](../architecture/i004-ci-comparison.md). At `db53a677`,
+relative to `fe450892`, 433 production Python lines are added and 1,110
+removed (net 677 fewer). Since the end of iteration 4, 278 lines are added
+and 154 removed (net 124 added for evidence and publication safety).
+No model files or root pin changes in either comparison. No new module,
+runner or workflow job was introduced in this work block.
+
+Current DEV `c10de074` has independent changes, including 35 model
+files since the common ancestor. The experiment is not a production
+integration branch. A separate DEV-based reviewed change must reconcile
+the overlapping code, preserve the current model inventory and gates,
+and explicitly qualify additional native owners and publication before
+activation. This requires maintainer authorization under #177 and #178.
+The final EXP checkpoint remains full Bolted Flange only. Retain the
+last exact CI result in issue #177 rather than creating a documentation-only
+qualification cycle. No merge or publication is authorized by this review.

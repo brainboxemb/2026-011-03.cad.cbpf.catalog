@@ -67,3 +67,43 @@ Acceptance requires unchanged nominal and full/regression design checks, determi
 EXP full run [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084), source 0b0d58f0: 110 CI tests, 254 build tests, one native variant, 16 edits; native 6.34 s, host pipeline 23.76 s. Prior baseline 48125376161: 110/251 tests, one variant, native 4.32 s, host 21.94 s. Single-run timing difference is not a controlled performance conclusion. EXP regression passed independently in [48133380005](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48133380005): 111 CI tests, 255 build tests, one native variant, one combined edit, 1.75 s native and 19.50 s host. The subsequent full run at the restored selection is still to be checked.
 
 This review covers live configuration, workflow structure, source inventory and selected implementation paths, not a line-by-line audit or comparative runtime benchmark. No other repository was changed; no new implementation or publication was authorized by this comparison.
+
+## EXP outcome and proposed production acceptance
+
+The experiment keeps the existing module names, the shared project and model
+configuration, one native build pipeline and the existing model-owned tests.
+Verification remains in the build module because the model assertions use its
+native sessions and saved documents. There is no second verifier, runtime or
+configuration inventory. The qualification validator checks complete full
+model evidence rather than a successful status alone. The publisher checks
+build completion separately from release qualification.
+
+At checkpoint `db53a677`, compared with the iteration 2 baseline
+`fe450892`, production Python source has 433 added and 1,110 deleted
+lines (677 fewer); 124 net lines were added since the end of iteration 4
+for verification evidence and publication guards. No model files or root
+pins changed between these two checkpoints. Bolted Flange full and regression
+were run natively; the publication tests use a disposable local Git remote.
+This is evidence of a simpler implementation and safer scope replacement,
+not evidence of a catalog-wide performance improvement.
+
+The original accepted DEV `fb2324e2` is the merge base of EXP and the
+current independent DEV `c10de074`. At the review checkpoint, DEV had seven
+additional commits and changed 35 model files; EXP has its own temporary
+model flags and single-job workflow. A direct merge would conflate the
+experiment with independent product work and is not acceptable.
+
+| Stage | Required work | Acceptance |
+| --- | --- | --- |
+| 1. Review and reconcile | Start a new numbered change from current DEV after approval; transfer reviewed shared Python infrastructure and tests only. Reconcile overlapping model-probe, plan, snapshot, configuration and CI changes. Keep the approved DEV model inventory, pins, model files and publication freeze. | Diff shows only approved infrastructure changes. Normal PR checks and independent qualification are not replaced with the EXP job. |
+| 2. Workflow compatibility | Reuse the production job boundaries and current dispatch contracts. Every CI CLI invocation that imports build configuration needs both `modules/ci/src` and `modules/build/src` on PYTHONPATH, including test-output, qualification-summary and Pages routing. Keep all workflow conditions explicit. | Test ordinary PR selection, stale build.yml fallback, changed/impacted DEV selection, exact independent qualification and promotion fallback using the production configuration. |
+| 3. Native acceptance | Agree an enabled owner selection that covers ordinary single-body, saved parameter/reopen, shared assembly edit, reference, joint and drawing paths where present. No experimental parked flags become production acceptance. | Required full/regression checks run with the actual expected test inventory. Before release, complete native evidence covers every active owner and variant, including internal qualification cases. |
+| 4. Publication acceptance | Keep Pages separate. Verify successful same-repository PR review candidates, DEV incremental and MAIN complete output in a disposable generated repository first. EXP remains a separate source/scope. Use exact source checkouts and one immutable generated build tree for Pages; retain each inherited model's actual source revision. | No writes after failed builds, stale candidates or qualification-only runs. No change to sibling trees. Prove older PR runs cannot replace a newer rolling candidate across different source refs; test real Pages route and stale assembly rejection before enabling publication. |
+| 5. Integrate and release | Only after explicit authorization restore the intended production inventory and publication policy in a reviewed change; use the normal PR gate and /merge command, then permanent qualification and review. | DEV/MAIN remain independently protected; no temporary EXP build.yml, disabled owners or workflow freeze are carried over by accident. |
+
+The local non-fast-forward retry proves concurrent sibling preservation,
+not ordering across unrelated review branches or an atomic transaction
+between source and generated refs. A final source freshness check narrows
+but cannot eliminate the race without an agreed release policy. Neither
+real Pages assembly nor production promotion has been tested by EXP.
+Publication remains disabled.

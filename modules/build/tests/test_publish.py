@@ -474,6 +474,27 @@ class LocalGitPublicationTests(unittest.TestCase):
             publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
         self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
 
+    def test_changed_plan_rejected_even_with_previous_passed_report(self):
+        scope = self.repo / "build/dev"
+        self.materialize(scope, "dev", "dev", ("a",), "candidate")
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        plan["models"][0]["built_source_sha"] = "b" * 40
+        path.write_text(json.dumps(plan))
+        before = self.git(self.remote, "rev-parse", "refs/heads/build")
+        with self.assertRaisesRegex(PublishError, "completion report"):
+            publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
+
+    def test_mismatched_checkout_rejected_even_if_remote_source_is_current(self):
+        self.materialize(self.repo / "build/dev", "dev", "dev", ("a",), "candidate")
+        self.git(self.repo, "commit", "--allow-empty", "-m", "different checkout")
+        before = self.git(self.remote, "rev-parse", "refs/heads/build")
+        with self.assertRaisesRegex(PublishError, "checked-out source"):
+            publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/dev"), self.sha)
+
     def test_stale_source_never_writes_generated_branch(self):
         self.materialize(self.repo / "build/dev", "dev", "dev", ("a",), "candidate")
         self.git(self.repo, "commit", "--allow-empty", "-m", "new source")
