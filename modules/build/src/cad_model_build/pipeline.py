@@ -12,7 +12,7 @@ from .drawing_artifacts import attach_drawing_artifacts
 from .forge import build_wheel
 from .native import run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
-from .plan import resolve_plan, write_plan
+from .plan import plan_digest, resolve_plan, write_plan
 
 
 def execute(
@@ -50,6 +50,9 @@ def execute(
     )
 
     output_root = repo / project.output_root / namespace
+    report_path = output_root / "host-performance.json"
+    # Never leave an earlier successful report valid while a new build runs.
+    report_path.unlink(missing_ok=True)
     plan_path = write_plan(output_root, plan)
     if not plan["models"]:
         return plan_path
@@ -77,6 +80,7 @@ def execute(
         report = {
             "schema": 1, "status": "passed" if passed else "failed",
             "source_sha": plan.get("source_sha"),
+            "plan_sha256": plan_digest(plan),
             "forge": plan.get("forge"), "solidcraft": plan.get("solidcraft"),
             "verification": verification,
             "variant_count": len(plan["models"]),
@@ -85,7 +89,7 @@ def execute(
             "phases": profile.phases,
         }
         output_root.mkdir(parents=True, exist_ok=True)
-        (output_root / "host-performance.json").write_text(
+        report_path.write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Host performance: {json.dumps(report)}", flush=True)
 

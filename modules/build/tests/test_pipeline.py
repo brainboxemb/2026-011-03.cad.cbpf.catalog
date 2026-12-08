@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 from cad_model_build.config import BuildConfigError, ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_build.pipeline import execute
+from cad_model_build.plan import plan_digest
 
 
 class PipelineTests(unittest.TestCase):
@@ -116,8 +117,29 @@ class PipelineTests(unittest.TestCase):
             profile = json.loads((repo / "build/dev/host-performance.json").read_text())
             self.assertEqual(profile["status"], "passed")
             self.assertEqual(profile["variant_count"], 1)
+            self.assertEqual(profile["plan_sha256"], plan_digest(resolve_plan.return_value))
             self.assertIn("forge_wheel", profile["phases"])
             self.assertNotIn("forge_compile", profile["phases"])
+
+
+    @patch("cad_model_build.pipeline.build_wheel", side_effect=RuntimeError("wheel failed"))
+    @patch("cad_model_build.pipeline.resolve_plan", return_value={"models": [{"id": "box"}]})
+    def test_failed_retry_replaces_previous_completion_report(self, resolve_plan, build_wheel):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            report = repo / "build/dev/host-performance.json"
+            report.parent.mkdir(parents=True)
+            report.write_text(json.dumps({"status": "passed"}))
+
+            def fail_after_invalidation(*args):
+                self.assertFalse(report.exists())
+                raise RuntimeError("wheel failed")
+
+            build_wheel.side_effect = fail_after_invalidation
+            with self.assertRaisesRegex(RuntimeError, "wheel failed"):
+                execute(repo=repo, namespace="dev", selected_ids=("box",),
+                        project=self.project(), models=())
+            self.assertEqual(json.loads(report.read_text())["status"], "failed")
 
 
 if __name__ == "__main__":

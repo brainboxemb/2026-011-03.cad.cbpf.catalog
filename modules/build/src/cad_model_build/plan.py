@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -187,6 +188,11 @@ def resolve_plan(
         },
         "models": rows,
     }
+
+
+def plan_digest(plan: dict) -> str:
+    """Identify the exact resolved plan regardless of JSON formatting."""
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def write_plan(output_root: Path, plan: dict) -> Path:

@@ -190,3 +190,9 @@ baseline and the candidate; it retains each model's actual build source.
 Run-level reports describe only the latest candidate run, not the entire
 mixed durable inventory. Qualification-only models and unrelated baseline
 qualification reports do not become public review models.
+
+The publisher also checks the completed host build report against the exact
+candidate plan (SHA-256, source, pins, mode and variant count). A new build
+invalidates the previous completion report before writing its plan. Missing,
+failed or mismatched evidence cannot publish. This is a build-completion
+check, not a substitute for the independent full qualification receipt.

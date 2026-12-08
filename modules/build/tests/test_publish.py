@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 from cad_model_build.publish import _update_scope, _update_test_scope, publish, publish_permanent, PublishError
 from test_config import write_project, write_source
+from cad_model_build.plan import plan_digest
 
 
 def write_plan(path: Path, namespace: str, source_sha: str, models: list[dict]) -> dict:
@@ -418,7 +419,11 @@ class LocalGitPublicationTests(unittest.TestCase):
         plan = write_plan(path / "build-plan.json", namespace, self.sha,
                           [{"id": name, "built_source_sha": self.sha} for name in ids])
         plan["source_ref"] = source_ref
+        plan["verification"] = "full"
         (path / "build-plan.json").write_text(json.dumps(plan))
+        report = {key: plan[key] for key in ("source_sha", "forge", "solidcraft", "verification")}
+        report.update(schema=1, status="passed", variant_count=len(ids), plan_sha256=plan_digest(plan))
+        (path / "host-performance.json").write_text(json.dumps(report))
 
     def trees(self):
         return {name: self.git(self.remote, "rev-parse", f"refs/heads/build:{name}")
@@ -451,6 +456,23 @@ class LocalGitPublicationTests(unittest.TestCase):
                 self.assertEqual([row["id"] for row in plan["models"]], ["a", "b"])
         for branch in ("main", "dev", "exp", "topic"):
             self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_incomplete_or_mismatched_build_never_writes_generated_branch(self):
+        scope = self.repo / "build/dev"
+        self.materialize(scope, "dev", "dev", ("a",), "candidate")
+        path = scope / "host-performance.json"
+        report = json.loads(path.read_text())
+        before = self.git(self.remote, "rev-parse", "refs/heads/build")
+        for changes in ({"status": "failed"}, {"variant_count": 2},
+                        {"plan_sha256": "wrong"}, {"source_sha": "b" * 40}):
+            path.write_text(json.dumps({**report, **changes}))
+            with self.subTest(changes=changes), self.assertRaisesRegex(PublishError, "completion report"):
+                publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+            self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
+        path.unlink()
+        with self.assertRaisesRegex(PublishError, "completion report"):
+            publish(repo=self.repo, namespace="dev", source_ref="dev", source_sha=self.sha)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), before)
 
     def test_stale_source_never_writes_generated_branch(self):
         self.materialize(self.repo / "build/dev", "dev", "dev", ("a",), "candidate")

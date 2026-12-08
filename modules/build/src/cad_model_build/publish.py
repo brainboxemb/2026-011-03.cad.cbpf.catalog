@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from .config import active_variant_ids, BuildConfigError, discover_models, load_project
+from .plan import plan_digest, source_sha as checked_out_sha
 
 
 class PublishError(RuntimeError):
@@ -286,6 +287,24 @@ def _update_test_scope(
                 {**candidate_plan, "models": [rows[key] for key in sorted(rows)]})
 
 
+def _require_completed_build(candidate_scope: Path, plan: dict) -> None:
+    """Reject missing, failed or mismatched completion evidence before Git writes."""
+    path = candidate_scope / "host-performance.json"
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PublishError("candidate has no valid build completion report") from exc
+    if (not isinstance(report, dict) or report.get("schema") != 1
+            or report.get("status") != "passed"
+            or report.get("source_sha") != plan.get("source_sha")
+            or report.get("verification") != plan.get("verification")
+            or report.get("forge") != plan.get("forge")
+            or report.get("solidcraft") != plan.get("solidcraft")
+            or report.get("variant_count") != len(plan["models"])
+            or report.get("plan_sha256") != plan_digest(plan)):
+        raise PublishError("candidate build completion report is failed or does not match the plan")
+
+
 def publish(
     *,
     repo: Path,
@@ -329,8 +348,11 @@ def publish(
     if not candidate_plan["models"]:
         return None
 
-    active_ids = active_variant_ids(discover_models(repo, project))
     _require_fresh_source(repo, source_ref, source_sha)
+    if checked_out_sha(repo) != source_sha:
+        raise PublishError("candidate source does not match the checked-out source")
+    _require_completed_build(candidate_scope, candidate_plan)
+    active_ids = active_variant_ids(discover_models(repo, project))
 
     for attempt in range(1, attempts + 1):
         with tempfile.TemporaryDirectory(prefix="cad-build-publish-") as tmp:
