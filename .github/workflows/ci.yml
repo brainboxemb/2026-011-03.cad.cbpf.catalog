@@ -63,7 +63,7 @@ jobs:
       - name: Run selected project items
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: modules/ci/src
+          PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
 
       - name: Retain complete full development candidate evidence
@@ -220,7 +220,7 @@ jobs:
       - name: Run selected project items
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: modules/ci/src
+          PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
 
       - name: Summarize native performance
@@ -323,7 +323,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           QUALIFICATION_SCOPE: ${{ inputs.qualification_scope }}
-          PYTHONPATH: modules/ci/src
+          PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci --qualification --qualification-scope "$QUALIFICATION_SCOPE"
       - name: Retain complete independent qualification for promotion
         if: success() && hashFiles('build/dev-qualification-evidence/promotion-qualification.json') != ''
