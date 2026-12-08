@@ -215,6 +215,22 @@ def _source_metadata_by_id(repo: Path) -> dict[str, tuple[Path, dict]]:
     return found
 
 
+def read_build_plan(build_scope: Path) -> dict:
+    """Read public model output; independent qualification is not website input."""
+    plan = _load_json(build_scope / "build-plan.json")
+    rows = plan.get("models")
+    if plan.get("schema") != 1 or plan.get("namespace") not in {"main", "dev", "exp", "test"}:
+        raise PagesVerificationError("build plan has invalid schema or namespace")
+    if plan.get("publication_previews", True) is not True:
+        raise PagesVerificationError("independent qualification cannot be used for Pages")
+    if not isinstance(rows, list) or not rows:
+        raise PagesVerificationError("build plan contains no models")
+    if any(not isinstance(row, dict) or row.get("qualification_only", False) is not False
+           for row in rows):
+        raise PagesVerificationError("Pages require public model rows only")
+    return plan
+
+
 def verify(
     *,
     repo: Path,
@@ -226,14 +242,9 @@ def verify(
     site = site.resolve()
     build_scope = build_scope.resolve()
 
-    plan = _load_json(build_scope / "build-plan.json")
-    rows = plan.get("models")
-    if not isinstance(rows, list) or not rows:
-        raise PagesVerificationError("build plan contains no models")
-
-    namespace = plan.get("namespace")
-    if namespace not in {"main", "dev", "test"}:
-        raise PagesVerificationError("build plan has invalid namespace")
+    plan = read_build_plan(build_scope)
+    rows = plan["models"]
+    namespace = plan["namespace"]
     repository = source_repository or _repository_name(repo)
     blob_base = f"https://github.com/{repository}/blob/build/{namespace}/"
     raw_base = f"https://raw.githubusercontent.com/{repository}/build/{namespace}/"

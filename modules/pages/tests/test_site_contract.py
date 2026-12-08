@@ -245,6 +245,7 @@ class SiteContractTests(unittest.TestCase):
             verify,
         )
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_builds_main_dev_and_test_scopes(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -267,6 +268,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("simple-mft", workflow)
         self.assertIn("fetch-depth: 0", workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_pr_verifies_matching_durable_scope(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -278,6 +280,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn('"models/**/model.yml"', workflow)
         self.assertNotIn('"models/**/page.md"', workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_rolling_candidate_uses_exact_published_pages_scope(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -287,6 +290,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("if: steps.candidate.outputs.rolling != 'true'", workflow)
         self.assertIn("steps.test.outputs.source_sha", workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_publish_jobs_run_only_from_explicit_dispatch(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -295,6 +299,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("workflow_run:", workflow)
         self.assertIn("if: github.event_name == 'workflow_dispatch'", workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_publishes_configured_gh_pages_branch(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -308,6 +313,19 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("actions/upload-pages-artifact", workflow)
         self.assertNotIn("actions/deploy-pages", workflow)
         self.assertNotIn("github-pages", workflow)
+
+    @unittest.skipIf((ROOT / ".github/workflows/pages.yml").exists(), "EXP only")
+    def test_experiment_pages_render_without_publishing(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["jobs"]), {"verify"})
+        steps = workflow["jobs"]["verify"]["steps"]
+        render = next(step for step in steps if step.get("name") == "Verify local EXP Pages")
+        self.assertIn("python -m cad_model_pages.build", render["run"])
+        self.assertIn("--build-scope build/exp", render["run"])
+        self.assertIn("--destination build/pages/exp", render["run"])
+        self.assertIn("--source-ref", render["run"])
+        self.assertFalse(any("cad_model_pages.publish" in step.get("run", "") for step in steps))
 
     def test_site_defaults_use_canonical_repository_name(self):
         config = (SITE / "config/_default/hugo.toml").read_text(

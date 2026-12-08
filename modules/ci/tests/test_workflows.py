@@ -26,7 +26,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_experiment_never_publishes_or_dispatches(self):
         self.assertFalse(Path(".github/workflows/pages.yml").exists())
         text = self.path.read_text(encoding="utf-8")
-        for forbidden in ("cad_model_build.publish", "cad_model_pages",
+        for forbidden in ("cad_model_build.publish", "cad_model_pages.publish",
                           "gh workflow run", "contents: write", "actions: write",
                           "deploy-pages", "promotion-evidence"):
             self.assertNotIn(forbidden, text)

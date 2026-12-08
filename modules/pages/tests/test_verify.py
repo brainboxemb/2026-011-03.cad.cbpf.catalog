@@ -4,11 +4,27 @@ import tempfile
 import unittest
 
 from cad_model_pages.verify import (
-    PagesVerificationError, _extra_source_files, _metadata_for_variant, _source_metadata_by_id, verify,
+    PagesVerificationError, _extra_source_files, _metadata_for_variant, _source_metadata_by_id, read_build_plan, verify,
 )
 
 
 class PagesVerifyTests(unittest.TestCase):
+    def test_pages_plan_accepts_each_public_scope_but_not_qualification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "build-plan.json"
+            base = {"schema": 1, "namespace": "exp", "models": [{"id": "box"}]}
+            for namespace in ("main", "dev", "exp", "test"):
+                plan = {**base, "namespace": namespace}
+                path.write_text(json.dumps(plan))
+                self.assertEqual(read_build_plan(root), plan)
+            for changes in ({"namespace": "../dev"}, {"schema": 2}, {"models": []},
+                            {"publication_previews": False},
+                            {"models": [{"id": "box-check", "qualification_only": True}]}):
+                path.write_text(json.dumps({**base, **changes}))
+                with self.subTest(changes=changes), self.assertRaises(PagesVerificationError):
+                    read_build_plan(root)
+
     def test_qualification_only_sources_do_not_become_catalog_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

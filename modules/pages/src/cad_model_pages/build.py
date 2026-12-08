@@ -8,8 +8,8 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from .history import build_manifest, write_manifest
-from .verify import PagesVerificationError, verify
+from .history import build_manifest, git_head, write_manifest
+from .verify import PagesVerificationError, read_build_plan, verify
 
 
 _HEXTRA = "github.com/imfing/hextra@v0.13.0"
@@ -39,7 +39,15 @@ def build(
 ) -> None:
     source_root = source_root.resolve()
     build_scope = build_scope.resolve()
-    build_namespace = build_scope.name
+    plan = read_build_plan(build_scope)
+    build_namespace = plan["namespace"]
+    if build_scope.name != build_namespace:
+        raise PagesVerificationError("build scope directory does not match its plan")
+    if build_namespace == "exp":
+        if plan.get("source_ref") != "exp" or plan.get("source_sha") != git_head(source_root):
+            raise PagesVerificationError("EXP Pages require the exact experimental build source")
+        if source_ref not in ("exp", plan["source_sha"]):
+            raise PagesVerificationError("EXP Pages source link does not match the experimental build")
     destination = destination.resolve()
 
     site_root = source_root / "site"

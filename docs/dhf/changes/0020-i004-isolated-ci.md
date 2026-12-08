@@ -198,3 +198,23 @@ activation. This requires maintainer authorization under #177 and #178.
 The final EXP checkpoint remains full Bolted Flange only. Retain the
 last exact CI result in issue #177 rather than creating a documentation-only
 qualification cycle. No merge or publication is authorized by this review.
+
+## Iteration 9 — Render the actual EXP site without publication
+
+Continue the experiment on EXP only. The previous checkpoint verified local
+Git publication boundaries but never ran Hugo. Use the existing Pages
+module and the same Bolted Flange native output, in the existing read-only
+job. Select Pages software tests as well as CI and build. The experiment
+has no production Pages workflow; keep the five production workflow
+assertions, skip them only when that workflow is absent, and test the
+local render command instead. No extra CAD execution, model activation,
+source or generated remote writes.
+
+The Pages verifier previously rejected the intended exp namespace. Accept
+the four public scopes; reject qualification-only output and internal cases.
+Require EXP's exact checked-out source SHA and matching scope before staging.
+Use the normal Hugo adapter and Hextra pin, with the full Git history needed
+for model dates. Render below build/pages/exp and retain HTML as an artifact.
+The generated links describe the intended durable exp location; remote
+files are intentionally not published and their availability is not asserted.
+A successful render is local website verification, not production publication.
