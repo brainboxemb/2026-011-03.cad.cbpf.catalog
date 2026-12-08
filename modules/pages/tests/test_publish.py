@@ -59,7 +59,7 @@ class LocalPagesPublicationTests(unittest.TestCase):
         self.git(root, "init", "--bare", str(self.remote))
         self.init(self.repo, "main")
         (self.repo / "ci.yml").write_text(
-            "branches: {stable: main, development: dev, experimental: exp}\n"
+            "branches: {stable: main, development: dev, experimental: exp, temporary_prefixes: [issue/, fix/]}\n"
             "generated: {build_branch: build, pages_branch: gh-pages}\n")
         self.git(self.repo, "add", ".")
         self.git(self.repo, "commit", "-m", "earlier source")

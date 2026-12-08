@@ -296,3 +296,34 @@ generated checkout on future acceptance; do not restore the workflow
 or enable publication. Prove successful replacement, idempotency, missing
 or mismatched evidence, dirty input and stale/moving build ref in local
 bare Git fixtures only.
+
+Checkpoint B [48147920095](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48147920095),
+source `e5823a826dd43fca5a5c0f3a231e46f287d47b23`, passed 115 CI, 267 build, 38 executed Pages tests
+(five skipped), all five local-Git Pages publication tests, and Bolted
+Flange full. Native 4.90 s, host pipeline 24.32 s; Hugo 181 ms,
+Pages total 1.26 s. Publication tests verified a complete four-scope
+synthetic site, rejection of missing/wrong evidence and dirty checkout,
+and rejection when the generated ref moved before or during assembly.
+
+## Iteration 11 — Preserve the newest rolling review across unrelated branches
+
+The current rolling test publisher checked only its own source freshness.
+Two different branches could both have current source refs, allowing a slow
+older PR run to replace a newer review. Propose ordering the single rolling
+scope by the originating CI workflow's run number, then run attempt, with
+run ID as the identity. Record the original candidate plan digest alongside
+that metadata in the published test plan (never modify the candidate's
+completion evidence). A repeated identical attempt is a no-op. Reject older
+or inconsistent attempts and recheck after every fetched worktree, so a
+non-fast-forward retry cannot overwrite a newer published review. Legacy
+test output without ordering metadata may be replaced once.
+
+This policy is not yet a production workflow change. Future authorized
+publication must pass the trusted GitHub run fields, retain the workflow
+lineage, and avoid canceling newer work because an older job completes.
+A rejected stale review is a publication result, not a CAD test failure.
+The GitHub queue itself is not guaranteed ordered; the local tests cover
+the published state, not queue delivery. Keep all actual publication frozen.
+Also correct the Pages configuration validation to read only named branch
+roles; the real ci.yml includes a temporary_prefixes list, which must not
+be treated as a branch string.

@@ -305,6 +305,44 @@ def _require_completed_build(candidate_scope: Path, plan: dict) -> None:
         raise PublishError("candidate build completion report is failed or does not match the plan")
 
 
+def _review_identity(value: dict) -> tuple[int, int, int]:
+    if (not isinstance(value, dict) or set(value) != {"id", "number", "attempt"}
+            or any(type(v) is not int or v < 1 for v in value.values())):
+        raise PublishError("rolling test publication needs a valid workflow run identity")
+    return value["number"], value["attempt"], value["id"]
+
+
+def _review_replaces(worktree: Path, candidate: dict, review: dict) -> bool:
+    """Compare review runs after each fetch, including a rejected push retry."""
+    path = worktree / "test/build-plan.json"
+    if not path.exists():
+        return True
+    previous = _read_plan(path)
+    if "review_run" not in previous:
+        return True  # First ordered publication replaces legacy review output.
+    old = previous["review_run"]
+    if (not isinstance(old, dict)
+            or not isinstance(old.get("candidate_plan_sha256"), str)
+            or not re.fullmatch(r"[0-9a-f]{64}", old["candidate_plan_sha256"])):
+        raise PublishError("invalid published review run identity")
+    number, attempt, run_id = _review_identity(
+        {key: value for key, value in review.items() if key != "candidate_plan_sha256"})
+    old_number, old_attempt, old_id = _review_identity(
+        {key: value for key, value in old.items() if key != "candidate_plan_sha256"})
+    if (number == old_number) != (run_id == old_id):
+        raise PublishError("inconsistent workflow run identity")
+    if (number, attempt) < (old_number, old_attempt):
+        raise PublishError("rolling test candidate is older than the published review")
+    if number == old_number:
+        if any(previous.get(key) != candidate.get(key) for key in ("source_ref", "source_sha")):
+            raise PublishError("review retry has a different source")
+        if attempt == old_attempt:
+            if old != review:
+                raise PublishError("review attempt has a different build plan")
+            return False
+    return True
+
+
 def publish(
     *,
     repo: Path,
@@ -313,6 +351,7 @@ def publish(
     source_sha: str,
     full: bool = False,
     attempts: int = 3,
+    review_run: dict | None = None,
 ) -> str | None:
     repo = repo.resolve()
     project = load_project(repo)
@@ -327,7 +366,10 @@ def publish(
             raise PublishError("test output must come from a temporary source branch")
         if not full:
             raise PublishError("test output must replace the complete test scope")
+        _review_identity(review_run)
     else:
+        if review_run is not None:
+            raise PublishError("workflow review identity is only valid for test publication")
         if namespace not in permanent:
             raise BuildConfigError(f"cannot publish namespace {namespace!r}")
         if source_ref != namespace:
@@ -352,6 +394,10 @@ def publish(
     if checked_out_sha(repo) != source_sha:
         raise PublishError("candidate source does not match the checked-out source")
     _require_completed_build(candidate_scope, candidate_plan)
+    if namespace == "test":
+        if "review_run" in candidate_plan:
+            raise PublishError("candidate plan must not contain published review metadata")
+        review_run = {**review_run, "candidate_plan_sha256": plan_digest(candidate_plan)}
     active_ids = active_variant_ids(discover_models(repo, project))
 
     for attempt in range(1, attempts + 1):
@@ -360,10 +406,13 @@ def publish(
             try:
                 _prepare_worktree(repo, project.build_branch, worktree)
                 if namespace == "test":
+                    if not _review_replaces(worktree, candidate_plan, review_run):
+                        _require_fresh_source(repo, source_ref, source_sha)
+                        return _run(["git", "rev-parse", "HEAD"], cwd=worktree).stdout.strip()
                     _update_test_scope(
                         worktree=worktree,
                         candidate_scope=candidate_scope,
-                        candidate_plan=candidate_plan,
+                        candidate_plan={**candidate_plan, "review_run": review_run},
                         active_ids=active_ids,
                         baseline_namespace=project.development_branch,
                     )
@@ -444,6 +493,9 @@ def main(argv=None) -> int:
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--source-ref", required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--review-run-id", type=int)
+    parser.add_argument("--review-run-number", type=int)
+    parser.add_argument("--review-run-attempt", type=int)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full", action="store_true")
     mode.add_argument("--permanent", action="store_true")
@@ -451,8 +503,14 @@ def main(argv=None) -> int:
 
     kwargs = dict(repo=args.repo, namespace=args.namespace,
                   source_ref=args.source_ref, source_sha=args.source_sha)
+    review_run = {"id": args.review_run_id, "number": args.review_run_number,
+                  "attempt": args.review_run_attempt}
+    if all(value is None for value in review_run.values()):
+        review_run = None
+    if args.permanent and review_run is not None:
+        parser.error("review run identity is not valid for permanent publication")
     commit = (publish_permanent(**kwargs) if args.permanent
-              else publish(**kwargs, full=args.full))
+              else publish(**kwargs, full=args.full, review_run=review_run))
     if commit is None:
         print("No materialized model output; build branch unchanged")
     else:

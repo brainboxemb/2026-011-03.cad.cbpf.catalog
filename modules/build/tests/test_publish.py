@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import subprocess
+import shutil
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -441,8 +442,9 @@ class LocalGitPublicationTests(unittest.TestCase):
             with self.subTest(namespace=namespace):
                 before = self.trees()
                 self.materialize(self.repo / "build" / namespace, namespace, source, ids, namespace)
+                review = {"id": 101, "number": 1, "attempt": 1} if namespace == "test" else None
                 commit = publish(repo=self.repo, namespace=namespace, source_ref=source,
-                                 source_sha=self.sha, full=full)
+                                 source_sha=self.sha, full=full, review_run=review)
                 self.assertEqual(commit, self.git(self.remote, "rev-parse", "refs/heads/build"))
                 after = self.trees()
                 self.assertNotEqual(before[namespace], after[namespace])
@@ -454,8 +456,83 @@ class LocalGitPublicationTests(unittest.TestCase):
                 plan = json.loads(self.show(f"{namespace}/build-plan.json"))
                 self.assertEqual(plan["source_ref"], source)
                 self.assertEqual([row["id"] for row in plan["models"]], ["a", "b"])
+                if review is not None:
+                    self.assertEqual({key: plan["review_run"][key] for key in review}, review)
+                    self.assertEqual(plan["review_run"]["candidate_plan_sha256"],
+                                     plan_digest(json.loads((self.repo / "build/test/build-plan.json").read_text())))
         for branch in ("main", "dev", "exp", "topic"):
             self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_review_requires_identity_and_never_replaces_newer_different_source(self):
+        scope = self.repo / "build/test"
+        old_sha = self.sha
+        self.git(self.repo, "commit", "--allow-empty", "-m", "new review source")
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        self.git(self.repo, "push", "origin", "HEAD:refs/heads/topic-new")
+        self.materialize(scope, "test", "topic-new", ("a",), "new")
+        before = self.trees()
+        args = dict(repo=self.repo, namespace="test", source_ref="topic-new",
+                    source_sha=self.sha, full=True)
+        for invalid in (None, {}, {"id": 20, "number": 2, "attempt": 0}):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(PublishError, "run identity"):
+                publish(**args, review_run=invalid)
+            self.assertEqual(self.trees(), before)
+        new_review = {"id": 20, "number": 2, "attempt": 1}
+        new_commit = publish(**args, review_run=new_review)
+        self.assertEqual(publish(**args, review_run=new_review), new_commit)
+        for invalid in ({"id": 21, "number": 2, "attempt": 2},
+                        {"id": 20, "number": 3, "attempt": 2}):
+            with self.assertRaisesRegex(PublishError, "inconsistent workflow"):
+                publish(**args, review_run=invalid)
+        retry = publish(**args, review_run={**new_review, "attempt": 2})
+        self.assertNotEqual(retry, new_commit)
+        with self.assertRaisesRegex(PublishError, "older"):
+            publish(**args, review_run=new_review)
+        self.git(self.repo, "checkout", "--detach", old_sha)
+        self.sha = old_sha
+        shutil.rmtree(scope)
+        self.materialize(scope, "test", "topic", ("a",), "old-late")
+        with self.assertRaisesRegex(PublishError, "older"):
+            publish(repo=self.repo, namespace="test", source_ref="topic",
+                    source_sha=old_sha, full=True,
+                    review_run={"id": 10, "number": 1, "attempt": 99})
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), retry)
+        self.assertEqual(self.show("test/models/a/model.sc"), "new-a")
+        for sibling in ("main", "dev", "exp"):
+            self.assertEqual(self.trees()[sibling], before[sibling])
+
+    def test_older_review_loses_concurrent_push_and_cannot_replace_on_retry(self):
+        from cad_model_build import publish as publisher
+        self.materialize(self.repo / "build/test", "test", "topic", ("a",), "late")
+        original_run = publisher._run
+        pushes = []
+
+        def concurrent_review(command, *, cwd, check=True):
+            if command[:3] == ["git", "push", "origin"]:
+                pushes.append(command)
+                if len(pushes) == 1:
+                    path = self.seed / "test/build-plan.json"
+                    plan = json.loads(path.read_text())
+                    plan["source_ref"] = "topic-new"
+                    plan["review_run"] = {"id": 20, "number": 2, "attempt": 1,
+                                          "candidate_plan_sha256": plan_digest(plan)}
+                    path.write_text(json.dumps(plan))
+                    (self.seed / "test/models/a/model.sc").write_text("newer-a")
+                    self.git(self.seed, "add", "test")
+                    self.git(self.seed, "commit", "-m", "newer review published")
+                    self.git(self.seed, "push", "origin", "build")
+            return original_run(command, cwd=cwd, check=check)
+
+        before = self.trees()
+        with patch("cad_model_build.publish._run", side_effect=concurrent_review):
+            with self.assertRaisesRegex(PublishError, "older"):
+                publish(repo=self.repo, namespace="test", source_ref="topic",
+                        source_sha=self.sha, full=True,
+                        review_run={"id": 10, "number": 1, "attempt": 1})
+        self.assertEqual(len(pushes), 1)
+        self.assertEqual(self.show("test/models/a/model.sc"), "newer-a")
+        for sibling in ("main", "dev", "exp"):
+            self.assertEqual(self.trees()[sibling], before[sibling])
 
     def test_incomplete_or_mismatched_build_never_writes_generated_branch(self):
         scope = self.repo / "build/dev"

@@ -215,3 +215,18 @@ rule is experimental and needs production review, particularly for
 website-only updates. The production workflow must check out the source
 from each scope's plan and supply `--build-root` to the Pages publisher.
 No publication job is enabled on EXP.
+
+### Rolling review order (proposed)
+
+A rolling test publication records the originating CI workflow run ID,
+run number and attempt, plus the original candidate plan digest. A newer
+run number wins even if an older run finishes later; attempts are ordered
+within the same run. An identical attempt is a no-op. The first ordered
+publication may replace legacy output without run metadata. A stale
+candidate is rejected, including after a non-fast-forward push and retry.
+This rule assumes the same CI workflow lineage; a workflow replacement
+that resets run numbering requires an explicit migration. The future
+authorized publication job must pass the trusted workflow's run metadata
+using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
+It must not cancel newer publication work when an older job finishes.
+This does not make GitHub's pending-job queue an ordered delivery queue.

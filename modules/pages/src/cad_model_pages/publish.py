@@ -47,7 +47,7 @@ def _publication_branches(repo: Path) -> tuple[str, str, str]:
     stable, build, pages = branches.get("stable"), generated.get("build_branch"), generated.get("pages_branch")
     if (not all(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value)
                 for value in (stable, build, pages))
-            or build == pages or {build, pages} & (set(PUBLIC_SCOPES) | set(branches.values()))):
+            or build == pages or {build, pages} & (set(PUBLIC_SCOPES) | {stable, branches.get("development"), branches.get("experimental")})):
         raise PagesPublishError("generated branch names must be distinct from source and review scopes")
     return stable, build, pages
 
