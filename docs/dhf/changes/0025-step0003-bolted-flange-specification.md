@@ -1,0 +1,32 @@
+# Change 0025 — Bolted Flange verification specification
+
+Catalog step0003, issue #189. Maintainer direction 2026-12-08.
+
+## Objective
+
+Establish a readable verification specification for Bolted Flange before
+reviewing the other basic models. Begin with the model description, separate
+design requirements from procedures and implementation, identify actual test
+helpers and native commands, and state limits of the proof.
+
+## Scope and acceptance
+
+- One model-local specification, retaining the existing filename
+  verify/verification.md and test-case IDs. Explain the eight inputs,
+  independent calculations, all existing checks and acceptance limits.
+- Map each check and test case to the actual YAML fields or Python functions.
+  Identify the shared verification functions, native operations, execution
+  modes and evidence files. Include a verified local command line.
+- Distinguish the nominal save/reopen check from edited-state persistence;
+  disclose centreline-only clearance and other coverage limitations.
+- No changes to geometry, executable assertions, numerical tolerances,
+  test selection, pins, publication or the active model inventory.
+- Qualify the exact candidate with Bolted Flange full tests; integrate
+  via /merge; verify permanent gates and record the final review.
+- Wall Hook drawing separation and its specification are deferred until
+  this model is accepted. No changes to EXP or MAIN.
+
+## Status
+
+In progress. Supersedes the unintegrated Wall Hook-first reservation
+58673230 following the maintainer's explicit change of order.
