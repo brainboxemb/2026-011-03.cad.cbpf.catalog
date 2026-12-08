@@ -39,10 +39,10 @@ def execute(
             "lowercase commit SHA"
         )
     project = load_project(repo)
-    if verification not in ("baseline", "focused", "full"):
+    if verification not in ("baseline", "focused", "full", "initial"):
         raise BuildConfigError("invalid verification mode")
     if verification != "full" and not project.forge.snapshot:
-        raise BuildConfigError("focused/baseline verification requires Forge DEV")
+        raise BuildConfigError("non-full verification requires Forge DEV")
     if project.forge.snapshot and forge_ref is not None:
         raise BuildConfigError("Forge DEV snapshot already pins an exact commit")
     models = discover_models(repo, project, include_disabled=True)

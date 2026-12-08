@@ -199,7 +199,15 @@ PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
 | --- | --- |
 | baseline | Build once, check nominal geometry, native parameters and declared baseline assembly/joint evidence. |
 | focused | Baseline plus model-owned Python edit checks; no full STEP or legacy edit table. |
-| full | Baseline, declared native edit/reopen and behavioral checks, independent STEP comparison. |
+| full | Baseline, declared native edit/reopen and maintained recurring behavioral checks, independent STEP comparison. |
+| initial (experimental work-branch profile) | All full native gates; owner-local Python tests may select additional development/initial qualification states using `model.verification == "initial"`. |
+
+The initial profile is explicit and evidence-only on CBPF DEV work branches.
+It does not replace promotion/full permanent evidence or publish rolling output.
+Existing model tests that do not distinguish the scope run unchanged. The
+CornerBracket pilot preserves the complete initial sequence and a separately
+selected recurring sequence; its narrower gate is not accepted yet. Both the
+build plan and test evidence record the actual profile.
 
 The full result contains separate measurement, parameter, assembly, model-check
 and reference evidence as applicable. A build passing is not the same as

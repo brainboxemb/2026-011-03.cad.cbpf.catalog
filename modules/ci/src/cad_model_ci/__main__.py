@@ -118,9 +118,16 @@ def _output_namespace(project, branch: str, selection) -> str:
 
 def verification_mode(project, branch, selection, *, qualification=False):
     """Split ordinary CBPF development from immutable full qualification."""
+    target = os.environ.get("GITHUB_BASE_REF", "").strip()
+    if selection.verification == "initial":
+        if (qualification or not project.forge.snapshot
+                or branch in (project.stable_branch, project.development_branch)
+                or target not in ("", project.development_branch)
+                or selection.output_scope is not None):
+            raise ValueError("Initial qualification is restricted to CBPF DEV work branches")
+        return "initial"
     if qualification:
         return "full"
-    target = os.environ.get("GITHUB_BASE_REF", "").strip()
     if not project.forge.snapshot or project.stable_branch in (branch, target):
         if selection.verification in ("baseline", "focused"):
             raise ValueError("focused/baseline verification is restricted to CBPF development")
@@ -135,7 +142,7 @@ def model_selection(project, branch, selection, models, *, qualification=False):
     if (not qualification and project.forge.snapshot
             and branch not in permanent
             and target in ("", project.development_branch)
-            and selection.verification in ("focused", "full")
+            and selection.verification in ("focused", "full", "initial")
             and selection.output_scope is None):
         return selection
     return expand_model_dependents(selection, models)

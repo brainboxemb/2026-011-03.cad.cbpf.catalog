@@ -23,7 +23,7 @@ from .joint_verification import verify_current_joint, verify_saved_joint
 def execute_model(*, source: Path, saved: Path, commands: Path,
                   batch: SnapshotBatch, verification: str = "full") -> None:
     """Compile and execute once; persist per-document neutral and wire evidence."""
-    if verification not in ("baseline", "focused", "full"):
+    if verification not in ("baseline", "focused", "full", "initial"):
         raise ValueError("invalid native verification mode")
     engine, backend = batch.session("build")
     trace_start = len(backend.trace)
@@ -52,7 +52,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
     expectation = verification_path(source, ".expected.yml")
     has_model_checks = verification_path(source, ".verify.py").is_file()
-    run_model_checks = verification == "focused" or (verification == "full" and has_model_checks)
+    full_checks = verification in ("full", "initial")
+    run_model_checks = verification == "focused" or (full_checks and has_model_checks)
     if (run_model_checks or has_model_checks) and not expectation.is_file():
         raise RuntimeError("Focused verification needs a model contract")
     shared_checks = None
@@ -69,7 +70,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             with phase("joint_baseline"):
                 joint_baseline = verify_current_joint(backend, measured, contract)
                 _write(commands.with_name("joint-baseline.json"), joint_baseline)
-            if verification == "full":
+            if full_checks:
                 with phase("joint_motion"):
                     verify_saved_joint(saved=saved, batch=batch, contract=contract,
                                        baseline=joint_baseline,
@@ -85,10 +86,11 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             if "parameters" not in contract:
                 raise RuntimeError("Assembly contract requires explicit parameters (empty for fixed models)")
         if "parameters" in contract:
-            if verification == "full":
+            if full_checks:
                 if has_model_checks and assembly_before is not None:
                     shared_checks = load_shared_assembly_checks(
-                        source, contract, assembly_before, commands.with_name("model-checks.json"))
+                        source, contract, assembly_before, commands.with_name("model-checks.json"),
+                        verification=verification)
                 extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
                 try:
                     with phase("parameter_verification"):
@@ -108,8 +110,9 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             with phase("focused_model_checks"):
                 verify_model_checks(saved=saved, source=source, batch=batch,
                                     contract=contract, assembly_before=assembly_before,
-                                    evidence=commands.with_name("model-checks.json"))
-        if verification == "full" and "reference_step" in contract:
+                                    evidence=commands.with_name("model-checks.json"),
+                                    verification=verification)
+        if full_checks and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,
                                        contract=contract["reference_step"],
@@ -135,7 +138,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         "model_checks": run_model_checks,
         "model_checks_execution": ("shared-assembly-edits" if shared_checks else
                                    "independent" if run_model_checks else "not_requested"),
-        "qualification": ("deferred" if verification != "full" else
+        "qualification": ("deferred" if not full_checks else
                           "performed" if expectation.is_file() else "no-contract"),
     })
     _write(commands, {

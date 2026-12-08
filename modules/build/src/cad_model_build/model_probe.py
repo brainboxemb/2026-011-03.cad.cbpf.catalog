@@ -136,9 +136,10 @@ class AssemblyState:
 
 
 class NativeModelProbe:
-    def __init__(self, saved, engine, backend, contract, labels):
+    def __init__(self, saved, engine, backend, contract, labels, *, verification="focused"):
         self.saved, self.engine, self.backend = saved, engine, backend
         self.contract, self.labels = contract, labels
+        self.verification = verification
         self.edits = []
 
     def edit(self, name, value):
@@ -193,7 +194,7 @@ class NativeModelProbe:
 
 
 def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
-                        assembly_before: dict | None, evidence: Path):
+                        assembly_before: dict | None, evidence: Path, verification="focused"):
     """Run explicit Python tests against saved native geometry, not model source."""
     path = verification_path(source, ".verify.py")
     if not path.is_file() or "parameters" not in contract:
@@ -212,8 +213,9 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
         raise RuntimeError("No focused model tests")
     engine, backend = batch.session("verify")
     probe = NativeModelProbe(saved, engine, backend, contract,
-                             labels)
-    report = {"profile": "focused", "status": "failed", "tests": []}
+                             labels, verification=verification)
+    report = {"profile": "focused", "verification": verification,
+              "status": "failed", "tests": []}
     try:
         for name, test in tests:
             start = len(probe.edits)
@@ -241,8 +243,9 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
 
 class _ObservedEditProbe:
     """The same model assertion, using the current independently verified edit."""
-    def __init__(self, key, state):
+    def __init__(self, key, state, verification):
         self.key, self.state, self.used = key, state, False
+        self.verification = verification
 
     def edit(self, name, value):
         if self.used or (name, value) != self.key:
@@ -253,8 +256,9 @@ class _ObservedEditProbe:
 
 class SharedAssemblyEditChecks:
     """Run named model assertions on existing native assembly edit states."""
-    def __init__(self, namespace, contract, labels, evidence):
+    def __init__(self, namespace, contract, labels, evidence, *, verification="full"):
         self.labels, self.evidence = labels, evidence
+        self.verification = verification
         self.tolerance = contract["tolerance_mm"]
         mapping = namespace["REUSE_ASSEMBLY_EDITS"]
         tests = {name: fn for name, fn in namespace.items()
@@ -274,7 +278,8 @@ class SharedAssemblyEditChecks:
                 raise RuntimeError("Shared assembly check must match one unique legacy edit")
             self.by_edit[key] = (name, tests[name])
         self.seen = set()
-        self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": []}
+        self.report = {"profile": "shared-assembly-edits", "verification": verification,
+                       "status": "failed", "tests": []}
 
     def observe(self, values, response, table, measured, assembly, backend, index,
                 *, face_observations=None):
@@ -297,7 +302,7 @@ class SharedAssemblyEditChecks:
                                   face_observations=face_observations)
             for part in state.parts.values():
                 part.observations = edit["checks"]
-            probe = _ObservedEditProbe(key, state)
+            probe = _ObservedEditProbe(key, state, self.verification)
             test(probe)
             if not probe.used:
                 raise RuntimeError("Shared assembly check did not consume its declared edit")
@@ -316,7 +321,7 @@ class SharedAssemblyEditChecks:
         self.evidence.write_text(json.dumps(self.report, indent=2) + "\n", encoding="utf-8")
 
 
-def load_shared_assembly_checks(source, contract, assembly_before, evidence):
+def load_shared_assembly_checks(source, contract, assembly_before, evidence, *, verification="full"):
     """Opt in explicitly; other model sidecars keep their independent execution."""
     namespace = runpy.run_path(str(verification_path(source, ".verify.py")))
     if "REUSE_ASSEMBLY_EDITS" not in namespace:
@@ -324,4 +329,4 @@ def load_shared_assembly_checks(source, contract, assembly_before, evidence):
     if not assembly_before or not assembly_before.get("placement_labels"):
         raise RuntimeError("Shared assembly checks need labelled native placements")
     return SharedAssemblyEditChecks(namespace, contract,
-                                    assembly_before["placement_labels"], evidence)
+                                    assembly_before["placement_labels"], evidence, verification=verification)

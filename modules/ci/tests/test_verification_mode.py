@@ -25,6 +25,24 @@ class VerificationModeTests(unittest.TestCase):
         self.assertEqual(verification_mode(self.project(), "dev", self.selection()), "baseline")
         self.assertEqual(verification_mode(self.project(), "dev", self.selection(), qualification=True), "full")
 
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_initial_scope_is_explicit_and_never_a_permanent_gate(self):
+        self.assertEqual(verification_mode(self.project(), "feature/test",
+                                          self.selection("initial")), "initial")
+        for branch, project, qualification in (
+            ("dev", self.project(), False),
+            ("main", self.project(), False),
+            ("feature/test", self.project(None), False),
+            ("feature/test", self.project(), True),
+        ):
+            with self.subTest(branch=branch, qualification=qualification):
+                with self.assertRaisesRegex(ValueError, "restricted to CBPF DEV work branches"):
+                    verification_mode(project, branch, self.selection("initial"),
+                                      qualification=qualification)
+        with patch.dict(os.environ, {"GITHUB_BASE_REF": "main"}, clear=True):
+            with self.assertRaises(ValueError):
+                verification_mode(self.project(), "feature/test", self.selection("initial"))
+
     @patch.dict(os.environ, {}, clear=True)
     def test_legacy_release_and_stable_remain_full(self):
         self.assertEqual(verification_mode(self.project(), "main", self.selection()), "full")
@@ -41,7 +59,7 @@ class VerificationModeTests(unittest.TestCase):
     def test_explicit_work_branch_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            for mode in ("baseline", "full", "unknown"):
+            for mode in ("baseline", "full", "initial", "unknown"):
                 (repo / "build.yml").write_text(
                     "schema: 1\nbranch: feature/test\nmodules: []\nmodels: all\ntasks: [build]\n"
                     f"verification: {mode}\n",
@@ -52,6 +70,17 @@ class VerificationModeTests(unittest.TestCase):
                         load_build(repo, "feature/test")
                 else:
                     self.assertEqual(load_build(repo, "feature/test").verification, mode)
+
+    def test_initial_scope_cannot_request_rolling_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "build.yml").write_text(
+                "schema: 1\nbranch: feature/test\nmodules: []\nmodels: all\ntasks: [build]\n"
+                "verification: initial\noutput: {scope: test}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "evidence-only"):
+                load_build(repo, "feature/test")
 
     @patch("cad_model_ci.history._json")
     def test_qualification_cannot_advance_incremental_build_baseline(self, get):
@@ -82,7 +111,7 @@ class DevelopmentModelScopeTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_explicit_focused_and_full_development_work_scope_is_exact(self):
-        for mode in ("focused", "full"):
+        for mode in ("focused", "full", "initial"):
             with self.subTest(mode=mode):
                 selection = self.scope(mode)
                 self.assertIs(model_selection(self.project, selection.branch,

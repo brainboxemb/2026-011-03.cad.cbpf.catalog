@@ -63,7 +63,7 @@ def resolve_plan(
     verification: str = "full",
     qualification: bool = False,
 ) -> dict:
-    if verification not in ("baseline", "focused", "full"):
+    if verification not in ("baseline", "focused", "full", "initial"):
         raise BuildConfigError("invalid verification mode")
     allowed = {
         project.stable_branch,
@@ -77,6 +77,8 @@ def resolve_plan(
     if len(set(selected_ids)) != len(selected_ids):
         raise BuildConfigError("selected model ids must be unique")
 
+    if verification == "initial" and (not project.forge.snapshot or namespace != project.development_branch):
+        raise BuildConfigError("Initial qualification requires CBPF DEV output")
     if qualification and (not project.forge.snapshot or verification != "full"
                           or namespace != project.development_branch
                           or source_ref not in (None, project.development_branch)):

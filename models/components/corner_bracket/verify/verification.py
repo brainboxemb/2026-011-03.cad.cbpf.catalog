@@ -121,6 +121,33 @@ def check_sequence(model, variant):
             check_inner_profile(body, values, variant)
 
 
+def check_requalification_sequence(model, variant):
+    """Experimental recurring scope; retain the complete development sequence."""
+    if variant == "fillet":
+        return check_sequence(model, variant)
+    if variant not in ("sharp", "chamfer"):
+        raise ValueError(f"Unknown independent corner variant: {variant}")
+
+    # The canonical fillet variant still exercises every existing input in
+    # a separate transaction. The other roots share its native screw-seat
+    # and outer profile construction. Keep distinct chamfer size behavior.
+    groups = [
+        dict(CHANGES[:4]),       # screw position, stock and offset
+        dict(CHANGES[4:8]),      # screw seat radii, recess and edge relief
+    ]
+    if variant == "chamfer":
+        groups.append(dict(CHANGES[8:9]))
+    groups.append(dict(CHANGES[9:]))  # both arm lengths and symmetric width
+    values = DEFAULTS.copy()
+    for index, (changes, body) in enumerate(
+            zip(groups, model.edit_sequence(groups), strict=True)):
+        values.update(changes)
+        check_bracket(body, values, expected_volume(values, variant),
+                      state=f"{variant}: {changes}")
+        if index == 0 or "inner_corner_size_mm" in changes or "arm_width_mm" in changes:
+            check_inner_profile(body, values, variant)
+
+
 def check_bracket(body, p, volume, *, state):
     wall = p["arm_height_mm"]
     half_width = p["arm_width_mm"] / 2

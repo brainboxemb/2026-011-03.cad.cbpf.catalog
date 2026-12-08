@@ -134,6 +134,21 @@ class PromotionBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_bundle(self.root, bundle, self.expected, self.project)
 
+    def test_initial_scope_cannot_be_relabelled_as_full_promotion(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        plan_path = bundle / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        self.write(plan_path, {**plan, "verification": "initial"})
+        with self.assertRaises(ValueError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(plan_path, plan)
+        self.write(bundle / "models/box/verification-scope.json", {
+            "profile": "initial", "model_contract": True,
+            "model_checks": True, "qualification": "performed"})
+        with self.assertRaises(ValueError):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
     def test_missing_variant_or_qualification_case_rejected(self):
         for field in ("variants", "qualifications"):
             with self.subTest(field=field):

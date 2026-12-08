@@ -33,18 +33,31 @@ this sequence. Do not claim those ranges are qualified. The delta oracle
 deliberately rejects changes to these seven dimensions; independent
 expectations are needed when extending the test domain.
 
-A candidate recurring suite for unchanged design is nominal verification
-of all three variants, plus separate atomic states for seat placement
-(4 inputs), seat section (4 inputs), and corner/arm envelope (3 or 4
-inputs) for each variant: 9 edit transactions rather than 35. This is
-a proposal, not accepted evidence. Atomic states do not demonstrate the
-intermediate one-at-a-time behavior, and cancellation between inputs
-could conceal faults. Before adopting it, independently test representative
-wrong seat position/diameter/depth and corner or envelope errors, assess
-variant-specific selector/parameter risks and preserve sufficient individual
-input witnesses. Run an exact same-pin paired comparison and document
-which requirements remain proved. Retain the current full sequence until
-the recurring scope is demonstrated and approved.
+## Controlled recurring pilot (not an accepted gate)
 
-No change to verification mode selection, existing gates, edit sequence or
-tolerances is made in this change.
+Retain all 12 individual Fillet edits. The alternate roots share the
+same authored screw-seat and outer profile construction: group their
+four seat-location and four seat-section changes, retain the separate
+Chamfer size edit, and group arm envelope changes. Sharp has 3 and
+Chamfer 4 transactions: 19 rather than 35. Every input exercised in the
+original sequence remains individually exercised on the canonical root.
+Each alternative retains the nominal checks and the exact previously
+qualified end-of-group states, including all CB-06 corner checkpoints.
+
+Atomic changes can conceal intermediate behavior. For example, a faulty
+seat placement using twice material thickness in place of thickness plus
+offset could match the nominal and final grouped positions because both
+inputs change from 12 to 13. The canonical individual offset edit detects
+that fault in the shared code. This does not exclude a variant-specific
+kernel failure at an unobserved intermediate state. Do not equate 19
+passing edits with full evidence for every formerly checked state.
+
+The existing runner has an experimental explicit work-branch profile
+`verification: initial` that selects all 35 edits and retains the other
+full native gates. `verification: full` selects the 19-edit candidate
+only on the two opted-in alternate variants; focused retains the longer
+sequence. Both profiles record the actual selection in evidence.
+The initial profile cannot replace exact full permanent/promotion
+evidence. The narrower recurring suite remains draft until the risk
+assessment, negative witnesses and paired performance results are
+reviewed. No change to product geometry, tolerances or reference bytes.

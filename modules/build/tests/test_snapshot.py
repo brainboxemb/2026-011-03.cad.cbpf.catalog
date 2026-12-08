@@ -49,6 +49,11 @@ class SnapshotVerificationTests(unittest.TestCase):
                               commands=root / "commands.json", batch=batch,
                               verification=profile)
                 scope = json.loads((root / "verification-scope.json").read_text())
+                self.assertEqual(scope["profile"], profile)
+                if checks.called:
+                    self.assertEqual(checks.call_args.kwargs["verification"], profile)
+                if profile == "initial" and contract:
+                    self.assertEqual(scope["qualification"], "performed")
                 return (baseline.call_count, legacy.call_count, checks.call_count,
                         reference.call_count, scope["model_checks"])
 
@@ -60,6 +65,12 @@ class SnapshotVerificationTests(unittest.TestCase):
 
     def test_full_runs_both_model_owned_and_legacy_suites(self):
         self.assertEqual(self.execute("full"), (0, 1, 1, 1, True))
+
+    def test_initial_retains_all_full_native_gates(self):
+        self.assertEqual(self.execute("initial"), (0, 1, 1, 1, True))
+        self.assertEqual(self.execute("initial", sidecar=False), (0, 1, 0, 1, False))
+        with self.assertRaisesRegex(RuntimeError, "design assertion failed"):
+            self.execute("initial", fail_checks=True)
 
     def test_full_without_sidecar_preserves_legacy_checks(self):
         self.assertEqual(self.execute("full", sidecar=False), (0, 1, 0, 1, False))
@@ -73,7 +84,7 @@ class SnapshotVerificationTests(unittest.TestCase):
             self.execute("full", contract=False)
 
     def test_migrated_contract_cannot_silently_lose_model_checks(self):
-        for profile in ("baseline", "focused", "full"):
+        for profile in ("baseline", "focused", "full", "initial"):
             with self.subTest(profile=profile):
                 with self.assertRaisesRegex(RuntimeError, "requires its model-owned Python tests"):
                     self.execute(profile, sidecar=False, required_checks=True)

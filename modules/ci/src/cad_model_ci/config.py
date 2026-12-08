@@ -204,8 +204,10 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
             )
 
     verification = data.get("verification")
-    if verification not in (None, "baseline", "focused", "full"):
-        raise ConfigError("verification must be baseline, focused or full")
+    if verification not in (None, "baseline", "focused", "full", "initial"):
+        raise ConfigError("verification must be baseline, focused, full or initial")
+    if verification == "initial" and output_scope is not None:
+        raise ConfigError("Initial qualification is evidence-only, not rolling test output")
     if verification is not None and "build" not in tasks:
         raise ConfigError("verification requires the build task")
 

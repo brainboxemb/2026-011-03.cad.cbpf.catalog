@@ -225,6 +225,29 @@ class ModelProbeTests(unittest.TestCase):
              "observed": {"body": {"material": "MDF"}}},
         ])
 
+    def test_initial_scope_reaches_model_owned_test_and_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf" / "model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify" / "model.verify.py").write_text(
+                "def test_scope(model):\n"
+                "    assert model.verification == 'initial'\n"
+                "    raise RuntimeError('initial witness reached')\n")
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            with self.assertRaisesRegex(RuntimeError, "initial witness reached"):
+                verify_model_checks(saved=root / "model.sc", source=source,
+                                    batch=batch, contract={"parameters": {}, "bodies": [{}]},
+                                    assembly_before=None, evidence=evidence,
+                                    verification="initial")
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["verification"], "initial")
+            self.assertEqual(report["status"], "failed")
+
     def test_model_test_without_native_edit_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

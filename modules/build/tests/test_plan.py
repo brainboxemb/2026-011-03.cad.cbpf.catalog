@@ -87,6 +87,14 @@ class BuildPlanTests(unittest.TestCase):
             kwargs = dict(repo=repo, project=project, models=(model,),
                           selected_ids=("box",), namespace="dev")
             ordinary = resolve_plan(**kwargs)
+            initial = resolve_plan(**kwargs, verification="initial")
+            self.assertEqual(initial["verification"], "initial")
+            self.assertEqual(initial["models"][0]["verification"], "initial")
+            for changes in ({"namespace": "main"}, {"namespace": "test"},
+                            {"project": self.project()}):
+                with self.subTest(changes=changes), self.assertRaisesRegex(
+                        BuildConfigError, "Initial qualification requires CBPF DEV output"):
+                    resolve_plan(**{**kwargs, **changes}, verification="initial")
             qualification = resolve_plan(**kwargs, qualification=True)
             self.assertIs(qualification["publication_previews"], False)
             self.assertNotIn("publication_previews", ordinary)
@@ -97,6 +105,7 @@ class BuildPlanTests(unittest.TestCase):
                 "snapshots": [expected["snapshots"][1]]})
             self.assertEqual(actual["verification"], "full")
             for changes in ({"namespace": "main"}, {"verification": "baseline"},
+                            {"verification": "initial"},
                             {"project": self.project()}, {"source_ref": "feature/test"}):
                 with self.subTest(changes=changes), self.assertRaisesRegex(
                         BuildConfigError, "full CBPF DEV verification"):
