@@ -132,7 +132,10 @@ order. It rejects ambiguous body declarations, duplicate authored labels,
 incomplete or invalid geometry, and ordered matching in this compact form.
 
 Both the global body inventory and the per-placement native assembly
-checks still execute. Compact parameter edits use the same projection but
+checks still execute. An explicit edited `assembly` can also omit its
+identical `bodies` list when the nominal contract is unordered and every
+edited placement supplies complete body geometry; the same projection
+validates the edited state. Compact parameter edits use the same projection but
 continue to require unique labelled single-body placements; omitted changes
 retain the nominal independent expectations. Explicit `bodies` remains
 supported unchanged for partial placement contracts or ordered matching.
