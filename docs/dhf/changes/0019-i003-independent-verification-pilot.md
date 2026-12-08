@@ -213,6 +213,19 @@ model document must be a concise standalone verification plan, not a
 history of the development of its verifier. No executable acceptance
 change is authorized by this clarification.
 
+The rejected 261-line
+[verification draft](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/1ae0334fcf5c6350d7491a6d9eb52ca5d36d5387/models/basic/bolted_flange/verify/verification.md)
+is preserved in Git history. Its useful investigation and numerical
+rationale remain in this change record and the general strategy.
+Replace the model document with a direct plan: specified inputs,
+independent derived values, check IDs, inspection instructions,
+acceptance limits, test cases and result recording. Retain the proposed
+dimensional and derived volume limits for review, the extra-geometry
+check and all 15 existing edits. The existing stricter executable limits
+remain in force until the plan and an equivalent implementation are
+accepted. No new experiments or executable changes are part of this
+documentation correction.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
