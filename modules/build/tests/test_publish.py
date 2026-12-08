@@ -62,6 +62,7 @@ class PublishScopeTests(unittest.TestCase):
                 [{"id": "a", "built_source_sha": "2" * 40}],
             )
 
+            candidate_plan["solidcraft"] = {"version": "0.57.0"}
             _update_scope(
                 worktree=worktree,
                 candidate_scope=candidate,
@@ -85,6 +86,19 @@ class PublishScopeTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in merged["models"]], ["a", "b"])
             self.assertEqual(merged["models"][0]["built_source_sha"], "2" * 40)
             self.assertEqual(merged["models"][1]["built_source_sha"], "1" * 40)
+            self.assertEqual(merged["models"][0]["built_toolchain"]["solidcraft"]["version"], "0.57.0")
+            self.assertEqual(merged["models"][1]["built_toolchain"]["solidcraft"]["version"], "0.48.1")
+
+    def test_inherited_toolchain_is_retained_and_unknown_legacy_pins_not_guessed(self):
+        from cad_model_build.publish import _with_built_toolchain
+        pins = {"forge": {"version": "old"}, "solidcraft": {"version": "0.48.1"}}
+        plan = {"source_sha": "a" * 40, **pins}
+        fresh = _with_built_toolchain({"id": "a", "built_source_sha": "a" * 40}, plan)
+        self.assertEqual(fresh["built_toolchain"], pins)
+        self.assertEqual(_with_built_toolchain(fresh, {**plan, "source_sha": "b" * 40}), fresh)
+        legacy = _with_built_toolchain({"id": "b", "built_source_sha": "b" * 40}, plan)
+        self.assertIsNone(legacy["built_toolchain"])
+        self.assertIsNone(_with_built_toolchain(legacy, {**plan, "source_sha": "b" * 40})["built_toolchain"])
 
     def test_incremental_update_removes_inactive_model(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -217,6 +231,8 @@ class PublishScopeTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in plan["models"]], ["a", "b"])
             self.assertEqual(plan["models"][0]["built_source_sha"], "2" * 40)
             self.assertEqual(plan["models"][1]["built_source_sha"], "1" * 40)
+            self.assertEqual(plan["models"][1]["built_toolchain"]["solidcraft"],
+                             baseline_plan["solidcraft"])
 
     def test_scope_replacement_preserves_every_sibling(self):
         for namespace in ("main", "dev", "exp"):

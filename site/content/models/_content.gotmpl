@@ -242,6 +242,14 @@ Generic model page adapter.
       {{ errorf "%s: expected exactly one durable build row, found %d" $slug (len $matches) }}
     {{ end }}
     {{ $build := index $matches 0 }}
+    {{/* Inherited models keep their own build pins. Old mixed plans may not
+         contain enough information to identify a model's runtime. */}}
+    {{ $builtToolchain := dict }}
+    {{ if isset $build "built_toolchain" }}
+      {{ with index $build "built_toolchain" }}{{ $builtToolchain = . }}{{ end }}
+    {{ else if and (index $build "built_source_sha") (eq (index $build "built_source_sha") (index $plan "source_sha")) }}
+      {{ $builtToolchain = dict "forge" (index $plan "forge") "solidcraft" (index $plan "solidcraft") }}
+    {{ end }}
 
     {{ $.AddPage (dict
       "content" (dict
@@ -272,8 +280,8 @@ Generic model page adapter.
             "ref" (default (index $plan "namespace") (index $plan "source_ref"))
             "sha" (index $plan "source_sha")
           )
-          "forge" (index $plan "forge")
-          "solidcraft" (index $plan "solidcraft")
+          "forge" (default (dict) (index $builtToolchain "forge"))
+          "solidcraft" (default (dict) (index $builtToolchain "solidcraft"))
         )
       )
     ) }}

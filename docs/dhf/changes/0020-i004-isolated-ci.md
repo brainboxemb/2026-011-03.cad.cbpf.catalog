@@ -327,3 +327,25 @@ the published state, not queue delivery. Keep all actual publication frozen.
 Also correct the Pages configuration validation to read only named branch
 roles; the real ci.yml includes a temporary_prefixes list, which must not
 be treated as a branch string.
+
+Iteration 11 [48148525919](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48148525919),
+source `0e4a46526cb801f2abf18234ddc1980e84c4b9c0`, passed 115 CI, 269 build and 38 executed Pages tests
+(five skipped), including both new local Git review-order tests. Full
+Bolted Flange: native 5.88 s, host pipeline 28.99 s; Hugo 265 ms and
+Pages total 2.26 s. No generated remote branch was modified.
+
+## Iteration 12 — Preserve runtime evidence for reused model output
+
+Read the actual generated plans: MAIN and DEV each have 49 public variants
+from one source SHA. The legacy TEST plan has 48 variants, 45 inherited
+from an earlier source SHA. The existing model pages display the latest
+batch's runtime as though every inherited model had been built with it.
+That is not proven. When publishing a new or inherited model row, keep
+its actual Forge/SolidCraft pins as generated model evidence. Infer them
+from the older plan only when its source SHA matches the row's built source;
+otherwise leave the toolchain unknown, not guessed. Preserve any already
+recorded model pins across later publication. Local native plans still
+use one root toolchain configuration; the extra row field is generated
+provenance, not a new authored dependency or second runtime. Hugo and the
+Pages verifier use the actual row evidence, or show that the runtime was
+not recorded. No model geometry, runtime upgrade or native test change.

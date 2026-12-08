@@ -234,6 +234,22 @@ def read_build_plan(build_scope: Path) -> dict:
     return plan
 
 
+def _model_runtime_version(row: dict, plan: dict) -> str | None:
+    """Use per-model evidence, not the most recent batch's pins for old output."""
+    if "built_toolchain" in row:
+        pins = row["built_toolchain"]
+    elif row.get("built_source_sha") and row["built_source_sha"] == plan.get("source_sha"):
+        pins = plan
+    else:
+        pins = None
+    if pins is None:
+        return None
+    if (not isinstance(pins, dict) or not isinstance(pins.get("solidcraft"), dict)
+            or not isinstance(pins["solidcraft"].get("version"), str)):
+        raise PagesVerificationError("invalid model build toolchain")
+    return pins["solidcraft"]["version"]
+
+
 def verify(
     *,
     repo: Path,
@@ -263,8 +279,6 @@ def verify(
         solidcraft.get("version"), str
     ):
         raise PagesVerificationError("build plan lacks SolidCraft version")
-    solidcraft_version = solidcraft["version"]
-
     sections, groups = _catalog(repo)
     section_by_id = {row["id"]: row for row in sections}
     group_by_id = {row["id"]: row for row in groups}
@@ -394,10 +408,13 @@ def verify(
                     f"{page_path}: missing physical-owner back link"
                 )
 
+        runtime_version = _model_runtime_version(row, plan)
+        runtime_text = (f"Built in SolidCraft {runtime_version}" if runtime_version
+                        else "Build runtime not recorded")
         for expected in (
             title,
             parameters,
-            f"Built in SolidCraft {solidcraft_version}",
+            runtime_text,
             f"<code>{namespace}</code>",
         ):
             if expected not in html:

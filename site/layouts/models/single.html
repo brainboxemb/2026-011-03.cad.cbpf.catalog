@@ -119,7 +119,7 @@
   </header>
 
   <div class="cad-model-statusbar">
-    <span class="cad-status cad-status-built">Built in SolidCraft {{ index $solidcraft "version" }}</span>
+    {{ with index $solidcraft "version" }}<span class="cad-status cad-status-built">Built in SolidCraft {{ . }}</span>{{ else }}<span class="cad-status">Build runtime not recorded</span>{{ end }}
     {{ if gt $commandCount 0 }}<span class="cad-status">{{ $commandCount }} commands</span>{{ end }}
     {{ with .Params.cadOwnerPath }}<a class="cad-status cad-owner-link" href="{{ printf "models/%s/" . | relURL }}">{{ $.Params.cadOwnerTitle }} · all variants</a>{{ end }}
   </div>
@@ -319,11 +319,11 @@
       <dt>Build variant</dt><dd><code>{{ index $build "id" }}</code></dd>
       <dt>Physical owner</dt><dd><code>{{ index $build "owner" }}</code></dd>
       <dt>Built source</dt><dd><code>{{ index $build "built_source_sha" }}</code></dd>
-      <dt>CBPF baseline</dt><dd><code>{{ index $forge "version" }}</code></dd>
+      <dt>CBPF baseline</dt><dd><code>{{ default "not recorded" (index $forge "version") }}</code></dd>
       {{ with index $forge "qualification_ref" }}<dt>CBPF qualification</dt><dd><code>{{ . }}</code></dd>{{ end }}
       {{ with index $forge "commit" }}<dt>CBPF commit</dt><dd><code>{{ . }}</code></dd>{{ end }}
-      <dt>SolidCraft</dt><dd><code>{{ index $solidcraft "version" }}</code></dd>
-      <dt>Runtime</dt><dd><code>{{ index $solidcraft "image" }}</code></dd>
+      <dt>SolidCraft</dt><dd><code>{{ default "not recorded" (index $solidcraft "version") }}</code></dd>
+      <dt>Runtime</dt><dd><code>{{ default "not recorded" (index $solidcraft "image") }}</code></dd>
     </dl>
   </section>
 </article>

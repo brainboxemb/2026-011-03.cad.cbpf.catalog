@@ -125,10 +125,12 @@ groups:
             plan = {
                 "schema": 1,
                 "namespace": "dev",
+                "source_sha": "a" * 40,
                 "solidcraft": {"version": "0.48.1"},
                 "models": [
                     {
                         "id": "variant-a",
+                        "built_source_sha": "a" * 40,
                         "root": "models/component-a",
                         "commands": commands,
                         "native": native,
@@ -224,6 +226,26 @@ groups:
                 encoding="utf-8",
             )
             verify(repo=repo, site=site, build_scope=build)
+
+            # The batch runtime must not be shown as the runtime of inherited geometry.
+            row = plan["models"][0]
+            detail = page / "index.html"
+            original_html = detail.read_text()
+            row["built_source_sha"] = "b" * 40
+            row["built_toolchain"] = {"forge": {"version": "old"},
+                                      "solidcraft": {"version": "0.47.0"}}
+            (build / "build-plan.json").write_text(json.dumps(plan))
+            with self.assertRaisesRegex(PagesVerificationError, "Built in SolidCraft 0.47.0"):
+                verify(repo=repo, site=site, build_scope=build)
+            detail.write_text(original_html.replace("Built in SolidCraft 0.48.1", "Built in SolidCraft 0.47.0"))
+            verify(repo=repo, site=site, build_scope=build)
+            row.pop("built_toolchain")
+            (build / "build-plan.json").write_text(json.dumps(plan))
+            detail.write_text(original_html.replace("Built in SolidCraft 0.48.1", "Build runtime not recorded"))
+            verify(repo=repo, site=site, build_scope=build)
+            row["built_source_sha"] = plan["source_sha"]
+            (build / "build-plan.json").write_text(json.dumps(plan))
+            detail.write_text(original_html)
 
             # CBPF exports an observed drawing, not a replayable $variable.
             record = plan["models"][0]["drawings"][0]
@@ -432,6 +454,7 @@ groups:
                     "solidcraft": {"version": "0.50.0"},
                     "models": [{
                         "id": "variant-a",
+                        "built_source_sha": "a" * 40,
                         "root": "models/component-a",
                         "commands": commands,
                         "native": native,

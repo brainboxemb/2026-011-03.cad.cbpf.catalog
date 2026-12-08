@@ -69,6 +69,16 @@ def _write_plan(path: Path, plan: dict) -> None:
     )
 
 
+def _with_built_toolchain(row: dict, plan: dict) -> dict:
+    """Retain the model's actual pins when a later build reuses its output."""
+    if "built_toolchain" in row:
+        return row
+    pins = None
+    if row.get("built_source_sha") and row["built_source_sha"] == plan.get("source_sha"):
+        pins = {"forge": plan["forge"], "solidcraft": plan["solidcraft"]}
+    return {**row, "built_toolchain": pins}
+
+
 def _merge_plan(
     existing: dict | None,
     candidate: dict,
@@ -85,7 +95,7 @@ def _merge_plan(
         raise PublishError("existing build plan is incompatible with candidate scope")
 
     rows = {
-        row["id"]: row
+        row["id"]: _with_built_toolchain(row, existing)
         for row in existing.get("models", [])
         if isinstance(row, dict)
         and isinstance(row.get("id"), str)
@@ -176,7 +186,7 @@ def _publication_plan(candidate: dict, candidate_scope: Path,
         else:
             if model_id not in active_ids:
                 raise PublishError(f"candidate model is not active: {model_id}")
-            public.append(row)
+            public.append(_with_built_toolchain(row, candidate))
     model_root = candidate_scope / "models"
     entries = list(model_root.iterdir()) if model_root.is_dir() else []
     if (model_root.is_symlink() or any(not child.is_dir() or child.is_symlink() for child in entries)
@@ -263,7 +273,7 @@ def _update_test_scope(
         raise PublishError("rolling test baseline namespace is invalid")
 
     rows = {
-        row["id"]: row
+        row["id"]: _with_built_toolchain(row, baseline_plan)
         for row in baseline_plan["models"]
         if isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] in active_ids
     }
