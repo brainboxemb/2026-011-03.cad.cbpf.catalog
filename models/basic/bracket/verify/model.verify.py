@@ -39,6 +39,18 @@ def test_parameter_sequence(model: NativeModelProbe) -> None:
         _check_design(body, p)
 
 
+def test_height(model: NativeModelProbe) -> None:
+    """Check the vertical leg independently of the seven cumulative edits."""
+    _check_design(model.edit("height_mm", 35), {**DEFAULTS, "height_mm": 35})
+
+
+def test_combined_parameters(model: NativeModelProbe) -> None:
+    """Change all eight inputs together for the regression test."""
+    changes = {**dict(CHANGES), "height_mm": 35}
+    body = next(model.edit_sequence((changes,)))
+    _check_design(body, {**DEFAULTS, **changes})
+
+
 def _check_design(body: Body, p: dict[str, float]) -> None:
     """Check LB-01–03 against the independent dimensions and section formula."""
     length = p["length_mm"]
