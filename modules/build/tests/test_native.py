@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -36,6 +37,12 @@ class NativeBatchTests(unittest.TestCase):
             ]
             self.assertEqual(len(docker_runs), 1)
             self.assertEqual(commands[0][:2], ["docker", "pull"])
+            if os.name == "posix":
+                user_index = docker_runs[0].index("--user")
+                self.assertEqual(docker_runs[0][user_index + 1], f"{os.getuid()}:{os.getgid()}")
+                self.assertIn("HOME=/tmp", docker_runs[0])
+            else:
+                self.assertNotIn("--user", docker_runs[0])
             self.assertIn("EXPECTED_SOLIDCRAFT_VERSION=0.48.1", docker_runs[0])
             self.assertIn("CBPF_SOLIDCRAFT_ALLOWED_PATHS=", docker_runs[0])
             run.reset_mock()

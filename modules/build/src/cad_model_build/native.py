@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import subprocess
 
 from .performance import phase
@@ -28,11 +29,14 @@ def run_native_batch(
         f"/forge/{forge_wheel.name}:"
         "/workspace/modules/build/src"
     )
+    # Bind-mounted output must remain writable by the invoking host user.
+    identity = ["--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp"] if os.name == "posix" else []
     command = [
         "docker",
         "run",
         "--rm",
         "--pull=never",
+        *identity,
         "-e",
         f"PYTHONPATH={pythonpath}",
         "-e",
