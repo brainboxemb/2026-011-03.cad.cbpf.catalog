@@ -7,6 +7,8 @@ import re
 import subprocess
 from urllib import parse, request
 
+import yaml
+
 
 class HistoryError(RuntimeError):
     """GitHub or Git history cannot provide a safe incremental baseline."""
@@ -75,6 +77,38 @@ def changed_paths(repo, baseline: str, target: str) -> tuple[str, ...] | None:
         for line in result.stdout.splitlines()
         if line.strip()
     )
+
+
+def toolchain_pin_update(repo, baseline: str, target: str, paths: tuple[str, ...]) -> bool:
+    """Recognize a dependency version update with unchanged model/test sources.
+
+    Other project settings (including permissions, paths and execution policy)
+    must remain unchanged. If history cannot be read, use full verification.
+    """
+    if ("ci.yml" not in paths or any(
+            path not in ("ci.yml", "build.yml") and not path.startswith("docs/")
+            for path in paths)):
+        return False
+
+    def read(revision):
+        text = subprocess.check_output(
+            ["git", "-C", str(repo), "show", f"{revision}:ci.yml"], text=True)
+        config = yaml.safe_load(text)
+        pins = {}
+        for dependency, keys in (("forge", ("version", "snapshot")),
+                                 ("solidcraft", ("image", "version"))):
+            values = config["dependencies"][dependency]
+            for key in keys:
+                pins[(dependency, key)] = values.pop(key)
+        return config, pins
+
+    try:
+        before, old_pins = read(baseline)
+        after, new_pins = read(target)
+    except (OSError, subprocess.SubprocessError, yaml.YAMLError,
+            TypeError, KeyError, AttributeError):
+        return False
+    return before == after and old_pins != new_pins
 
 
 def successful_qualification_shas(

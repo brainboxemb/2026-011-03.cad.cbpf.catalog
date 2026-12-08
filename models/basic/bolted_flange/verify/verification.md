@@ -283,8 +283,9 @@ independently; that is the purpose of the full model test.
 The routine DEV regression runs full tests for directly changed model
 owners and the shorter regression tests for unchanged affected consumers.
 Models without a separate regression case keep their full tests.
-Changes to the CAD toolchain or shared test infrastructure require full
-qualification. Stable promotion still requires full qualification.
+A CAD toolchain version update without other changes runs regression.
+Changes to shared test infrastructure or other project settings require
+full qualification. Stable promotion still requires full qualification.
 The proposed numerical limits in this plan are not yet in use.
 
 ## 6. Results

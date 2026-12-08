@@ -305,6 +305,27 @@ decision.
   full and regression cases on Bolted Flange. Report timing with the
   same model/pin, without claiming a catalog-wide speedup.
 
+## CI selection details and test correction
+
+The shorter regression case is useful when an already qualified model
+has not changed but its dependency has. The initial downstream-only
+selection would not exercise the standalone Bolted Flange automatically
+after a CBPF version update. Also recognize pure dependency pin updates
+by comparing the actual ancestor and target ci.yml files: only Forge
+version/snapshot and SolidCraft image/version may differ, with no changed
+model, test, runner or other project configuration. Such a DEV job runs
+catalog regression; an explicit full qualification and stable promotion
+still require all tests. Unreadable history or other changes fall back to
+full verification. This is a conservative selection, not a relaxation of
+geometric criteria.
+
+First native regression run 48095435259 passed (1 edit, 2 face calls,
+32 rays, 1.77 s native; 24.01 s host pipeline). The next run 48095812991
+failed before native execution because a new host test wrote literal
+backslash-n characters instead of newlines into a temporary Python
+test file. Correct the test fixture, retain the failure in the work log,
+and re-run the regression case with the new selection tests.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

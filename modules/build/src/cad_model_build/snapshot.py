@@ -110,7 +110,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                 verify_model_checks(saved=saved, source=source, batch=batch,
                                     contract=contract, assembly_before=assembly_before,
                                     evidence=commands.with_name("model-checks.json"),
-                                    **({"regression": True} if verification == "regression" else {}))
+                                    regression=verification == "regression")
         if full_geometry and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,

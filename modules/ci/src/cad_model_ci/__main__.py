@@ -10,7 +10,8 @@ import subprocess
 from pathlib import Path
 
 from .config import current_branch, full_selection, load_build, load_project
-from .history import changed_paths, last_successful_dev_sha, successful_qualification_shas
+from .history import (changed_paths, last_successful_dev_sha,
+                      successful_qualification_shas, toolchain_pin_update)
 from .items import discover_models, discover_modules, select
 from .promotion import (retain_dev_qualification, retain_full_dev_candidate, retain_full_publication,
                         reusable_dev_qualification, reusable_promotion, write_receipt)
@@ -95,6 +96,8 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
     for baseline in candidates:
         paths = changed_paths(repo, baseline, source_sha)
         if paths is not None:
+            if project.forge.snapshot and toolchain_pin_update(repo, baseline, source_sha, paths):
+                return replace(full_selection(branch), verification="regression"), baseline, "toolchain-regression"
             return changed_selection(branch=branch, paths=paths, modules=modules,
                                      models=models), baseline, "changed-impact"
     return full_selection(branch), None, "no-qualified-ancestor"
@@ -140,7 +143,8 @@ def model_selection(project, branch, selection, models, *, qualification=False):
         return selection
     expanded = expand_model_dependents(selection, models)
     # Only unchanged downstream consumers may use shorter regression tests.
-    # A full selection (e.g. toolchain/CI change or missing history) stays full.
+    # Full CI/runner/config changes and missing history stay full.
+    # A pure toolchain pin update already requests regression above.
     if (qualification and project.forge.snapshot and selection.models is not None
             and expanded.models is not None
             and set(expanded.models) - set(selection.models)):
@@ -152,7 +156,7 @@ def model_selection(project, branch, selection, models, *, qualification=False):
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--qualification", action="store_true",
-                        help="full active catalog, independent of incremental baseline")
+                        help="independent full or impacted DEV verification")
     parser.add_argument("--qualification-scope", choices=("full", "impacted"),
                         default="full", help="regression scope (default: full)")
     args = parser.parse_args(argv)

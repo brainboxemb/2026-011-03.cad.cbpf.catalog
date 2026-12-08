@@ -88,10 +88,14 @@ not publication artifacts.
 | Ordinary development build | Baseline: nominal geometry and parameters. |
 | New or changed model | Full: nominal checks, all parameter tests, and other declared checks. |
 | Unchanged affected downstream model | Regression: nominal checks and the model's named regression tests; full fallback for models without them. |
-| Toolchain or shared test infrastructure changes, missing qualification history, stable promotion | Full qualification. |
+| CAD toolchain version update only | Regression for all active models; full tests for models without named regression cases. |
+| Other project configuration or shared test infrastructure changes, missing history, stable promotion | Full qualification. |
 
 The independent impacted DEV job builds directly changed owners in full
-mode and unchanged downstream consumers in regression mode. Both groups
+mode and unchanged downstream consumers in regression mode. A pure change
+to the pinned CBPF/SolidCraft versions also runs catalog regression.
+Changes to any other project settings, model or test files cannot use this
+pin-only shortcut. Both groups
 use the same native batch. The build plan records the actual mode for each
 model. A mixed regression run cannot create a full promotion receipt.
 Assembly, joint, reference and existing YAML edit/reopen checks are unchanged.

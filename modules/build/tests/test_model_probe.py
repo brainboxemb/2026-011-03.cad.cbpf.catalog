@@ -46,8 +46,8 @@ class ModelProbeTests(unittest.TestCase):
             source.parent.mkdir()
             (root / "verify").mkdir()
             (root / "verify/model.verify.py").write_text(
-                "def test_individual(model): raise AssertionError('not selected')\\n"
-                "def test_regression_combined(model): model.edits.append({'changes': {'a': 3}})\\n")
+                "def test_individual(model): raise AssertionError('not selected')\n"
+                "def test_regression_combined(model): model.edits.append({'changes': {'a': 3}})\n")
             probe_class.return_value.edits = []
             batch = Mock()
             batch.session.return_value = (Mock(), Mock())

@@ -292,8 +292,10 @@ affected downstream consumers since a successful qualified ancestor.
 A single-body model may declare its shorter regression cases with
 `test_regression_*` names. Full verification includes these cases; models
 without separate regression cases and assemblies keep their full coverage.
-Root toolchain/CI changes select the full catalog; shared build changes
-select all active models for full testing. Missing or unsafe qualification
+A pure CBPF/SolidCraft pin update (no other project settings, model or test
+changes) selects all active models for regression. Other root configuration
+or CI changes select the full catalog; shared build changes select all active
+models for full testing. Missing or unsafe qualification
 history falls back to full. An explicit manual qualification defaults to
 full. A successful build alone is never regression evidence.
 The job does not publish artifacts or advance the incremental build baseline.

@@ -45,12 +45,26 @@ class QualificationSelectionTests(unittest.TestCase):
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
     @patch("cad_model_ci.__main__.changed_paths", return_value=("ci.yml",))
-    def test_toolchain_change_qualifies_all(self, diff, history):
+    @patch("cad_model_ci.__main__.toolchain_pin_update", return_value=False)
+    def test_other_project_config_changes_qualify_all(self, pins, diff, history):
         selection, baseline, _ = self.choose()
         self.assertIsNone(selection.models)
         self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
                          "full")
         self.assertEqual(baseline, "a" * 40)
+
+    @patch.dict(os.environ, context, clear=True)
+    @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
+    @patch("cad_model_ci.__main__.changed_paths", return_value=("ci.yml", "docs/change.md"))
+    @patch("cad_model_ci.__main__.toolchain_pin_update", return_value=True)
+    def test_pin_only_update_runs_catalog_regression(self, pins, diff, history):
+        selection, baseline, reason = self.choose()
+        self.assertIsNone(selection.models)
+        self.assertEqual(selection.full_models, ())
+        self.assertEqual(reason, "toolchain-regression")
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "regression")
+        self.assertEqual(self.choose("full")[0].verification, None)
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
