@@ -25,6 +25,51 @@ Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 
+## SMART requirements and verification scope
+
+Write the product requirement before selecting a verification method.
+A useful requirement identifies the relevant configuration or parameter
+state, an observable quantity or behavior, the independently established
+expected result, units, acceptance tolerance or explicit pass condition,
+and when it must pass. Cover relevant boundary states and failure risks.
+Use descriptive assertion names and retain the independent origin of the
+expectations. "Geometry correct" or "anchor works" is not a requirement.
+
+For example, for a plate designed with four through holes:
+
+| Requirement | Acceptance | Evidence and gate |
+| --- | --- | --- |
+| Plate envelope | 100 × 60 × 10 mm, ±0.0001 mm in each dimension | Native measurement at nominal build |
+| Hole locations | Four Ø8 mm bores at X ±35 mm and Y ±15 mm; diameter and center tolerances explicitly justified | Independent analytic wall and open-bore checks at qualification; repeat when affected |
+| Thickness edit | Changing 10 to 12 mm retains all four through bores and their centers | Native changed-state geometry at initial qualification and applicable requalification |
+| Persistence | Save and reopen the changed state with the same parameter and required geometry | Independent native reopen at the applicable checkpoint |
+
+These are illustrative design requirements, not a new schema or a
+manufacturing tolerance recommendation. Use the actual owner's approved
+requirements and tolerances.
+
+| Activity | Scope |
+| --- | --- |
+| Development / new model | Explore actual design behavior, investigate failures, verify boundary conditions, and establish an independent oracle. Temporary investigative evidence is separate from the maintained suite. |
+| Initial qualification / substantial design change | Demonstrate all applicable accepted design requirements, real variants, relevant parameter limits, fit, persistence and reference parity where required. |
+| Routine requalification / toolchain change | Re-demonstrate the applicable accepted requirements at the exact changed source and pin, considering affected owners and failure risks. Do not automatically replay exploratory research or generic upstream API qualification. |
+| Regression | Check the relevant previously accepted behavior and affected consumers; use the least expensive sufficient observation. |
+
+Requalification is not permission to reduce an accepted product requirement.
+A different test method may prove the same requirement. A changed requirement
+or tolerance needs a documented design rationale and independent expectation,
+not a performance target or a failing run. Existing baseline/focused/full
+execution and promotion gates remain in force; any narrower recurring
+qualification selection must first be designed and demonstrated to provide
+sufficient evidence, including affected-consumer coverage.
+
+A better test framework is welcome if it measurably improves readability,
+maintenance, capability or execution cost while preserving the applicable
+requirements. Prefer improvements to the existing runner where appropriate,
+but replacement is not prohibited. Compare alternatives on real tests; avoid
+parallel permanent frameworks without a reason, speculative abstractions and
+workarounds for CAD defects.
+
 ## Small complete example
 
 A nominal 40 × 30 × 10 mm block, centered in X/Y and resting at Z=0:
