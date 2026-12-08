@@ -243,6 +243,17 @@ opens the saved SolidCraft model, changes parameters and returns
 measured geometry. AGENTS.md extends the plain-language rule to code
 comments and docstrings. The remainder of the test script is unchanged.
 
+The maintainer accepted the improved language in the script and
+asked to continue. Keep that module docstring unchanged. Apply the
+same writing style to the individual test docstrings, comments,
+general strategy and authoring guide. Link the eight Python tests to
+their TC-02/TC-03 test cases and correct the bounds/volume diagnostic IDs
+to BF-05. Explain document opening and session reuse in the guide.
+The only executable string changes are two assertion messages; test
+names, expressions, test cases, inputs, tolerances and call sequence
+remain unchanged. The new numerical limits are still proposals; no
+approval of a weaker limit is inferred from feedback on writing style.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

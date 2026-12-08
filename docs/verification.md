@@ -1,10 +1,9 @@
 # Model verification
 
-This is the authoring and maintenance contract for catalog design verification.
+This guide explains how to write and run tests for a CAD model.
 Start with the [verification strategy](dhf/architecture/verification-strategy.md)
-for the choice of evidence and its rationale.
-Catalog checks prove the actual product, not the generic CBPF API. Never create
-a diagnostic CAD model solely to exercise a feature of the CAD engine.
+to choose a suitable inspection method. Test the designed part or assembly,
+not the CAD engine itself.
 
 ## Directory structure
 
@@ -24,11 +23,10 @@ my-model/
 Nested variants use matching paths: `cbpf/variants/short.py` maps to
 `verify/variants/short.expected.yml` and optionally `short.verify.py`.
 Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
-Use one current model verification contract, `verify/verification.md`, separating
-requirements and independent derivations from historical qualification notes.
-During i002 reconcile existing `requirements.md` and `qualification.md` by
-owner; preserve original historical evidence in DHF history and link to it.
-Do not treat historical test counts as current coverage. Follow the shared
+Write one verification plan in `verify/verification.md`. Describe the model,
+work out the expected values, explain the inspection method and write the test
+cases with starting conditions, steps, pass criteria and final conditions.
+Keep test results and development history separate. Follow the shared
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
 explicit types where available and useful failure diagnostics. See the
 [Bolted Flange pilot](../models/basic/bolted_flange/verify/verification.md).
@@ -183,14 +181,23 @@ Its nominal expectations are in
 [model.expected.yml](../models/components/latch/verify/model.expected.yml).
 Retained historical reports explain where independent values originate.
 
-## Behavioral tests
+## Tests for parameter changes
 
-Use named `test_*(model)` functions in the existing model-owned Python test
-runner. Each currently exercises at least one real native parameter edit.
-`model.edit(name, value)` returns a measured body or assembly state; use
-`edit_sequence` for explicitly coupled sequential design changes. The measured
-body exposes minimum, maximum, size, volume and supported physical checks.
-For an assembly, use `state.part(label)` to check a labelled placement.
+Write named `test_*(model)` functions in `model.verify.py`. The test runner
+passes a `NativeModelProbe` object as `model`. This is a helper in
+[cad_model_build](../modules/build/src/cad_model_build/model_probe.py),
+not a SolidCraft or CBPF modelling API. It opens the saved nominal SolidCraft
+document, changes parameters and returns the measured geometry.
+
+| Method | What it does |
+| --- | --- |
+| `model.edit(name, value)` | Opens the nominal document and changes one parameter. Returns the measured body or assembly. |
+| `model.edit_sequence(changes)` | Opens the nominal document once, applies each change in turn and returns the measured geometry after each change. Earlier changes remain in the document. |
+| `state.part(label)` | Returns the measured part at a labelled assembly placement. |
+
+A measured body provides its minimum and maximum coordinates, size and
+volume, as well as methods for checking faces and holes. The same SolidCraft
+process is reused; opening a document does not start another CAD process.
 
 Example: test the actual thickness input of a 40 × 30 mm plate:
 
@@ -203,9 +210,8 @@ def test_thickness(model):
     assert isclose(body.volume, 40 * 30 * 12, abs_tol=0.01, rel_tol=0)
 ```
 
-The example requires that thickness_mm really is a public input. The Python
-runner is the existing `model_probe.py`; no second CAD runner or new CAD
-session per assertion. Reuse an already verified state where supported.
+The example requires that thickness_mm really is a public input. The two assertions use the same measured body. They do not cause another
+parameter change or document open.
 Shared assembly edit tests reuse raw face observations for the same physical
 body and exact edit, but evaluate their own independent bore expectations.
 A different body, subsequent native edit or reopened document requires a

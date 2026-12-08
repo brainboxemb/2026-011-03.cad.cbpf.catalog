@@ -1,26 +1,19 @@
 # Catalog verification strategy
 
-**Review draft — i003 / Change 0019.** General method selection and its
-engineering rationale; no new execution gate or acceptance policy.
-The [authoring manual](../../verification.md) describes the existing runner.
-A model-local specification defines the actual requirements and expected
-values. This document explains which type of evidence to use and why.
+*Draft for review.*
 
-## 1. Objective and independence
+## 1. Purpose
 
-Demonstrate that the generated part meets an independently defined design,
-including the relevant parameter states, physical placements and real variants.
-Do not test the entire CAD engine again for every model. An expected number,
-profile, image or STEP reference must originate from the intended design or an
-independent approved source. The candidate must not define its own expected
-geometry. A self-export may test exchange fidelity, not independent design
-correctness.
+This guide explains how to choose a method for checking a CAD model.
+We can measure the open SolidCraft document, inspect an image or read a
+STEP file. Each method answers different questions. Choose the simplest
+method that checks the required geometry or behaviour at the required
+accuracy.
 
-Separate the verification target from the verification representation:
-the live native solid, a rendered projection, or an exported exchange file.
-They are not interchangeable. Select the least costly method that can
-reject the relevant wrong result at the required accuracy, not the fastest
-method irrespective of coverage. More than one method can be needed.
+Work out the expected result from the design, or use an independently
+approved reference. Do not generate the expected result from the model
+being tested. The [verification guide](../../verification.md) explains how
+to write and run the tests.
 
 ## 2. Available strategies
 
@@ -35,10 +28,9 @@ method irrespective of coverage. More than one method can be needed.
 | STEP exchange verification | Correct output file, export/import fidelity or required exported geometry | Tests the artifact actually delivered | Self-export and reimport may prove exchange fidelity only; cannot establish independent design correctness. |
 | Native parameter/occurrence inspection | Editability, native ownership, physical placement, joint motion and persistence | Tests the relevant document behavior directly | Neither STEP nor image demonstrates that parameters or joints remain editable. Reopen only when required. |
 
-The default for a simple analytically defined part is native body measurement
-plus the smallest set of geometric observations needed to distinguish the
-relevant incorrect shapes. This is a decision based on coverage and
-measured cost, not a rule forbidding STEP or image verification.
+For a simple part with known dimensions, start by measuring the body.
+Add face or edge measurements for details such as hole positions and depths.
+Use an image or STEP file when it is a better way to check the design.
 
 An existing preview can provide visual review without another capture.
 Manual visual inspection may be appropriate for an explicitly visual design
@@ -72,11 +64,11 @@ proposal to remove reference checks.
 
 ## 3. Actual interface in the current catalog
 
-The runner uses the accepted CBPF/SolidCraft native session. In the pinned
-CBPF S121 backend, `engine.measure()` is a Python wrapper, not a new
-verification engine. Its SolidCraft execution context calls the session
-`measure` operation with `summary: true`, parses native body measurements
-and validates the returned inventory. See
+The test runner opens a CBPF Forge session connected to SolidCraft.
+`engine` is the Forge instance. Calling `engine.measure()` reads the
+geometry of the active SolidCraft document. Forge sends the native
+`measure` request with `summary: true`. The other commands in the table
+are sent through the same SolidCraft connection. See
 [backend](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/84e953381052c73319491a52aea43ddcc3c7234a/src/cbpf/backend/solidcraft/backend.py)
 and [execution context](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/84e953381052c73319491a52aea43ddcc3c7234a/src/cbpf/backend/solidcraft/executors/context.py).
 The S123 direct-RPC benchmark below uses `inspect.measure`; its timing

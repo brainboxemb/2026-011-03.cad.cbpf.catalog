@@ -1,6 +1,6 @@
 # Bolted Flange — Verification plan
 
-*Draft for review. The acceptance limits are proposed.*
+*Draft for review. The acceptance limits are proposed; the existing tests still use their current, stricter limits.*
 
 ## 1. Model description
 
@@ -232,8 +232,10 @@ For each specified change:
 ```
 
 For TC-03, reopen the nominal document before every change.
-The edit tests check the changed geometry in memory, not saving and
-reopening every changed state.
+The edit tests use the same running SolidCraft session. They open the
+nominal document once for TC-02 and once for each row in TC-03.
+The changed geometry is checked in memory; the edited documents are
+not saved or reopened.
 
 ## 5. Results
 
