@@ -220,6 +220,14 @@ plans. It uses temporary Git worktrees at each plan's exact model source
 and the current source checkout as the renderer. It never publishes.
 No separate source clone is needed per scope.
 
+For read-only PR presentation verification, use the same command with
+`--scope dev` or `--scope main` to render only the relevant durable scope
+into the requested destination. A rolling `--scope test` preview requires
+`--expected-source-sha` matching the actual test plan; it rejects a stale
+or unrelated review before rendering. The complete stable assembly does
+not need an expected test SHA because it consumes the selected immutable
+generated tree. Neither preview nor assembly performs publication.
+
 Each site slice records the model source commit, renderer commit, generated
 build commit and exact plan digest in `pages-build.json`. Durable artifact
 links use the generated commit instead of a moving branch. The proposed EXP publication preflight requires the renderer of every

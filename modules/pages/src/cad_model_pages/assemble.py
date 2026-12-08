@@ -10,17 +10,21 @@ from time import perf_counter
 
 from .build import build, build_checkout_commit
 from .history import git_head
-from .verify import PagesVerificationError, read_durable_scopes
+from .verify import PUBLIC_SCOPES, PagesVerificationError, read_durable_scopes
 
 
 def _git(repo: Path, *args: str, check: bool = True):
-    return subprocess.run(["git", "-C", str(repo), *args], check=check,
-                          capture_output=True, text=True)
+    result = subprocess.run(["git", "-C", str(repo), *args], check=False,
+                            capture_output=True, text=True)
+    if check and result.returncode:
+        raise PagesVerificationError(f"git {args[0]} failed: {result.stderr.strip()}")
+    return result
 
 
 def assemble(*, repo: Path, build_root: Path, destination: Path, base_url: str,
-             source_repository: str | None = None) -> None:
-    """Render the existing scopes; never build CAD or publish remote output.
+             source_repository: str | None = None, scope: str | None = None,
+             expected_source_sha: str | None = None) -> None:
+    """Render all existing scopes, or one read-only preview, without CAD.
 
     The current source checkout supplies the renderer. Each durable plan
     identifies its own model source, which is checked out in a temporary
@@ -36,6 +40,18 @@ def assemble(*, repo: Path, build_root: Path, destination: Path, base_url: str,
         raise PagesVerificationError("Pages destination overlaps an input directory")
 
     scopes = read_durable_scopes(build_root)
+    if scope is None:
+        if expected_source_sha is not None:
+            raise PagesVerificationError("an expected source requires one preview scope")
+    else:
+        if scope not in scopes:
+            raise PagesVerificationError(f"preview scope is not available: {scope}")
+        if scope == "test" and expected_source_sha is None:
+            raise PagesVerificationError("a rolling test preview requires its exact source SHA")
+        if expected_source_sha is not None and scopes[scope]["source_sha"] != expected_source_sha:
+            raise PagesVerificationError(f"preview scope source does not match: {scope}")
+        scopes = {scope: scopes[scope]}
+    single_scope = scope is not None
     renderer_commit = git_head(repo)
     build_commit = git_head(build_root)
     for scope in scopes:
@@ -59,7 +75,7 @@ def assemble(*, repo: Path, build_root: Path, destination: Path, base_url: str,
             try:
                 build(source_root=source, renderer_root=repo,
                       build_scope=build_root / scope,
-                      destination=destination if scope == "main" else destination / scope,
+                      destination=destination if single_scope or scope == "main" else destination / scope,
                       base_url=base_url if scope == "main" else base_url + scope + "/",
                       source_ref=sha, source_repository=source_repository)
             finally:
@@ -77,9 +93,13 @@ def main(argv=None) -> int:
     parser.add_argument("--destination", type=Path, required=True)
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--source-repository")
+    parser.add_argument("--scope", choices=PUBLIC_SCOPES,
+                        help="render one durable scope as a read-only preview")
+    parser.add_argument("--expected-source-sha", help="exact source SHA for a single preview")
     args = parser.parse_args(argv)
     assemble(repo=args.repo, build_root=args.build_root, destination=args.destination,
-             base_url=args.base_url, source_repository=args.source_repository)
+             base_url=args.base_url, source_repository=args.source_repository,
+             scope=args.scope, expected_source_sha=args.expected_source_sha)
     return 0
 
 

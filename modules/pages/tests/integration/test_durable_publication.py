@@ -78,6 +78,20 @@ class DurablePublicationIntegration(unittest.TestCase):
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), build_sha)
             self.assertEqual(publish(repo=source, site=site, build_root=durable,
                                      source_ref="main", source_sha=stable), commit)
+            preview = root / "preview"
+            assemble(repo=source, build_root=durable, destination=preview,
+                     base_url="https://example.test/catalog/", scope="test",
+                     expected_source_sha=scopes["test"]["source_sha"],
+                     source_repository="brainboxemb/2026-011-04.cad.cbpf.catalog")
+            evidence = json.loads((preview / "pages-build.json").read_text())
+            self.assertEqual(evidence["namespace"], "test")
+            self.assertEqual(evidence["source_commit"], scopes["test"]["source_sha"])
+            self.assertFalse((preview / "dev").exists())
+            self.assertFalse((preview / "test").exists())
+            self.assertEqual(self.git(remote, "rev-parse", "refs/heads/gh-pages"), commit)
+            status = self.git(source, "status", "--porcelain", "--untracked-files=all",
+                              "--", "site", "models", "ci.yml")
+            print(f"Renderer worktree status after Hugo: {status or 'clean'}", flush=True)
             print(f"Local publication: {len(scopes)} scopes, "
                   f"{sum(len(p['models']) for p in scopes.values())} variants; "
                   f"renderer {stable}; generated {build_sha}", flush=True)

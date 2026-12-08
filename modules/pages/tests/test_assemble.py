@@ -95,6 +95,30 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(render.call_args.kwargs["destination"], self.destination / "exp")
         self.assertEqual(render.call_args.kwargs["base_url"], "https://example.test/exp/")
 
+    def test_single_scope_preview_uses_exact_historical_source(self):
+        with patch("cad_model_pages.assemble.build") as render:
+            assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                     base_url="https://example.test/catalog/", scope="dev")
+        render.assert_called_once()
+        self.assertEqual(render.call_args.kwargs["destination"], self.destination)
+        self.assertEqual(render.call_args.kwargs["source_ref"], self.current)
+        self.assertEqual(render.call_args.kwargs["base_url"], "https://example.test/catalog/dev/")
+
+    def test_rolling_preview_rejects_missing_or_stale_source(self):
+        with patch("cad_model_pages.assemble.build") as render:
+            for expected in (None, self.current):
+                with self.subTest(expected=expected), self.assertRaises(PagesVerificationError):
+                    assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                             base_url="https://example.test/", scope="test",
+                             expected_source_sha=expected)
+            render.assert_not_called()
+            assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                     base_url="https://example.test/", scope="test",
+                     expected_source_sha=self.old)
+        render.assert_called_once()
+        self.assertEqual(render.call_args.kwargs["source_ref"], self.old)
+        self.assertEqual(render.call_args.kwargs["destination"], self.destination)
+
     def test_bad_scope_is_rejected_before_render(self):
         path = self.generated / "dev/build-plan.json"
         plan = json.loads(path.read_text())
