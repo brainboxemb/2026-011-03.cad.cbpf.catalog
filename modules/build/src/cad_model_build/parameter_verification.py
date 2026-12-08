@@ -102,10 +102,13 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
             if "presentation" in contract:
                 report["after_presentation"] = _verify_presentation(backend, after, contract["presentation"])
             if "assembly" in contract:
+                # Only this edit observation is shared; never reuse across a native edit or reopen.
+                faces = {} if on_assembly_edit is not None else None
                 report["after_assembly"] = observe_assembly(
                     backend, after, edit.get("assembly", contract["assembly"]),
                     tolerance_mm=contract["tolerance_mm"],
                     tolerance_mm3=contract["tolerance_mm3"],
+                    face_observations=faces,
                 )
                 if report["after_assembly"]["identities"] != report["before_assembly"]["identities"]:
                     raise RuntimeError("Assembly occurrence identity changed after parameter edit")
@@ -129,7 +132,8 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
 
                 if on_assembly_edit is not None:
                     on_assembly_edit(values, changed, report["after"], after,
-                                     report["after_assembly"], backend, len(report["edits"]))
+                                     report["after_assembly"], backend, len(report["edits"]),
+                                     face_observations=faces)
                 previous_assembly = report["after_assembly"]
                 report["after_persistence"] = "not_requested"
                 if reopen:

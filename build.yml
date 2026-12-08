@@ -1,5 +1,6 @@
 schema: 1
-branch: issue/10-qualification-preview-cost
-modules: [ci, build]
-models: []
-tasks: [test]
+branch: issue/10-shared-edit-face-observations
+modules: [build]
+models: [wood-leddisplay-v1, wood-leddisplay-v2]
+tasks: [test, build]
+verification: full

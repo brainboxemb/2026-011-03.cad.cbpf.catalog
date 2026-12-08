@@ -45,6 +45,31 @@ class ModelProbeTests(unittest.TestCase):
         self.assertEqual(checks.report["tests"][0]["edits"][0]["edit_index"], 0)
         self.assertEqual(checks.report["tests"][0]["edits"][0]["geometry"], self.measured)
 
+    @patch("cad_model_build.model_probe.query")
+    def test_shared_bore_observation_uses_exact_current_body_and_rechecks_expectation(self, query):
+        expected = [{"axis": "z", "point_mm": [1, 2, 0], "radius_mm": 0.5}]
+        def test_board(model):
+            model.edit("width", 2).part("Board").require_bores(expected)
+        faces = [{"cylinder": {"axis": [0, 0, 1], "origin": [1, 2, 0], "radius": 0.5}}]
+        def observe(checks, observations):
+            checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
+                           {"mass": self.mass}, object(), 0, face_observations=observations)
+        checks = self.shared(test_board)
+        observe(checks, {"B": faces})
+        checks.finish()
+        query.assert_not_called()
+        self.assertEqual(checks.report["tests"][0]["edits"][0]["checks"][0]["kind"],
+                         "local_cylinder_axes")
+        # A fresh edit with equal bounds/volume but a shifted bore must fail.
+        shifted = [{"cylinder": {"axis": [0, 0, 1], "origin": [1.5, 2, 0], "radius": 0.5}}]
+        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
+            observe(self.shared(test_board), {"B": shifted})
+        query.assert_not_called()
+        # A different body's observation cannot satisfy this check.
+        query.return_value = {"faces": faces}
+        observe(self.shared(test_board), {"Other": shifted})
+        self.assertEqual(query.call_args.args[1:], ("model.faces", {"body": "B"}))
+
     def test_shared_assertions_reject_actual_geometry_regression(self):
         def test_board(model):
             self.assertEqual(model.edit("width", 2).part("Board").size[0], 2)
