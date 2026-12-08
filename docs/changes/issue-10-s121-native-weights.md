@@ -1,5 +1,3 @@
-# S121 scheduling hint refresh
+# Historical change record
 
-The previously published weights were from S115, covered 59 cases, and predated the Wood LED and MFT independent verification changes. Replace them using the latest **complete exact-source paired** S121 profiles: DEV c6a52e6f, full run 47889348500 (472.61 s native), baseline run 47889329856 (149.44 s native), same pin/configuration and all 64 case IDs. This is the latest complete pair, **not** a fresh complete measurement of the post-#121/#122 tree. The seven subsequently changed MFT cases retain measured conservative hints until the next complete pair is available; partial-run values are not silently mixed in. Scheduling hints do not authorize any qualification reuse or skip.
-
-Validate all 64 cases with the new weights in baseline work-branch CI and exact permanent full qualification after integration. Compare actual worker times and report runner variation. Do not claim a new wall-time result from a theoretical schedule. No qualification checks or model geometry change.
+Moved without content changes to [Change 0009](../dhf/changes/0009-s121-native-weights.md).

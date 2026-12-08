@@ -17,13 +17,22 @@ its own directory, configuration and tests/verification.
 
 Before changing anything:
 
-1. read `docs/plan.md`;
+1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); reserve the numbered change before implementation;
 2. create/switch to a short-lived branch from `dev`; never target the former
    SCPF repository's `exp` lane;
 3. update root `build.yml.branch` to the exact branch name;
 4. select only the modules/models this branch changes;
 5. select only the required tasks;
 6. keep generated output below `build/`.
+
+## Controlled delivery
+
+Use [numbered change records](docs/dhf/changes/README.md), catalog-local
+stepNNNN for functional delivery, and iNNN for infrastructure. Follow
+[development policy](docs/dhf/architecture/development-policy.md) for
+scope, checkpoints, and [post-acceptance reviews](docs/dhf/history/reviews/README.md).
+The upstream dependency step in ci.yml is not a catalog step. No new milestone
+or snapshot is created for a retrospective.
 
 ## Continuous work and reporting
 
