@@ -1,8 +1,8 @@
 """Independent design checks shared by all three corner bracket variants.
 
 No Forge model imports: these are retained independent geometry expectations.
-The complex intersecting bevel volumes remain the previously qualified
-numeric oracles rather than approximating their geometry.
+The volume delta oracle uses the independently derived S70 geometry formulas
+and accepted sharp baseline, not measured candidate output.
 """
 from math import isclose, pi, sqrt
 
@@ -43,70 +43,89 @@ CHANGES = (
     ("arm_width_mm", 26),
 )
 
-VOLUMES = {
-    "fillet": {
-        "bolt_spacing_mm": 35136.38448349045,
-        "bolt_y_offset_mm": 35136.38448349045,
-        "bolt_offset_mm": 35136.38448349045,
-        "material_thickness_mm": 35136.38448349045,
-        "bolt_clearance_mm": 35107.141491873284,
-        "head_clearance_mm": 35088.123337146004,
-        "head_recess_mm": 35037.85785468857,
-        "bolt_hole_edge_relief_mm": 35033.14232411553,
-        "inner_corner_size_mm": 35079.65083414404,
-        "horizontal_arm_length_mm": 35646.93083414404,
-        "vertical_arm_length_mm": 36497.85083414404,
-        "arm_width_mm": 39741.860925974164,
-    },
-    "chamfer": {
-        "bolt_spacing_mm": 35246.196661245405,
-        "bolt_y_offset_mm": 35246.196661245405,
-        "bolt_offset_mm": 35246.196661245405,
-        "material_thickness_mm": 35246.196661245405,
-        "bolt_clearance_mm": 35216.95366962824,
-        "head_clearance_mm": 35197.93551490096,
-        "head_recess_mm": 35147.67003244352,
-        "bolt_hole_edge_relief_mm": 35142.95450187048,
-        "inner_corner_size_mm": 35251.16538498804,
-        "horizontal_arm_length_mm": 35818.44538498804,
-        "vertical_arm_length_mm": 36669.365384988036,
-        "arm_width_mm": 39927.64538498803,
-    },
-    "sharp": {
-        "bolt_spacing_mm": 35053.328422281185,
-        "bolt_y_offset_mm": 35053.328422281185,
-        "bolt_offset_mm": 35053.328422281185,
-        "material_thickness_mm": 35053.328422281185,
-        "bolt_clearance_mm": 35024.08543066402,
-        "head_clearance_mm": 35005.06727593674,
-        "head_recess_mm": 34954.8017934793,
-        "bolt_hole_edge_relief_mm": 34950.08626290626,
-        "horizontal_arm_length_mm": 35517.36626290627,
-        "vertical_arm_length_mm": 36368.286262906266,
-        "arm_width_mm": 39601.566262906264,
-    },
-}
+# Independent accepted sharp baseline; see verification.md (S70) and
+# the historical production STEP provenance for the fillet.
+SHARP_NOMINAL_VOLUME_MM3 = 35053.328422281185
+DIMENSION_TOLERANCE_MM = 0.0001
+VOLUME_TOLERANCE_MM3 = 0.01
+
+
+def seat_volume(p):
+    """Material removed by four screw seats: cylinders and conical frusta."""
+    wall = p["arm_height_mm"]
+    bore = (p["bolt_diameter_mm"] + p["bolt_clearance_mm"]) / 2
+    head = (p["head_diameter_mm"] + p["head_clearance_mm"]) / 2
+    relief = p["bolt_hole_edge_relief_mm"]
+    recess = p["head_recess_mm"]
+    lower = wall - recess - (head - bore)
+    cylinders = (bore**2 * (lower - relief)
+                 + (bore + relief)**2 * relief
+                 + head**2 * (recess - relief)
+                 + (head + relief)**2 * relief)
+    frustum = (head - bore) * (bore**2 + bore * head + head**2) / 3
+    return 4 * pi * (cylinders + frustum)
+
+
+def inner_corner_volume(p, variant):
+    """Added material relative to the sharp corner, including print relief."""
+    width = p["arm_width_mm"]
+    size = p["inner_corner_size_mm"]
+    relief = p["elephant_foot_relief_mm"]
+    if variant == "sharp":
+        return 0
+    if variant == "fillet":
+        return (1 - pi / 4) * (width * size**2 + 2 * size * relief**2 + 2 * relief**3 / 3)
+    if variant == "chamfer":
+        factor = 2 - sqrt(2)
+        return width * size**2 / 2 + size * factor * relief**2 + factor**2 * relief**3 / 3
+    raise ValueError(f"Unknown independent corner variant: {variant}")
+
+
+def expected_volume(p, variant):
+    """Independent delta oracle for the qualified edit domain, not all inputs."""
+    fixed = DEFAULTS.keys() - {name for name, _ in CHANGES}
+    if any(p[name] != DEFAULTS[name] for name in fixed):
+        raise ValueError("Bracket volume oracle does not cover changed fixed dimensions")
+    wall = DEFAULTS["arm_height_mm"]
+    width = DEFAULTS["arm_width_mm"]
+    side = DEFAULTS["side_edge_chamfer_mm"]
+    relief = DEFAULTS["elephant_foot_relief_mm"]
+    length = p["horizontal_arm_length_mm"] + p["vertical_arm_length_mm"]
+    nominal_length = DEFAULTS["horizontal_arm_length_mm"] + DEFAULTS["vertical_arm_length_mm"]
+    # Extra arm length has constant cross section at nominal width.
+    length_delta = (length - nominal_length) * (width * wall - side**2 - relief**2)
+    # Extra width adds the sharp XZ profile area at the changed arm lengths.
+    profile_area = ((length + wall) * wall - DEFAULTS["outer_corner_chamfer_mm"]**2 / 2
+                    - DEFAULTS["arm_end_chamfer_mm"]**2 - relief**2)
+    width_delta = (p["arm_width_mm"] - width) * profile_area
+    return (SHARP_NOMINAL_VOLUME_MM3 + length_delta + width_delta
+            + inner_corner_volume(p, variant)
+            - (seat_volume(p) - seat_volume(DEFAULTS)))
+
 
 
 def check_sequence(model, variant):
     values = DEFAULTS.copy()
-    volumes = VOLUMES[variant]
-    changes = tuple((name, value) for name, value in CHANGES if name in volumes)
+    changes = tuple((name, value) for name, value in CHANGES
+                    if variant != "sharp" or name != "inner_corner_size_mm")
     for (name, value), body in zip(changes, model.edit_sequence(changes), strict=True):
         values[name] = value
-        check_bracket(body, values, volumes[name])
+        check_bracket(body, values, expected_volume(values, variant),
+                      state=f"{variant}: {name}={value}")
 
 
-def check_bracket(body, p, volume):
+def check_bracket(body, p, volume, *, state):
     wall = p["arm_height_mm"]
     half_width = p["arm_width_mm"] / 2
     for actual, expected in (
         (body.minimum, (-wall, -half_width, -p["vertical_arm_length_mm"])),
         (body.maximum, (p["horizontal_arm_length_mm"], half_width, wall)),
     ):
-        assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
-                   for a, b in zip(actual, expected, strict=True))
-    assert isclose(body.volume, volume, rel_tol=0, abs_tol=0.01)
+        assert all(isclose(a, b, rel_tol=0, abs_tol=DIMENSION_TOLERANCE_MM)
+                   for a, b in zip(actual, expected, strict=True)), (
+                       f"CB-01 {state}: bounds {actual}, expected {expected}")
+    assert isclose(body.volume, volume, rel_tol=0, abs_tol=VOLUME_TOLERANCE_MM3), (
+        f"CB-02 {state}: volume {body.volume} mm³, expected {volume} mm³")
     walls, cones = screw_seats(p)
     body.require_cylindrical_walls(walls, cones=cones)
 
