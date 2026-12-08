@@ -8,11 +8,11 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 
 Infrastructure redesign i004 (#177, Change 0020) is isolated on `exp`.
-DEV remains restricted to Bolted Flange (#178, Change 0021). The previously active catalog passed temporary full S128 qualification (#186, Change 0024); restore the single-model configuration before integration.
+DEV remains restricted to Bolted Flange (#178, Change 0021). The previously active catalog passed temporary full S128 qualification (#186, Change 0024); all temporary flags were restored before integration.
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-Active functional delivery: step0002, full catalog S128 requalification. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
+The next functional identifier is step0003. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
@@ -50,7 +50,7 @@ Unmerged historical PRs and issues are linked in #1.
    is complete and must be reconciled with current DEV. Remote #285 tracks alternate-entry
    execution. Remaining HUB75 legacy imports require the same audit.
 3. Adopt the accepted S128-or-later APIs in affected consumers when explicitly selected; #5 applies
-   semantic sheet-metal selectors and #176 adopts native diagonal mirrors without changing independent references. Parked owners require separate qualification before reactivation.
+   semantic sheet-metal selectors and #176 adopts native diagonal mirrors without changing independent references. The previously active owners passed S128 full qualification in step0002; any later changes require normal affected-owner qualification before reactivation.
 4. Complete #72: reproduce retained references with their exact historical
    toolchain where feasible. Archived bytes and historical native evidence
    are verified; fresh full native regeneration remains open.
