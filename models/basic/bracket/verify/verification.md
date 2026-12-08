@@ -1,35 +1,24 @@
-# Bracket qualification
+# L Bracket — design verification
 
-Preserve the production default L-section and R2 outer edge fillet.
-At maintainer request, center the extrusion on world Y=0 instead of the
-historical negative-Y extent. Plane.XZ is right-handed: local sketch X
-maps to world +X, local Up to world +Z, and the normal to world -Y
-from Step0066 onward (Forge DEV #268). Replace both Up calls with Down
-to preserve the original negative-Z profile; symmetric extrusion and
-hole positions are unchanged.
-The ASCII profile follows the sketch-local drawing directions.
-Close draws the final line back to Start.
+## Design intent and independent basis
 
-Use Path2D, Edges.between, symmetric extrusion of total width, and two
-separate through-all holes with inferred direction. Absolute placement
-uses the actual top entry plane z=0. Both holes retain editable x and
-edge offset; derived hole_y_mm = half(width_mm) - hole_offset_mm and
-the two entries at +/-hole_y_mm keep them symmetric. No new native
-parameter should be published for the derived value. No patterns,
-loops, vectors or fixed edge picks.
+The flange and vertical leg share a thickness; the extrusion spans the total width about Y=0. The independent section area is t × (length + height − t) − (1 − π/4) × fillet². Volume is width × section area minus two cylindrical holes of radius d/2 through thickness t. The nominal dimensions and accepted centered geometry come from the retained production model and the maintainer-approved Y translation.
 
-Independent section area = thickness*(length+height-thickness) -
-fillet^2*(1-pi/4). Volume = area*width - 2*pi*(hole_diameter/2)^2*thickness.
-Bounds are (0,-width/2,-height) to (length,width/2,0). Default volume is
-22385.309769726144 mm³. Require eight mm user parameters, one native
-extrusion, one native fillet, two native holes, closed body and native
-bore positions. Save/reopen edits exercise length, width, thickness, hole
-diameter, symmetric offset, x location and fillet radius. The geometry
-changes only by a Y translation of half the current width.
+## Requirements and proof
 
-Original asymmetric extent qualified in S58 run 47068561456 (seven edits)
-and S62 run 47090727571. Centered version qualified in S62 run 47092775938 against the translated
-bounds and hole coordinates at every edit.
+| ID | Observable requirement and acceptance | Verification |
+| --- | --- | --- |
+| LB-01 | Single closed L-section centered on Y; nominal bounds (0,−30,−30) to (40,30,0), coordinate error ≤0.0001 mm. | YAML and all edited states. |
+| LB-02 | Extruded L-section with R2 outer fillet and two Ø8 through holes. Nominal volume 22385.309769726144 mm³, error ≤0.01 mm³. | Analytic volume, nominal and edits. |
+| LB-03 | Hole centers at X=25, Y=±15; symmetric edge offset remains width/2 minus hole_offset_mm. Edited bores span −thickness to 0 along Z; radius is half the input diameter, with clear through axes. | Nominal hole centers; edited cylindrical walls and hole-center checks. |
+| LB-04 | Eight mm user parameters, no independent derived Y input; one extrusion, one fillet and two holes in nominal native history. | YAML and native parameter probe. |
 
-Step0066 candidate: independent native qualification pending; geometry
-and parameter expectations are unchanged from the centered S62 version.
+## Edit coverage and limitations
+
+Seven cumulative native edits: length 45, width 70, thickness 8, hole diameter 10, edge offset 20, hole X 28 and fillet 3 (mm). Each state is checked against the formula, bounds and holes. Height is a nominal parameter but has no dedicated edit in the current suite.
+
+[Nominal executable contract](model.expected.yml) and [behavioral tests](model.verify.py) define the exact current numeric expectations. Baseline checks nominal conditions; focused/full run the behavioral suite. Numeric tolerances are inherited verification limits, not manufacturing tolerances. The native probe opens the saved nominal state for each independent sequence and retains cumulative edits in memory; no edited persistence check is claimed unless explicitly implemented.
+
+## Historical evidence
+
+[Original qualification note](../../../../docs/dhf/history/design/models/basic/bracket/verification.md) (unchanged); its original relative paths and historical claims refer to [the pre-i002 revision](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/basic/bracket/verify/verification.md). Current runner semantics: [verification guide](../../../../docs/verification.md).

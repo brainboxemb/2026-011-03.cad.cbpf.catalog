@@ -1,5 +1,12 @@
 """L bracket: analytic profile area, fillet and two through holes."""
+
+from __future__ import annotations
+
 from math import isclose, pi
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 DEFAULTS = {
     "length_mm": 40,
@@ -23,15 +30,17 @@ CHANGES = (
 )
 
 
-def test_parameter_sequence(model):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check the seven cumulative geometry edits against the independent L-section."""
     p = DEFAULTS.copy()
     changes = tuple((row[0], row[1]) for row in CHANGES)
     for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
         p[row[0]] = row[1]
-        check_design(body, p)
+        _check_design(body, p)
 
 
-def check_design(body, p):
+def _check_design(body: Body, p: dict[str, float]) -> None:
+    """Check LB-01–03 against the independent dimensions and section formula."""
     length = p["length_mm"]
     height = p["height_mm"]
     width = p["width_mm"]
