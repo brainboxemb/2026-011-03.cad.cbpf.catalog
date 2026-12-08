@@ -27,6 +27,15 @@ class DurablePublicationIntegration(unittest.TestCase):
         self.assertEqual({name: len(plan["models"]) for name, plan in scopes.items()},
                          {"main": 49, "dev": 49, "test": 48})
 
+        # A detached EXP checkout need not contain the historical rolling PR
+        # commit. Resolve missing objects from the read-only original source
+        # remote before creating the isolated local publication remote.
+        for sha in dict.fromkeys(plan["source_sha"] for plan in scopes.values()):
+            probe = subprocess.run(["git", "-C", str(repo), "cat-file", "-e",
+                                    sha + "^{commit}"], capture_output=True)
+            if probe.returncode:
+                self.git(repo, "fetch", "--no-tags", "origin", sha)
+
         with tempfile.TemporaryDirectory(prefix="cad-pages-integration-") as tmp:
             root = Path(tmp)
             remote, source, site = root / "origin.git", root / "source", root / "site"
