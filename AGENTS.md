@@ -144,8 +144,10 @@ supported contracts, not repository-local exceptions.
 ## Completed model migration report
 
 After each model migration is accepted (including the permanent dev gate),
-write a retrospective in its model-local `verify/qualification.md`. This is
-separate from the pre-acceptance verification contract. Record exact PR,
+record the retrospective under the numbered delivery in
+`docs/dhf/history/reviews/`. Keep the model-local `verify/verification.md`
+as the current design contract; link historical model evidence rather than
+maintaining a second active qualification document. Record exact PR,
 commit, upstream pin and CI evidence, actual native and host time per run,
 elapsed timestamps where available, changes required, errors and avoidable
 work, unresolved limitations, and concrete improvements for the next model.
