@@ -189,13 +189,25 @@ def _edited_reopen_flags(contract: dict, edits: list[dict]) -> tuple[bool, ...]:
 
 
 def expand_placement_edit(contract: dict, edit: dict) -> dict:
-    """Resolve named changes against one independent assembly baseline.
+    """Resolve explicit assembly geometry or named changes against the baseline.
 
     Omitted placements/fields retain baseline expectations, not the preceding
     edit. An empty map restores the baseline. All native assertions still run.
     """
     if "placement_changes" not in edit:
-        return edit
+        if "bodies" in edit:
+            return edit
+        # The same complete unordered assembly projection as for nominal
+        # geometry: do not author an identical global inventory twice.
+        assembly = edit.get("assembly")
+        if (contract.get("unordered_bodies") is not True
+                or "assembly" not in contract or not isinstance(assembly, dict)):
+            raise RuntimeError("Edit requires bodies or complete unordered assembly")
+        try:
+            bodies = assembly_body_expectations(assembly.get("placements"))
+        except ValueError as exc:
+            raise RuntimeError("Invalid explicit edited assembly geometry") from exc
+        return {**edit, "bodies": bodies}
     changes = edit["placement_changes"]
     if ("bodies" in edit or "assembly" in edit or "assembly" not in contract
             or not isinstance(changes, dict)):
