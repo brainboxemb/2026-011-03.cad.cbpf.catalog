@@ -42,15 +42,24 @@ class SnapshotVerificationTests(unittest.TestCase):
                 patch("cad_model_build.snapshot.verify_saved_parameters") as legacy,
                 patch("cad_model_build.snapshot.verify_saved_reference") as reference,
                 patch("cad_model_build.snapshot.verify_model_checks") as checks,
+                patch("cad_model_build.snapshot.runpy.run_path", wraps=__import__("runpy").run_path) as load_tests,
             ):
                 if fail_checks:
                     checks.side_effect = RuntimeError("design assertion failed")
                 execute_model(source=source, saved=root / "model.sc",
                               commands=root / "commands.json", batch=batch,
                               verification=profile, model_tests=model_tests)
-                if model_tests is not None and checks.called:
-                    self.assertEqual(checks.call_args.kwargs["model_tests"], model_tests)
                 scope = json.loads((root / "verification-scope.json").read_text())
+                self.assertEqual(scope["status"], "passed")
+                self.assertEqual(load_tests.call_count, checks.call_count)
+                if checks.called:
+                    self.assertEqual([name for name, _ in checks.call_args.kwargs["tests"]],
+                                     scope["selected_model_tests"])
+                    self.assertEqual(checks.call_args.kwargs["test_selection"], scope["model_test_selection"])
+                    self.assertEqual(scope["selected_model_tests"], ["test_example"])
+                else:
+                    self.assertEqual(scope["selected_model_tests"], [])
+                    self.assertEqual(scope["model_test_selection"], "not_requested")
                 return (baseline.call_count, legacy.call_count, checks.call_count,
                         reference.call_count, scope["model_checks"])
 
@@ -73,6 +82,11 @@ class SnapshotVerificationTests(unittest.TestCase):
         self.assertEqual(self.execute("full", model_tests=groups), (0, 1, 1, 1, True))
         with self.assertRaisesRegex(RuntimeError, "require model.verify.py"):
             self.execute("full", sidecar=False, model_tests=groups)
+
+    def test_unknown_explicit_test_fails_before_verification(self):
+        with self.assertRaisesRegex(RuntimeError, "Unknown tests"):
+            self.execute("full", model_tests={"model": ["test_example"],
+                                             "regression": ["test_missing"]})
 
     def test_regression_failure_is_not_swallowed(self):
         with self.assertRaisesRegex(RuntimeError, "design assertion failed"):

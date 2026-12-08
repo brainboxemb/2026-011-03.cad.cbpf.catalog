@@ -1,5 +1,6 @@
 import unittest
 import json
+import runpy
 from pathlib import Path
 import tempfile
 from unittest.mock import Mock, patch
@@ -66,15 +67,18 @@ class ModelProbeTests(unittest.TestCase):
             batch = Mock()
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"
-            verify_model_checks(saved=root / "model.sc", source=source,
+            tests = select_model_tests(runpy.run_path(str(root / "verify/model.verify.py")),
+                                       regression=True,
+                                       model_tests={"model": ["test_individual", "test_combined"],
+                                                    "regression": ["test_combined"]})
+            verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="regression",
                                 batch=batch, contract={"parameters": {}, "bodies": [{}]},
-                                assembly_before=None, evidence=evidence, regression=True,
-                                model_tests={"model": ["test_individual", "test_combined"],
-                                             "regression": ["test_combined"]})
+                                assembly_before=None, evidence=evidence, regression=True)
             report = json.loads(evidence.read_text())
             self.assertEqual(report["profile"], "regression")
             self.assertEqual(report["test_selection"], "regression")
             self.assertEqual(report["status"], "passed")
+            self.assertEqual(report["selected_tests"], ["test_combined"])
             self.assertEqual([row["name"] for row in report["tests"]],
                              ["test_combined"])
             self.assertEqual(len(report["tests"][0]["edits"]), 1)
@@ -94,7 +98,9 @@ class ModelProbeTests(unittest.TestCase):
             batch = Mock()
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"
-            verify_model_checks(saved=root / "model.sc", source=source,
+            tests = select_model_tests(runpy.run_path(str(root / "verify/model.verify.py")),
+                                       regression=True)
+            verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="all",
                                 batch=batch, contract={"parameters": {}, "assembly": {}},
                                 assembly_before={"placement_labels": self.labels},
                                 evidence=evidence, regression=True)
@@ -111,7 +117,8 @@ class ModelProbeTests(unittest.TestCase):
                      {"test_board": ("width", 2)} if mapping is None else mapping}
         contract = {"tolerance_mm": 1e-4, "edits":
                     [{"name": "width", "value": 2}] if edits is None else edits}
-        return SharedAssemblyEditChecks(namespace, contract, self.labels, Mock())
+        return SharedAssemblyEditChecks(select_model_tests(namespace),
+                                        namespace["REUSE_ASSEMBLY_EDITS"], contract, self.labels, Mock())
 
     def observe_shared(self, checks):
         checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
@@ -320,8 +327,10 @@ class ModelProbeTests(unittest.TestCase):
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"
             with self.assertRaisesRegex(RuntimeError, "at least one native edit"):
-                verify_model_checks(saved=root / "model.sc", source=source,
-                                    batch=batch, contract={"parameters": {}, "bodies": [{}]},
+                verify_model_checks(saved=root / "model.sc",
+                                    tests=select_model_tests(runpy.run_path(str(root / "verify/model.verify.py"))),
+                                    test_selection="all", batch=batch,
+                                    contract={"parameters": {}, "bodies": [{}]},
                                     assembly_before=None, evidence=evidence)
             report = json.loads(evidence.read_text())
             self.assertEqual(report["status"], "failed")

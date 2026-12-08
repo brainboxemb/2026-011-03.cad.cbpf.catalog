@@ -116,9 +116,9 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | `appearance`, `presentation` | Native color and, for presentation, material name and density. |
 | `assembly` | Named placements, definition ownership, frames, physical body geometry/material and allowed contacts. |
 | `joint_motion` | Actual design-required native joint travel, limits, poses and reopen/restore checks. |
-| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full only. |
+| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full and regression. |
 | `model_checks` | Boolean requiring the matching Python test file. |
-| `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full only. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
+| `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full and regression. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
 | `edited_reopen` | Existing explicit selection of changed parameter states that must be saved and reopened. |
 | `native_commands` | Historical native operation-count witnesses. Do not add these for ordinary product geometry unless a real design requirement justifies them. |
 
@@ -238,8 +238,15 @@ group; regression runs the regression group. An undeclared group means all
 tests run. Explicit groups currently support single-source, single-body
 models; existing assemblies and other owners keep their full checks.
 Nominal, generic saved-document and reference checks retain their existing
-mode rules. The build plan records the configured groups and the native
-model-checks report records which functions actually ran.
+mode rules. The build plan records the configured groups. After saving the
+nominal model, the native runner reads its independent contract and resolves
+the test functions once, before running the verification checks. It prints
+the selected group and names, and records them in verification-scope.json.
+The model-checks report records the selected names and actual results; a
+failed run may contain only the tests reached. Baseline does not import the
+Python tests. Assemblies using shared edit observations reuse the same
+loaded test functions; the parameter edit order determines their execution order.
+A pending scope is not successful qualification.
 
 ## Running and reviewing tests
 

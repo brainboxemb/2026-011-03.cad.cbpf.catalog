@@ -5,13 +5,15 @@ Native identifiers are observed during execution, not assumed replayable.
 from __future__ import annotations
 
 import json
+import runpy
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
 from .measurements import verify_measurements
 from .verification_paths import load_expectations, verification_path
 from .drawing_artifacts import export_declared_drawings
-from .model_probe import load_shared_assembly_checks, verify_model_checks
+from .model_probe import SharedAssemblyEditChecks, select_model_tests, verify_model_checks
 from .assembly_verification import observe_assembly
 from .performance import phase
 from .parameter_verification import verify_current_parameters, verify_saved_parameters
@@ -52,21 +54,55 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     _write(commands.with_name("measurements.json"), measured)
     print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
     expectation = verification_path(source, ".expected.yml")
-    has_model_checks = verification_path(source, ".verify.py").is_file()
+    test_path = verification_path(source, ".verify.py")
+    contract = load_expectations(expectation) if expectation.is_file() else None
+    has_model_checks = test_path.is_file()
     full_geometry = verification in ("full", "regression")
     run_model_checks = verification == "focused" or (full_geometry and has_model_checks)
-    if (run_model_checks or has_model_checks) and not expectation.is_file():
-        raise RuntimeError("Focused verification needs a model contract")
+    if (run_model_checks or has_model_checks) and contract is None:
+        raise RuntimeError("Model verification needs a model contract")
     if model_tests is not None and not has_model_checks:
         raise RuntimeError("Explicit model tests require model.verify.py")
-    shared_checks = None
-    if expectation.is_file():
-        contract = load_expectations(expectation)
-        required_checks = contract.get("model_checks", False)
-        if type(required_checks) is not bool:
-            raise RuntimeError("model_checks must be a boolean")
-        if required_checks and not has_model_checks:
+    if contract is not None:
+        if contract.get("model_checks", False) and not has_model_checks:
             raise RuntimeError("Model contract requires its model-owned Python tests")
+        if model_tests is not None and "assembly" in contract:
+            raise RuntimeError("Explicit model test groups currently support single-body models only")
+
+    # Resolve the selected functions once, before running any verification.
+    # Baseline does not import the test file or start a verification session.
+    tests = []
+    namespace = {}
+    selection = "not_requested"
+    if run_model_checks:
+        if not has_model_checks or "parameters" not in contract:
+            raise RuntimeError("Focused verification needs model.verify.py and native parameters")
+        namespace = runpy.run_path(str(test_path))
+        tests = select_model_tests(namespace, regression=verification == "regression",
+                                   model_tests=model_tests)
+        selection = ("all" if model_tests is None else
+                     "regression" if verification == "regression" else "model")
+
+    shared = full_geometry and "assembly" in (contract or {}) and "REUSE_ASSEMBLY_EDITS" in namespace
+    scope = {
+        "profile": verification,
+        "model_contract": contract is not None,
+        "model_checks": run_model_checks,
+        "model_test_selection": selection,
+        "selected_model_tests": [name for name, _ in tests],
+        "model_checks_execution": ("shared-assembly-edits" if shared else
+                                   "independent" if run_model_checks else "not_requested"),
+        "qualification": "pending" if verification == "full" and contract is not None else
+                         "no-contract" if verification == "full" else "deferred",
+        "status": "pending",
+    }
+    scope_path = commands.with_name("verification-scope.json")
+    _write(scope_path, scope)
+    print(f"Verification: {verification}; model tests: {selection}", flush=True)
+    if tests:
+        print("Selected model tests: " + ", ".join(scope["selected_model_tests"]), flush=True)
+    shared_checks = None
+    if contract is not None:
         verify_measurements(measured, contract)
         print(f"Native geometry verified: {expectation}", flush=True)
         if "joint_motion" in contract:
@@ -78,8 +114,6 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                     verify_saved_joint(saved=saved, batch=batch, contract=contract,
                                        baseline=joint_baseline,
                                        evidence=commands.with_name("joint-verification.json"))
-        if model_tests is not None and "assembly" in contract:
-            raise RuntimeError("Explicit model test groups currently support single-body models only")
         assembly_before = None
         if "assembly" in contract:
             assembly_before = observe_assembly(
@@ -92,9 +126,12 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                 raise RuntimeError("Assembly contract requires explicit parameters (empty for fixed models)")
         if "parameters" in contract:
             if full_geometry:
-                if has_model_checks and assembly_before is not None:
-                    shared_checks = load_shared_assembly_checks(
-                        source, contract, assembly_before, commands.with_name("model-checks.json"))
+                if shared:
+                    if not assembly_before or not assembly_before.get("placement_labels"):
+                        raise RuntimeError("Shared assembly checks need labelled native placements")
+                    shared_checks = SharedAssemblyEditChecks(
+                        tests, namespace["REUSE_ASSEMBLY_EDITS"], contract,
+                        assembly_before["placement_labels"], commands.with_name("model-checks.json"))
                 extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
                 try:
                     with phase("parameter_verification"):
@@ -112,11 +149,11 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                            verify_current_parameters(backend, measured, contract))
         if run_model_checks and shared_checks is None:
             with phase("focused_model_checks"):
-                verify_model_checks(saved=saved, source=source, batch=batch,
-                                    contract=contract, assembly_before=assembly_before,
+                verify_model_checks(saved=saved, batch=batch, contract=contract,
+                                    assembly_before=assembly_before,
                                     evidence=commands.with_name("model-checks.json"),
-                                    regression=verification == "regression",
-                                    **({"model_tests": model_tests} if model_tests is not None else {}))
+                                    tests=tests, test_selection=selection,
+                                    regression=verification == "regression")
         if full_geometry and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,
@@ -129,28 +166,21 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         if entry.get("request", {}).get("method") == "tools/call"
         and entry["request"]["params"].get("name") == "execute"
     ]
-    if expectation.is_file() and "native_commands" in contract:
-        from collections import Counter
-
+    if contract is not None and "native_commands" in contract:
         counts = Counter(entry["command"] for entry in observed)
         for name, count in contract["native_commands"].items():
             if counts[name] != count:
                 raise RuntimeError(f"Expected {count} native {name}, got {counts[name]}")
         print(f"Native command counts verified: {len(contract['native_commands'])} assertions", flush=True)
-    _write(commands.with_name("verification-scope.json"), {
-        "profile": verification,
-        "model_contract": expectation.is_file(),
-        "model_checks": run_model_checks,
-        "model_checks_execution": ("shared-assembly-edits" if shared_checks else
-                                   "independent" if run_model_checks else "not_requested"),
-        "qualification": ("deferred" if verification != "full" else
-                          "performed" if expectation.is_file() else "no-contract"),
-    })
+    scope["status"] = "passed"
+    if scope["qualification"] == "pending":
+        scope["qualification"] = "performed"
     _write(commands, {
         "format": "forge-dev-observed-native-commands",
         "replayable": False,
         "commands": observed,
     })
+    _write(scope_path, scope)
 
 
 def _write(path: Path, value: object) -> None:

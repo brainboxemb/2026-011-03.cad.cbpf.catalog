@@ -2,7 +2,6 @@
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
-import runpy
 
 from .assembly_verification import verify_local_cylinder_axes
 from .parameter_verification import (
@@ -19,7 +18,6 @@ from .parameter_verification import (
 )
 from .performance import phase
 from .snapshot_batch import query, reset_document
-from .verification_paths import verification_path
 
 
 @dataclass
@@ -219,13 +217,12 @@ def select_model_tests(namespace: dict, *, regression: bool = False,
     group = "regression" if regression else "model"
     return [(name, tests[name]) for name in model_tests[group]]
 
-def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
+def verify_model_checks(*, saved: Path, batch, contract: dict,
                         assembly_before: dict | None, evidence: Path,
-                        regression: bool = False, model_tests: dict | None = None):
-    """Run explicit Python tests against saved native geometry, not model source."""
-    path = verification_path(source, ".verify.py")
-    if not path.is_file() or "parameters" not in contract:
-        raise RuntimeError("Focused verification needs model.verify.py and native parameters")
+                        tests: list, test_selection: str, regression: bool = False):
+    """Run the already selected tests against the saved native model."""
+    if not tests or "parameters" not in contract:
+        raise RuntimeError("Model verification needs selected tests and native parameters")
     labels = None
     if "assembly" in contract:
         if not assembly_before or not assembly_before.get("placement_labels"):
@@ -233,19 +230,13 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
         labels = assembly_before["placement_labels"]
     elif len(contract["bodies"]) != 1:
         raise RuntimeError("Focused non-assembly verification needs one body")
-    namespace = runpy.run_path(str(path))
-    # Assembly tests keep their current full coverage, including shared edits.
-    if model_tests is not None and labels is not None:
-        raise RuntimeError("Explicit model test groups currently support single-body models only")
-    tests = select_model_tests(namespace, regression=regression and labels is None,
-                               model_tests=model_tests)
     engine, backend = batch.session("verify")
     probe = NativeModelProbe(saved, engine, backend, contract,
                              labels)
     report = {"profile": "regression" if regression else "focused",
               "status": "failed", "tests": []}
-    report["test_selection"] = ("regression" if regression and model_tests is not None
-                                else "model" if model_tests is not None else "all")
+    report["test_selection"] = test_selection
+    report["selected_tests"] = [name for name, _ in tests]
     try:
         for name, test in tests:
             start = len(probe.edits)
@@ -285,12 +276,10 @@ class _ObservedEditProbe:
 
 class SharedAssemblyEditChecks:
     """Run named model assertions on existing native assembly edit states."""
-    def __init__(self, namespace, contract, labels, evidence):
+    def __init__(self, tests, mapping, contract, labels, evidence):
         self.labels, self.evidence = labels, evidence
         self.tolerance = contract["tolerance_mm"]
-        mapping = namespace["REUSE_ASSEMBLY_EDITS"]
-        tests = {name: fn for name, fn in namespace.items()
-                 if name.startswith("test_") and callable(fn)}
+        tests = dict(tests)
         if not isinstance(mapping, dict) or not tests or set(mapping) != set(tests):
             raise RuntimeError("Shared assembly edits must identify every model test")
         legacy = contract.get("edits", [contract["edit"]] if "edit" in contract else [])
@@ -306,7 +295,8 @@ class SharedAssemblyEditChecks:
                 raise RuntimeError("Shared assembly check must match one unique legacy edit")
             self.by_edit[key] = (name, tests[name])
         self.seen = set()
-        self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": []}
+        self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": [],
+                       "test_selection": "all", "selected_tests": list(tests)}
 
     def observe(self, values, response, table, measured, assembly, backend, index,
                 *, face_observations=None):
@@ -346,14 +336,3 @@ class SharedAssemblyEditChecks:
 
     def write(self):
         self.evidence.write_text(json.dumps(self.report, indent=2) + "\n", encoding="utf-8")
-
-
-def load_shared_assembly_checks(source, contract, assembly_before, evidence):
-    """Opt in explicitly; other model sidecars keep their independent execution."""
-    namespace = runpy.run_path(str(verification_path(source, ".verify.py")))
-    if "REUSE_ASSEMBLY_EDITS" not in namespace:
-        return None
-    if not assembly_before or not assembly_before.get("placement_labels"):
-        raise RuntimeError("Shared assembly checks need labelled native placements")
-    return SharedAssemblyEditChecks(namespace, contract,
-                                    assembly_before["placement_labels"], evidence)
