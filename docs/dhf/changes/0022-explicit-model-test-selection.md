@@ -13,3 +13,5 @@ Make the model's ci.yml the visible source of model and regression test membersh
 
 ## Status
 In progress.
+
+Implementation: model-local ci.yml groups are validated during build discovery, retained in the build plan, and passed to the existing native model runner. The runner rejects missing or unknown function names. Explicit groups are initially limited to single-source, single-body owners; assemblies and variant owners retain all tests. No separate framework or change in numerical acceptance.
