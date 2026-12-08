@@ -2,6 +2,7 @@
 
 - [Controlled changes](changes/README.md)
 - [Development policy](architecture/development-policy.md)
+- [Verification strategy](architecture/verification-strategy.md)
 - [Accepted delivery reviews](history/reviews/README.md)
 - [Migration history](../migration-history.md)
 - [Verification contract](../verification.md)

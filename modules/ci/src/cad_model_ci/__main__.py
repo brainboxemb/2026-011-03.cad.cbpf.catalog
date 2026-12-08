@@ -10,7 +10,8 @@ import subprocess
 from pathlib import Path
 
 from .config import current_branch, full_selection, load_build, load_project
-from .history import changed_paths, last_successful_dev_sha, successful_qualification_shas
+from .history import (changed_paths, last_successful_dev_sha,
+                      successful_qualification_shas, toolchain_pin_update)
 from .items import discover_models, discover_modules, select
 from .promotion import (retain_dev_qualification, retain_full_dev_candidate, retain_full_publication,
                         reusable_dev_qualification, reusable_promotion, write_receipt)
@@ -95,6 +96,8 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
     for baseline in candidates:
         paths = changed_paths(repo, baseline, source_sha)
         if paths is not None:
+            if project.forge.snapshot and toolchain_pin_update(repo, baseline, source_sha, paths):
+                return replace(full_selection(branch), verification="regression"), baseline, "toolchain-regression"
             return changed_selection(branch=branch, paths=paths, modules=modules,
                                      models=models), baseline, "changed-impact"
     return full_selection(branch), None, "no-qualified-ancestor"
@@ -119,11 +122,11 @@ def _output_namespace(project, branch: str, selection) -> str:
 def verification_mode(project, branch, selection, *, qualification=False):
     """Split ordinary CBPF development from immutable full qualification."""
     if qualification:
-        return "full"
+        return "regression" if selection.verification == "regression" else "full"
     target = os.environ.get("GITHUB_BASE_REF", "").strip()
     if not project.forge.snapshot or project.stable_branch in (branch, target):
-        if selection.verification in ("baseline", "focused"):
-            raise ValueError("focused/baseline verification is restricted to CBPF development")
+        if selection.verification in ("baseline", "focused", "regression"):
+            raise ValueError("reduced verification is restricted to CBPF development")
         return "full"
     return selection.verification or "baseline"
 
@@ -135,16 +138,25 @@ def model_selection(project, branch, selection, models, *, qualification=False):
     if (not qualification and project.forge.snapshot
             and branch not in permanent
             and target in ("", project.development_branch)
-            and selection.verification in ("focused", "full")
+            and selection.verification in ("focused", "regression", "full")
             and selection.output_scope is None):
         return selection
-    return expand_model_dependents(selection, models)
+    expanded = expand_model_dependents(selection, models)
+    # Only unchanged downstream consumers may use shorter regression tests.
+    # Full CI/runner/config changes and missing history stay full.
+    # A pure toolchain pin update already requests regression above.
+    if (qualification and project.forge.snapshot and selection.models is not None
+            and expanded.models is not None
+            and set(expanded.models) - set(selection.models)):
+        return replace(expanded, verification="regression",
+                       full_models=tuple(selection.models))
+    return expanded
 
 
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--qualification", action="store_true",
-                        help="full active catalog, independent of incremental baseline")
+                        help="independent full or impacted DEV verification")
     parser.add_argument("--qualification-scope", choices=("full", "impacted"),
                         default="full", help="regression scope (default: full)")
     args = parser.parse_args(argv)
@@ -203,6 +215,7 @@ def main(argv=None) -> None:
             "requested_scope": args.qualification_scope,
             "reason": reason,
             "verification": selection.verification,
+            "full_models": list(selection.full_models),
             "modules": [item.id for item in selected_modules],
             "models": [item.id for item in selected_models],
         }

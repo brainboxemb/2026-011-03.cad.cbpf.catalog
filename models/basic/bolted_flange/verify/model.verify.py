@@ -1,9 +1,16 @@
-"""Behavioral design checks for the Bolted Flange.
+"""Tests for parameter changes in the Bolted Flange.
 
-The independent design contract is verification.md (BF-01–06).
-The native probe opens the saved nominal model per sequence; cumulative
-edits retain prior parameter changes, independent edits start from nominal.
-No expected geometry is imported from the CBPF model under test.
+The test runner passes a NativeModelProbe object to each test.
+It opens the saved SolidCraft model, changes parameters and returns
+the measured geometry.
+
+Each test starts with the nominal model. The sequence test keeps
+earlier changes, the individual tests change one parameter at a time,
+and the regression test changes all eight parameters together.
+Expected dimensions and volume are calculated from the requested
+parameter values, not from the measured model.
+
+See verification.md for the test plan.
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ CHANGES = (
 
 
 def test_parameter_sequence(model: NativeModelProbe) -> None:
-    """Check the combined eight-input progression without resetting between edits."""
+    """TC-02: Change eight parameters in order, keeping the earlier changes."""
     changed = {}
     for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
         changed[name] = value
@@ -35,38 +42,45 @@ def test_parameter_sequence(model: NativeModelProbe) -> None:
 
 
 def test_flange_diameter(model: NativeModelProbe) -> None:
-    """Check flange diameter in isolation from the nominal saved model."""
+    """TC-03.07: Change only the flange diameter."""
     _check_flange(model.edit("flange_diameter_mm", 110), flange_diameter_mm=110)
 
 
 def test_hub_diameter(model: NativeModelProbe) -> None:
-    """Check the independent hub diameter edit and coaxial geometry."""
+    """TC-03.06: Change only the hub diameter."""
     _check_flange(model.edit("hub_diameter_mm", 48), hub_diameter_mm=48)
 
 
 def test_hub_height(model: NativeModelProbe) -> None:
-    """Check hub height and the full central through-bore span."""
+    """TC-03.01: Change only the hub height."""
     _check_flange(model.edit("hub_height_mm", 20), hub_height_mm=20)
 
 
 def test_bolt_circle(model: NativeModelProbe) -> None:
-    """Check bolt positions after independently changing the pitch circle."""
+    """TC-03.02: Change only the bolt circle diameter."""
     _check_flange(model.edit("bolt_circle_mm", 76), bolt_circle_mm=76)
 
 
 def test_bolt_count(model: NativeModelProbe) -> None:
-    """Check the changed number and spacing of through-bolt holes."""
+    """TC-03.03: Change only the number of mounting holes."""
     _check_flange(model.edit("bolt_count", 8), bolt_count=8)
 
 
 def test_bolt_diameter(model: NativeModelProbe) -> None:
-    """Check the independent bolt diameter edit and material removal."""
+    """TC-03.04: Change only the mounting hole diameter."""
     _check_flange(model.edit("bolt_diameter_mm", 10), bolt_diameter_mm=10)
 
 
 def test_bore_diameter(model: NativeModelProbe) -> None:
-    """Check central bore diameter across both coaxial sections."""
+    """TC-03.05: Change only the central bore diameter."""
     _check_flange(model.edit("bore_diameter_mm", 26), bore_diameter_mm=26)
+
+
+def test_regression_combined_parameters(model: NativeModelProbe) -> None:
+    """TC-04: Change all eight parameters in one transaction."""
+    changes = dict(CHANGES)
+    body = next(model.edit_sequence((changes,)))
+    _check_flange(body, **changes)
 
 
 def _check_flange(
@@ -81,31 +95,31 @@ def _check_flange(
     bolt_circle_mm: float = 70,
     bolt_count: int = 6,
 ) -> None:
-    """Check BF-01–04 against independent analytic geometry in one edit state.
+    """Check the flange dimensions, volume and holes after an edit.
 
-    Defaults describe the nominal design. Overrides describe the requested
-    edits, never values read from the measured candidate. See verification.md
-    for the formula domain and accepted numeric tolerances.
+    The default arguments are the nominal design dimensions. Pass the
+    changed parameter values as arguments. The expected geometry is
+    calculated from these inputs; the body contains the measured results.
     """
     flange_r, hub_r, bore_r, bolt_r = (
         flange_diameter_mm / 2, hub_diameter_mm / 2,
         bore_diameter_mm / 2, bolt_diameter_mm / 2
     )
     top = flange_thickness_mm + hub_height_mm
-    # BF-01: centered flange on Z=0, hub above the flange.
+    # Check the overall bounds of the flange and hub (BF-05).
     for actual, expected in ((body.minimum, (-flange_r, -flange_r, 0)),
                              (body.maximum, (flange_r, flange_r, top))):
         assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
                    for a, b in zip(actual, expected, strict=True)), (
-            f"BF-01 bounds: expected {expected}, observed {actual}"
+            f"BF-05 bounds: expected {expected}, observed {actual}"
         )
-    # BF-02: subtract the bore from both annuli, bolt holes only from the flange.
+    # Subtract the central bore and mounting holes from the two cylinders (BF-05).
     volume = pi * ((flange_r**2 - bore_r**2 - bolt_count * bolt_r**2)
                    * flange_thickness_mm + (hub_r**2 - bore_r**2) * hub_height_mm)
     assert isclose(body.volume, volume, rel_tol=0, abs_tol=0.01), (
-        f"BF-02 volume: expected {volume} mm³, observed {body.volume} mm³"
+        f"BF-05 volume: expected {volume} mm³, observed {body.volume} mm³"
     )
-    # BF-03: central bore and both outer coaxial walls.
+    # Check the flange, hub and central bore (BF-01–03).
     walls = [
         {"center_mm": [0, 0], "radius_mm": bore_r,
          "z_interval_mm": [0, top], "through": True},
@@ -114,7 +128,7 @@ def _check_flange(
         {"center_mm": [0, 0], "radius_mm": flange_r,
          "z_interval_mm": [0, flange_thickness_mm]},
     ]
-    # BF-04: equal angular spacing, with the first bolt on +X.
+    # Calculate the mounting hole centres, starting at +X (BF-04).
     centers = []
     for i in range(bolt_count):
         angle = 2 * pi * i / bolt_count

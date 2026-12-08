@@ -14,7 +14,7 @@ workflow steps. Generated output belongs on `build` and `gh-pages`, not source.
 | ci.yml / test-output | Successful same-repo PR explicitly requesting test output | Publish rolling review candidate | build/test, dispatch Pages |
 | ci.yml / build | Permanent dev/main push or explicit ordinary dispatch | Build selected models and publish | build/dev or build/main, dispatch Pages |
 | ci.yml / schedule-qualification | Permanent DEV build event | Dispatch independent impacted qualification, without waiting for publication | Actions dispatch only |
-| ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full design verification at exact immutable source SHA | Artifacts only |
+| ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full or impacted regression verification at exact immutable source SHA | Artifacts only |
 | pages.yml | Site PR or explicit dispatch | Build and verify website from prepared CAD output | gh-pages on dispatch only |
 | merge-policy.yml | Maintainer merge command | Apply repository merge policy | Source branches as authorized |
 | branch-cleanup.yml | Merge or explicit cleanup | Remove merged temporary branches | Temporary branches only |
@@ -77,10 +77,33 @@ runner without duplicating ordinary publication-only model PNG previews.
 The resolved plan records `publication_previews: false`; publication rejects
 such a plan. STEP/STL exports, native drawings, explicit exploded-view
 snapshots and previews for generated-artifact dependencies remain enabled.
-All baseline, edit/reopen, joint, assembly, reference and model-owned checks
-are unchanged. Ordinary PR, DEV and MAIN builds still create the complete
-publication previews; promotion may reuse independent design evidence,
-not publication artifacts. No additional job or configurable test mode.
+Ordinary PR, DEV and MAIN builds still create the complete publication
+previews; promotion may reuse only full independent design evidence,
+not publication artifacts.
+
+## Model tests and regression
+
+| Activity | Verification |
+| --- | --- |
+| Ordinary development build | Baseline: nominal geometry and parameters. |
+| New or changed model | Full: nominal checks, all parameter tests, and other declared checks. |
+| Unchanged affected downstream model | Regression: nominal checks and the model's named regression tests; full fallback for models without them. |
+| CAD toolchain version update only | Regression for all active models; full tests for models without named regression cases. |
+| Other project configuration or shared test infrastructure changes, missing history, stable promotion | Full qualification. |
+
+The independent impacted DEV job builds directly changed owners in full
+mode and unchanged downstream consumers in regression mode. A pure change
+to the pinned CBPF/SolidCraft versions also runs catalog regression.
+Changes to any other project settings, model or test files cannot use this
+pin-only shortcut. Both groups
+use the same native batch. The build plan records the actual mode for each
+model. A mixed regression run cannot create a full promotion receipt.
+Assembly, joint, reference and existing YAML edit/reopen checks are unchanged.
+
+To try the shorter tests for a particular model on a development branch,
+set `verification: regression` in its matching root `build.yml`, with the
+desired model IDs. Use `verification: full` to qualify the complete model.
+Full also runs the named regression tests. No additional workflow is needed.
 
 ## Maintenance standard
 

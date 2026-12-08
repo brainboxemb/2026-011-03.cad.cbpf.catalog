@@ -7,6 +7,7 @@ from unittest.mock import Mock, patch
 from cad_model_build.performance import ModelProfile
 from cad_model_build.model_probe import (
     AssemblyState, NativeModelProbe, SharedAssemblyEditChecks, single_body, verify_model_checks,
+    select_model_tests,
 )
 
 
@@ -19,6 +20,72 @@ class ModelProbeTests(unittest.TestCase):
                                "y": [0, 1, 0], "z": [0, 0, 1]},
                      "bodies": [{"name": "B"}]}]}
         self.labels = {"Board": {"path": [1], "component": 2}}
+
+    def test_select_model_tests_keeps_full_and_legacy_coverage(self):
+        def regular(model):
+            pass
+
+        def regression(model):
+            pass
+
+        namespace = {"test_individual": regular, "test_regression_combined": regression}
+        self.assertEqual(select_model_tests(namespace), list(namespace.items()))
+        self.assertEqual(select_model_tests(namespace, regression=True),
+                         [("test_regression_combined", regression)])
+        self.assertEqual(select_model_tests({"test_individual": regular}, regression=True),
+                         [("test_individual", regular)])
+        with self.assertRaises(RuntimeError):
+            select_model_tests({}, regression=True)
+
+    @patch("cad_model_build.model_probe.NativeModelProbe")
+    def test_regression_runner_records_only_selected_test(self, probe_class):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf/model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify/model.verify.py").write_text(
+                "def test_individual(model): raise AssertionError('not selected')\n"
+                "def test_regression_combined(model): model.edits.append({'changes': {'a': 3}})\n")
+            probe_class.return_value.edits = []
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            verify_model_checks(saved=root / "model.sc", source=source,
+                                batch=batch, contract={"parameters": {}, "bodies": [{}]},
+                                assembly_before=None, evidence=evidence, regression=True)
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["profile"], "regression")
+            self.assertEqual(report["test_selection"], "regression")
+            self.assertEqual(report["status"], "passed")
+            self.assertEqual([row["name"] for row in report["tests"]],
+                             ["test_regression_combined"])
+            self.assertEqual(len(report["tests"][0]["edits"]), 1)
+
+    @patch("cad_model_build.model_probe.NativeModelProbe")
+    def test_assembly_regression_keeps_all_tests(self, probe_class):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf/model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify/model.verify.py").write_text(
+                "def test_individual(model): model.edits.append({'a': 1})\n"
+                "def test_regression_combined(model): model.edits.append({'a': 2})\n")
+            probe_class.return_value.edits = []
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            verify_model_checks(saved=root / "model.sc", source=source,
+                                batch=batch, contract={"parameters": {}, "assembly": {}},
+                                assembly_before={"placement_labels": self.labels},
+                                evidence=evidence, regression=True)
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["test_selection"], "all")
+            self.assertEqual([row["name"] for row in report["tests"]],
+                             ["test_individual", "test_regression_combined"])
 
     def state(self):
         return AssemblyState(self.measured, self.mass, self.labels, object(), 1e-4)

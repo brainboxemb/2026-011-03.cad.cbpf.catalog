@@ -249,6 +249,9 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         if model_checks:
             if scope.get("model_checks") is not True:
                 raise ValueError("Promotion model checks missing")
+            report = _read_json(model_dir / "model-checks.json")
+            if report.get("profile") == "regression" or report.get("test_selection") == "regression":
+                raise ValueError("Reduced regression tests cannot qualify a release")
             required.append("model-checks.json")
         if "reference_step" in contract:
             required.append("reference-comparison.json")

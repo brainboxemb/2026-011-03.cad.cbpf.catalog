@@ -77,6 +77,15 @@ class PromotionBundleTests(unittest.TestCase):
         validate_bundle(self.root, bundle, self.expected, self.project)
         self.assertTrue((bundle / "models/box/reference-comparison.json").is_file())
 
+    def test_reduced_model_report_cannot_be_used_as_full_evidence(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        for report in ({"profile": "regression"}, {"test_selection": "regression"}):
+            self.write(bundle / "models/box/model-checks.json",
+                       {"status": "passed", **report})
+            with self.assertRaisesRegex(ValueError, "Reduced regression tests"):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+
     def test_derived_body_inventory_is_validated_by_promotion(self):
         path = self.verify_source.with_suffix(".expected.yml")
         contract = yaml.safe_load(path.read_text())
@@ -278,6 +287,13 @@ class PromotionBundleTests(unittest.TestCase):
         with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
             retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
         return models, selection
+
+    def test_regression_cannot_create_full_reuse_artifact(self):
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("dev", None, None, ("test", "build"),
+                                   verification="regression")
+        retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
+        self.assertFalse((self.output / DEV_BUNDLE).exists())
 
     def test_partial_dev_qualification_does_not_create_reuse_artifact(self):
         other = self.root / "models/other"

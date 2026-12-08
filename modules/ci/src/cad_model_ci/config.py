@@ -50,6 +50,8 @@ class BuildSelection:
     verification: str | None = None
     # Internal automatic impact seeds; None retains explicit selection semantics.
     propagate_models: tuple[str, ...] | None = None
+    # Directly changed owners must run full tests in an impacted regression.
+    full_models: tuple[str, ...] = ()
 
 
 def full_selection(branch: str) -> BuildSelection:
@@ -204,8 +206,8 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
             )
 
     verification = data.get("verification")
-    if verification not in (None, "baseline", "focused", "full"):
-        raise ConfigError("verification must be baseline, focused or full")
+    if verification not in (None, "baseline", "focused", "regression", "full"):
+        raise ConfigError("verification must be baseline, focused, regression or full")
     if verification is not None and "build" not in tasks:
         raise ConfigError("verification requires the build task")
 

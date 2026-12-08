@@ -1,8 +1,9 @@
 # Model verification
 
-This is the authoring and maintenance contract for catalog design verification.
-Catalog checks prove the actual product, not the generic CBPF API. Never create
-a diagnostic CAD model solely to exercise a feature of the CAD engine.
+This guide explains how to write and run tests for a CAD model.
+Start with the [verification strategy](dhf/architecture/verification-strategy.md)
+to choose a suitable inspection method. Test the designed part or assembly,
+not the CAD engine itself.
 
 ## Directory structure
 
@@ -22,11 +23,10 @@ my-model/
 Nested variants use matching paths: `cbpf/variants/short.py` maps to
 `verify/variants/short.expected.yml` and optionally `short.verify.py`.
 Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
-Use one current model verification contract, `verify/verification.md`, separating
-requirements and independent derivations from historical qualification notes.
-During i002 reconcile existing `requirements.md` and `qualification.md` by
-owner; preserve original historical evidence in DHF history and link to it.
-Do not treat historical test counts as current coverage. Follow the shared
+Write one verification plan in `verify/verification.md`. Describe the model,
+work out the expected values, explain the inspection method and write the test
+cases with starting conditions, steps, pass criteria and final conditions.
+Keep test results and development history separate. Follow the shared
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
 explicit types where available and useful failure diagnostics. See the
 [Bolted Flange pilot](../models/basic/bolted_flange/verify/verification.md).
@@ -181,14 +181,23 @@ Its nominal expectations are in
 [model.expected.yml](../models/components/latch/verify/model.expected.yml).
 Retained historical reports explain where independent values originate.
 
-## Behavioral tests
+## Tests for parameter changes
 
-Use named `test_*(model)` functions in the existing model-owned Python test
-runner. Each currently exercises at least one real native parameter edit.
-`model.edit(name, value)` returns a measured body or assembly state; use
-`edit_sequence` for explicitly coupled sequential design changes. The measured
-body exposes minimum, maximum, size, volume and supported physical checks.
-For an assembly, use `state.part(label)` to check a labelled placement.
+Write named `test_*(model)` functions in `model.verify.py`. The test runner
+passes a `NativeModelProbe` object as `model`. This is a helper in
+[cad_model_build](../modules/build/src/cad_model_build/model_probe.py),
+not a SolidCraft or CBPF modelling API. It opens the saved nominal SolidCraft
+document, changes parameters and returns the measured geometry.
+
+| Method | What it does |
+| --- | --- |
+| `model.edit(name, value)` | Opens the nominal document and changes one parameter. Returns the measured body or assembly. |
+| `model.edit_sequence(changes)` | Opens the nominal document once, applies each change in turn and returns the measured geometry after each change. Earlier changes remain in the document. |
+| `state.part(label)` | Returns the measured part at a labelled assembly placement. |
+
+A measured body provides its minimum and maximum coordinates, size and
+volume, as well as methods for checking faces and holes. The same SolidCraft
+process is reused; opening a document does not start another CAD process.
 
 Example: test the actual thickness input of a 40 × 30 mm plate:
 
@@ -201,9 +210,8 @@ def test_thickness(model):
     assert isclose(body.volume, 40 * 30 * 12, abs_tol=0.01, rel_tol=0)
 ```
 
-The example requires that thickness_mm really is a public input. The Python
-runner is the existing `model_probe.py`; no second CAD runner or new CAD
-session per assertion. Reuse an already verified state where supported.
+The example requires that thickness_mm really is a public input. The two assertions use the same measured body. They do not cause another
+parameter change or document open.
 Shared assembly edit tests reuse raw face observations for the same physical
 body and exact edit, but evaluate their own independent bore expectations.
 A different body, subsequent native edit or reopened document requires a
@@ -220,6 +228,13 @@ expected bore axes are still verified. Do not use for flexible or displayed
 exploded states. Evidence distinguishes direct and derived observations.
 For the fixed Latch the YAML nominal contract is sufficient; no Python edit
 test is needed.
+
+For a model that has separate regression tests, use names beginning with
+`test_regression_`. Full verification runs those tests as well as the other
+model tests. Regression runs only these named tests for a single-body model;
+assemblies and models without such tests retain their existing coverage.
+The [Bolted Flange plan](../models/basic/bolted_flange/verify/verification.md)
+shows a combined parameter change as a regression case.
 
 ## Running and reviewing tests
 
@@ -244,7 +259,8 @@ PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
 | --- | --- |
 | baseline | Build once, check nominal geometry, native parameters and declared baseline assembly/joint evidence. |
 | focused | Baseline plus model-owned Python edit checks; no full STEP or legacy edit table. |
-| full | Baseline, declared native edit/reopen and behavioral checks, independent STEP comparison. |
+| regression | Same saved-document, reference and geometry checks as full; run only named `test_regression_*` Python tests for parts that provide them. Otherwise run all tests. |
+| full | Baseline, declared native edit/reopen and all Python tests (including regression cases), independent STEP comparison. |
 
 The full result contains separate measurement, parameter, assembly, model-check
 and reference evidence as applicable. A build passing is not the same as
@@ -254,64 +270,10 @@ justified expectation; never relax a tolerance simply to pass CI.
 
 ## Choosing the cheapest sufficient verification
 
-Start from the independent design requirement, not the available native
-command. The CBPF S123 investigation
-([Change 0297, comparative verification benchmark](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/2d4c1da4fd1e26320db7e8cc33b7306a8caf6033/docs/dhf/changes/0297-native-exploded-views.md))
-compared geometric verification boundaries. Separate local CadQuery/OCCT
-measurements from the controlled SolidCraft 0.57.0 native diagnostic below.
-
-| Design requirement | Preferred evidence | Limitation |
-| --- | --- | --- |
-| Size, volume, closed body | Existing nominal measurement | Does not locate equal-volume cuts |
-| Hole position, depth, simple profile | Independent analytic face/edge or complete profile check | Must cover every relevant boundary and depth |
-| Assembly placement or joint motion | Named native occurrence poses and measured physical states | Presentation pose is not the physical pose |
-| Visible outline or openings | Calibrated directional silhouette, if needed | Projection can hide internal/depth errors; pixel tolerance is not exact 3D tolerance |
-| Unresolved independent 3D reference parity | Pinned STEP and the existing geometric comparator | Import and comparison are separate costs |
-| STEP exchange fidelity | Explicit export/import verification | Self-export is not an independent design oracle |
-
-The S123 local benchmark detected a shifted hole with unchanged volume
-and bounds using analytic topology or a top mask; the top mask missed
-a thickness change. The 100-hole plate took 2.89 ms for cylinder/plane
-observations, 276.93 ms for warm mesh projection, 29.33 ms for STEP export,
-86.65 ms for STEP import and 250.97 ms for common-volume Boolean
-comparison (median of five warm repetitions, local OCCT). These are not
-SolidCraft inspect.compare times. In particular, do not introduce a
-rendering dependency or substitute a raster mask for the existing
-0.05 mm reference tolerance. The diagnostic uses the same SolidCraft
-version as the current catalog but does not change its accepted CBPF pin.
-
-S123 subsequently measured SolidCraft 0.57.0 directly, five paired warm
-repetitions after warm-up, one persistent session per model:
-
-| Native operation (median ms) | 12 holes | 100 holes |
-| --- | ---: | ---: |
-| inspect.measure | 0.905 | 1.018 |
-| model.faces | 28.334 | 222.521 |
-| inspect.silhouette (600 rows) | 16.319 | 15.211 |
-| screenshot (700 × 600) | 69.385 | 133.879 |
-| STEP export | 2.026 | 7.162 |
-| STEP import | 72.742 | 604.921 |
-| inspect.compare | 3770.773 | 7544.050 |
-
-Compare spacing was 0.25 mm, tolerance 0.05 mm; the reference was a
-self-export, not independent design evidence. The sampled calibrated top
-mask detected a shifted hole and changed width but missed thickness.
-Cylinder centres missed both width and thickness; combine with nominal
-dimensions. Use native silhouette only for an explicitly visible occupancy
-requirement, not as a substitute for complete 3D parity. Its RPC is faster
-than screenshot generation, but neither result establishes catalog-wide
-speedup. See the [native plate diagnostic](https://github.com/brainboxemb/lib.py.cad.cbpf/actions/runs/47922042964/job/146987372170).
-Publication-only model previews are not design assertions; the independent
-DEV qualification omits redundant previews as described in [CI](ci.md).
-
-Catalog #10 tracks performance work. Use the existing native phase
-and direct-RPC report to separate reference import, analytic profile
-verification, sampled comparison, edit/reopen and document reset costs.
-Use a real owner, the same source/pin/runner, independent positive and
-negative witnesses and the same tolerances when proposing an equivalent
-replacement. Do not remove a STEP comparison until the alternative proves
-its required geometry; retain the immutable STEP and its provenance.
-Avoid adding native tests or CI jobs merely to benchmark a method.
+The [catalog verification strategy](dhf/architecture/verification-strategy.md)
+contains the decision criteria, alternatives (native inspection, image and
+silhouette, STEP), existing S123 benchmark evidence and limitations.
+Apply it to each model-local specification; existing gates remain unchanged.
 
 ## Maintenance rules
 

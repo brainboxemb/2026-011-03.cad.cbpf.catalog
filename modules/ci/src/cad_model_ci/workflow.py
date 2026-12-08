@@ -48,6 +48,8 @@ def qualification_summary(path: Path) -> str:
             f"- Source: `{data.get('source_sha')}`\n"
             f"- Baseline: `{data.get('baseline_sha') or 'none'}`\n"
             f"- Scope: {data.get('requested_scope')} ({data.get('reason')})\n"
+            f"- Verification: {data.get('verification', 'full')}\n"
+            f"- Full-test overrides: {', '.join(data.get('full_models', [])) or 'none'}\n"
             f"- Modules: {', '.join(modules) or 'none'}\n"
             f"- Model owners ({len(models)}): {', '.join(models) or 'none'}\n")
 

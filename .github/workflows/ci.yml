@@ -285,7 +285,7 @@ jobs:
           gh workflow run ci.yml --repo "${{ github.repository }}" --ref dev
           -f mode=qualification -f source_sha="$SOURCE_SHA" -f qualification_scope=impacted
 
-  # Independent full CAD verification. No Pages or build-branch writes.
+  # Independent full CAD verification or impacted regression. No publication.
   qualification:
     if: inputs.mode == 'qualification'
     name: catalog-qualification

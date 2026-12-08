@@ -15,7 +15,9 @@ def main(argv=None) -> int:
     parser.add_argument("--source-ref")
     parser.add_argument("--model", action="append", default=[])
     parser.add_argument("--forge-ref")
-    parser.add_argument("--verification", choices=("baseline", "focused", "full"), default="full")
+    parser.add_argument("--verification", choices=("baseline", "focused", "regression", "full"), default="full")
+    parser.add_argument("--full-model", action="append", default=[],
+                        help="owner requiring full tests within an impacted regression")
     parser.add_argument("--qualification", action="store_true",
                         help="independent full DEV qualification, without publication-only previews")
     args = parser.parse_args(argv)
@@ -28,6 +30,7 @@ def main(argv=None) -> int:
         forge_ref=args.forge_ref,
         verification=args.verification,
         qualification=args.qualification,
+        full_models=tuple(args.full_model),
     )
     print(f"CAD build plan: {path}")
     return 0

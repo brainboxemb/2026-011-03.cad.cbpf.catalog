@@ -43,8 +43,11 @@ class WorkflowAdapterTests(unittest.TestCase):
             self.assertEqual(qualification_summary(path), "")
             path.write_text(json.dumps({"source_sha": "a"*40, "baseline_sha": None,
                 "requested_scope": "full", "reason": "explicit", "modules": ["build"],
-                "models": ["box", "latch"]}))
+                "models": ["box", "latch"], "verification": "regression",
+                "full_models": ["box"]}))
             summary = qualification_summary(path)
             self.assertIn("Model owners (2): box, latch", summary)
             self.assertIn("Baseline: `none`", summary)
+            self.assertIn("Verification: regression", summary)
+            self.assertIn("Full-test overrides: box", summary)
             self.assertNotIn("```json", summary)
