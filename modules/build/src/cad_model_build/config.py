@@ -84,6 +84,7 @@ class ProjectConfig:
     native_workers: int = 1
     import_paths: tuple[str, ...] = ()
     experimental_branch: str = "exp"
+    modules_root: Path = Path("modules")
 
 
 def _mapping(path: Path) -> dict[str, Any]:
@@ -496,6 +497,7 @@ def load_project(repo: Path) -> ProjectConfig:
         build_branch=build_branch,
         forge=ForgePin(repository, version, snapshot),
         solidcraft=SolidCraftPin(image, solidcraft_version, tuple(allowed_paths)),
+        modules_root=_relative(roots.get("modules"), "roots.modules", path),
         models_root=_relative(roots.get("models"), "roots.models", path),
         output_root=_relative(roots.get("output"), "roots.output", path),
     )

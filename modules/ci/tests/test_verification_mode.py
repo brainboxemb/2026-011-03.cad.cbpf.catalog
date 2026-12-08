@@ -5,15 +5,16 @@ from pathlib import Path
 from unittest.mock import patch
 
 from cad_model_ci.__main__ import _output_namespace, _selection, model_selection, verification_mode
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig, load_build
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_ci.config import BuildSelection, load_build
 from cad_model_ci.history import last_successful_dev_sha
 from cad_model_build.config import ModelConfig
 
 
 class VerificationModeTests(unittest.TestCase):
     def project(self, snapshot="step0100"):
-        return ProjectConfig("main", "dev", ForgeDependency("owner/forge", "pin", snapshot),
-                             Path("modules"), Path("models"), Path("build"))
+        return ProjectConfig("main", "dev", "build", ForgePin("owner/forge", "pin", snapshot),
+                             SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
 
     def selection(self, mode=None):
         return BuildSelection("feature/test", None, None, ("build",), verification=mode)
@@ -94,8 +95,8 @@ class VerificationModeTests(unittest.TestCase):
 class DevelopmentModelScopeTests(unittest.TestCase):
     def setUp(self):
         self.project = ProjectConfig(
-            "main", "dev", ForgeDependency("owner/forge", "pin", "step0100"),
-            Path("modules"), Path("models"), Path("build"))
+            "main", "dev", "build", ForgePin("owner/forge", "pin", "step0100"),
+            SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
         self.models = (
             ModelConfig("part", Path("models/part"), (), (), ()),
             ModelConfig("assembly", Path("models/assembly"), (), (), (),

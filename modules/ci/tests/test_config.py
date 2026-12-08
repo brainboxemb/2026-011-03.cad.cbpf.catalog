@@ -14,7 +14,9 @@ class ConfigTests(unittest.TestCase):
             (repo / "ci.yml").write_text(
                 "schema: 1\n"
                 "branches: {stable: main, development: dev, experimental: exp}\n"
+                "generated: {build_branch: build}\n"
                 "dependencies:\n"
+                "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
                 "  forge:\n"
                 "    repository: brainboxemb/lib.py.solidcraft.forge\n"
                 "    version: v0.13.2\n"
@@ -26,6 +28,8 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(config.experimental_branch, "exp")
             self.assertEqual(config.forge.version, "v0.13.2")
             self.assertEqual(config.modules_root, Path("modules"))
+            self.assertEqual(config.solidcraft.version, "0.57.0")
+            self.assertEqual(config.build_branch, "build")
             self.assertEqual(config.output_root, Path("build"))
 
     def test_renamed_repository_accepts_only_immutable_snapshot_pin(self):
@@ -35,7 +39,9 @@ class ConfigTests(unittest.TestCase):
             raw = (
                 "schema: 1\n"
                 "branches: {stable: main, development: dev}\n"
+                "generated: {build_branch: build}\n"
                 "dependencies:\n"
+                "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
                 "  forge:\n"
                 "    repository: brainboxemb/lib.py.cad.cbpf\n"
                 "    version: " + "a" * 40 + "\n"

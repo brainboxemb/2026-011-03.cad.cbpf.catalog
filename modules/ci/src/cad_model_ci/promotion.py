@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import tempfile
 
-import yaml
 
 from cad_model_build.verification_paths import load_expectations
 
@@ -166,10 +165,9 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
             or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]
             or plan.get("forge", {}).get("repository") != project.forge.repository):
         raise ValueError("Promotion build plan mismatch")
-    configured_runtime = yaml.safe_load((repo / "ci.yml").read_text(encoding="utf-8"))["dependencies"]["solidcraft"]
-    runtime = {key: configured_runtime[key] for key in ("image", "version")}
-    if configured_runtime.get("allowed_paths"):
-        runtime["allowed_paths"] = configured_runtime["allowed_paths"]
+    runtime = {"image": project.solidcraft.image, "version": project.solidcraft.version}
+    if project.solidcraft.allowed_paths:
+        runtime["allowed_paths"] = list(project.solidcraft.allowed_paths)
     if plan.get("solidcraft") != runtime:
         raise ValueError("Promotion runtime configuration mismatch")
     rows = plan["models"]

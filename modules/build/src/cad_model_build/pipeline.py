@@ -8,7 +8,7 @@ from time import perf_counter
 import re
 import tempfile
 
-from .config import BuildConfigError, discover_models, load_project
+from .config import BuildConfigError, ModelConfig, ProjectConfig, discover_models, load_project
 from .drawing_artifacts import attach_drawing_artifacts
 from .forge import build_wheel, compile_plan, tested_solidcraft_version
 from .native import run_native_batch
@@ -29,7 +29,10 @@ def execute(
     verification: str = "full",
     qualification: bool = False,
     full_models: tuple[str, ...] = (),
+    project: ProjectConfig | None = None,
+    models: tuple[ModelConfig, ...] | None = None,
 ) -> Path:
+    """Build selected owners; CI supplies its already validated configuration and inventory."""
     repo = repo.resolve()
     if (
         forge_ref is not None
@@ -39,14 +42,16 @@ def execute(
             "Forge qualification ref must be an exact 40-character "
             "lowercase commit SHA"
         )
-    project = load_project(repo)
+    if project is None:
+        project = load_project(repo)
     if verification not in ("baseline", "focused", "regression", "full"):
         raise BuildConfigError("invalid verification mode")
     if verification != "full" and not project.forge.snapshot:
         raise BuildConfigError("reduced verification requires Forge DEV")
     if project.forge.snapshot and forge_ref is not None:
         raise BuildConfigError("Forge DEV snapshot already pins an exact commit")
-    models = discover_models(repo, project, include_disabled=True)
+    if models is None:
+        models = discover_models(repo, project, include_disabled=True)
     plan = resolve_plan(
         repo=repo,
         project=project,

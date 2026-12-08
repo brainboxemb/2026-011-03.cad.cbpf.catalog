@@ -8,7 +8,8 @@ import unittest
 import yaml
 from unittest.mock import patch
 
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_ci.config import BuildSelection
 from cad_model_ci.items import PythonModule, discover_models
 from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
                                     receipt, retain_dev_qualification, retain_full_dev_candidate,
@@ -26,8 +27,9 @@ class PromotionBundleTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
-                                     Path("modules"), Path("models"), Path("build"))
+        self.project = ProjectConfig("main", "dev", "build", ForgePin("owner/repo", "pin", "step0107"),
+                                     SolidCraftPin("example/runtime:v1", "0.57.0", ("/usr/share/fonts",)),
+                                     Path("models"), Path("build"))
         self.output = self.root / "build"
         self.scope = self.output / "main"
         self.expected = {"source_sha": "source", "cbpf_pin": "pin",
@@ -39,7 +41,6 @@ class PromotionBundleTests(unittest.TestCase):
         self.verify_source.parent.mkdir(parents=True)
         self.runtime = {"image": "example/runtime:v1", "version": "0.57.0",
                         "allowed_paths": ["/usr/share/fonts"]}
-        self.write(self.root / "ci.yml", {"dependencies": {"solidcraft": self.runtime}})
         self.source.write_text("# geometry")
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})

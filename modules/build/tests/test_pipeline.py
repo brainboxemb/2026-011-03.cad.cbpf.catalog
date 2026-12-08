@@ -36,6 +36,18 @@ class PipelineTests(unittest.TestCase):
                     forge_ref="exp",
                 )
 
+    @patch("cad_model_build.pipeline.discover_models")
+    @patch("cad_model_build.pipeline.load_project")
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_supplied_inventory_does_not_read_configuration_again(self, _sha, load, discover):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            path = execute(repo=repo, namespace="dev", selected_ids=(),
+                           project=self.project(), models=())
+            self.assertEqual(json.loads(path.read_text())["models"], [])
+            load.assert_not_called()
+            discover.assert_not_called()
+
     @patch("cad_model_build.pipeline.run_native_batch")
     @patch("cad_model_build.pipeline.compile_plan")
     @patch("cad_model_build.pipeline.tested_solidcraft_version")

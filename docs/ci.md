@@ -37,7 +37,7 @@ permissions and concurrency semantics are preserved.
 | modules/merge-policy | Source integration policy |
 | modules/branch-cleanup | Temporary branch cleanup |
 
-The CI module uses the build module’s model inventory. Each model and group configuration is read once per inventory scan, including parked owners. CI uses the same validated model IDs, variants, dependencies and watch paths that build uses. CI depends on build; build does not depend on CI. The current separate build process still reads the inventory again.
+The build module owns project and model configuration. CI loads the project and inventory, selects the requested owners, runs software tests and passes the same configuration and selected models to the build pipeline. The native CAD process still runs in its managed container. Standalone build CLI calls use the same pipeline and load configuration when it is not supplied. CI depends on build; build does not depend on CI.
 
 `cad_model_ci.workflow` provides small CLI adapters for workflow outputs:
 test output detection, Pages route, exact rolling source and readable

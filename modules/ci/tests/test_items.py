@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from cad_model_ci.config import ForgeDependency, ProjectConfig
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_ci.items import discover_models, discover_modules, select
 
 
@@ -11,7 +11,9 @@ class ItemTests(unittest.TestCase):
         return ProjectConfig(
             stable_branch="main",
             development_branch="dev",
-            forge=ForgeDependency(
+            build_branch="build",
+            solidcraft=SolidCraftPin("example/runtime:v1", "0.57.0"),
+            forge=ForgePin(
                 "brainboxemb/lib.py.solidcraft.forge",
                 "v0.14.0",
             ),

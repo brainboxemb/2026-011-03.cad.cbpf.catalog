@@ -70,3 +70,11 @@ Full mode restored at `fe450892ede9f2cd6cf904eec964af5c14618397`; [48133614135](
 ## Iteration 3 — One model inventory
 
 First checkpoint: use the existing build configuration reader as the owner of model metadata. It already has the stricter variant and artifact contracts. Add the CI watch paths there, read group/owner files once per scan, return the same ModelConfig objects to CI and use the same validated variants for promotion checks. Remove the duplicate CI owner dataclass, dependency graph, group and source validation. Declare the local CI-to-build dependency. Keep the existing separate build subprocess for this checkpoint; it still scans the inventory a second time. No new module or framework. Preserve all synthetic CI/build tests and add an explicit single-read test. Later evaluate passing the inventory directly to build and unifying the root configuration. Qualify only Bolted Flange with full model tests; no publication.
+
+### Iteration 3 checkpoint A — shared model reader
+
+[48134499855](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48134499855) at `ece28f37aa7aa6af594aeb49045d5a5ad606d7df` passed 111 CI tests, 256 build tests, one native variant and 16 edits. Native 4.28 s, host pipeline 27.12 s. Runner CPU differs from earlier runs; no controlled speedup claim. Five changed implementation files dropped from 1,670 to 1,478 lines (192 fewer); no relocated module. The single-read test confirms every group and owner file is parsed once per inventory scan. No failed qualification runs.
+
+### Iteration 3 checkpoint B — one project and execution path
+
+Remove the duplicate CI project reader and use build's typed project configuration, including runtime pins and the modules root. Use the same typed runtime in promotion validation. The CI runner now calls the existing build pipeline with its already loaded project and selected model objects instead of starting another Python CLI that rescans every owner. The standalone build CLI retains the same pipeline and loads its own inputs when needed. Keep the existing software-test subprocesses and native managed container. Test exact forwarded selection, skipped empty selection and no second configuration/inventory read. No new framework, no changes to native checks, no publication. Qualify Bolted Flange only.
