@@ -254,6 +254,28 @@ names, expressions, test cases, inputs, tolerances and call sequence
 remain unchanged. The new numerical limits are still proposals; no
 approval of a weaker limit is inferred from feedback on writing style.
 
+## Full model tests and routine regression
+
+The maintainer considers the 15 parameter edits acceptable for a full
+model test, but not for routine regression. The model plan now specifies
+TC-04: one transaction changing all eight inputs to the already specified
+changed state, followed by the same geometry checks. Routine regression
+would use TC-01 and TC-04 (two states, one edit); full model testing retains
+TC-01–03 (16 states, 15 edits). Qualify the combined edit itself before
+using it as regression evidence. The reduced selection does not prove
+independent parameter behaviour. Run the full model test when that
+behaviour changes, when relevant design changes occur, or when previous
+qualification evidence is unavailable.
+
+The current DEV regression dispatch selects affected owners and executes
+their full verification; it has no separate model-test/regression case
+selection. Implementation must make that distinction explicit, preserve
+existing release acceptance rules until reviewed, and demonstrate the
+actual selected cases and failure detection. No new runner or CI profile
+is selected by this documentation change. Do not equate 14 fewer edit
+transactions with a measured end-to-end speedup. Do not weaken tolerances
+as part of the selection change.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

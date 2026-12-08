@@ -237,11 +237,57 @@ nominal document once for TC-02 and once for each row in TC-03.
 The changed geometry is checked in memory; the edited documents are
 not saved or reopened.
 
-## 5. Results
+### TC-04 — Regression test
 
-Run TC-01 during baseline verification and include TC-02 and TC-03
-during focused/full verification. Record the test case, check ID,
-expected value, measured value, acceptance limit and PASS/FAIL.
-The model passes when all applicable checks pass.
+**Precondition:** open the saved nominal document from TC-01.
+
+**Procedure:** change all eight parameters to the Changed column in
+section 2 in a single native parameter transaction. Rebuild once and
+perform BF-06, including BF-01–05.
+
+```text
+Open nominal document
+Change all eight parameters together (parameters.change)
+Read back the eight parameter values (parameters.list)
+Inspect the changed geometry as in section 3
+Record BF-01 through BF-06
+```
+
+**Expected result:** the changed geometry in section 2, including eight
+10 mm through holes on a 76 mm bolt circle, a 26 mm central through bore,
+32 mm overall height and 125,701.41 mm³ volume within ±161 mm³.
+All applicable checks in section 3 must pass.
+
+**Postcondition:** discard the changed document without overwriting the
+nominal model.
+
+## 5. When to run each test
+
+The full model test checks independent parameter changes and their
+interaction. Routine regression checks that the already qualified
+model still builds and can be edited. It does not need to repeat every
+individual parameter change.
+
+| Activity | Test cases | Model states | Edit transactions |
+| --- | --- | ---: | ---: |
+| Normal build | TC-01 | 1 | 0 |
+| Full model test | TC-01, TC-02, TC-03 | 16 | 15 |
+| Routine regression | TC-01, TC-04 | 2 | 1 |
+
+Run the full model test for a new model or when the design or relevant
+parameter behaviour changes, or when previous qualification evidence
+is missing. Also qualify TC-04 before using it for routine regression.
+A combined edit does not prove that every parameter can be changed
+independently; that is the purpose of the full model test.
+
+This test selection is proposed. Until the runner can distinguish
+these activities and the regression test has been qualified, keep
+the existing focused/full execution and release checks unchanged.
+
+## 6. Results
+
+Record the test case, check ID, expected value, measured value,
+acceptance limit and PASS/FAIL. The model passes when all checks
+required for the selected activity pass.
 
 Design dimensions: [model description](../model.yml).
