@@ -6,3 +6,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [i002 — Engineering quality and verification documentation](i002-engineering-quality.md)
 - [i003 — Independent verification plan and regression](i003-independent-verification.md)
 - [i003 follow-up — Explicit model test selection](i003-explicit-model-tests-follow-up.md)
+- [step0001 — CBPF S128 dependency update](step0001-s128.md)

@@ -12,7 +12,7 @@ DEV is temporarily restricted to Bolted Flange (#178, Change 0021).
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-Active functional delivery: step0001, CBPF S128 dependency update (#183, Change 0023). Bolted Flange tolerance and boundary redesign
+The next functional identifier is step0002. DEV pins accepted S128; only Bolted Flange has been requalified at this pin. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
@@ -26,7 +26,7 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-S121 is accepted and published on MAIN and DEV (52 native cases, 49 public variants).
+S121 remains the published MAIN and DEV catalog baseline (52 native cases, 49 public variants).
 The 52 active native cases comprise the same 49 public variants and three real
 internal geometry variants (short M8 stock and two patterned HUB75 representations).
 The Latch and obsolete MFT diagnostic roots have been retired.
@@ -49,8 +49,8 @@ Unmerged historical PRs and issues are linked in #1.
    migrates the MFT consumer to flat imports. Both are parked until infrastructure cleanup
    is complete and must be reconciled with current DEV. Remote #285 tracks alternate-entry
    execution. Remaining HUB75 legacy imports require the same audit.
-3. Integrate accepted S122 separately and qualify affected consumers; #5 applies
-   semantic sheet-metal selectors without changing independent references.
+3. Adopt the accepted S128-or-later APIs in affected consumers when explicitly selected; #5 applies
+   semantic sheet-metal selectors and #176 adopts native diagonal mirrors without changing independent references. Parked owners require separate qualification before reactivation.
 4. Complete #72: reproduce retained references with their exact historical
    toolchain where feasible. Archived bytes and historical native evidence
    are verified; fresh full native regeneration remains open.
@@ -102,7 +102,7 @@ Unmerged historical PRs and issues are linked in #1.
 - Review actual native creation and parameter
   recomputation costs. HUB75 grouping experiment #124/#164 is not accepted: prior controlled timing did not demonstrate a speedup. Any future experiment requires a new numbered change and equivalent independent design proof; do not skip design checks.
 - #69 remains a separate Pages layout issue, not a CAD qualification task.
-- Keep S122 and further optimization in independent dev-targeted changes.
+- Keep further API adoption and optimization in independent dev-targeted changes.
 
 ## Mandatory integration rule
 
