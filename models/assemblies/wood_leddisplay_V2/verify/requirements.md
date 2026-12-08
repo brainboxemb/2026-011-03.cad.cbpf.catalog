@@ -21,7 +21,7 @@ verification tolerances, not manufacturing tolerances.
 | V2-04 | Side wall slots fixed at local Y=70..100 and Z=162..364, R15 ends; through thickness. Rear board fits inside the cabinet depth, with two open side recesses 50 deep, R20, vertically aligned with the side slots. Rear board nominal volume 2662194.266447077. | Native cylinder axes and analytic volume checks, full nominal independent profiles and corrected rear STEP |
 | V2-05 | Eight linked corner brackets, correct native definition identity, local bore axes and placement. Rounded frame corners and bracket radius follow the corner radius input; bracket width affects seats without moving cabinet datums. | Full native assembly and edit contract |
 | V2-06 | Cabinet depth and side depth are separate inputs: rear and shelf follow cabinet depth; side walls, bottom and roof follow side depth. Roof extends 10 front and 1 rear at nominal state; rear panel thickness remains inside cabinet depth. | Existing full edit states; named analytic checks |
-| V2-07 | All 14 named root parameters editable at the specific qualified states below. Restore each to nominal; all 26 physical states, identity, interference and applicable geometry remain checked. | Existing 28 edit/restore transactions and seven edited reopens |
+| V2-07 | All 14 named root parameters editable at the specific qualified states below. Restore each to nominal; all 26 physical bodies, identity, interference and applicable geometry remain checked. | Existing 28 edit/restore transactions and seven edited reopens |
 | V2-08 | Nominal 26-body reference parity, including the documented original rear-board discrepancy and separately pinned source correction. | Full STEP/profile contract; no replacement of historical reference |
 
 ## Qualified input states (not continuous ranges)
@@ -56,12 +56,12 @@ substantial redesign must review relevant limits and interaction risks.
 
 [model.verify.py](model.verify.py) expresses the V2-specific relationships
 directly: clear bay widths (not divider centers), shelf fit and volume,
-vertical stack, panel pitch, separate depth datums, and rounded cut areas.
+vertical stack, panel pitch, separate depth datums, bracket seats, mitred glazing and rounded cut areas.
 It imports no model code and uses the existing model-owned test adapter.
 In full verification, REUSE_ASSEMBLY_EDITS attaches each named assertion to
 its existing edit observation: no extra parameter transaction or native
 query is required by these assertions. Focused verification can exercise
-these seven named states directly. Full verification additionally preserves
+all fourteen named changed states directly. Full verification additionally preserves
 all 28 states, seven edited reopens, native interference and reference checks.
 
 This is an incremental readability improvement and independent cross-check,
