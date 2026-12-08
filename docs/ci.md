@@ -205,8 +205,9 @@ source files directly. The builder creates temporary configuration and
 model history inputs only. It does not copy native files or write into
 model source. Both source and renderer input paths must be clean at their
 recorded Git revisions before and after rendering. Hugo runs without its
-persistent source-directory lock file. The Pages destination must not overlap a source checkout,
-CAD scope or separate generated Git checkout.
+persistent source-directory lock file. The pinned Hextra module's
+checksums are committed in `site/go.sum`. The Pages destination must not
+overlap a source checkout, CAD scope or separate generated Git checkout.
 
 To render an existing generated checkout without running CAD, use:
 
@@ -219,8 +220,9 @@ PYTHONPATH=modules/pages/src python -m cad_model_pages.assemble \
 
 The assembler reads the MAIN and DEV plans and any committed EXP or TEST
 plans. All committed public scopes must be materialized in the generated
-checkout; a deleted or sparse-omitted scope is not treated as absent. It uses temporary Git worktrees at each plan's exact model source
-and the current source checkout as the renderer. It never publishes.
+checkout; a deleted or sparse-omitted scope is not treated as absent.
+The assembler uses temporary Git worktrees at each plan's exact model
+source and the current source checkout as the renderer. It never publishes.
 No separate source clone is needed per scope.
 
 For read-only PR presentation verification, use the same command with
@@ -233,8 +235,9 @@ generated tree. Neither preview nor assembly performs publication.
 
 Each site slice records the model source commit, renderer commit, generated
 build commit and exact plan digest in `pages-build.json`. Durable artifact
-links use the generated commit instead of a moving branch. The proposed EXP publication preflight requires the renderer of every
-slice to equal the exact current stable source. The accepted MAIN model
+links use the generated commit instead of a moving branch. The proposed
+EXP publication preflight requires the renderer of every slice to equal
+the exact current stable source. The accepted MAIN model
 source must be an ancestor of that stable commit, but does not have to
 equal it. Historical CAD remains identified by its own source and generated
 build revision. This permits a website-only update without CAD rebuilding.
@@ -265,3 +268,39 @@ native container runs with the invoking user's UID/GID, so a later build
 can replace its output without privileged cleanup. Old root-owned output
 from earlier versions may need one-time cleanup by its owner. Durable model
 reuse remains the responsibility of publication, not the native build.
+
+## Opt-in integration checks
+
+The ordinary EXP job runs only the selected Bolted Flange and selected
+software modules. The historical integration tests are deliberately outside
+ordinary unittest discovery. They require explicit immutable input checkouts:
+
+| Input | Commit |
+| --- | --- |
+| Generated catalog (MAIN, DEV, TEST) | `5f554ef8d68e93474c6663d71ea52815833115d1` |
+| Independent DEV source for plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
+
+With those separate checkouts at the paths below, run from EXP:
+
+```bash
+PYTHONPATH=modules/pages/src \
+CAD_PAGES_DURABLE_CHECKOUT=/path/to/generated-checkout \
+python -m unittest discover -s modules/pages/tests/integration -v
+
+PYTHONPATH=modules/ci/src:modules/build/src \
+CAD_CI_SOURCE_CHECKOUT=/path/to/dev-source \
+python -m unittest discover -s modules/ci/tests/integration -p test_dev_replay.py -v
+
+PYTHONPATH=modules/ci/src:modules/build/src:modules/pages/src \
+CAD_PAGES_DURABLE_CHECKOUT=/path/to/generated-checkout \
+python -m unittest discover -s modules/ci/tests/integration -p test_review_pipeline.py -v
+```
+
+The first requires Hugo 0.169.0 extended and uses a disposable local
+publication remote. The second resolves plans only. The third additionally
+requires Docker and builds exactly one native Bolted Flange candidate;
+its fixture restores historical activation locally to verify a complete
+rolling TEST overlay. It retains review evidence under
+`build/compatibility/review-evidence`. None publishes to the real repository.
+Use these pinned fixtures for historical reproduction, not as evidence
+that the current independent DEV CAD models have been natively qualified.

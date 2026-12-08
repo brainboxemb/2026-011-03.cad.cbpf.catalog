@@ -458,3 +458,9 @@ Iteration 26 [48161622519](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 27 — Define the public scope inventory from the committed Git tree
 
 A complete site must not silently omit a committed optional scope when a local checkout deletes it or sparse-checkout excludes it. Read the actual generated HEAD tree to determine required and optional scopes, not just visible directories. Refuse missing materialization or an uncommitted scope before rendering or publishing. Add local Git deletion/sparse tests and a publication refusal test. Re-run the actual historical three-scope integration, without native CAD. This closes a scope completeness hole; it does not change public scope names or activate publication.
+
+Iteration 27 [48161966151](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48161966151), source `43f98c0536c9a2d7675a00a7c4b7ccb5d0f3cce8`, passed 54 Pages software tests (five skipped) and the historical integration. Three-scope assembly 5.30 s; exact TEST preview 1.23 s; clean renderer. Both a physically deleted optional scope and a clean sparse-omitted scope are rejected, and the previous site remains unchanged.
+
+## Iteration 28 — Restore the normal isolated qualification checkpoint
+
+Remove all temporary historical checkout and local publication steps from the EXP workflow. Restore root build.yml to CI/build/Pages software tests and exactly one full native Bolted Flange. Retain the opt-in integration tests and their pinned reproduction instructions, current architecture comparison and production transfer map. No new native CAD model, root runtime pin change, production workflow activation or actual publication. Record the final qualified SHA, CI evidence and elapsed work-block report on #177 rather than retriggering CI solely to add historical results.

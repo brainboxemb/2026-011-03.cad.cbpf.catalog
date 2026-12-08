@@ -249,3 +249,14 @@ model qualification remains possible, but a parked public variant cannot
 enter a rolling review unless the activation/publication policy is revised.
 These decisions remain part of production acceptance; no direct EXP merge,
 production workflow activation or actual publication is authorized.
+
+The final Pages guard also checks the generated HEAD tree itself, not just
+visible checkout directories: a committed optional scope must be present
+even under sparse checkout. Every permanent plan must name its matching
+source ref; TEST must name a temporary source ref. Publication refuses a
+moving stable or generated ref, dirty renderer or incomplete scope set.
+The production checkout must materialize all committed public scopes.
+The isolated test lane can now be reviewed with actual one-model rolling
+publication and actual historical website evidence; the next step is a
+separate authorized integration change, not further indiscriminate catalog
+rebuilding.
