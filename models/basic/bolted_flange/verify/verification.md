@@ -163,7 +163,7 @@ Overall height 26 mm; volume 87,289.15 mm³ within ±126 mm³.
 All measurements and positions meet section 3.
 
 **Postcondition:** retain the nominal document unchanged as the starting
-point for TC-02 and TC-03.
+point for TC-02, TC-03 and TC-04.
 
 ### TC-02 — Cumulative parameter changes
 
@@ -190,8 +190,8 @@ all expected dimensions and positions from section 2.
 changed dimensions from section 2, including eight mounting holes,
 32 mm overall height and 125,701.41 mm³ volume.
 
-**Postcondition:** close the edited document without overwriting the
-saved nominal document.
+**Postcondition:** the saved nominal document is unchanged. The next test
+opens it again; the edited state is not saved.
 
 ### TC-03 — Individual parameter changes
 
@@ -216,8 +216,8 @@ The flange-thickness-only case is already covered by TC-02.01.
 geometry and parameter checks. Use section 2 to calculate any remaining
 expected dimensions and hole positions for each case.
 
-**Postcondition:** discard each edited state. Keep the saved nominal
-document unchanged.
+**Postcondition:** the saved nominal document is unchanged. The next row
+opens it again; the edited state is not saved.
 
 For both edit tests, the procedure can be expressed as pseudocode:
 
@@ -258,8 +258,8 @@ Record BF-01 through BF-06
 32 mm overall height and 125,701.41 mm³ volume within ±161 mm³.
 All applicable checks in section 3 must pass.
 
-**Postcondition:** discard the changed document without overwriting the
-nominal model.
+**Postcondition:** the saved nominal document is unchanged. The edited
+state is not saved.
 
 ## 5. When to run each test
 

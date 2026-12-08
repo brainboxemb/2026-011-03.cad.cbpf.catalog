@@ -381,4 +381,8 @@ executable criteria from the proposed dimensions and volume band.
 
 ## Status
 
-Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
+The maintainer authorized the regression test and CI selection. Both
+passed the native pilot and full candidate. The numerical acceptance
+limits remain proposed; the current executable limits are unchanged.
+Final review and exact-head qualification of the safety correction
+remain. No merge, permanent DEV acceptance or wider rollout yet.

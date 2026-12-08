@@ -59,19 +59,25 @@ def last_successful_dev_sha(
 
 
 def changed_paths(repo, baseline: str, target: str) -> tuple[str, ...] | None:
-    ancestor = subprocess.run(
-        ["git", "-C", str(repo), "merge-base", "--is-ancestor", baseline, target],
-        check=False,
-    )
-    if ancestor.returncode != 0:
-        return None
+    try:
+        ancestor = subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--is-ancestor", baseline, target],
+            check=False,
+        )
+        if ancestor.returncode != 0:
+            return None
 
-    result = subprocess.run(
-        ["git", "-C", str(repo), "diff", "--name-only", baseline, target, "--"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+        # A rename can move a model or test into docs. Include both paths so
+        # that a dependency pin update cannot hide the removed model file.
+        result = subprocess.run(
+            ["git", "-C", str(repo), "diff", "--no-renames", "--name-only",
+             baseline, target, "--"],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
     return tuple(
         line.strip()
         for line in result.stdout.splitlines()

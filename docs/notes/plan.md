@@ -6,9 +6,12 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Active delivery — i003 corrective verification pilot (#172, Change 0019)
 
-Correct the specification-first approach on Bolted Flange only. The standalone
-draft requires explicit maintainer acceptance before executable changes,
-integration or wider rollout. No MAIN promotion during this correction.
+Correct the verification plan for Bolted Flange only. The maintainer authorized
+separate model and regression tests and their CI selection. Both have passed
+native tests. Full catalog candidate qualification passed; final review and
+exact-source requalification remain. The proposed numerical limits still need
+explicit acceptance. Keep the existing executable limits until then. No merge
+or wider model rollout before review, and no MAIN promotion during i003.
 Remote #119 remains deferred until a stable release is available.
 
 Next functional catalog step: step0001 (not started). Catalog numbering is
@@ -115,8 +118,11 @@ Direct merge API calls, auto-merge and UI/manual merge fallback are forbidden.
 
 - work branch selection from matching `build.yml`;
 - incremental `dev` CI from the last successful integration baseline;
-- independent changed/impacted dev regression, with full fallback for shared
-  infrastructure/toolchain changes or missing qualification ancestry;
+- independent changed/impacted DEV verification: full for directly changed
+  owners, regression for unchanged affected consumers and pure toolchain pin
+  updates. Models without separate regression tests keep their existing tests.
+  Shared infrastructure, other configuration changes or missing history
+  require full verification;
 - `dev` -> `main` promotion requires complete full evidence; reuse only an
   exact independent full-model DEV bundle after a successful primary build and
   all module tests, else perform full verification. Keep the actual independent
