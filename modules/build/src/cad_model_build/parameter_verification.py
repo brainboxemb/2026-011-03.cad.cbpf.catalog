@@ -108,7 +108,7 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
                     backend, after, edit.get("assembly", contract["assembly"]),
                     tolerance_mm=contract["tolerance_mm"],
                     tolerance_mm3=contract["tolerance_mm3"],
-                    face_observations=faces,
+                    face_observations=faces, reuse_linked_bores=True,
                 )
                 if report["after_assembly"]["identities"] != report["before_assembly"]["identities"]:
                     raise RuntimeError("Assembly occurrence identity changed after parameter edit")

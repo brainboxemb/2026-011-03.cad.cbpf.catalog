@@ -100,6 +100,8 @@ bodies:
     volume_mm3: 740336.4614999999
 
 assembly:
+  # The eight actual linked single-body brackets share one bore definition.
+  linked_bore_definitions: [bracket]
   placements:
     - label: "Window"
       definition: "Board"

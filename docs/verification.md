@@ -118,6 +118,16 @@ Shared assembly edit tests reuse raw face observations for the same physical
 body and exact edit, but evaluate their own independent bore expectations.
 A different body, subsequent native edit or reopened document requires a
 fresh observation. Missing observations use the ordinary native query.
+For static assemblies with explicitly linked single-body definitions, an
+optional `assembly.linked_bore_definitions` list names existing `definition_key`
+values. All listed occurrences must have the same independent local bore
+contract, one verified native definition and rigid cardinal physical frames.
+Baseline and reopened states independently observe every physical body's
+cylinder lines and cross-check the transformed definition proof. A bounded
+in-memory edit may reuse the observed definition's lines only after the full
+physical placement/body/contact checks; each occurrence's independent
+expected bore axes are still verified. Do not use for flexible or displayed
+exploded states. Evidence distinguishes direct and derived observations.
 For the fixed Latch the YAML nominal contract is sufficient; no Python edit
 test is needed.
 
