@@ -1,5 +1,12 @@
 """MFT rail bracket: independent interfaces and retained bevel/union volumes."""
+
+from __future__ import annotations
+
 from math import isclose, pi, sqrt
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 DEFAULTS = {
     "arm_length_mm": 75,
@@ -33,15 +40,17 @@ CHANGES = (
 )
 
 
-def test_parameter_sequence(model):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check all ten bracket cumulative design states against independent expectations."""
     p = DEFAULTS.copy()
     changes = tuple((row[0], row[1]) for row in CHANGES)
     for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
         p[row[0]] = row[1]
-        check_design(body, p, row[2])
+        _check_design(body, p, row[2])
 
 
-def check_design(body, p, volume):
+def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
+    """Check the requested state's independent envelope, surfaces and material."""
     foot = p["foot_thickness_mm"]
     wall = p["wall_thickness_mm"]
     arm = p["arm_length_mm"]

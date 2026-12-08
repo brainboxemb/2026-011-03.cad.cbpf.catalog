@@ -1,5 +1,12 @@
 """MFT rail insert: diagonal notch, symmetric centered lugs and lips."""
+
+from __future__ import annotations
+
 from math import isclose, sqrt
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 DEFAULTS = {
     "outer_radius_mm": 18,
@@ -24,15 +31,17 @@ CHANGES = (
 )
 
 
-def test_parameter_sequence(model):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check all eight insert cumulative design states against independent expectations."""
     p = DEFAULTS.copy()
     changes = tuple((row[0], row[1]) for row in CHANGES)
     for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
         p[row[0]] = row[1]
-        check_design(body, p, row[2])
+        _check_design(body, p, row[2])
 
 
-def check_design(body, p, volume):
+def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
+    """Check the requested state's independent envelope, surfaces and material."""
     height = p["body_height_mm"]
     fillet = p["lip_root_fillet_mm"]
     notch = -(p["notch_entry_mm"] + p["notch_length_mm"]) / sqrt(2)
