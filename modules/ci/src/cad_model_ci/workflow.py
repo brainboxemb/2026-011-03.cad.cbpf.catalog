@@ -7,35 +7,52 @@ import os
 from pathlib import Path
 import re
 
-from .config import load_build
+from .config import load_build, load_project
+from cad_model_build.plan import source_sha
+
+
+def _permanent_branches(project):
+    return {project.stable_branch, project.development_branch, project.experimental_branch}
 
 
 def test_output(repo: Path, branch: str) -> dict[str, str]:
+    project = load_project(repo)
     selection = load_build(repo, branch)
-    plan = repo / "build/test/build-plan.json"
-    exists = plan.is_file() and plan.stat().st_size > 0
-    if branch not in {"main", "dev"} and selection and selection.output_scope == "test" and not exists:
+    if branch in _permanent_branches(project) or not selection or selection.output_scope != "test":
+        return {"enabled": "false"}
+    plan = rolling_source(repo / project.output_root / "test/build-plan.json", project)
+    if plan["exists"] != "true":
         raise ValueError("Requested rolling test candidate was not built")
-    return {"enabled": str(exists).lower()}
+    if plan["source_ref"] != branch or plan["source_sha"] != source_sha(repo):
+        raise ValueError("Rolling test candidate does not match the checked-out source")
+    return {"enabled": "true"}
 
 
 def pages_route(repo: Path, branch: str, base: str, same_repo: bool) -> dict[str, str]:
+    project = load_project(repo)
     selection = load_build(repo, branch)
-    rolling = (branch not in {"main", "dev"} and same_repo
+    if project.experimental_branch in (base, branch):
+        return {"scope": project.experimental_branch, "rolling": "false"}
+    rolling = (branch not in _permanent_branches(project) and same_repo
                and selection is not None and selection.output_scope == "test")
-    return {"scope": "dev" if "dev" in (base, branch) else "main",
-            "rolling": str(rolling).lower()}
+    scope = (project.development_branch if project.development_branch in (base, branch)
+             else project.stable_branch)
+    return {"scope": scope, "rolling": str(rolling).lower()}
 
 
-def rolling_source(plan: Path) -> dict[str, str]:
+def rolling_source(plan: Path, project) -> dict[str, str]:
     if not plan.is_file() or not plan.stat().st_size:
         return {"exists": "false"}
     data = json.loads(plan.read_text(encoding="utf-8"))
+    if (data.get("schema") != 1 or data.get("namespace") != "test"
+            or data.get("publication_previews", True) is not True):
+        raise ValueError("Invalid rolling test build scope")
     sha, ref = data.get("source_sha"), data.get("source_ref")
     if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError("test build plan has no exact source_sha")
-    if not isinstance(ref, str) or not ref or "\n" in ref or "\r" in ref:
-        raise ValueError("test build plan has no valid source_ref")
+    if (not isinstance(ref, str) or not ref or "\n" in ref or "\r" in ref
+            or ref in _permanent_branches(project)):
+        raise ValueError("test build plan has no valid temporary source_ref")
     return {"exists": "true", "source_sha": sha, "source_ref": ref}
 
 
@@ -67,7 +84,7 @@ def main(argv=None):
         outputs = pages_route(repo, branch, os.environ.get("GITHUB_BASE_REF", ""),
                               os.environ["PR_HEAD_REPO"] == os.environ["GITHUB_REPOSITORY"])
     elif args.command == "rolling-source":
-        outputs = rolling_source(repo / "prepared-build/test/build-plan.json")
+        outputs = rolling_source(repo / "prepared-build/test/build-plan.json", load_project(repo))
     else:
         print(qualification_summary(repo / "build/qualification-selection.json"), end="")
         return

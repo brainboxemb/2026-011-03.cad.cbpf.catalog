@@ -154,9 +154,16 @@ class PublishScopeTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
+            for name in ("main", "exp", "test"):
+                (worktree / name).mkdir()
+                (worktree / name / "sentinel").write_text(name)
+            (worktree / "dev/host-performance.json").write_text("old-run")
+            (worktree / "dev/performance.json").write_text("old-run")
+            (worktree / "dev/qualification").mkdir()
             new_a = candidate / "models/a"
             new_a.mkdir(parents=True)
             (new_a / "model.sc").write_text("new-a", encoding="utf-8")
+            (candidate / "host-performance.json").write_text("new-run")
             candidate_plan = write_plan(
                 candidate / "build-plan.json",
                 "test",
@@ -175,6 +182,17 @@ class PublishScopeTests(unittest.TestCase):
             )
 
             test_scope = worktree / "test"
+            self.assertEqual((test_scope / "host-performance.json").read_text(), "new-run")
+            self.assertFalse((test_scope / "performance.json").exists())
+            self.assertFalse((test_scope / "qualification").exists())
+            self.assertEqual((worktree / "dev/host-performance.json").read_text(), "old-run")
+            for name in ("main", "exp"):
+                self.assertEqual((worktree / name / "sentinel").read_text(), name)
+            with self.assertRaisesRegex(PublishError, "every active"):
+                _update_test_scope(worktree=worktree, candidate_scope=candidate,
+                                   candidate_plan=candidate_plan, active_ids={"a", "b", "missing"},
+                                   baseline_namespace="dev")
+            self.assertTrue((test_scope / "models/a/model.sc").is_file())
             self.assertEqual(
                 (test_scope / "models/a/model.sc").read_text(encoding="utf-8"),
                 "new-a",
@@ -195,6 +213,45 @@ class PublishScopeTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in plan["models"]], ["a", "b"])
             self.assertEqual(plan["models"][0]["built_source_sha"], "2" * 40)
             self.assertEqual(plan["models"][1]["built_source_sha"], "1" * 40)
+
+    def test_scope_replacement_preserves_every_sibling(self):
+        for namespace in ("main", "dev", "exp"):
+            with self.subTest(namespace=namespace), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                worktree = root / "worktree"
+                for name in ("main", "dev", "exp", "test"):
+                    (worktree / name).mkdir(parents=True)
+                    (worktree / name / "sentinel").write_text(name)
+                candidate = root / "candidate"
+                (candidate / "models/new").mkdir(parents=True)
+                (candidate / "models/new/model.sc").write_text("new")
+                plan = write_plan(candidate / "build-plan.json", namespace, "a" * 40, [{"id": "new"}])
+                _update_scope(worktree=worktree, candidate_scope=candidate, candidate_plan=plan,
+                              active_ids={"new"}, namespace=namespace, full=True)
+                self.assertTrue((worktree / namespace / "models/new/model.sc").is_file())
+                for name in {"main", "dev", "exp", "test"} - {namespace}:
+                    self.assertEqual((worktree / name / "sentinel").read_text(), name)
+
+    def test_invalid_candidate_does_not_replace_existing_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            worktree, candidate = root / "worktree", root / "candidate"
+            (worktree / "main").mkdir(parents=True)
+            (worktree / "main/sentinel").write_text("keep")
+            (candidate / "models/new").mkdir(parents=True)
+            plan = write_plan(candidate / "build-plan.json", "main", "a" * 40, [{"id": "new"}])
+            for bad, active in (({**plan, "namespace": "dev"}, {"new"}),
+                                ({**plan, "models": [{"id": "../dev"}]}, {"new"}),
+                                ({**plan, "models": [{"id": "new"}, {"id": "new"}]}, {"new"}),
+                                (plan, {"other"}), (plan, {"new", "missing"})):
+                with self.subTest(bad=bad, active=active), self.assertRaises(PublishError):
+                    _update_scope(worktree=worktree, candidate_scope=candidate, candidate_plan=bad,
+                                  active_ids=active, namespace="main", full=True)
+                self.assertEqual((worktree / "main/sentinel").read_text(), "keep")
+            (candidate / "models/unplanned").mkdir()
+            with self.assertRaisesRegex(PublishError, "directories"):
+                _update_scope(worktree=worktree, candidate_scope=candidate, candidate_plan=plan,
+                              active_ids={"new"}, namespace="main", full=True)
 
     def test_full_update_replaces_scope(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -265,10 +322,21 @@ if __name__ == "__main__":
 
 
 class PermanentPublicationTests(unittest.TestCase):
+    def test_experiment_cannot_publish_any_scope(self):
+        project = SimpleNamespace(stable_branch="main", development_branch="dev",
+                                  experimental_branch="exp", output_root=Path("build"))
+        with patch("cad_model_build.publish.load_project", return_value=project), \
+             patch("cad_model_build.publish._prepare_worktree") as worktree:
+            for namespace, source in (("exp", "exp"), ("test", "exp"), ("dev", "exp"), ("exp", "topic")):
+                with self.subTest(namespace=namespace, source=source), self.assertRaisesRegex(PublishError, "disabled"):
+                    publish(repo=Path("."), namespace=namespace, source_ref=source,
+                            source_sha="a" * 40, full=True)
+            worktree.assert_not_called()
+
     def test_independent_qualification_cannot_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            project = SimpleNamespace(stable_branch="main", development_branch="dev",
+            project = SimpleNamespace(stable_branch="main", development_branch="dev", experimental_branch="exp",
                                       output_root=Path("build"))
             scope = repo / "build/dev"
             scope.mkdir(parents=True)
@@ -285,7 +353,7 @@ class PermanentPublicationTests(unittest.TestCase):
     def test_publication_skips_no_plan_and_retains_stable_decision(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            project = SimpleNamespace(stable_branch="main", development_branch="dev",
+            project = SimpleNamespace(stable_branch="main", development_branch="dev", experimental_branch="exp",
                                       output_root=Path("build"))
             with patch("cad_model_build.publish.load_project", return_value=project), \
                  patch("cad_model_build.publish.publish", return_value="commit") as publish:

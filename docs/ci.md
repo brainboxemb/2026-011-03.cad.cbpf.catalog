@@ -177,3 +177,16 @@ A missing or inconsistent report falls back to fresh full verification.
 A shared assembly report may list results in native parameter-edit order.
 This checks the completeness of the recorded native evidence; it does not
 rerun the model's design assertions on the host.
+
+## Publication isolation (EXP experiment)
+
+The experiment has no publication jobs. Direct publication of EXP output
+is also disabled. The offline scope tests check that full replacements of
+main, dev or exp preserve all sibling scopes. A rolling test review candidate
+requires an explicit matching temporary-branch build selection and a build
+plan at the exact checked-out SHA. It never uses EXP as a temporary source.
+A rolling scope combines the active public models from the durable dev
+baseline and the candidate; it retains each model's actual build source.
+Run-level reports describe only the latest candidate run, not the entire
+mixed durable inventory. Qualification-only models and unrelated baseline
+qualification reports do not become public review models.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -149,23 +150,35 @@ def _copy_model(candidate_scope: Path, published_scope: Path, model_id: str) -> 
     shutil.copytree(source, target)
 
 
-def _publication_plan(candidate: dict) -> tuple[dict, list[str]]:
+def _publication_plan(candidate: dict, candidate_scope: Path,
+                      active_ids: set[str], namespace: str) -> tuple[dict, list[str]]:
     """Exclude non-public qualification cases while retaining the CI plan intact."""
+    if candidate.get("namespace") != namespace or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", namespace):
+        raise PublishError("candidate plan namespace does not match publication scope")
     public = []
     private = []
+    seen = set()
     for row in candidate["models"]:
+        model_id = row.get("id")
+        if (not isinstance(model_id, str)
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
+                or model_id in seen):
+            raise PublishError("invalid or duplicate candidate model id")
+        seen.add(model_id)
         qualification = row.get("qualification_only", False)
         if type(qualification) is not bool:
             raise PublishError("invalid qualification-only marker")
         if qualification:
-            case = row.get("id")
-            if not isinstance(case, str) or not case or Path(case).name != case or case in (".", ".."):
-                raise PublishError("invalid qualification case id")
-            private.append(case)
+            private.append(model_id)
         else:
+            if model_id not in active_ids:
+                raise PublishError(f"candidate model is not active: {model_id}")
             public.append(row)
-    if set(private) & {row.get("id") for row in public}:
-        raise PublishError("qualification case collides with published model")
+    model_root = candidate_scope / "models"
+    directories = {child.name for child in model_root.iterdir()
+                   if child.is_dir() and not child.is_symlink()} if model_root.is_dir() else set()
+    if seen != directories or (model_root.is_dir() and any(child.is_symlink() for child in model_root.iterdir())):
+        raise PublishError("candidate model directories do not match build plan")
     return {**candidate, "models": public}, private
 
 
@@ -178,12 +191,14 @@ def _update_scope(
     namespace: str,
     full: bool,
 ) -> None:
-    candidate_plan, private = _publication_plan(candidate_plan)
+    candidate_plan, private = _publication_plan(candidate_plan, candidate_scope, active_ids, namespace)
     published_scope = worktree / namespace
     existing_plan_path = published_scope / "build-plan.json"
     existing_plan = _read_plan(existing_plan_path) if existing_plan_path.is_file() else None
 
     if full:
+        if {row["id"] for row in candidate_plan["models"]} != active_ids:
+            raise PublishError("full publication must contain every active public model")
         if published_scope.exists():
             shutil.rmtree(published_scope)
         shutil.copytree(candidate_scope, published_scope)
@@ -197,25 +212,26 @@ def _update_scope(
         )
         return
 
+    merged = _merge_plan(existing_plan, candidate_plan, active_ids=active_ids, full=False)
     published_models = published_scope / "models"
     if published_models.is_dir():
         for child in tuple(published_models.iterdir()):
             if child.is_dir() and child.name not in active_ids:
                 shutil.rmtree(child)
-
     for row in candidate_plan["models"]:
-        model_id = row.get("id")
-        if not isinstance(model_id, str):
-            raise PublishError("candidate plan model is missing id")
-        _copy_model(candidate_scope, published_scope, model_id)
-
-    merged = _merge_plan(
-        existing_plan,
-        candidate_plan,
-        active_ids=active_ids,
-        full=False,
-    )
+        _copy_model(candidate_scope, published_scope, row["id"])
+    _copy_run_reports(candidate_scope, published_scope)
     _write_plan(existing_plan_path, merged)
+
+
+def _copy_run_reports(candidate_scope: Path, published_scope: Path) -> None:
+    """Retain the current candidate run, never stale run-level reports from the baseline."""
+    for name in ("host-performance.json", "performance.json", "native-batch-sessions.json"):
+        target = published_scope / name
+        target.unlink(missing_ok=True)
+        source = candidate_scope / name
+        if source.is_file():
+            shutil.copy2(source, target)
 
 
 def _update_test_scope(
@@ -228,7 +244,9 @@ def _update_test_scope(
 ) -> None:
     """Materialize one complete rolling review scope from dev plus candidate."""
 
-    candidate_plan, _ = _publication_plan(candidate_plan)
+    candidate_plan, _ = _publication_plan(candidate_plan, candidate_scope, active_ids, "test")
+    if baseline_namespace == "test" or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", baseline_namespace):
+        raise PublishError("invalid rolling test baseline namespace")
     baseline_scope = worktree / baseline_namespace
     baseline_plan_path = baseline_scope / "build-plan.json"
     if not baseline_plan_path.is_file():
@@ -240,35 +258,29 @@ def _update_test_scope(
     if baseline_plan.get("namespace") != baseline_namespace:
         raise PublishError("rolling test baseline namespace is invalid")
 
+    rows = {
+        row["id"]: row
+        for row in baseline_plan["models"]
+        if isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] in active_ids
+    }
+    candidate_ids = {row["id"] for row in candidate_plan["models"]}
+    rows.update((row["id"], row) for row in candidate_plan["models"])
+    if set(rows) != active_ids:
+        raise PublishError("rolling test output must contain every active public model")
+    for model_id in active_ids - candidate_ids:
+        if not (baseline_scope / "models" / model_id).is_dir():
+            raise PublishError(f"missing rolling baseline model: {model_id}")
+
     published_scope = worktree / "test"
     if published_scope.exists():
         shutil.rmtree(published_scope)
-    shutil.copytree(baseline_scope, published_scope)
-
-    published_models = published_scope / "models"
-    if published_models.is_dir():
-        for child in tuple(published_models.iterdir()):
-            if child.is_dir() and child.name not in active_ids:
-                shutil.rmtree(child)
-
-    rows = {
-        row["id"]: row
-        for row in baseline_plan.get("models", [])
-        if isinstance(row, dict)
-        and isinstance(row.get("id"), str)
-        and row["id"] in active_ids
-    }
-
-    for row in candidate_plan["models"]:
-        model_id = row.get("id")
-        if not isinstance(model_id, str):
-            raise PublishError("candidate plan model is missing id")
-        _copy_model(candidate_scope, published_scope, model_id)
-        rows[model_id] = row
-
-    result = dict(candidate_plan)
-    result["models"] = [rows[key] for key in sorted(rows)]
-    _write_plan(published_scope / "build-plan.json", result)
+    published_scope.mkdir(parents=True)
+    for model_id in sorted(active_ids):
+        origin = candidate_scope if model_id in candidate_ids else baseline_scope
+        _copy_model(origin, published_scope, model_id)
+    _copy_run_reports(candidate_scope, published_scope)
+    _write_plan(published_scope / "build-plan.json",
+                {**candidate_plan, "models": [rows[key] for key in sorted(rows)]})
 
 
 def publish(
@@ -286,6 +298,8 @@ def publish(
         project.stable_branch,
         project.development_branch,
     }
+    if source_ref == project.experimental_branch or namespace == project.experimental_branch:
+        raise PublishError("Experimental publication is disabled")
     if namespace == "test":
         if source_ref in permanent:
             raise PublishError("test output must come from a temporary source branch")
