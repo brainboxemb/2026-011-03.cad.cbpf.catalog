@@ -20,3 +20,6 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | New governance | [0014-i001-development-governance.md](0014-i001-development-governance.md) |
 
 | Engineering quality pilot | [0015-i002-engineering-quality.md](0015-i002-engineering-quality.md) |
+| Basic verification | [0016-i002-basic-verification.md](0016-i002-basic-verification.md) |
+| Component verification | [0017-i002-component-verification.md](0017-i002-component-verification.md) |
+| Assembly verification | [0018-i002-assembly-verification.md](0018-i002-assembly-verification.md) |
