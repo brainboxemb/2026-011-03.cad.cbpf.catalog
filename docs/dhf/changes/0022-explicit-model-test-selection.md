@@ -12,7 +12,7 @@ Make the model's ci.yml the visible source of model and regression test membersh
 - Verify full mode (16 edits) and regression (1 edit) on the work branch, then integrate through /merge and check permanent DEV. Publication stays frozen. MAIN and EXP remain untouched.
 
 ## Status
-In progress.
+Accepted on DEV via PR #181 at `7e2529e8578fe7a909e55918d6559e2e537470ef`. Both permanent gates passed. See the [acceptance review](../history/reviews/i003-explicit-model-tests-follow-up.md).
 
 Implementation: model-local ci.yml groups are validated during build discovery, retained in the build plan, and passed to the existing native model runner. The runner rejects missing or unknown function names. Explicit groups are initially limited to single-source, single-body owners; assemblies and variant owners retain all tests. No separate framework or change in numerical acceptance.
 

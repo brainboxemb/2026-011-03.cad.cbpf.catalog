@@ -6,7 +6,6 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Delivery boundary
 
-DEV-first model test selection correction (#180, Change 0022) is in progress.
 
 Infrastructure redesign i004 (#177, Change 0020) is isolated on `exp`.
 DEV is temporarily restricted to Bolted Flange (#178, Change 0021).
