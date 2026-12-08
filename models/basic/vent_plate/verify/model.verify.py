@@ -1,5 +1,12 @@
 """Independent rectangular-slot grid checks, including cumulative edits."""
+
+from __future__ import annotations
+
 from math import isclose, pi
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 CHANGES = (
     ("columns_count", 5),
@@ -14,9 +21,31 @@ CHANGES = (
 )
 
 
-def check_grid(body, *, length_mm=120, width_mm=80, thickness_mm=4, fillet_mm=8,
-               vent_length_mm=6, vent_width_mm=14, offset_x_mm=21, offset_y_mm=19,
-               columns_count=6, rows_count=3, pitch_x_mm=16, pitch_y_mm=22):
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check the nine cumulative changes to the grid and plate."""
+    changed = {}
+    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
+        changed[name] = value
+        _check_grid(body, **changed)
+
+
+def test_row_count(model: NativeModelProbe) -> None:
+    """Check the independent row-count edit."""
+    _check_grid(model.edit("rows_count", 2), rows_count=2)
+
+
+def test_pitch(model: NativeModelProbe) -> None:
+    """Check the independent X pitch edit."""
+    _check_grid(model.edit("pitch_x_mm", 18), pitch_x_mm=18)
+
+
+def test_thickness(model: NativeModelProbe) -> None:
+    """Check the independent thickness edit."""
+    _check_grid(model.edit("thickness_mm", 6), thickness_mm=6)
+
+
+def _check_grid(body: Body, *, length_mm: float=120, width_mm: float=80, thickness_mm: float=4, fillet_mm: float=8, vent_length_mm: float=6, vent_width_mm: float=14, offset_x_mm: float=21, offset_y_mm: float=19, columns_count: int=6, rows_count: int=3, pitch_x_mm: float=16, pitch_y_mm: float=22) -> None:
+    """Check VP-01–03 from the independent grid dimensions."""
     for actual, expected in (
         (body.minimum, (-length_mm / 2, -width_mm / 2, 0)),
         (body.maximum, (length_mm / 2, width_mm / 2, thickness_mm)),
@@ -40,22 +69,3 @@ def check_grid(body, *, length_mm=120, width_mm=80, thickness_mm=4, fillet_mm=8,
         {"axis": "y", "interval_mm": [-width_mm / 2 + 1, width_mm / 2 - 1],
          "coordinates_mm": y_faces},
     ])
-
-
-def test_parameter_sequence(model):
-    changed = {}
-    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
-        changed[name] = value
-        check_grid(body, **changed)
-
-
-def test_row_count(model):
-    check_grid(model.edit("rows_count", 2), rows_count=2)
-
-
-def test_pitch(model):
-    check_grid(model.edit("pitch_x_mm", 18), pitch_x_mm=18)
-
-
-def test_thickness(model):
-    check_grid(model.edit("thickness_mm", 6), thickness_mm=6)

@@ -1,7 +1,16 @@
 """Cumulative plate edits, including the original atomic restore."""
-from math import isclose, pi
 
-def test_plate_dimensions(model):
+from __future__ import annotations
+
+from math import isclose, pi
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
+
+
+def test_plate_dimensions(model: NativeModelProbe) -> None:
+    """Check the three cumulative plate dimensions and atomic nominal restore."""
     changes = (("width_mm", 90), ("depth_mm", 60), ("thickness_mm", 10),
                {"width_mm": 80, "depth_mm": 50, "thickness_mm": 8})
     p = {"width_mm": 80, "depth_mm": 50, "thickness_mm": 8}
