@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
+from math import isfinite
 import struct
 from contextlib import ExitStack
 from pathlib import Path
@@ -129,6 +131,35 @@ def query(backend, command: str, params: dict) -> dict:
     """Use the existing native transport, pending a public Forge lifecycle API."""
     items = len(params["rays"]) if command == "view.pick" and "rays" in params else None
     with native_command(command, items=items):
+        if command == "parameters.change":
+            # Temporary diagnostic: one existing edit, no coalescing or replay.
+            # Do not merge this instrumentation into ordinary qualification.
+            result = backend._payload(backend._require_session().call("batch", {
+                "commands": [{"command": command, "params": params}],
+                "profile": True, "rollback": False, "coalesce_parameters": False,
+                "verbose": True,
+            }))
+            timings, replies = result.get("timings"), result.get("results")
+            if (result.get("ok") is not True or result.get("completed") != 1
+                    or not isinstance(timings, list) or len(timings) != 1
+                    or not isinstance(replies, list) or len(replies) != 1
+                    or not isinstance(replies[0], dict)):
+                raise RuntimeError(f"Native profile edit failed: {result}")
+            row = timings[0]
+            profile = row.get("profile")
+            if (row.get("index") != 0 or row.get("command") != command
+                    or not isinstance(profile, dict)
+                    or set(profile) != {"boolean_ms", "tessellate_ms", "other_ms"}
+                    or any(type(v) not in (int, float) or not isfinite(v) or v < 0
+                           for v in [row.get("ms"), result.get("total_ms"), *profile.values()])):
+                raise RuntimeError(f"Native profiler did not return valid timing data: {result}")
+            print("Native edit profile: " + json.dumps({
+                "params": params, "command_ms": row["ms"],
+                "batch_ms": result["total_ms"], **profile,
+                "recomputed": replies[0].get("recomputed"),
+                "restored": replies[0].get("restored"),
+            }), flush=True)
+            return replies[0]
         return backend._payload(backend._require_session().call(
             "execute", {"command": command, "params": params}))
 
