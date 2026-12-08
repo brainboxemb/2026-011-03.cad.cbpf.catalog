@@ -15,3 +15,5 @@ Make the model's ci.yml the visible source of model and regression test membersh
 In progress.
 
 Implementation: model-local ci.yml groups are validated during build discovery, retained in the build plan, and passed to the existing native model runner. The runner rejects missing or unknown function names. Explicit groups are initially limited to single-source, single-body owners; assemblies and variant owners retain all tests. No separate framework or change in numerical acceptance.
+
+Regression candidate 06859b7a: [CI 48129231030](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48129231030) passed 253 build software tests, one native variant and exactly one edit (`test_combined_parameters`). Native 1.49 s; host pipeline 22.96 s. Switch the branch selection to full for final acceptance; the implementation is unchanged.
