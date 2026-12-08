@@ -10,3 +10,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0002 — Temporary full S128 catalog test](step0002-s128-catalog.md)
 - [step0003 — Bolted Flange verification specification](step0003-bolted-flange-specification.md)
 - [step0004 — Wall Hook structure and verification](step0004-wall-hook.md)
+- [step0005 — Bracket verification specification and coverage](step0005-bracket.md)

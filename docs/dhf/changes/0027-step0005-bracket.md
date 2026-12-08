@@ -24,6 +24,6 @@ Preserve the model and strengthen its parameter verification.
 
 ## Status
 
-In progress.
+Accepted on DEV via PR #197 at d6cece0de7fe4a679c63f0be88a093db72c8d299. Regression, full and permanent gates passed. See the [final review](../history/reviews/step0005-bracket.md).
 
 Regression candidate 70492ebe5209711b4c3e9c7a5f09b154c718b411 passed [48153842496](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48153842496): one model, one combined edit, no failures, CAD build and verification 1.11 s, total build pipeline 17.83 s. All 18 relative specification links resolve.
