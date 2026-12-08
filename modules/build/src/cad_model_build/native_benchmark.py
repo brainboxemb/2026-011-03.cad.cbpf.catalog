@@ -1,4 +1,4 @@
-"""Temporary host A/B/A diagnostic adapted from the S85 and #159 benchmarks.
+"""Temporary host repeated A/B/B/A diagnostic adapted from the S85 and #159 benchmarks.
 
 No production entrypoint or acceptance rule is changed by a diagnostic result.
 The read-only candidate overlay changes exactly one source file per B trial.
@@ -111,7 +111,7 @@ def benchmark(repo, output_root, plan_path, command):
     if sources != {"A": "d1fce26a5c947bc369a7b8c7f539e1035e0fcbeb",
                    "B": "646fcf54399d992c86e3357b86cf9c3d1f1c01f0"}:
         raise RuntimeError(f"Unexpected benchmark source blobs: {sources}")
-    sequence = ["A", "B", "B", "A"]
+    sequence = ["A", "B", "B", "A", "A", "B", "B", "A"]
     summary = {"schema": 1, "source_sha": plan["source_sha"],
                "forge": plan["forge"], "solidcraft": plan["solidcraft"],
                "sources": sources, "sequence": sequence, "runs": [],
