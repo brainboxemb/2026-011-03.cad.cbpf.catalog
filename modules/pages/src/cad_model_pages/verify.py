@@ -7,6 +7,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
+import subprocess
 import tomllib
 from urllib.parse import urlsplit
 
@@ -236,11 +237,27 @@ def read_build_plan(build_scope: Path) -> dict:
 
 def read_durable_scopes(build_root: Path) -> dict[str, dict]:
     """Read the required MAIN/DEV plans and any optional EXP/TEST plans."""
+    # The committed tree, not the visible worktree, defines the complete
+    # inventory. A deleted or sparse-omitted optional scope is not absent.
+    result = subprocess.run(
+        ["git", "-C", str(build_root), "ls-tree", "-z", "--name-only",
+         "HEAD", "--", *PUBLIC_SCOPES],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode:
+        raise PagesVerificationError(f"cannot read generated Git tree: {result.stderr.strip()}")
+    committed = set(result.stdout.split("\0")) - {""}
     scopes = {}
     for scope in PUBLIC_SCOPES:
         path = build_root / scope
-        if scope in ("exp", "test") and not path.exists() and not path.is_symlink():
+        if scope not in committed:
+            if scope in ("main", "dev"):
+                raise PagesVerificationError(f"required generated scope is not committed: {scope}")
+            if path.exists() or path.is_symlink():
+                raise PagesVerificationError(f"uncommitted generated scope: {scope}")
             continue
+        if not path.exists() and not path.is_symlink():
+            raise PagesVerificationError(f"committed generated scope is not materialized: {scope}")
         if path.is_symlink():
             raise PagesVerificationError(f"generated scope must be a real directory: {scope}")
         plan = read_build_plan(path)

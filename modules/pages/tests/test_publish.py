@@ -1,6 +1,7 @@
 from pathlib import Path
 import hashlib
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -245,6 +246,14 @@ class LocalPagesPublicationTests(unittest.TestCase):
         (self.repo / "site").mkdir()
         (self.repo / "site/untracked.html").write_text("changed renderer")
         with self.assertRaisesRegex(PagesPublishError, "not clean"):
+            self.publish()
+        self.assertEqual(self.pages_sha(), before)
+
+    def test_missing_tracked_optional_scope_cannot_be_removed_from_site(self):
+        before = self.pages_sha()
+        shutil.rmtree(self.build_root / "test")
+        shutil.rmtree(self.site / "test")
+        with self.assertRaisesRegex(PagesPublishError, "not materialized: test"):
             self.publish()
         self.assertEqual(self.pages_sha(), before)
 

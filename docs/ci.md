@@ -217,8 +217,9 @@ PYTHONPATH=modules/pages/src python -m cad_model_pages.assemble \
   --base-url https://example.test/catalog/
 ```
 
-The assembler reads the MAIN and DEV plans and any existing EXP or TEST
-plans. It uses temporary Git worktrees at each plan's exact model source
+The assembler reads the MAIN and DEV plans and any committed EXP or TEST
+plans. All committed public scopes must be materialized in the generated
+checkout; a deleted or sparse-omitted scope is not treated as absent. It uses temporary Git worktrees at each plan's exact model source
 and the current source checkout as the renderer. It never publishes.
 No separate source clone is needed per scope.
 

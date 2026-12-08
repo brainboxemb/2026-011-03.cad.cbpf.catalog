@@ -452,3 +452,9 @@ Iteration 25 [48160922931](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 26 — Finish durable source identity and publication freshness checks
 
 Require every durable permanent plan to name its actual permanent source ref; TEST requires a non-permanent source ref, in addition to the existing exact SHA and namespace. Check the stable renderer ref moving during local publication, not just the generated ref. Re-run the historical real Pages integration; no native review repetition is necessary for this Pages-only change. Record the concrete production transfer and workflow contract without enabling production workflows or changing DEV.
+
+Iteration 26 [48161622519](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48161622519), source `b3d0f3815f46c7d51c3a6fc95f214612d8669e6a`, passed 52 Pages software tests (five skipped) and the historical integration. Three-scope assembly 6.76 s; exact TEST preview 1.23 s; clean renderer. Both stable-ref and generated-ref movement tests refuse stale publication.
+
+## Iteration 27 — Define the public scope inventory from the committed Git tree
+
+A complete site must not silently omit a committed optional scope when a local checkout deletes it or sparse-checkout excludes it. Read the actual generated HEAD tree to determine required and optional scopes, not just visible directories. Refuse missing materialization or an uncommitted scope before rendering or publishing. Add local Git deletion/sparse tests and a publication refusal test. Re-run the actual historical three-scope integration, without native CAD. This closes a scope completeness hole; it does not change public scope names or activate publication.

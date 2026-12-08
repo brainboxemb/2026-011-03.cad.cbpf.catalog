@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -120,6 +121,21 @@ class AssemblyTests(unittest.TestCase):
         render.assert_called_once()
         self.assertEqual(render.call_args.kwargs["source_ref"], self.old)
         self.assertEqual(render.call_args.kwargs["destination"], self.destination)
+
+    def test_deleted_or_sparse_optional_scope_cannot_disappear(self):
+        with patch("cad_model_pages.assemble.build") as render:
+            shutil.rmtree(self.generated / "test")
+            with self.assertRaisesRegex(PagesVerificationError, "not materialized: test"):
+                assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                         base_url="https://example.test/")
+            self.git(self.generated, "restore", "test")
+            self.git(self.generated, "sparse-checkout", "set", "main", "dev")
+            self.assertEqual(self.git(self.generated, "status", "--porcelain"), "")
+            self.assertFalse((self.generated / "test").exists())
+            with self.assertRaisesRegex(PagesVerificationError, "not materialized: test"):
+                assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                         base_url="https://example.test/")
+            render.assert_not_called()
 
     def test_bad_scope_is_rejected_before_render(self):
         path = self.generated / "dev/build-plan.json"
