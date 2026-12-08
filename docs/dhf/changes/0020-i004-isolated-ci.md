@@ -21,3 +21,5 @@ No change to CAD geometry, references, tolerances, upstream dependencies, normal
 ## Status
 
 Experiment setup in progress. Actual CI evidence and subsequent architecture decisions are recorded in #177.
+
+Setup run [48124087494](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48124087494) failed before native execution: the old CI tests assert the five-job production layout, and one catalog replay test assumed enabled production owners. On feature/exp only, replace layout-specific checks with direct assertions of the read-only one-job experiment, exact checkout, single active model and evidence; replay the original production dependency test with its participants enabled in memory. All model tests and existing domain logic remain unchanged. Production workflow tests remain on DEV.

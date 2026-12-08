@@ -121,7 +121,13 @@ class SelectionTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[3]
         project = load_project(repo)
         modules = discover_modules(repo, project)
-        models = discover_models(repo, project)
+        # Replay against the real dependency graph with the production
+        # participants enabled, regardless of the experiment's process flags.
+        replay_owners = {"hub75-panel", "benchdog-clamp", "wood-leddisplay-v1",
+                         "wood-leddisplay-v2", "hub75-display-frame-2panel",
+                         "hub75-screen", "hub75-screen-2panel"}
+        models = tuple(replace(model, process=True) if model.id in replay_owners
+                       else model for model in discover_models(repo, project))
         paths = (
             "models/components/hub75_panel/cbpf/detailed.expected.json",
             "models/components/hub75_panel/cbpf/verification.md",
