@@ -192,22 +192,36 @@ class NativeModelProbe:
             yield state
 
 
-def select_model_tests(namespace: dict, *, regression: bool = False) -> list:
-    """Use named regression tests when present; otherwise keep all tests."""
-    tests = [(name, fn) for name, fn in sorted(namespace.items())
-             if name.startswith("test_") and callable(fn)]
+def select_model_tests(namespace: dict, *, regression: bool = False,
+                       model_tests: dict | None = None) -> list:
+    """Select the configured tests; without configuration run every test."""
+    tests = {name: fn for name, fn in sorted(namespace.items())
+             if name.startswith("test_") and callable(fn)}
     if not tests:
         raise RuntimeError("No focused model tests")
-    if regression:
-        selected = [(name, fn) for name, fn in tests if name.startswith("test_regression_")]
-        if selected:
-            return selected
-    return tests
-
+    if model_tests is None:
+        return list(tests.items())
+    if set(model_tests) != {"model", "regression"}:
+        raise RuntimeError("Model test groups require model and regression")
+    for group, names in model_tests.items():
+        if (not isinstance(names, (list, tuple)) or not names
+                or not all(isinstance(name, str) for name in names)
+                or len(set(names)) != len(names)):
+            raise RuntimeError(f"Invalid or duplicate test names in {group}")
+        unknown = set(names) - set(tests)
+        if unknown:
+            raise RuntimeError(f"Unknown tests in {group}: {sorted(unknown)}")
+    missing = set(tests) - set(model_tests["model"])
+    if missing:
+        raise RuntimeError(f"Model test group is missing tests: {sorted(missing)}")
+    if not set(model_tests["regression"]) <= set(model_tests["model"]):
+        raise RuntimeError("Regression tests must belong to the model test group")
+    group = "regression" if regression else "model"
+    return [(name, tests[name]) for name in model_tests[group]]
 
 def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
                         assembly_before: dict | None, evidence: Path,
-                        regression: bool = False):
+                        regression: bool = False, model_tests: dict | None = None):
     """Run explicit Python tests against saved native geometry, not model source."""
     path = verification_path(source, ".verify.py")
     if not path.is_file() or "parameters" not in contract:
@@ -221,15 +235,17 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
         raise RuntimeError("Focused non-assembly verification needs one body")
     namespace = runpy.run_path(str(path))
     # Assembly tests keep their current full coverage, including shared edits.
-    tests = select_model_tests(namespace, regression=regression and labels is None)
+    if model_tests is not None and labels is not None:
+        raise RuntimeError("Explicit model test groups currently support single-body models only")
+    tests = select_model_tests(namespace, regression=regression and labels is None,
+                               model_tests=model_tests)
     engine, backend = batch.session("verify")
     probe = NativeModelProbe(saved, engine, backend, contract,
                              labels)
     report = {"profile": "regression" if regression else "focused",
               "status": "failed", "tests": []}
-    if regression:
-        report["test_selection"] = ("regression" if labels is None and all(
-            name.startswith("test_regression_") for name, _ in tests) else "all")
+    report["test_selection"] = ("regression" if regression and model_tests is not None
+                                else "model" if model_tests is not None else "all")
     try:
         for name, test in tests:
             start = len(probe.edits)

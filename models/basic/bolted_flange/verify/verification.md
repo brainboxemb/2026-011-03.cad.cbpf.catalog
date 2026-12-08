@@ -2,6 +2,25 @@
 
 This plan describes the current model tests and regression tests.
 
+## What runs
+
+The model's [ci.yml](../ci.yml) lists the tests for model verification and
+regression. [model.expected.yml](model.expected.yml) contains the nominal
+geometry checks. [model.verify.py](model.verify.py) contains the edit tests.
+
+| Test case | Model test | Regression | Executable check |
+| --- | :---: | :---: | --- |
+| TC-01 — Nominal geometry | Yes | Yes | model.expected.yml |
+| TC-02 — Sequential changes | Yes | No | test_parameter_sequence |
+| TC-03 — Individual changes | Yes | No | Seven individual test functions |
+| TC-04 — Combined change | Yes | Yes | test_combined_parameters |
+
+A normal build checks TC-01 only. A full model test checks all four cases
+(16 edit transactions). Regression checks TC-01 and TC-04 (one transaction).
+The CI runner chooses the verification mode; the model's ci.yml determines
+which Python tests belong to that mode. The `focused` mode also runs all
+model tests, but omits generic saved-document verification.
+
 ## 1. Model description
 
 The model is a round mounting flange with a raised cylindrical hub in

@@ -21,7 +21,8 @@ from .joint_verification import verify_current_joint, verify_saved_joint
 
 
 def execute_model(*, source: Path, saved: Path, commands: Path,
-                  batch: SnapshotBatch, verification: str = "full") -> None:
+                  batch: SnapshotBatch, verification: str = "full",
+                  model_tests: dict | None = None) -> None:
     """Compile and execute once; persist per-document neutral and wire evidence."""
     if verification not in ("baseline", "focused", "regression", "full"):
         raise ValueError("invalid native verification mode")
@@ -56,6 +57,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     run_model_checks = verification == "focused" or (full_geometry and has_model_checks)
     if (run_model_checks or has_model_checks) and not expectation.is_file():
         raise RuntimeError("Focused verification needs a model contract")
+    if model_tests is not None and not has_model_checks:
+        raise RuntimeError("Explicit model tests require model.verify.py")
     shared_checks = None
     if expectation.is_file():
         contract = load_expectations(expectation)
@@ -75,6 +78,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                     verify_saved_joint(saved=saved, batch=batch, contract=contract,
                                        baseline=joint_baseline,
                                        evidence=commands.with_name("joint-verification.json"))
+        if model_tests is not None and "assembly" in contract:
+            raise RuntimeError("Explicit model test groups currently support single-body models only")
         assembly_before = None
         if "assembly" in contract:
             assembly_before = observe_assembly(
@@ -110,7 +115,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                 verify_model_checks(saved=saved, source=source, batch=batch,
                                     contract=contract, assembly_before=assembly_before,
                                     evidence=commands.with_name("model-checks.json"),
-                                    regression=verification == "regression")
+                                    regression=verification == "regression",
+                                    **({"model_tests": model_tests} if model_tests is not None else {}))
         if full_geometry and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,

@@ -298,8 +298,9 @@ conservative.
 A separate catalog regression is dispatched after dev integration. It uses
 full tests for directly changed owners and regression tests for unchanged
 affected downstream consumers since a successful qualified ancestor.
-A single-body model may declare its shorter regression cases with
-`test_regression_*` names. Full verification includes these cases; models
+A single-source, single-body model may declare its full and shorter regression
+sets in its owner-local `ci.yml` under `verification.model` and
+`verification.regression`. Full verification includes every model test; models
 without separate regression cases and assemblies keep their full coverage.
 A pure CBPF/SolidCraft pin update (no other project settings, model or test
 changes) selects all active models for regression. Other root configuration

@@ -25,3 +25,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Assembly verification | [0018-i002-assembly-verification.md](0018-i002-assembly-verification.md) |
 | Independent verification pilot correction | [0019-i003-independent-verification-pilot.md](0019-i003-independent-verification-pilot.md) |
 | Isolated CI architecture experiment | [0020-i004-isolated-ci.md](0020-i004-isolated-ci.md) |
+| Explicit model test selection (accepted DEV) | [0022-explicit-model-test-selection.md](0022-explicit-model-test-selection.md) |

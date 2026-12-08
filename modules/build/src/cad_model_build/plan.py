@@ -111,6 +111,8 @@ def resolve_plan(
                     "id": variant.id,
                     "owner": model.id,
                     "verification": "full" if model.id in full_models else verification,
+                    **({"model_tests": {group: list(names) for group, names in model.verification.items()}}
+                       if model.verification is not None else {}),
                     **({"qualification_only": True} if variant.qualification_only else {}),
                     "priority": model.priority,
                     "dependencies": list(model.dependencies),

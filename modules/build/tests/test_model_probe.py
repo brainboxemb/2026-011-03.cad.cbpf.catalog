@@ -21,21 +21,35 @@ class ModelProbeTests(unittest.TestCase):
                      "bodies": [{"name": "B"}]}]}
         self.labels = {"Board": {"path": [1], "component": 2}}
 
-    def test_select_model_tests_keeps_full_and_legacy_coverage(self):
+    def test_explicit_groups_and_unconfigured_full_coverage(self):
         def regular(model):
             pass
 
-        def regression(model):
+        def combined(model):
             pass
 
-        namespace = {"test_individual": regular, "test_regression_combined": regression}
-        self.assertEqual(select_model_tests(namespace), list(namespace.items()))
+        namespace = {"test_individual": regular, "test_combined": combined}
+        groups = {"model": ["test_individual", "test_combined"],
+                  "regression": ["test_combined"]}
+        self.assertEqual(select_model_tests(namespace, model_tests=groups),
+                         list(namespace.items()))
+        self.assertEqual(select_model_tests(namespace, regression=True, model_tests=groups),
+                         [("test_combined", combined)])
         self.assertEqual(select_model_tests(namespace, regression=True),
-                         [("test_regression_combined", regression)])
-        self.assertEqual(select_model_tests({"test_individual": regular}, regression=True),
-                         [("test_individual", regular)])
+                         sorted(namespace.items()))
+        self.assertEqual(select_model_tests({"test_regression_name": combined,
+                                             "test_individual": regular}, regression=True),
+                         [("test_individual", regular), ("test_regression_name", combined)])
         with self.assertRaises(RuntimeError):
             select_model_tests({}, regression=True)
+        for invalid in (
+            {"model": ["test_individual"], "regression": ["test_individual"]},
+            {"model": groups["model"], "regression": ["test_missing"]},
+            {"model": groups["model"], "regression": ["test_combined", "test_combined"]},
+            {"model": groups["model"], "regression": []},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):
+                select_model_tests(namespace, regression=True, model_tests=invalid)
 
     @patch("cad_model_build.model_probe.NativeModelProbe")
     def test_regression_runner_records_only_selected_test(self, probe_class):
@@ -47,20 +61,22 @@ class ModelProbeTests(unittest.TestCase):
             (root / "verify").mkdir()
             (root / "verify/model.verify.py").write_text(
                 "def test_individual(model): raise AssertionError('not selected')\n"
-                "def test_regression_combined(model): model.edits.append({'changes': {'a': 3}})\n")
+                "def test_combined(model): model.edits.append({'changes': {'a': 3}})\n")
             probe_class.return_value.edits = []
             batch = Mock()
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"
             verify_model_checks(saved=root / "model.sc", source=source,
                                 batch=batch, contract={"parameters": {}, "bodies": [{}]},
-                                assembly_before=None, evidence=evidence, regression=True)
+                                assembly_before=None, evidence=evidence, regression=True,
+                                model_tests={"model": ["test_individual", "test_combined"],
+                                             "regression": ["test_combined"]})
             report = json.loads(evidence.read_text())
             self.assertEqual(report["profile"], "regression")
             self.assertEqual(report["test_selection"], "regression")
             self.assertEqual(report["status"], "passed")
             self.assertEqual([row["name"] for row in report["tests"]],
-                             ["test_regression_combined"])
+                             ["test_combined"])
             self.assertEqual(len(report["tests"][0]["edits"]), 1)
 
     @patch("cad_model_build.model_probe.NativeModelProbe")
