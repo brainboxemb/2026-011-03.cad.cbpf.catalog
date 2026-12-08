@@ -62,6 +62,12 @@ with call and failure counts. Phase and RPC sums are inclusive worker
 seconds, not elapsed pipeline time; phases can nest and workers overlap.
 Absent phase data is not a measured zero. Detailed machine evidence
 is retained as downloadable artifacts, not dumped into authored YAML.
+Full qualification evidence for a model with a `joint_motion` contract
+includes both the nominal native joint baseline and the complete saved-motion
+report, including every declared drive state, the selected edited reopen,
+initial reopen and stable identity. Missing or incomplete joint reports
+invalidate the promotion bundle; older incomplete bundles fall back to full
+qualification. No additional CAD operation is needed for evidence retention.
 Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD
 qualification failure. Integrations use the normal `/merge` rule.

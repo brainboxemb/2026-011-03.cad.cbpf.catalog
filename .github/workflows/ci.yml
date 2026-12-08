@@ -113,6 +113,7 @@ jobs:
             build/*/models/*/*verification*.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
             build/*/models/*/drawing-artifacts.json
             build/*/models/*/drawings/**
           if-no-files-found: warn
@@ -360,4 +361,5 @@ jobs:
             build/*/models/*/*verification*.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
           if-no-files-found: warn
