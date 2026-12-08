@@ -196,3 +196,22 @@ candidate plan (SHA-256, source, pins, mode and variant count). A new build
 invalidates the previous completion report before writing its plan. Missing,
 failed or mismatched evidence cannot publish. This is a build-completion
 check, not a substitute for the independent full qualification receipt.
+
+### Local EXP website check
+
+The current EXP job also runs the Pages module tests and renders the one
+native model with Hugo. This is a local check; the HTML is retained as an
+Actions artifact, not published. Only the build plan and command JSON are
+staged for Hugo; native files are checked in their original directory.
+
+A site records its displayed source commit and generated build commit in
+`pages-build.json`. Durable artifact links use the generated commit instead
+of a moving branch; local EXP links are clearly marked as unpublished.
+The proposed production publisher requires one clean generated checkout
+and a verified site slice for each scope in it. Each slice must use the
+source SHA from its durable build plan; local previews may use other
+presentation revisions but cannot publish. This conservative publication
+rule is experimental and needs production review, particularly for
+website-only updates. The production workflow must check out the source
+from each scope's plan and supply `--build-root` to the Pages publisher.
+No publication job is enabled on EXP.

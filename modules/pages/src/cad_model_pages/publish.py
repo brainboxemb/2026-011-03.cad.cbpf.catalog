@@ -3,12 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
 
 import yaml
+
+from .build import build_checkout_commit
+from .history import git_head
+from .verify import PUBLIC_SCOPES, PagesVerificationError, read_build_plan
 
 
 class PagesPublishError(RuntimeError):
@@ -30,17 +37,19 @@ def _run(
     )
 
 
-def _load_pages_branch(repo: Path) -> str:
+def _publication_branches(repo: Path) -> tuple[str, str, str]:
     data = yaml.safe_load((repo / "ci.yml").read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise PagesPublishError("ci.yml must be a mapping")
-    generated = data.get("generated")
-    if not isinstance(generated, dict):
-        raise PagesPublishError("ci.yml.generated must be a mapping")
-    value = generated.get("pages_branch")
-    if not isinstance(value, str) or not value:
-        raise PagesPublishError("ci.yml.generated.pages_branch is required")
-    return value
+    generated, branches = data.get("generated"), data.get("branches")
+    if not isinstance(generated, dict) or not isinstance(branches, dict):
+        raise PagesPublishError("ci.yml requires generated and branch settings")
+    stable, build, pages = branches.get("stable"), generated.get("build_branch"), generated.get("pages_branch")
+    if (not all(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value)
+                for value in (stable, build, pages))
+            or build == pages or {build, pages} & (set(PUBLIC_SCOPES) | set(branches.values()))):
+        raise PagesPublishError("generated branch names must be distinct from source and review scopes")
+    return stable, build, pages
 
 
 def _remote_sha(repo: Path, ref: str) -> str | None:
@@ -125,17 +134,73 @@ def _replace_site(source: Path, target: Path) -> None:
     (target / ".nojekyll").write_text("", encoding="utf-8")
 
 
+def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
+    """Require every published slice to have been verified against one generated commit."""
+    if not (build_root / ".git").exists():
+        raise PagesPublishError("publication requires a separate generated Git checkout")
+    build_sha = git_head(build_root)
+    for scope in PUBLIC_SCOPES:
+        build_scope = build_root / scope
+        site_scope = site if scope == "main" else site / scope
+        if scope in ("exp", "test") and not build_scope.exists():
+            if site_scope.exists():
+                raise PagesPublishError(f"unexpected Pages scope: {scope}")
+            continue
+        try:
+            plan = read_build_plan(build_scope)
+            if build_checkout_commit(build_scope) != build_sha:
+                raise PagesPublishError("generated build checkout moved")
+        except PagesVerificationError as exc:
+            raise PagesPublishError(f"invalid generated scope {scope}: {exc}") from exc
+        plan_source = plan.get("source_sha")
+        if (plan.get("namespace") != scope or not isinstance(plan_source, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", plan_source)
+                or (scope == "main" and plan_source != source_sha)):
+            raise PagesPublishError(f"invalid generated source identity: {scope}")
+        path = site_scope / "pages-build.json"
+        try:
+            observed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise PagesPublishError(f"missing or invalid Pages evidence: {scope}") from exc
+        expected = {
+            "schema": 1,
+            "namespace": scope,
+            "source_commit": plan_source,
+            "build_commit": build_sha,
+            "plan_source_sha": plan_source,
+            "plan_sha256": hashlib.sha256((build_scope / "build-plan.json").read_bytes()).hexdigest(),
+        }
+        if observed != expected:
+            raise PagesPublishError(f"Pages evidence does not match the generated scope: {scope}")
+        index = site_scope / "index.html"
+        if not index.is_file() or not index.stat().st_size:
+            raise PagesPublishError(f"missing generated Pages index: {scope}")
+    return build_sha
+
+
 def publish(
     *,
     repo: Path,
     site: Path,
+    build_root: Path,
     source_ref: str,
     source_sha: str,
 ) -> str:
     repo = repo.resolve()
     site = site.resolve()
-    branch = _load_pages_branch(repo)
-    _require_fresh_source(repo, source_ref, source_sha)
+    build_root = build_root.resolve()
+    stable, build_branch, branch = _publication_branches(repo)
+    if source_ref != stable or git_head(repo) != source_sha:
+        raise PagesPublishError("Pages publication requires the exact stable source checkout")
+    if build_root == repo or (site / ".git").exists():
+        raise PagesPublishError("source, generated checkout and site must be separate")
+    build_sha = _verified_site_inputs(site, build_root, source_sha)
+
+    def require_fresh_inputs():
+        _require_fresh_source(repo, source_ref, source_sha)
+        _require_fresh_source(repo, build_branch, build_sha)
+
+    require_fresh_inputs()
 
     with tempfile.TemporaryDirectory(prefix="cad-pages-publish-") as tmp:
         worktree = Path(tmp) / "gh-pages"
@@ -150,14 +215,15 @@ def publish(
                 check=False,
             )
             if diff.returncode == 0:
+                require_fresh_inputs()
                 return _run(["git", "rev-parse", "HEAD"], cwd=worktree).stdout.strip()
 
             _run(
-                ["git", "commit", "-m", f"pages: {source_ref} {source_sha}"],
+                ["git", "commit", "-m", f"pages: {source_ref} {source_sha} build {build_sha}"],
                 cwd=worktree,
             )
             commit = _run(["git", "rev-parse", "HEAD"], cwd=worktree).stdout.strip()
-            _require_fresh_source(repo, source_ref, source_sha)
+            require_fresh_inputs()
             _run(
                 ["git", "push", "origin", f"HEAD:refs/heads/{branch}"],
                 cwd=worktree,
@@ -176,6 +242,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--site", type=Path, required=True)
+    parser.add_argument("--build-root", type=Path, required=True)
     parser.add_argument("--source-ref", required=True)
     parser.add_argument("--source-sha", required=True)
     args = parser.parse_args(argv)
@@ -183,6 +250,7 @@ def main(argv=None) -> int:
     commit = publish(
         repo=args.repo,
         site=args.site,
+        build_root=args.build_root,
         source_ref=args.source_ref,
         source_sha=args.source_sha,
     )

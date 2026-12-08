@@ -269,3 +269,30 @@ preview may use a newer presentation checkout than the build plan, and
 that difference must remain visible. Add local Git and verifier tests.
 The next checkpoint will test how the publisher consumes this record.
 No actual publication.
+
+Checkpoint [48147352356](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48147352356),
+source `362b6ca8e20c5a5d7beeb5d6d10741fe930b6d52`, passed 115 CI, 267 build, 33 executed Pages tests
+(five skipped), one native full variant (5.18 s native, 27.92 s host).
+Hugo generation 308 ms, complete local Pages check 1.46 s. Actual local
+EXP HTML identifies the checked-out source and unpublished artifact links.
+The pinned durable link verifier and clean generated checkout tests are
+synthetic/local Git tests, not production publication.
+
+### Iteration 10 checkpoint B — verify a complete assembled site before push
+
+Use the render input record as the preflight of the existing Pages publisher.
+Require MAIN and DEV slices and exactly the optional EXP/TEST slices present
+in a separate clean generated Git checkout. Every slice must identify that
+same generated commit, its own build-plan digest and the source SHA recorded
+in that plan. MAIN also retains its existing current-source requirement.
+This conservative rule means an ordinary newer-source preview is not a
+publishable site; website-only updates need an explicit production policy
+rather than silently combining moving refs. It does not change model-level
+inherited build SHAs. Validate before preparing the publication worktree,
+and recheck both stable source and generated build refs before push. Never
+force-push. A source/generated-ref race cannot be made atomic by this
+check. Require the existing production Pages workflow to supply the
+generated checkout on future acceptance; do not restore the workflow
+or enable publication. Prove successful replacement, idempotency, missing
+or mismatched evidence, dirty input and stale/moving build ref in local
+bare Git fixtures only.

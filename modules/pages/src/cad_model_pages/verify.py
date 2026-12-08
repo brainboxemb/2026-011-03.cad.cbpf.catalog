@@ -13,6 +13,9 @@ from urllib.parse import urlsplit
 import yaml
 
 
+PUBLIC_SCOPES = ("main", "dev", "exp", "test")
+
+
 class PagesVerificationError(RuntimeError):
     """Generated Pages do not match the accepted build scope."""
 
@@ -219,7 +222,7 @@ def read_build_plan(build_scope: Path) -> dict:
     """Read public model output; independent qualification is not website input."""
     plan = _load_json(build_scope / "build-plan.json")
     rows = plan.get("models")
-    if plan.get("schema") != 1 or plan.get("namespace") not in {"main", "dev", "exp", "test"}:
+    if plan.get("schema") != 1 or plan.get("namespace") not in PUBLIC_SCOPES:
         raise PagesVerificationError("build plan has invalid schema or namespace")
     if plan.get("publication_previews", True) is not True:
         raise PagesVerificationError("independent qualification cannot be used for Pages")
