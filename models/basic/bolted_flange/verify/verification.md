@@ -1,71 +1,109 @@
-# Bolted Flange — design verification
+# Bolted Flange — design and verification specification
 
-## Design intent
+**Review draft — i003.** The design below describes an example CAD part, not
+a pressure-rated or production-qualified flange.
 
-A single closed, coaxial flange and raised hub with a central through bore
-and uniformly spaced through-bolt holes in the flange. The flange sits on
-Z=0 and is centered on the Z axis. The eight public inputs define the actual
-geometry. These are design verification limits, not manufacturing tolerances.
+## Design
 
-| Input | Nominal | Edited value |
-| --- | ---: | ---: |
-| Flange diameter | 100 mm | 110 mm |
-| Flange thickness | 10 mm | 12 mm |
-| Hub diameter | 44 mm | 48 mm |
-| Hub height | 16 mm | 20 mm |
-| Central bore diameter | 24 mm | 26 mm |
-| Bolt diameter | 9 mm | 10 mm |
-| Bolt circle diameter | 70 mm | 76 mm |
-| Bolt count | 6 | 8 |
+A round flange with a concentric raised hub, a central through bore and
+a circular pattern of mounting holes. The hub and flange form one solid.
 
-## Requirements and proof
+### Dimensions
 
-| ID | Observable requirement and acceptance | Verification |
+All lengths are in millimetres. Each row is an independently adjustable
+design input.
+
+| Input | Nominal |
+| --- | ---: |
+| Flange diameter | 100 |
+| Flange thickness | 10 |
+| Hub diameter | 44 |
+| Hub height | 16 |
+| Central bore diameter | 24 |
+| Mounting hole diameter | 9 |
+| Bolt circle diameter | 70 |
+| Number of mounting holes | 6 |
+
+### Requirements
+
+| ID | Requirement |
+| --- | --- |
+| BF-01 | A circular flange has the specified diameter and thickness. Its centre is at the model origin and its bottom is at Z=0. |
+| BF-02 | The circular hub is concentric with the flange, sits on its top, and has the specified diameter and height. |
+| BF-03 | A concentric bore of the specified diameter passes through the entire part. |
+| BF-04 | The specified number of equally spaced mounting holes of the specified diameter lie on the bolt circle and pass through the flange. |
+| BF-05 | The part is one closed solid. |
+| BF-06 | The geometry follows changes to the eight design inputs while retaining BF-01–05. |
+
+Overall height is flange thickness plus hub height. The mounting holes must
+fit inside the flange, outside the hub, without overlapping each other.
+The central bore must fit inside the hub. These conditions describe the
+intended geometry; enforcement or qualification of all invalid or boundary
+input combinations is not assumed.
+
+The angular orientation of the bolt circle is not a functional requirement
+for this rotationally symmetric example. The existing model starts on +X;
+whether to keep that as a model-coordinate convention is a review decision.
+
+## Verification proposal
+
+Measure the resulting solid against the design above. Do not prescribe
+CAD commands, internal surface properties or a particular verification
+framework.
+
+| Requirement | Method | Proposed acceptance |
 | --- | --- | --- |
-| BF-01 | Exactly one closed body; XY bounds ±flange radius; Z bounds 0 to flange thickness plus hub height; coordinate error ≤0.0001 mm. | Nominal YAML; every Python edit via measured body. |
-| BF-02 | Material volume equals the independent annular formula below, absolute error ≤0.01 mm³. Nominal 87289.15187999241 mm³. | Nominal YAML; every Python edit. |
-| BF-03 | Coaxial central bore spans the entire height, hub wall spans thickness to total height and flange wall spans 0 to thickness; radii equal half the respective diameter. Bore axis is clear in both directions. Existing cylindrical-wall verifier applies 0.0001 mm geometry tolerance and its derived area/centroid checks. | Nominal and every Python edit. |
-| BF-04 | Exactly the requested bolt pattern at evenly spaced XY centers on the requested circle, starting on +X; each bolt bore has the specified radius, spans the flange thickness and has a clear through axis. Existing hole-center and wall checks use 0.0001 mm geometry tolerance. | Nominal and every Python edit. |
-| BF-05 | Eight named native user parameters retain the specified values and units across each edit; no rejected native edit. | Nominal parameter table and existing native probe. |
-| BF-06 | Retain historical nominal witnesses: two cylinder commands, two hole commands, one circular pattern. These are implementation witnesses, not a substitute for BF-01–05. | Nominal YAML. |
+| BF-01, BF-02 | Measure outer diameters, heights, axial alignment and bottom datum. | Within 0.01 mm of the specified or calculated dimensions and positions. |
+| BF-03 | Measure the bore diameter and centre; establish that it is open through the full part. | Diameter and position within 0.01 mm; through opening present. |
+| BF-04 | Count and measure the mounting holes; compare their centres with equally spaced points on the specified circle; establish that each is open through the flange. | Exact count; diameter and centre positions within 0.01 mm; all through openings present. |
+| BF-05 | Inspect solid count and validity. | One valid closed solid. |
+| BF-06 | Change design inputs and repeat the applicable measurements. | Same acceptance criteria for changed geometry. |
 
-The independent volume is π × ((R_flange² − R_bore² − n × R_bolt²) ×
-flange_thickness + (R_hub² − R_bore²) × hub_height). It subtracts the
-central bore from both coaxial sections and the bolt bores only from the
-flange. The bolt centers are (R_circle cos(2πi/n), R_circle sin(2πi/n)).
-This analytic oracle uses the design dimensions, not model source imports
-or measured candidate geometry. Its domain is the specified tested states:
-non-overlapping bores within the flange, outside the hub, with positive
-material thickness and radii. It is not a proof for arbitrary input ranges.
+The proposed 0.01 mm is a digital comparison tolerance for this example,
+not a manufacturing tolerance. It is intentionally not an inherited
+engine-level precision limit and requires approval. The through-opening
+and solid checks are pass/fail, not numerical tolerances. Volume is not a
+product requirement; an optional independent volume calculation may be
+used if it adds useful coverage or replaces a more complex check.
 
-## Edit coverage and execution
+### Parameter coverage
 
-- Nominal: [model.expected.yml](model.expected.yml) is the executable
-  source of nominal expectations, parameter values and tolerances.
-- Cumulative: [model.verify.py](model.verify.py) changes thickness, hub
-  height, bolt circle, bolt count, bolt diameter, central bore diameter,
-  hub diameter and flange diameter, in that order. Each state retains the
-  previous edits; BF-01–05 are checked after every native transaction.
-  This exercises dependent geometry under combined changes.
-- Independent: seven further tests change each input other than flange
-  thickness individually from the saved nominal baseline. This isolates
-  individual parameter effects from the cumulative sequence. The first
-  cumulative edit already isolates flange thickness. Together these are
-  eight test functions and 15 native edit transactions.
-- The probe resets and opens the saved nominal document at the start of
-  each independent test or sequence. It checks the parameter table before
-  and after each edit. The current Python checks do not save and reopen
-  every edited state; do not infer edited-state persistence from the
-  historical note. Full and focused modes execute the current Python checks;
-  baseline checks the nominal expectations.
+For initial qualification, a nominal case and one clearly different valid
+case are proposed as the first positive evidence:
 
-The 0.0001 mm and 0.01 mm³ values are inherited accepted numeric verification
-tolerances. No original tolerance derivation is available in the retained
-note; the pilot does not invent one or change them.
+| Input | Nominal | Proposed alternate |
+| --- | ---: | ---: |
+| Flange diameter | 100 | 120 |
+| Flange thickness | 10 | 12 |
+| Hub diameter | 44 | 50 |
+| Hub height | 16 | 20 |
+| Central bore diameter | 24 | 28 |
+| Mounting hole diameter | 9 | 10 |
+| Bolt circle diameter | 70 | 84 |
+| Number of mounting holes | 6 | 8 |
 
-## Historical evidence
+The alternate case changes every input and has an overall height of 32 mm.
+It demonstrates the combined geometry at a second valid design point, not
+independent parameter behavior over a continuous range. If a distinct
+parameter-independence risk needs proof, add a targeted isolated edit for
+that risk rather than repeating every measurement for every possible state.
+The recurring suite should cover the accepted design risks; agree its
+extent before changing the existing tests.
 
-The original Step0058/Step0062 qualification note is retained unchanged in
-[historical model record](../../../../docs/dhf/history/design/bolted-flange-pre-i002.md).
-It describes older test scope and upstream fixes, not current test execution.
-Current runner and gate semantics: [catalog verification guide](../../../../docs/verification.md).
+For the verification method itself, demonstrate rejection of representative
+incorrect geometry (for example a wrong hub height, shifted mounting hole,
+missing or blind hole). The exact negative fixtures and recurring coverage
+are implementation decisions after specification approval.
+
+## Review and provenance
+
+Nominal design intent and dimensions are documented in the published
+[model description](../model.yml). The coordinate convention is consistent
+with the existing example design. No numerical verification expectation was
+derived from measured CAD output or copied from the old test assertions.
+
+The proposed tolerance, bolt-pattern angular convention and sampled
+parameter coverage are not yet approved. Existing executable verification
+remains unchanged pending review. [Previous i002 specification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/c70506a1c4d87b0efca32adec714230805e8cd3b/models/basic/bolted_flange/verify/verification.md)
+and [historical evidence](../../../../docs/dhf/history/design/bolted-flange-pre-i002.md)
+are retained separately.
