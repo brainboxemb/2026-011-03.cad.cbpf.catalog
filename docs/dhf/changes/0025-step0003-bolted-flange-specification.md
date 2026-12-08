@@ -28,8 +28,7 @@ helpers and native commands, and state limits of the proof.
 
 ## Status
 
-In progress. Supersedes the unintegrated Wall Hook-first reservation
-58673230 following the maintainer's explicit change of order.
+Accepted on DEV via PRs #190 and #191, final revision f0d0120998ae77fa9967177c3014c23ed09a6104. Both permanent gates passed. See the [final review](../history/reviews/step0003-bolted-flange-specification.md). Supersedes the unintegrated Wall Hook-first reservation 58673230.
 
 Maintainer approved the final editorial revision at 19:55 UTC: use the shorter
 reviewed specification as the basis, start with Model description, retain a
