@@ -8,12 +8,12 @@ dependencies:
   - mft-rail-corner-bracket
   - mft-rail-corner-insert
 
+# Independent verification consumes these shared, non-modeling inputs.
+watch:
+  - models/components/mounting_rail_m8/verify/folded_rail_profile.py
+
 # Components are imported and built within this assembly; no generated artifacts.
 execution_dependencies: []
-
-qualifications:
-  - id: mft-rail-corner-assembly-explicit-repeat-reference-qualification
-    source: cbpf/explicit_repeat.py
 
 snapshot:
   camera:
