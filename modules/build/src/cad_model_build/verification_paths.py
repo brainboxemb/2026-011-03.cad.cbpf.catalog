@@ -4,6 +4,8 @@ from pathlib import Path
 
 import yaml
 
+from .measurements import single_body_placement_expectations
+
 
 class _ExpectationLoader(yaml.SafeLoader):
     """Reject duplicate keys rather than silently discarding an assertion."""
@@ -25,9 +27,9 @@ _ExpectationLoader.add_constructor(
     yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _unique_mapping
 )
 
-_REQUIRED = {"tolerance_mm", "tolerance_mm3", "bodies"}
+_REQUIRED = {"tolerance_mm", "tolerance_mm3"}
 _OPTIONAL = {
-    "unordered_bodies", "assembly", "parameters", "forbidden_parameters",
+    "bodies", "unordered_bodies", "assembly", "parameters", "forbidden_parameters",
     "model_checks", "reference_step", "edits", "edit", "edited_reopen",
     "holes", "native_commands", "cylindrical_walls", "conical_faces",
     "planar_faces", "presentation", "appearance", "joint_motion",
@@ -39,7 +41,7 @@ def load_expectations(path: Path) -> dict:
     try:
         contract = yaml.load(path.read_text(encoding="utf-8"), Loader=_ExpectationLoader)
         if not isinstance(contract, dict) or not _REQUIRED <= contract.keys():
-            raise ValueError("Expected tolerance_mm, tolerance_mm3 and bodies")
+            raise ValueError("Expected tolerance_mm and tolerance_mm3")
         unknown = set(contract) - _REQUIRED - _OPTIONAL
         if unknown:
             raise ValueError(f"Unknown expectation fields: {sorted(unknown)}")
@@ -47,6 +49,11 @@ def load_expectations(path: Path) -> dict:
             value = contract[field]
             if type(value) not in (int, float) or not isfinite(value) or value < 0:
                 raise ValueError(f"{field} must be a finite nonnegative number")
+        if "bodies" not in contract:
+            assembly = contract.get("assembly")
+            if contract.get("unordered_bodies") is not True or not isinstance(assembly, dict):
+                raise ValueError("Expected bodies or complete unordered single-body assembly")
+            contract["bodies"] = single_body_placement_expectations(assembly.get("placements"))
         if not isinstance(contract["bodies"], list) or not contract["bodies"]:
             raise ValueError("bodies must be a nonempty list")
         for field in ("unordered_bodies", "model_checks"):
