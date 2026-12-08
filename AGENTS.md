@@ -52,14 +52,15 @@ sentences, concrete dimensions, examples and tables where they help.
 Explain technical terms only when needed. Avoid inflated language,
 abstract architecture jargon, bureaucratic wording and unnecessary detail.
 
-A model verification plan must tell the reader what is checked, the
+A model verification specification must begin with a model description and tell
+the reader what is checked, the
 independently expected result, how to check it, and the pass/fail limit.
 It must be usable without reading the test code or the development history.
 Explain why the selected method is appropriate where that helps the reader.
 Keep research, benchmarking, test-framework analysis, implementation
 discussions and verification results in their own technical records,
-not in the user-facing verification plan. Link those records when useful
-instead of repeating them. Do not turn a verification plan into a
+not in the user-facing verification specification. Link those records when useful
+instead of repeating them. Do not turn a verification specification into a
 verification of the verification process.
 
 Use the same plain engineering language in code comments and docstrings.

@@ -30,3 +30,11 @@ helpers and native commands, and state limits of the proof.
 
 In progress. Supersedes the unintegrated Wall Hook-first reservation
 58673230 following the maintainer's explicit change of order.
+
+Maintainer approved the final editorial revision at 19:55 UTC: use the shorter
+reviewed specification as the basis, start with Model description, retain a
+compact mapping of checks to actual test functions and CAD operations, assign
+BF-07 to the nominal command count, and distinguish focused from full mode.
+Record evidence limitations and refer infrastructure improvements to i004.
+Apply the document convention in AGENTS.md and the verification guide.
+No executable test or acceptance change.
