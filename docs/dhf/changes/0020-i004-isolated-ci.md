@@ -62,3 +62,11 @@ Regression run [48133380005](https://github.com/brainboxemb/2026-011-04.cad.cbpf
 The old SCPF catalog's experimental branch role is now explicit, and the same existing regression path works in exp. The experiment rejects a missing build.yml selection, implicit all-model selection, disabled owners and test output. No extra execution framework, publication, model activation or new acceptance criteria. The current two configuration readers remain; their duplication is the next concrete simplification target.
 
 Next iteration: audit CI and build discovery ownership. Both discover_models implementations read the same model ci.yml files twice (group pass and owner pass), validate owner IDs, sources, process flags, group priorities, and dependencies, then the CI runner starts build which discovers the models again. Consolidate only the genuinely common metadata and validation, retaining build-specific variant, artifact and verification checks and CI-specific watch/impact behavior. Before refactoring, decide the owning module and dependency direction; no new parallel discovery path. Retain the existing synthetic dependency/variant tests, then qualify Bolted Flange only.
+
+### Iteration 2 final qualification
+
+Full mode restored at `fe450892ede9f2cd6cf904eec964af5c14618397`; [48133614135](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48133614135) passed 111 CI tests, 255 build tests, one native variant and 16 edits. Native 5.17 s, host pipeline 23.52 s.
+
+## Iteration 3 — One model inventory
+
+First checkpoint: use the existing build configuration reader as the owner of model metadata. It already has the stricter variant and artifact contracts. Add the CI watch paths there, read group/owner files once per scan, return the same ModelConfig objects to CI and use the same validated variants for promotion checks. Remove the duplicate CI owner dataclass, dependency graph, group and source validation. Declare the local CI-to-build dependency. Keep the existing separate build subprocess for this checkpoint; it still scans the inventory a second time. No new module or framework. Preserve all synthetic CI/build tests and add an explicit single-read test. Later evaluate passing the inventory directly to build and unifying the root configuration. Qualify only Bolted Flange with full model tests; no publication.

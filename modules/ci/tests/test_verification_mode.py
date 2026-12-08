@@ -7,7 +7,7 @@ from unittest.mock import patch
 from cad_model_ci.__main__ import _output_namespace, _selection, model_selection, verification_mode
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig, load_build
 from cad_model_ci.history import last_successful_dev_sha
-from cad_model_ci.items import CadModel
+from cad_model_build.config import ModelConfig
 
 
 class VerificationModeTests(unittest.TestCase):
@@ -27,8 +27,8 @@ class VerificationModeTests(unittest.TestCase):
     def test_exp_requires_explicit_active_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            models = (CadModel("part", Path("models/part"), "forge"),
-                      CadModel("parked", Path("models/parked"), "forge", process=False))
+            models = (ModelConfig("part", Path("models/part"), (), (), ()),
+                      ModelConfig("parked", Path("models/parked"), (), (), (), process=False))
             with self.assertRaisesRegex(ValueError, "explicit"):
                 _selection(repo, self.project(), "exp", (), models)
             raw = ("schema: 1\nbranch: exp\nmodules: [ci]\nmodels: [part]\n"
@@ -97,8 +97,8 @@ class DevelopmentModelScopeTests(unittest.TestCase):
             "main", "dev", ForgeDependency("owner/forge", "pin", "step0100"),
             Path("modules"), Path("models"), Path("build"))
         self.models = (
-            CadModel("part", Path("models/part"), "forge"),
-            CadModel("assembly", Path("models/assembly"), "forge",
+            ModelConfig("part", Path("models/part"), (), (), ()),
+            ModelConfig("assembly", Path("models/assembly"), (), (), (),
                      dependencies=("part",)),
         )
 

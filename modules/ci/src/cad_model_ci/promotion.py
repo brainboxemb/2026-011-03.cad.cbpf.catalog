@@ -83,18 +83,10 @@ def _expected_variants(repo, project, owners):
         if model.id not in owners:
             continue
         observed_owners.add(model.id)
-        config = yaml.safe_load((model.root / "ci.yml").read_text(encoding="utf-8"))
-        variants = ([{"id": model.id, "source": config["source"]}]
-                    if "source" in config else config["variants"])
-        for qualification, entries in ((False, variants),
-                                       (True, config.get("qualifications", []))):
-            for entry in entries:
-                variant_id = entry["id"]
-                if variant_id in inventory:
-                    raise ValueError("Duplicate expected promotion variant")
-                source = (model.root / entry["source"]).relative_to(repo).as_posix()
-                inventory[variant_id] = (model.id, source, qualification,
-                                         model.root.relative_to(repo).as_posix())
+        for variant in model.variants:
+            source = (model.root / variant.source).relative_to(repo).as_posix()
+            inventory[variant.id] = (model.id, source, variant.qualification_only,
+                                     model.root.relative_to(repo).as_posix())
     if observed_owners != set(owners):
         raise ValueError("Promotion owner configuration mismatch")
     return inventory

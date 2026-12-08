@@ -144,7 +144,8 @@ variants:
             models = discover_models(repo, self.project())
             self.assertEqual(len(models), 1)
             self.assertEqual(models[0].id, "guide-rail")
-            self.assertIsNone(models[0].source)
+            self.assertEqual([variant.id for variant in models[0].variants],
+                             ["guide-rail", "guide-rail-makita"])
             self.assertIn("models/components/rail/**", models[0].watch)
 
     def test_qualification_sources_stay_inside_the_owner(self):

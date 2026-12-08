@@ -32,10 +32,12 @@ permissions and concurrency semantics are preserved.
 | Module | Responsibility |
 | --- | --- |
 | modules/ci | Read config, choose items, history, qualification and promotion evidence |
-| modules/build | Native CAD execution, model verification, generated build publication |
+| modules/build | Model configuration and inventory, native CAD execution, model verification, generated build publication |
 | modules/pages | Website generation, validation and publication |
 | modules/merge-policy | Source integration policy |
 | modules/branch-cleanup | Temporary branch cleanup |
+
+The CI module uses the build module’s model inventory. Each model and group configuration is read once per inventory scan, including parked owners. CI uses the same validated model IDs, variants, dependencies and watch paths that build uses. CI depends on build; build does not depend on CI. The current separate build process still reads the inventory again.
 
 `cad_model_ci.workflow` provides small CLI adapters for workflow outputs:
 test output detection, Pages route, exact rolling source and readable

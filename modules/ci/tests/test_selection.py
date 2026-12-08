@@ -2,7 +2,8 @@ from dataclasses import replace
 from pathlib import Path
 import unittest
 
-from cad_model_ci.items import CadModel, PythonModule, discover_models, discover_modules
+from cad_model_build.config import ModelConfig
+from cad_model_ci.items import PythonModule, discover_models, discover_modules
 from cad_model_ci.config import BuildSelection, ConfigError, load_project
 from cad_model_ci.selection import changed_selection, expand_model_dependents
 
@@ -13,49 +14,43 @@ MODULES = (
     PythonModule("merge-policy", Path("modules/merge-policy"), watch=("modules/merge-policy/**",)),
 )
 MODELS = (
-    CadModel(
+    ModelConfig(
         "box",
         Path("models/box"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/box/**", "models/components/ci.yml"),
     ),
-    CadModel(
+    ModelConfig(
         "plate",
         Path("models/plate"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/plate/**",),
     ),
-    CadModel(
+    ModelConfig(
         "screen",
         Path("models/screen"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/screen/**",),
         dependencies=("box",),
     ),
-    CadModel(
+    ModelConfig(
         "case",
         Path("models/case"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/case/**",),
         dependencies=("screen",),
     ),
-    CadModel(
+    ModelConfig(
         "parked",
         Path("models/parked"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/parked/**",),
         process=False,
     ),
-    CadModel(
+    ModelConfig(
         "parked-dependent",
         Path("models/parked-dependent"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/parked-dependent/**",),
         dependencies=("box",),
         process=False,

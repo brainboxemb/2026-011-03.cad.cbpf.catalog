@@ -4,7 +4,8 @@ import unittest
 from unittest.mock import patch
 
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
-from cad_model_ci.items import CadModel, PythonModule
+from cad_model_build.config import ModelConfig
+from cad_model_ci.items import PythonModule
 from cad_model_ci.runner import build_models, execute, test_module
 
 
@@ -34,11 +35,10 @@ class RunnerTests(unittest.TestCase):
 
     @patch("cad_model_ci.runner._run")
     def test_model_batch_runs_build_module_from_source(self, run):
-        model = CadModel(
+        model = ModelConfig(
             id="box",
             root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
+            variants=(), artifacts=(), snapshots=(),
         )
         build_models(
             repo=Path("."),
@@ -59,7 +59,7 @@ class RunnerTests(unittest.TestCase):
 
     @patch("cad_model_ci.runner._run")
     def test_independent_qualification_uses_existing_runner_without_publication_previews(self, run):
-        model = CadModel("box", Path("models/box"), "forge", Path("cbpf/model.py"))
+        model = ModelConfig("box", Path("models/box"), (), (), ())
         execute(repo=Path("."), project=self.project(),
                 selection=BuildSelection("dev", (), ("box",), ("build",), verification="full"),
                 namespace="dev", modules=(), models=(model,), qualification=True)
@@ -69,8 +69,8 @@ class RunnerTests(unittest.TestCase):
 
     @patch("cad_model_ci.runner._run")
     def test_impacted_regression_passes_full_owner_override(self, run):
-        box = CadModel("box", Path("models/box"), "forge", Path("cbpf/model.py"))
-        assembly = CadModel("assembly", Path("models/assembly"), "forge")
+        box = ModelConfig("box", Path("models/box"), (), (), ())
+        assembly = ModelConfig("assembly", Path("models/assembly"), (), (), ())
         execute(repo=Path("."), project=self.project(),
                 selection=BuildSelection("dev", (), ("box", "assembly"), ("build",),
                                          verification="regression", full_models=("box",)),
@@ -82,11 +82,10 @@ class RunnerTests(unittest.TestCase):
 
     @patch("cad_model_ci.runner._run")
     def test_model_batch_passes_forge_qualification_ref(self, run):
-        model = CadModel(
+        model = ModelConfig(
             id="box",
             root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
+            variants=(), artifacts=(), snapshots=(),
         )
         ref = "c" * 40
 
@@ -110,11 +109,10 @@ class RunnerTests(unittest.TestCase):
         build_models_mock,
     ):
         module = PythonModule("ci", Path("modules/ci"))
-        model = CadModel(
+        model = ModelConfig(
             id="box",
             root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
+            variants=(), artifacts=(), snapshots=(),
         )
         execute(
             repo=Path("."),

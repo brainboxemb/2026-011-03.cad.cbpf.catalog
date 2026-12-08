@@ -41,6 +41,32 @@ def write_source(model: Path, relative: str) -> None:
 
 
 class BuildConfigTests(unittest.TestCase):
+    def test_inventory_reads_each_owner_and_group_once(self):
+        from unittest.mock import patch
+        from cad_model_build import config
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            write_project(repo)
+            group = repo / "models/basic"
+            group.mkdir(parents=True, exist_ok=True)
+            group_file = group / "ci.yml"
+            group_file.write_text("schema: 1\nkind: group\npriority: 10\n")
+            for name in ("active", "parked"):
+                model = group / name
+                write_source(model, "cbpf/model.py")
+                (model / "ci.yml").write_text(
+                    f"schema: 1\nid: {name}\nbuilder: forge\nsource: cbpf/model.py\n"
+                    f"process: {'true' if name == 'active' else 'false'}\n")
+            project = load_project(repo)
+            with patch.object(config, "_mapping", wraps=config._mapping) as read:
+                inventory = config.read_models(repo, project.models_root)
+            self.assertCountEqual([call.args[0] for call in read.call_args_list],
+                                  [group_file, group / "active/ci.yml", group / "parked/ci.yml"])
+            self.assertEqual([(model.id, model.priority, model.process) for model in inventory],
+                             [("active", 10, True), ("parked", 10, False)])
+            self.assertIn("models/basic/ci.yml", inventory[0].watch)
+            self.assertEqual([m.id for m in discover_models(repo, project)], ["active"])
+
     def test_explicit_model_test_groups(self):
         import yaml
         with tempfile.TemporaryDirectory() as tmp:

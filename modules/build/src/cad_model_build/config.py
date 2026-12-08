@@ -69,6 +69,7 @@ class ModelConfig:
     process: bool = True
     execution_dependencies: tuple[str, ...] | None = None
     verification: dict[str, tuple[str, ...]] | None = None
+    watch: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -500,10 +501,9 @@ def load_project(repo: Path) -> ProjectConfig:
     )
 
 
-def _group_priorities(root: Path) -> dict[Path, int]:
+def _group_priorities(configs: dict[Path, dict]) -> dict[Path, int]:
     groups: dict[Path, int] = {}
-    for path in sorted(root.rglob("ci.yml")):
-        data = _mapping(path)
+    for path, data in configs.items():
         if data.get("kind") != "group":
             continue
         if set(data) != {"schema", "kind", "priority"}:
@@ -519,22 +519,28 @@ def _group_priorities(root: Path) -> dict[Path, int]:
     return groups
 
 
-def _resolved_priority(
-    *,
-    model_root: Path,
-    models_root: Path,
-    groups: dict[Path, int],
-) -> int:
+def _resolved_group(
+    *, model_root: Path, models_root: Path, groups: dict[Path, int]
+) -> tuple[int, Path | None]:
+    """Use the nearest ancestor group's priority and watch its configuration."""
     current = model_root.parent
-    while True:
+    while current == models_root or models_root in current.parents:
         if current in groups:
-            return groups[current]
+            return groups[current], current / "ci.yml"
         if current == models_root:
             break
-        if models_root not in current.parents:
-            break
         current = current.parent
-    return groups.get(models_root, _DEFAULT_MODEL_PRIORITY)
+    if models_root in groups:
+        return groups[models_root], models_root / "ci.yml"
+    return _DEFAULT_MODEL_PRIORITY, None
+
+
+def _model_watch(repo: Path, root: Path, data: dict, group: Path | None) -> tuple[str, ...]:
+    extra = data.get("watch", [])
+    if not isinstance(extra, list) or not all(isinstance(value, str) and value for value in extra):
+        raise BuildConfigError(f"watch must be a string list: {root / 'ci.yml'}")
+    watch = (f"{root.relative_to(repo).as_posix()}/**", *extra)
+    return watch + ((group.relative_to(repo).as_posix(),) if group is not None else ())
 
 
 def _verification(data: dict, path: Path) -> dict[str, tuple[str, ...]] | None:
@@ -559,17 +565,16 @@ def _verification(data: dict, path: Path) -> dict[str, tuple[str, ...]] | None:
     return groups
 
 
-def discover_models(
-    repo: Path, project: ProjectConfig, *, include_disabled: bool = False
-) -> tuple[ModelConfig, ...]:
-    root = repo / project.models_root
-    groups = _group_priorities(root)
+def read_models(repo: Path, models_root: Path) -> tuple[ModelConfig, ...]:
+    """Read each owner and group configuration once; validate the complete inventory."""
+    root = repo / models_root
+    configs = {path: _mapping(path) for path in sorted(root.rglob("ci.yml"))}
+    groups = _group_priorities(configs)
     result: list[ModelConfig] = []
     owner_ids: set[str] = set()
     variant_ids: set[str] = set()
 
-    for path in sorted(root.rglob("ci.yml")):
-        data = _mapping(path)
+    for path, data in configs.items():
         if data.get("kind") == "group":
             continue
         if data.get("schema") != 1:
@@ -601,6 +606,7 @@ def discover_models(
             variant_ids.add(variant.id)
 
         artifacts, stl_quality, stl_chord_mm = _artifacts(data, path)
+        priority, group = _resolved_group(model_root=model_root, models_root=root, groups=groups)
 
         result.append(
             ModelConfig(
@@ -612,11 +618,8 @@ def discover_models(
                 stl_quality=stl_quality,
                 stl_chord_mm=stl_chord_mm,
                 snapshot_camera=_primary_snapshot_camera(data, path),
-                priority=_resolved_priority(
-                    model_root=model_root,
-                    models_root=root,
-                    groups=groups,
-                ),
+                priority=priority,
+                watch=_model_watch(repo, model_root, data, group),
                 process=process,
                 verification=_verification(data, path),
                 dependencies=_dependencies(
@@ -632,10 +635,14 @@ def discover_models(
         )
 
     _validate_dependencies(result)
-    return tuple(sorted(
-        (model for model in result if include_disabled or model.process),
-        key=lambda model: (model.priority, model.id),
-    ))
+    return tuple(sorted(result, key=lambda model: (model.priority, model.id)))
+
+
+def discover_models(
+    repo: Path, project: ProjectConfig, *, include_disabled: bool = False
+) -> tuple[ModelConfig, ...]:
+    models = read_models(repo, project.models_root)
+    return models if include_disabled else tuple(model for model in models if model.process)
 
 
 def active_variant_ids(models: tuple[ModelConfig, ...]) -> set[str]:

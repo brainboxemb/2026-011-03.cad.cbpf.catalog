@@ -257,7 +257,7 @@ For host unit tests without CAD:
 
 ```bash
 PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
-PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
+PYTHONPATH=modules/ci/src:modules/build/src python -m unittest discover -s modules/ci/tests
 ```
 
 | Mode | Purpose |

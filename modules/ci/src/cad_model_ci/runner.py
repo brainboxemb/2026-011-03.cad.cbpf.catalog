@@ -8,7 +8,9 @@ import subprocess
 import sys
 
 from .config import BuildSelection, ProjectConfig
-from .items import CadModel, PythonModule
+from cad_model_build.config import ModelConfig
+
+from .items import PythonModule
 
 
 def _run(command: list[str], *, env: dict[str, str] | None = None) -> None:
@@ -43,7 +45,7 @@ def build_models(
     repo: Path,
     build_module_root: Path,
     namespace: str,
-    models: tuple[CadModel, ...],
+    models: tuple[ModelConfig, ...],
     source_ref: str = "dev",
     forge_ref: str | None = None,
     verification: str = "full",
@@ -85,7 +87,7 @@ def execute(
     selection: BuildSelection,
     namespace: str,
     modules: tuple[PythonModule, ...],
-    models: tuple[CadModel, ...],
+    models: tuple[ModelConfig, ...],
     qualification: bool = False,
 ) -> None:
     if "test" in selection.tasks:
