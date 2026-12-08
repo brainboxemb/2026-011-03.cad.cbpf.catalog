@@ -95,19 +95,18 @@ class PagesBuildTests(unittest.TestCase):
                     render.assert_not_called()
                     self.assertTrue((destination / "keep").exists())
 
-    def test_keeps_scope_when_already_at_mount_path(self):
+    def test_rejects_scope_at_mount_path_without_deleting_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "source"
-            scope = source / "prepared-build/main"
+            scope = source / "build/pages-input"
             scope.mkdir(parents=True)
             (scope / "build-plan.json").write_text(
                 '{"schema": 1}',
                 encoding="utf-8",
             )
 
-            staged = _stage_build_scope(source, scope, {"models": []})
-
-            self.assertEqual(staged, scope.resolve())
+            with self.assertRaisesRegex(PagesVerificationError, "overlaps"):
+                _stage_build_scope(source, scope, {"models": []})
             self.assertTrue((staged / "build-plan.json").is_file())
 
     def test_stages_any_build_scope_at_site_mount_path(self):
@@ -127,13 +126,13 @@ class PagesBuildTests(unittest.TestCase):
             (model / "solidcraft.json").write_text('{"commands": []}')
             for name in ("model.sc", "model.step", "model.png", "model.stl"):
                 (model / name).write_bytes(b"native")
-            stale = source / "prepared-build/main/models/old"
+            stale = source / "build/pages-input/models/old"
             stale.mkdir(parents=True)
             (stale / "solidcraft.json").write_text("{}")
             plan = {"models": [{"id": "box", "commands": "models/box/solidcraft.json"}]}
             staged = _stage_build_scope(source, build_scope, plan)
 
-            self.assertEqual(staged, source / "prepared-build/main")
+            self.assertEqual(staged, source / "build/pages-input")
             self.assertEqual(
                 {p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()},
                 {"build-plan.json", "models/box/solidcraft.json"},
@@ -142,11 +141,36 @@ class PagesBuildTests(unittest.TestCase):
             self.assertEqual((staged / "models/box/solidcraft.json").read_text(), '{"commands": []}')
             self.assertTrue((model / "model.step").is_file())
 
+    def test_destination_cannot_replace_source_or_generated_checkout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, scope = root / "source", root / "generated/dev"
+            (source / "site").mkdir(parents=True)
+            scope.mkdir(parents=True)
+            (scope / "build-plan.json").write_text(json.dumps({
+                "schema": 1, "namespace": "dev", "models": [{"id": "box"}],
+            }))
+            with (patch("cad_model_pages.build.git_head", return_value="b" * 40),
+                  patch("cad_model_pages.build.build_checkout_commit", return_value="c" * 40),
+                  patch("cad_model_pages.build._stage_build_scope") as stage,
+                  patch("cad_model_pages.build.subprocess.run") as render):
+                for dest in (source / ".git", source / "modules",
+                             source / "build/pages-input", scope.parent / "main"):
+                    dest.mkdir(parents=True)
+                    (dest / "keep").touch()
+                    with self.subTest(dest=dest), self.assertRaisesRegex(
+                            PagesVerificationError, "overlaps"):
+                        build(source_root=source, build_scope=scope, destination=dest,
+                              base_url="https://example.test/dev/", source_ref="dev")
+                    self.assertTrue((dest / "keep").exists())
+                stage.assert_not_called()
+                render.assert_not_called()
+
     def test_invalid_input_does_not_replace_previous_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source, scope = root / "source", root / "dev"
-            mount = source / "prepared-build/main"
+            mount = source / "build/pages-input"
             mount.mkdir(parents=True)
             (mount / "keep").touch()
             scope.mkdir()

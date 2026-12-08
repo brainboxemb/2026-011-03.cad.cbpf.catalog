@@ -26,7 +26,7 @@ For a native model qualification on EXP:
 ```yaml
 schema: 1
 branch: exp
-modules: [ci, build]
+modules: [ci, build, pages]
 models: [bolted-flange]
 tasks: [test, build]
 verification: full
@@ -230,3 +230,8 @@ authorized publication job must pass the trusted workflow's run metadata
 using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
+
+The selected scope's JSON input is staged in `build/pages-input`; the original
+CAD scope remains untouched. A Pages destination inside the source checkout
+must be generated output under `build/`, separate from the input stage and
+CAD scope. A separate generated Git checkout is protected in its entirety.

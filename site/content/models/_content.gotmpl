@@ -5,7 +5,7 @@ Generic model page adapter.
   optional physical-owner variant grouping and supplementary source files;
 - site/data/cad/catalog.yml owns taxonomy labels/order;
 - ci.yml owns build/source identity;
-- prepared-build/main holds the selected build plan and command JSON during
+- build/pages-input holds the selected build plan and command JSON during
   rendering; native files stay in the original build scope;
 - generated CAD artifacts remain owned by the build branch and are never copied
   into gh-pages;
@@ -16,7 +16,7 @@ Generic model page adapter.
 
 {{ $planResource := resources.Get "build/build-plan.json" }}
 {{ if not $planResource }}
-  {{ errorf "missing durable build/main/build-plan.json" }}
+  {{ errorf "missing staged build plan" }}
 {{ end }}
 {{ $plan := $planResource | transform.Unmarshal }}
 {{ $rows := index $plan "models" }}

@@ -107,3 +107,28 @@ between source and generated refs. A final source freshness check narrows
 but cannot eliminate the race without an agreed release policy. Neither
 real Pages assembly nor production promotion has been tested by EXP.
 Publication remains disabled.
+
+## Follow-up evidence — iterations 9–13
+
+The existing read-only EXP job now renders the actual Bolted Flange site with
+Hugo, checks the output and retains its local site artifact. No native CAD
+artifacts are copied to the Hugo input stage. Pages records the actual source
+checkout, generated checkout revision (when durable), and exact plan digest.
+The local Git publisher tests reject incomplete or stale scope sets and older
+rolling reviews across different source refs. The latter is a proposed policy
+using run number and attempt within one trusted workflow lineage, not a proof
+of GitHub queue ordering. The final freshness check still cannot make two
+remote refs atomic.
+
+The actual current generated MAIN and DEV plans each have 49 public variants;
+TEST has 48, of which 45 originate from another source revision. Per-row runtime
+provenance is retained for new output and not guessed for unknown historical
+rows. The production integration must reconcile exact historical source
+checkouts with the newer templates and receipt contract. A website-only change
+needs an explicit source/metadata compatibility policy; do not silently relax
+exact source checks. The production Pages workflow must be adapted and tested
+with its full durable scope set before activation. Local single-model Hugo and
+disposable Git tests do not constitute that production acceptance. The five
+production workflow tests remain present but are skipped on EXP, where the
+workflow is intentionally absent. Keep the publication freeze and native
+multi-owner acceptance requirements from the table above.

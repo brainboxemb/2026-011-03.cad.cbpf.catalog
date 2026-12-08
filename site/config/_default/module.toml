@@ -46,5 +46,5 @@ files = ["**/model.yml", "**/ci.yml", "**/page.md", "**/*.py", "**/*.svg", "**/*
 # The Pages builder stages only the selected scope's build plan and command JSON
 # at this fixed mount. Native CAD files stay in the original build scope.
 [[mounts]]
-source = "../prepared-build/main"
+source = "../build/pages-input"
 target = "assets/build"

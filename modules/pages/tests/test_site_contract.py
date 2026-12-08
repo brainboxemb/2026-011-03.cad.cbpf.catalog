@@ -17,7 +17,7 @@ class SiteContractTests(unittest.TestCase):
         )
         self.assertIn('source = "../models"', mounts)
         self.assertIn('target = "assets/cad-source"', mounts)
-        self.assertIn('source = "../prepared-build/main"', mounts)
+        self.assertIn('source = "../build/pages-input"', mounts)
         self.assertIn('target = "assets/build"', mounts)
 
     def test_adapter_joins_model_ci_build_plan_and_catalog_without_model_names(self):

@@ -35,13 +35,11 @@ def build_checkout_commit(build_scope: Path) -> str | None:
 
 def _stage_build_scope(source_root: Path, build_scope: Path, plan: dict) -> Path:
     """Stage only the JSON files Hugo reads; native files stay in the build scope."""
-    target = source_root.resolve() / "prepared-build" / "main"
+    target = source_root.resolve() / "build" / "pages-input"
     build_scope = build_scope.resolve()
     if target.is_symlink() or target.parent.is_symlink():
         raise PagesVerificationError("Pages input mount must not be a symlink")
-    if build_scope == target:
-        return target
-    if build_scope.is_relative_to(target):
+    if build_scope.is_relative_to(target) or target.is_relative_to(build_scope):
         raise PagesVerificationError("build scope overlaps the Pages input mount")
 
     paths = [Path("build-plan.json")]
@@ -104,10 +102,14 @@ def build(
     site_root = source_root / "site"
     if not site_root.is_dir():
         raise PagesVerificationError(f"missing site root: {site_root}")
+    protected = [source_root / "build" / "pages-input", build_scope]
+    if build_commit is not None:
+        protected.append(build_scope.parent)
     if (source_root.is_relative_to(destination)
+            or (destination.is_relative_to(source_root)
+                and not destination.is_relative_to(source_root / "build"))
             or any(path.is_relative_to(destination) or destination.is_relative_to(path)
-                   for path in (site_root, source_root / "models",
-                                source_root / "prepared-build", build_scope))):
+                   for path in protected)):
         raise PagesVerificationError("Pages destination overlaps an input directory")
 
     _stage_build_scope(source_root, build_scope, plan)

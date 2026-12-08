@@ -349,3 +349,18 @@ use one root toolchain configuration; the extra row field is generated
 provenance, not a new authored dependency or second runtime. Hugo and the
 Pages verifier use the actual row evidence, or show that the runtime was
 not recorded. No model geometry, runtime upgrade or native test change.
+
+Iteration 12 [48149486580](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48149486580),
+source `d8f496695a58b0f61d7eca26f1444d577f1e332a`, passed 115 CI, 270 build and 38 executed Pages tests
+(five production workflow tests skipped). Native full 6.24 s, host pipeline
+24.16 s; Hugo 233 ms, Pages total 2.47 s. No production publication.
+
+## Iteration 13 — Separate local Pages staging from durable checkouts
+
+Replace the inherited prepared-build/main Hugo staging directory with
+build/pages-input. The mount is independent of branch role. Reject overlap
+between the source CAD scope and the stage rather than silently accepting it.
+Protect source directories and the entire separate generated checkout from
+Pages destination replacement. Add sentinel-based negative tests. Update the
+integration review with the remaining production compatibility and policy
+requirements. No workflow activation or changes to the model selection.
