@@ -49,7 +49,7 @@ The workflow uses straightforward module commands, not inline programs.
 From the repository root with Python 3.12 and PyYAML 6.0.2:
 
 ```bash
-PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
+PYTHONPATH=modules/ci/src:modules/build/src python -m unittest discover -s modules/ci/tests
 PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
 PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 ```
