@@ -30,5 +30,4 @@ not a promotion receipt for the restored DEV tree.
 
 ## Status
 
-Full catalog test passed. Restore the original single-model configuration
-and qualify the final candidate before /merge.
+Accepted on DEV via PR #187 at 3af822a3fee023a67f3f29415df64f3ae1175427. All temporary process flags restored before merge; only Bolted Flange is active. Both permanent gates passed with no affected model or module items. See [final review](../history/reviews/step0002-s128-catalog.md).
