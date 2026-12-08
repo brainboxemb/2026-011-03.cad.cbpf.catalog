@@ -50,7 +50,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertEqual(selection.verification, "full")
         self.assertEqual(selection.tasks, ("test", "build"))
         self.assertIsNone(selection.output_scope)
-        self.assertIsNone(selection.modules)
+        self.assertEqual(selection.modules, ("ci", "build"))
 
     def test_retains_experiment_evidence_even_after_failure(self):
         steps = self.workflow["jobs"]["verify"]["steps"]

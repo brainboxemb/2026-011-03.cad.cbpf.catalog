@@ -10,7 +10,7 @@ Provide an isolated, small working environment for CI redesign without interrupt
 
 1. Preserve DEV and MAIN and their published output. Do not change their workflows, model configs, pins, references or geometry.
 2. On the experiment branch, replace the existing CI workflow with a single read-only job invoking the existing runner. No build-branch writes, Pages publication or independent DEV dispatch. Remove the Pages workflow from this branch only.
-3. Select Bolted Flange in branch-local `build.yml`, with full model tests and existing module tests. Keep all other model files and expectations intact. The temporary process flags are experimental only.
+3. Select Bolted Flange in branch-local `build.yml`, with full model tests and CI/build module tests. Keep all other model files and expectations intact. The temporary process flags are experimental only.
 4. Verify an actual experiment CI run selects exactly one model and exercises its full existing test contract. No experimental result qualifies a release.
 5. Develop and review a genuinely simpler architecture here. Any later production integration starts from current DEV with normal model selection and gates; do not merge the experiment freeze or disabled model flags.
 
@@ -23,3 +23,5 @@ No change to CAD geometry, references, tolerances, upstream dependencies, normal
 Experiment setup in progress. Actual CI evidence and subsequent architecture decisions are recorded in #177.
 
 Setup run [48124087494](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48124087494) failed before native execution: the old CI tests assert the five-job production layout, and one catalog replay test assumed enabled production owners. On feature/exp only, replace layout-specific checks with direct assertions of the read-only one-job experiment, exact checkout, single active model and evidence; replay the original production dependency test with its participants enabled in memory. All model tests and existing domain logic remain unchanged. Production workflow tests remain on DEV.
+
+Second setup run [48124308910](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48124308910) passed the adjusted CI and build suites, but the Pages module's five production workflow tests correctly failed because Pages is disabled. Select only CI and build modules in this experiment; do not modify or skip individual Pages tests. The Pages, merge-policy and branch-cleanup modules are outside this initial experiment and unchanged. DEV retains their production qualification.
