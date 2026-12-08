@@ -1,6 +1,8 @@
 # Model verification
 
 This is the authoring and maintenance contract for catalog design verification.
+Start with the [verification strategy](dhf/architecture/verification-strategy.md)
+for the choice of evidence and its rationale.
 Catalog checks prove the actual product, not the generic CBPF API. Never create
 a diagnostic CAD model solely to exercise a feature of the CAD engine.
 
@@ -254,64 +256,10 @@ justified expectation; never relax a tolerance simply to pass CI.
 
 ## Choosing the cheapest sufficient verification
 
-Start from the independent design requirement, not the available native
-command. The CBPF S123 investigation
-([Change 0297, comparative verification benchmark](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/2d4c1da4fd1e26320db7e8cc33b7306a8caf6033/docs/dhf/changes/0297-native-exploded-views.md))
-compared geometric verification boundaries. Separate local CadQuery/OCCT
-measurements from the controlled SolidCraft 0.57.0 native diagnostic below.
-
-| Design requirement | Preferred evidence | Limitation |
-| --- | --- | --- |
-| Size, volume, closed body | Existing nominal measurement | Does not locate equal-volume cuts |
-| Hole position, depth, simple profile | Independent analytic face/edge or complete profile check | Must cover every relevant boundary and depth |
-| Assembly placement or joint motion | Named native occurrence poses and measured physical states | Presentation pose is not the physical pose |
-| Visible outline or openings | Calibrated directional silhouette, if needed | Projection can hide internal/depth errors; pixel tolerance is not exact 3D tolerance |
-| Unresolved independent 3D reference parity | Pinned STEP and the existing geometric comparator | Import and comparison are separate costs |
-| STEP exchange fidelity | Explicit export/import verification | Self-export is not an independent design oracle |
-
-The S123 local benchmark detected a shifted hole with unchanged volume
-and bounds using analytic topology or a top mask; the top mask missed
-a thickness change. The 100-hole plate took 2.89 ms for cylinder/plane
-observations, 276.93 ms for warm mesh projection, 29.33 ms for STEP export,
-86.65 ms for STEP import and 250.97 ms for common-volume Boolean
-comparison (median of five warm repetitions, local OCCT). These are not
-SolidCraft inspect.compare times. In particular, do not introduce a
-rendering dependency or substitute a raster mask for the existing
-0.05 mm reference tolerance. The diagnostic uses the same SolidCraft
-version as the current catalog but does not change its accepted CBPF pin.
-
-S123 subsequently measured SolidCraft 0.57.0 directly, five paired warm
-repetitions after warm-up, one persistent session per model:
-
-| Native operation (median ms) | 12 holes | 100 holes |
-| --- | ---: | ---: |
-| inspect.measure | 0.905 | 1.018 |
-| model.faces | 28.334 | 222.521 |
-| inspect.silhouette (600 rows) | 16.319 | 15.211 |
-| screenshot (700 × 600) | 69.385 | 133.879 |
-| STEP export | 2.026 | 7.162 |
-| STEP import | 72.742 | 604.921 |
-| inspect.compare | 3770.773 | 7544.050 |
-
-Compare spacing was 0.25 mm, tolerance 0.05 mm; the reference was a
-self-export, not independent design evidence. The sampled calibrated top
-mask detected a shifted hole and changed width but missed thickness.
-Cylinder centres missed both width and thickness; combine with nominal
-dimensions. Use native silhouette only for an explicitly visible occupancy
-requirement, not as a substitute for complete 3D parity. Its RPC is faster
-than screenshot generation, but neither result establishes catalog-wide
-speedup. See the [native plate diagnostic](https://github.com/brainboxemb/lib.py.cad.cbpf/actions/runs/47922042964/job/146987372170).
-Publication-only model previews are not design assertions; the independent
-DEV qualification omits redundant previews as described in [CI](ci.md).
-
-Catalog #10 tracks performance work. Use the existing native phase
-and direct-RPC report to separate reference import, analytic profile
-verification, sampled comparison, edit/reopen and document reset costs.
-Use a real owner, the same source/pin/runner, independent positive and
-negative witnesses and the same tolerances when proposing an equivalent
-replacement. Do not remove a STEP comparison until the alternative proves
-its required geometry; retain the immutable STEP and its provenance.
-Avoid adding native tests or CI jobs merely to benchmark a method.
+The [catalog verification strategy](dhf/architecture/verification-strategy.md)
+contains the decision criteria, alternatives (native inspection, image and
+silhouette, STEP), existing S123 benchmark evidence and limitations.
+Apply it to each model-local specification; existing gates remain unchanged.
 
 ## Maintenance rules
 

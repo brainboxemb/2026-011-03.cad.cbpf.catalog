@@ -80,7 +80,40 @@ over that interval. The resulting deviations are approximately
 Round outward to the proposed symmetric limits in V16. This is a conservative
 dimensional-consistency check, not an engine precision requirement.
 
-## 3. Verification procedure
+## 3. Method selection
+
+Apply the [catalog verification strategy](../../../../docs/dhf/architecture/verification-strategy.md).
+This example is analytically defined and has no independent retained STEP
+reference in its owner. Native measurement is sufficient for body count,
+closure, envelope and volume, but not for a displaced hole with unchanged
+volume. Native face inspection supplies radii, axes and plane locations;
+targeted boundary/access evidence supplies the missing extent and bore
+opening information. This is the existing inspection approach, not a new
+CAD verification mechanism.
+
+A top silhouette or image can reveal a missing or displaced visible hole,
+but cannot prove flange/hub height or the internal passage independently.
+A screenshot is useful as visual evidence, not as the numerical oracle.
+STEP export/reimport would add an exchange check; a self-export is not an
+independent design reference. No new STEP comparison is justified for this
+example's stated design requirements. Retain existing numerical and
+through-bore checks until an equivalent simpler implementation is proven.
+The general comparative evidence is from S123; no new performance
+measurement has been made for Bolted Flange in i003.
+
+### Current implementation versus proposed verification
+
+The existing nominal and changed-state checks use `engine.measure()` for
+body count/closure, bounds and volume; `model.faces` for cylinder radius
+and axis, hole centres, cylindrical wall area and axial centroid; and
+batched `view.pick` rays along the bore axes from both directions.
+Changed-state verification currently performs 15 native edits. The area
+and axial centroid checks are the existing means of establishing wall
+geometry, not separate product requirements. Do not assume that merely
+dropping them proves the same geometry. The proposed procedure below is
+the intended evidence, not yet an implemented or qualified replacement.
+
+### Verification procedure
 
 1. **Prepare the test case.** Build the nominal part using the eight
    specified inputs in the nominal column. Expected values come from this
