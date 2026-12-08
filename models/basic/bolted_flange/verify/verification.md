@@ -268,7 +268,7 @@ interaction. Routine regression checks that the already qualified
 model still builds and can be edited. It does not need to repeat every
 individual parameter change.
 
-| Activity | Test cases | Model states | Edit transactions |
+| Activity | Test cases | Inspected states | Edit transactions |
 | --- | --- | ---: | ---: |
 | Normal build | TC-01 | 1 | 0 |
 | Full model test | TC-01, TC-02, TC-03, TC-04 | 17 | 16 |
@@ -276,7 +276,9 @@ individual parameter change.
 
 Run the full model test for a new model, when its design or tests change,
 or when previous qualification evidence is missing. The full test also
-runs TC-04 so the shorter regression case is qualified.
+runs TC-04 so the shorter regression case is qualified. The final geometry
+is checked twice: once after the sequential changes and once after the
+combined change.
 A combined edit does not prove that every parameter can be changed
 independently; that is the purpose of the full model test.
 
