@@ -25,7 +25,7 @@ Counts include package/CLI files under the respective modules' src directories; 
 | Qualification reuse | SCPF library ci/reuse.py checks matching tree and reviewed PR parents, rejects targeted library tests; CBPF also supports exact qualification reuse | Reuse the principle, not the whole implementation. First prove one full run per selected source; later evaluate reuse against full coverage, toolchain, scope and trusted provenance. |
 | Independent modules | CBPF ci/module_selection.py selects owner tests and reverse dependencies, uses conservative fallback and derives installation closure from pyproject.toml | Adopt the selection principles where useful. Do not automatically copy matrix jobs or the 425-line library workflow. |
 | Verification | SCPF and CBPF libraries have modules/verification; catalog mixes CAD execution, product checks and verification helpers in modules/build | Evaluate a verification boundary after tracing dependencies and measuring existing behavior. Move only coherent reusable functions; do not create a module merely to move complexity. |
-| Publication | Old catalog, SCPF library and CBPF library separate Pages work from CAD execution | Keep publication independent, disabled on EXP for now. Never publish from a qualification-only run. |
+| Publication | Old catalog, SCPF library and CBPF library separate Pages work from CAD execution | Keep publication independent. Explicit PR previews may publish to the test scope after a successful build; qualification-only runs do not publish. All publication remains disabled on EXP for now. |
 | Output | Old catalog recognizes exp as a permanent scope | Keep local build/exp, generated build branch exp/, website /exp/. No generated writes in this experiment. |
 
 ## Consistent terms and configuration
@@ -37,6 +37,21 @@ Retain the module names ci, build, pages, merge-policy, branch-cleanup. Consider
 Keep ci.yml (project or owner configuration), build.yml (requested work), model.yml (presentation), and verify/model.expected.yml, model.verify.py, verification.md. Use stable/development/experimental for branch roles, main/dev/exp for actual refs. A model test is the complete declared group; regression is the declared subset. Existing baseline/focused/full/regression modes must retain their current coverage until reviewed; consider reducing the number of modes only with equivalent evidence. Keep library primary/extended and catalog full/regression distinct because they represent different acceptance requirements.
 
 Runtime naming differs: SCPF library uses runtimes, old/current catalogs use dependencies.forge and dependencies.solidcraft, CBPF library uses runtime.yml. Audit the consumers before changing keys. A future common runtime schema is worth considering but must not duplicate pins or require changes to the other repositories in this experiment.
+
+## Publication scopes
+
+Maintainer clarification: a pull request may build and publish a review candidate before merge. Retain the old SCPF catalog's rolling test output, rather than treating all PR output as private CI artifacts. Its existing build.yml uses `output.scope: test` to request this behavior. Evaluate that same explicit selection in the redesigned catalog.
+
+| Source | Local output | Directory on generated build branch | Website |
+| --- | --- | --- | --- |
+| main | build/main | main/ | / |
+| dev | build/dev | dev/ | /dev/ |
+| exp | build/exp | exp/ | /exp/ |
+| PR with test output requested | build/test | test/ | /test/ |
+
+The test scope is a review candidate, not an accepted release. Publish only successful, explicitly requested and authorized PR build output with exact source evidence. A failed build or a qualification-only run must not publish. A PR preview must never overwrite main, dev or exp. The test scope is rolling, as in the old catalog; concurrency and stale-run handling must be checked before activation. Pages consumes prepared output and does not rebuild CAD.
+
+This is a target design requirement, not authorization to enable publication during the initial EXP experiment. The publication freeze remains in place for all scopes.
 
 ## Next experiments
 
