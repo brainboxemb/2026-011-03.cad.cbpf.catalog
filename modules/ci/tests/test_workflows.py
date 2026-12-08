@@ -62,6 +62,11 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertEqual(step["if"], "always() && hashFiles('build/exp/build-plan.json') != ''")
         self.assertIn("${{ github.sha }}", step["with"]["name"])
         for path in ("build/exp/build-plan.json",
+                     "build/exp/models/*/measurements.json",
+                     "build/exp/models/*/parameter-baseline.json",
+                     "build/exp/models/*/joint-baseline.json",
+                     "build/exp/models/*/reference-comparison.json",
+                     "build/exp/models/*/*verification*.json",
                      "build/exp/models/*/model-checks.json"):
             self.assertIn(path, step["with"]["path"])
 

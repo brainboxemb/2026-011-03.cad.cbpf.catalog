@@ -73,7 +73,7 @@ class ModelProbeTests(unittest.TestCase):
                                                     "regression": ["test_combined"]})
             verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="regression",
                                 batch=batch, contract={"parameters": {}, "bodies": [{}]},
-                                assembly_before=None, evidence=evidence, regression=True)
+                                assembly_before=None, evidence=evidence, verification="regression")
             report = json.loads(evidence.read_text())
             self.assertEqual(report["profile"], "regression")
             self.assertEqual(report["test_selection"], "regression")
@@ -103,7 +103,7 @@ class ModelProbeTests(unittest.TestCase):
             verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="all",
                                 batch=batch, contract={"parameters": {}, "assembly": {}},
                                 assembly_before={"placement_labels": self.labels},
-                                evidence=evidence, regression=True)
+                                evidence=evidence, verification="regression")
             report = json.loads(evidence.read_text())
             self.assertEqual(report["test_selection"], "all")
             self.assertEqual([row["name"] for row in report["tests"]],
@@ -118,7 +118,8 @@ class ModelProbeTests(unittest.TestCase):
         contract = {"tolerance_mm": 1e-4, "edits":
                     [{"name": "width", "value": 2}] if edits is None else edits}
         return SharedAssemblyEditChecks(select_model_tests(namespace),
-                                        namespace["REUSE_ASSEMBLY_EDITS"], contract, self.labels, Mock())
+                                        namespace["REUSE_ASSEMBLY_EDITS"], contract, self.labels, Mock(),
+                                        verification="full")
 
     def observe_shared(self, checks):
         checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
@@ -329,7 +330,7 @@ class ModelProbeTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "at least one native edit"):
                 verify_model_checks(saved=root / "model.sc",
                                     tests=select_model_tests(runpy.run_path(str(root / "verify/model.verify.py"))),
-                                    test_selection="all", batch=batch,
+                                    test_selection="all", verification="full", batch=batch,
                                     contract={"parameters": {}, "bodies": [{}]},
                                     assembly_before=None, evidence=evidence)
             report = json.loads(evidence.read_text())

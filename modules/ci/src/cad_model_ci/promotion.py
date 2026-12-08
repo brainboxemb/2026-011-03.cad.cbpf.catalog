@@ -265,7 +265,8 @@ def _validate_model_checks(scope, report, groups):
             or report.get("test_selection") != group
             or report.get("selected_tests") != names
             or execution not in ("independent", "shared-assembly-edits")
-            or report.get("profile") != ("focused" if execution == "independent" else execution)):
+            or report.get("profile") != "full"
+            or report.get("model_checks_execution") != execution):
         raise ValueError("Incomplete or inconsistent promotion model test selection")
     tests = report.get("tests")
     if (not isinstance(tests, list) or len(tests) != len(names)

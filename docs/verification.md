@@ -242,7 +242,9 @@ mode rules. The build plan records the configured groups. After saving the
 nominal model, the native runner reads its independent contract and resolves
 the test functions once, before running the verification checks. It prints
 the selected group and names, and records them in verification-scope.json.
-The model-checks report records the selected names and actual results; a
+Both reports use the actual verification mode as their profile, and distinguish
+independent execution from shared assembly edits. The model-checks report
+records the selected names and actual results; a
 failed run may contain only the tests reached. Baseline does not import the
 Python tests. Assemblies using shared edit observations reuse the same
 loaded test functions; the parameter edit order determines their execution order.

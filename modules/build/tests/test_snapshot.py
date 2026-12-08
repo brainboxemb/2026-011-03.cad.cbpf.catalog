@@ -77,9 +77,11 @@ class SnapshotVerificationTests(unittest.TestCase):
                     self.assertEqual([name for name, _ in checks.call_args.kwargs["tests"]],
                                      scope["selected_model_tests"])
                     self.assertEqual(checks.call_args.kwargs["test_selection"], scope["model_test_selection"])
+                    self.assertEqual(checks.call_args.kwargs["verification"], profile)
                     self.assertEqual(scope["selected_model_tests"], ["test_example"])
                 elif shared_runner.called:
                     self.assertEqual(scope["model_checks_execution"], "shared-assembly-edits")
+                    self.assertEqual(shared_runner.call_args.kwargs["verification"], profile)
                     self.assertEqual(scope["selected_model_tests"], ["test_example"])
                     self.assertEqual([name for name, _ in shared_runner.call_args.args[0]],
                                      ["test_example"])

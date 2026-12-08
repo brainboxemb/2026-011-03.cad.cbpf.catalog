@@ -219,7 +219,7 @@ def select_model_tests(namespace: dict, *, regression: bool = False,
 
 def verify_model_checks(*, saved: Path, batch, contract: dict,
                         assembly_before: dict | None, evidence: Path,
-                        tests: list, test_selection: str, regression: bool = False):
+                        tests: list, test_selection: str, verification: str):
     """Run the already selected tests against the saved native model."""
     if not tests or "parameters" not in contract:
         raise RuntimeError("Model verification needs selected tests and native parameters")
@@ -233,7 +233,7 @@ def verify_model_checks(*, saved: Path, batch, contract: dict,
     engine, backend = batch.session("verify")
     probe = NativeModelProbe(saved, engine, backend, contract,
                              labels)
-    report = {"profile": "regression" if regression else "focused",
+    report = {"profile": verification, "model_checks_execution": "independent",
               "status": "failed", "tests": []}
     report["test_selection"] = test_selection
     report["selected_tests"] = [name for name, _ in tests]
@@ -276,7 +276,7 @@ class _ObservedEditProbe:
 
 class SharedAssemblyEditChecks:
     """Run named model assertions on existing native assembly edit states."""
-    def __init__(self, tests, mapping, contract, labels, evidence):
+    def __init__(self, tests, mapping, contract, labels, evidence, *, verification):
         self.labels, self.evidence = labels, evidence
         self.tolerance = contract["tolerance_mm"]
         tests = dict(tests)
@@ -295,7 +295,8 @@ class SharedAssemblyEditChecks:
                 raise RuntimeError("Shared assembly check must match one unique legacy edit")
             self.by_edit[key] = (name, tests[name])
         self.seen = set()
-        self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": [],
+        self.report = {"profile": verification, "model_checks_execution": "shared-assembly-edits",
+                       "status": "failed", "tests": [],
                        "test_selection": "all", "selected_tests": list(tests)}
 
     def observe(self, values, response, table, measured, assembly, backend, index,

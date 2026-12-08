@@ -45,5 +45,9 @@ jobs:
             build/exp/host-performance.json
             build/exp/native-batch-sessions.json
             build/exp/models/*/*verification*.json
+            build/exp/models/*/measurements.json
+            build/exp/models/*/parameter-baseline.json
+            build/exp/models/*/joint-baseline.json
+            build/exp/models/*/reference-comparison.json
             build/exp/models/*/model-checks.json
           if-no-files-found: warn

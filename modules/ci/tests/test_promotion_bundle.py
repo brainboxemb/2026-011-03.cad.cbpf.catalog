@@ -66,7 +66,8 @@ class PromotionBundleTests(unittest.TestCase):
             "selected_model_tests": self.names, "model_checks_execution": "independent",
         }
         self.model_report = {
-            "profile": "focused", "status": "passed", "test_selection": "all",
+            "profile": "full", "status": "passed", "test_selection": "all",
+            "model_checks_execution": "independent",
             "selected_tests": self.names,
             "tests": [{"name": name, "status": "passed", "edits": [{"parameter": "width"}]}
                       for name in self.names],
@@ -117,14 +118,15 @@ class PromotionBundleTests(unittest.TestCase):
                 {"tests": [rows[0], {**rows[1], "status": "failed"}]},
                 {"tests": [rows[0], {**rows[1], "edits": []}]},
                 {"tests": list(reversed(rows))},
-                {"selected_tests": ["test_first"]}):
+                {"selected_tests": ["test_first"]}, {"profile": "focused"},
+                {"model_checks_execution": "shared-assembly-edits"}):
             self.write(report_path, {**self.model_report, **report})
             with self.subTest(report=report), self.assertRaises(ValueError):
                 validate_bundle(self.root, bundle, self.expected, self.project)
         # Shared assembly assertions execute in the authored parameter-edit order.
         self.write(scope_path, {**self.verification_scope,
                                 "model_checks_execution": "shared-assembly-edits"})
-        self.write(report_path, {**self.model_report, "profile": "shared-assembly-edits",
+        self.write(report_path, {**self.model_report, "model_checks_execution": "shared-assembly-edits",
                                  "tests": list(reversed(rows))})
         validate_bundle(self.root, bundle, self.expected, self.project)
 

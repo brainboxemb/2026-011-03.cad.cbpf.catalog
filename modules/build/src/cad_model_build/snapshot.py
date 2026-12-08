@@ -156,7 +156,8 @@ def _verify_model(source, saved, commands, batch, backend, measured,
                         raise RuntimeError("Shared assembly checks need labelled native placements")
                     shared_checks = SharedAssemblyEditChecks(
                         tests, namespace["REUSE_ASSEMBLY_EDITS"], contract,
-                        assembly_before["placement_labels"], commands.with_name("model-checks.json"))
+                        assembly_before["placement_labels"], commands.with_name("model-checks.json"),
+                        verification=verification)
                 extra = {"on_assembly_edit": shared_checks.observe} if shared_checks else {}
                 try:
                     with phase("parameter_verification"):
@@ -178,7 +179,7 @@ def _verify_model(source, saved, commands, batch, backend, measured,
                                     assembly_before=assembly_before,
                                     evidence=commands.with_name("model-checks.json"),
                                     tests=tests, test_selection=selection,
-                                    regression=verification == "regression")
+                                    verification=verification)
         if full_geometry and "reference_step" in contract:
             with phase("reference_verification"):
                 verify_saved_reference(saved=saved, source=source, batch=batch,
