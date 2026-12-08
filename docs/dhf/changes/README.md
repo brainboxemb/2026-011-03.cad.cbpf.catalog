@@ -30,3 +30,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | S128 full catalog requalification | [0024-step0002-s128-catalog.md](0024-step0002-s128-catalog.md) |
 | Bolted Flange verification specification | [0025-step0003-bolted-flange-specification.md](0025-step0003-bolted-flange-specification.md) |
 | Wall Hook structure and verification | [0026-step0004-wall-hook.md](0026-step0004-wall-hook.md) |
+| Bracket verification specification and coverage | [0027-step0005-bracket.md](0027-step0005-bracket.md) |

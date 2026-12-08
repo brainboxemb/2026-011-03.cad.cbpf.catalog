@@ -13,6 +13,16 @@ holes:
   radius_mm: 4
   centers: [[25, 15], [25, -15]]
 
+cylindrical_walls:
+  - center_mm: [25, 15]
+    radius_mm: 4
+    z_interval_mm: [-6, 0]
+    through: true
+  - center_mm: [25, -15]
+    radius_mm: 4
+    z_interval_mm: [-6, 0]
+    through: true
+
 parameters:
   length_mm:
     unit: "mm"
