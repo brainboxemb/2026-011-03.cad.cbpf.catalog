@@ -92,7 +92,20 @@ jobs:
         env:
           PYTHONPATH: modules/ci/src:modules/build/src
           CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
-        run: python -m unittest discover -s modules/ci/tests/integration -v
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_replay.py -v
+
+      - name: Qualify one-model rolling review in a disposable local remote
+        env:
+          PYTHONPATH: modules/ci/src:modules/build/src:modules/pages/src
+          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/durable
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_review_pipeline.py -v
+
+      - name: Retain rolling review qualification evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: exp-review-evidence-${{ github.sha }}-${{ github.run_id }}
+          path: build/compatibility/review-evidence/
+          if-no-files-found: error
 
       - name: Retain experiment evidence
         if: always() && hashFiles('build/exp/build-plan.json') != ''
