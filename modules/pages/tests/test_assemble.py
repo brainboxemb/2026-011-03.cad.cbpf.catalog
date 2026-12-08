@@ -70,6 +70,31 @@ class AssemblyTests(unittest.TestCase):
         self.assertEqual(git_head(self.generated), self.build_sha)
         self.assertEqual(self.git(self.repo, "worktree", "list", "--porcelain").count("worktree "), 1)
 
+    def test_optional_scopes_are_only_rendered_when_present(self):
+        self.git(self.generated, "rm", "-r", "test")
+        self.git(self.generated, "commit", "-m", "remove review")
+        with patch("cad_model_pages.assemble.build") as render:
+            assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                     base_url="https://example.test/")
+        self.assertEqual([call.kwargs["build_scope"].name for call in render.call_args_list],
+                         ["main", "dev"])
+
+        scope = self.generated / "exp"
+        scope.mkdir()
+        (scope / "build-plan.json").write_text(json.dumps({
+            "schema": 1, "namespace": "exp", "source_sha": self.current,
+            "models": [{"id": "box"}],
+        }))
+        self.git(self.generated, "add", "exp")
+        self.git(self.generated, "commit", "-m", "experimental output")
+        with patch("cad_model_pages.assemble.build") as render:
+            assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                     base_url="https://example.test/")
+        self.assertEqual([call.kwargs["build_scope"].name for call in render.call_args_list],
+                         ["main", "dev", "exp"])
+        self.assertEqual(render.call_args.kwargs["destination"], self.destination / "exp")
+        self.assertEqual(render.call_args.kwargs["base_url"], "https://example.test/exp/")
+
     def test_bad_scope_is_rejected_before_render(self):
         path = self.generated / "dev/build-plan.json"
         plan = json.loads(path.read_text())

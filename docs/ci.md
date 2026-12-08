@@ -197,24 +197,37 @@ invalidates the previous completion report before writing its plan. Missing,
 failed or mismatched evidence cannot publish. This is a build-completion
 check, not a substitute for the independent full qualification receipt.
 
-### Local EXP website check
+### Local EXP website check and durable assembly
 
-The current EXP job also runs the Pages module tests and renders the one
-native model with Hugo. This is a local check; the HTML is retained as an
-Actions artifact, not published. Only the build plan and command JSON are
-staged for Hugo; native files are checked in their original directory.
+The EXP job renders the one selected model and retains verified HTML as
+an Actions artifact. Hugo mounts the build plan, command JSON and model
+source files directly. The builder creates temporary configuration and
+model history inputs only. It does not copy native files or write into
+model source. The Pages destination must not overlap a source checkout,
+CAD scope or separate generated Git checkout.
 
-A site records its displayed source commit and generated build commit in
-`pages-build.json`. Durable artifact links use the generated commit instead
-of a moving branch; local EXP links are clearly marked as unpublished.
-The proposed production publisher requires one clean generated checkout
-and a verified site slice for each scope in it. Each slice must use the
-source SHA from its durable build plan; local previews may use other
-presentation revisions but cannot publish. This conservative publication
-rule is experimental and needs production review, particularly for
-website-only updates. The production workflow must check out the source
-from each scope's plan and supply `--build-root` to the Pages publisher.
-No publication job is enabled on EXP.
+To render an existing generated checkout without running CAD, use:
+
+```bash
+PYTHONPATH=modules/pages/src python -m cad_model_pages.assemble \
+  --repo . --build-root /path/to/generated-checkout \
+  --destination build/pages/assembly \
+  --base-url https://example.test/catalog/
+```
+
+The assembler reads the MAIN and DEV plans and any existing EXP or TEST
+plans. It uses temporary Git worktrees at each plan's exact model source
+and the current source checkout as the renderer. It never publishes.
+No separate source clone is needed per scope.
+
+Each site slice records the model source commit, renderer commit, generated
+build commit and exact plan digest in `pages-build.json`. Durable artifact
+links use the generated commit instead of a moving branch. The current
+publication preflight still requires each renderer to equal its plan
+source, and the MAIN plan source to equal current MAIN. The one-renderer
+assembly is therefore a compatibility experiment, not publication
+authorization. Production must explicitly accept a trusted renderer policy
+before website-only changes can be published independently of CAD.
 
 ### Rolling review order (proposed)
 
@@ -231,25 +244,11 @@ using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
 
-The selected scope's JSON input is staged in `build/pages-input`; the original
-CAD scope remains untouched. A Pages destination inside the source checkout
-must be generated output under `build/`, separate from the input stage and
-CAD scope. A separate generated Git checkout is protected in its entirety.
-
 Local CAD output is disposable. Each invocation replaces only its selected
 scope below `build/` after resolving the new plan. It does not reuse native
 files or reports left by an earlier invocation. Other local scopes, source
-files and separate generated Git checkouts are not touched. Durable model
+files and separate generated Git checkouts are not touched. On POSIX the
+native container runs with the invoking user's UID/GID, so a later build
+can replace its output without privileged cleanup. Old root-owned output
+from earlier versions may need one-time cleanup by its owner. Durable model
 reuse remains the responsibility of publication, not the native build.
-
-### Direct Pages inputs (EXP)
-
-Hugo mounts the exact build plan, command JSON and model source files in place.
-The builder creates only a temporary Hugo configuration and model history input.
-No fixed stage directory, CAD file copying or generated history in source is needed.
-`--source-root` identifies model metadata and geometry source; the optional
-`--renderer-root` identifies the repository supplying the site templates.
-The default is the same checkout. Both commits are recorded. A different
-renderer is a read-only compatibility experiment: the publication gate still
-requires the renderer to match the plan's source until a production policy is
-accepted. Native CAD execution remains independent of Pages.

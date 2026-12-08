@@ -360,8 +360,10 @@ main/
   models/
 ```
 
-PR/work-branch output is verification-only and is never published. Incremental
-`dev` publication replaces only rebuilt model directories and preserves other
+PR/work-branch output is verification-only by default. An explicitly requested
+same-repository PR review may use the rolling `test` scope only after the
+publication policy is accepted. All publication remains disabled on EXP.
+Incremental `dev` publication replaces only rebuilt model directories and preserves other
 active model output. `main` is full and replaces its complete scope.
 
 ## Pages
@@ -382,8 +384,8 @@ model-owned metadata/resources. Pages never runs Forge or SolidCraft.
 
 Pages runs separately from CAD CI. After successful permanent build
 publication, CI dispatches `pages.yml` and finishes without waiting. That
-workflow rebuilds both the stable root and `/dev/`, then publishes the
-complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
+workflow renders the stable root and `/dev/` from existing CAD output, not
+by rebuilding CAD, then publishes the complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
 
 ## Item impact
 

@@ -132,3 +132,45 @@ disposable Git tests do not constitute that production acceptance. The five
 production workflow tests remain present but are skipped on EXP, where the
 workflow is intentionally absent. Keep the publication freeze and native
 multi-owner acceptance requirements from the table above.
+
+## Follow-up evidence — iterations 14–18
+
+The direct Hugo mounts replaced the temporary JSON stage. The Pages assembly
+command reads one generated checkout, resolves each plan's model source,
+and uses temporary Git worktrees. Run 48155166509 rendered and verified the
+actual 49 MAIN, 49 DEV and 48 TEST public variants from generated commit
+`5f554ef8` in 6.22 s, including worktrees, without native CAD. This closes
+historical source/template compatibility for that exact generated tree;
+it does not qualify every CAD model or enable production publication.
+
+The native repeated-build experiment first found root-owned output from the
+container, preventing the next host cleanup. Run 48155943854 then passed
+regression and full Bolted Flange consecutively in the same scope using the
+host UID/GID. No privileged cleanup, tolerances or toolchain changes.
+
+### Production review decisions
+
+Use a new DEV-based acceptance branch after approval. DEV has advanced to
+`d6cece0d` (CBPF S128) while EXP remains on S121; preserve current DEV pins,
+model activation and model verification work. Review shared changes to
+configuration, model probe, plan, runtime, snapshot and CI selection against
+the actual DEV head. Do not copy the temporary EXP workflow or build.yml.
+Keep the existing DEV publication freeze and MAIN promotion guard until
+separately accepted. Test the production workflow routing and qualification
+reuse on the reconciled source; the five production-only Pages tests are
+intentionally skipped on EXP.
+
+Recommend one trusted renderer revision for a complete site assembly,
+separate from each scope's exact model source and generated commit. This
+would allow a website-only update without re-running unchanged CAD. The
+current publisher still requires each renderer to match its plan source;
+it does not accept a mixed-renderer assembly. Review which trusted source
+may supply the renderer, how a PR preview can remain limited to TEST, and
+how a stable website-only change is authorized before changing that gate.
+Production must also retain the exact build revision, validate clean inputs,
+reject stale assemblies and never let a PR overwrite MAIN, DEV or EXP.
+
+Actual EXP evidence is now sufficient for reviewing the isolated approach.
+It is not a substitute for the production workflow or multi-owner native
+acceptance in the table above. No integration or publication is authorized
+by this checkpoint.

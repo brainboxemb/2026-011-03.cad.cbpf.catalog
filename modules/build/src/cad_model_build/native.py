@@ -30,7 +30,10 @@ def run_native_batch(
         "/workspace/modules/build/src"
     )
     # Bind-mounted output must remain writable by the invoking host user.
-    identity = ["--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp"] if os.name == "posix" else []
+    identity = (
+        ["--user", f"{os.getuid()}:{os.getgid()}", "-e", "HOME=/tmp"]
+        if os.name == "posix" else []
+    )
     command = [
         "docker",
         "run",

@@ -10,6 +10,11 @@ Infrastructure redesign is isolated on `exp`. Local output is `build/exp`; futur
 scope and the website `/exp/`. Publication remains disabled for now; only
 Bolted Flange is active. DEV remains available for CAD model development.
 Do not merge the temporary experiment configuration into DEV or MAIN.
+The isolated single-model runner, repeated native output replacement and
+read-only historical three-scope Pages assembly are qualified. Remaining
+work is the authorized DEV-based acceptance review, production workflow
+compatibility, renderer/publication policy and full native acceptance.
+See [i004 comparison](../dhf/architecture/i004-ci-comparison.md).
 The next functional identifier remains step0001. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
