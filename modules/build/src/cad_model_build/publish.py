@@ -301,6 +301,8 @@ def publish(
 
     candidate_scope = repo / project.output_root / namespace
     candidate_plan = _read_plan(candidate_scope / "build-plan.json")
+    if candidate_plan.get("publication_previews", True) is not True:
+        raise PublishError("Independent qualification output cannot be published")
     if candidate_plan.get("namespace") != namespace:
         raise PublishError("candidate plan namespace does not match publication scope")
     if candidate_plan.get("source_sha") != source_sha:

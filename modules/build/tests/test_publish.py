@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 
-from cad_model_build.publish import _update_scope, _update_test_scope, publish_permanent, PublishError
+from cad_model_build.publish import _update_scope, _update_test_scope, publish, publish_permanent, PublishError
 
 
 def write_plan(path: Path, namespace: str, source_sha: str, models: list[dict]) -> dict:
@@ -265,6 +265,23 @@ if __name__ == "__main__":
 
 
 class PermanentPublicationTests(unittest.TestCase):
+    def test_independent_qualification_cannot_publish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            project = SimpleNamespace(stable_branch="main", development_branch="dev",
+                                      output_root=Path("build"))
+            scope = repo / "build/dev"
+            scope.mkdir(parents=True)
+            plan = {"schema": 1, "namespace": "dev", "source_ref": "dev",
+                    "source_sha": "a"*40, "models": [{"id": "box"}],
+                    "publication_previews": False}
+            (scope / "build-plan.json").write_text(json.dumps(plan))
+            with (patch("cad_model_build.publish.load_project", return_value=project),
+                  patch("cad_model_build.publish._prepare_worktree") as worktree):
+                with self.assertRaisesRegex(PublishError, "cannot be published"):
+                    publish(repo=repo, namespace="dev", source_ref="dev", source_sha="a"*40)
+                worktree.assert_not_called()
+
     def test_publication_skips_no_plan_and_retains_stable_decision(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

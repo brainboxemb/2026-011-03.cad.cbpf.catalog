@@ -27,6 +27,7 @@ def execute(
     source_ref: str | None = None,
     forge_ref: str | None = None,
     verification: str = "full",
+    qualification: bool = False,
 ) -> Path:
     repo = repo.resolve()
     if (
@@ -54,6 +55,7 @@ def execute(
         source_ref=source_ref,
         forge_ref=forge_ref,
         verification=verification,
+        qualification=qualification,
     )
 
     output_root = repo / project.output_root / namespace

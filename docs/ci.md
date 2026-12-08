@@ -66,6 +66,16 @@ Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD
 qualification failure. Integrations use the normal `/merge` rule.
 
+Independent DEV qualification uses the existing full native verification
+runner without duplicating ordinary publication-only model PNG previews.
+The resolved plan records `publication_previews: false`; publication rejects
+such a plan. STEP/STL exports, native drawings, explicit exploded-view
+snapshots and previews for generated-artifact dependencies remain enabled.
+All baseline, edit/reopen, joint, assembly, reference and model-owned checks
+are unchanged. Ordinary PR, DEV and MAIN builds still create the complete
+publication previews; promotion may reuse independent design evidence,
+not publication artifacts. No additional job or configurable test mode.
+
 ## Maintenance standard
 
 Keep job permissions visible in YAML. Prefer explicit, stable job names and
