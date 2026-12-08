@@ -29,7 +29,7 @@ class CylindricalVerificationTests(unittest.TestCase):
             with self.subTest(faces=faces), self.assertRaises(RuntimeError):
                 verify_cylindrical_walls(faces, [self.wall], 0.0001)
 
-    @patch("cad_model_build.parameter_verification._query")
+    @patch("cad_model_build.cylindrical_verification._query")
     def test_through_bore_requires_clear_rays_in_both_directions(self, query):
         body = [{"name": "Flange"}]
         query.side_effect = [{"faces": [self.face()]},
@@ -93,7 +93,7 @@ class CylindricalVerificationTests(unittest.TestCase):
             verify_conical_faces([{**face, "area": face["area"] / 2}],
                                  [wanted], 0.0001)
 
-    @patch("cad_model_build.parameter_verification._query")
+    @patch("cad_model_build.cylindrical_verification._query")
     def test_multiple_bores_use_one_ordered_batch(self, query):
         body = [{"name": "Flange"}]
         second = {**self.wall, "center_mm": [40, 0]}
@@ -157,3 +157,41 @@ class CylindricalVerificationTests(unittest.TestCase):
         _verify_state_geometry(None, [], {}, {}, "before", report)
         self.assertEqual(report, {})
         query.assert_not_called()
+
+
+    @patch("cad_model_build.cylindrical_verification._query")
+    def test_blind_bore_floor_and_full_wall_are_both_required(self, query):
+        wall = {**self.wall, "through": False, "blind_from": "high"}
+        body = [{"name": "Housing"}]
+        query.side_effect = [{"faces": [self.face()]},
+                             {"frame": "rays", "hits": [{"point": [0, 0, 0]}]}]
+        report = _verify_cylindrical_walls(None, body, [wall], 0.0001)
+        self.assertEqual(report[0]["floor_hit_mm"], [0, 0, 0])
+        self.assertEqual(query.call_args.args[2]["rays"],
+                         [{"origin": [0, 0, 27], "dir": [0, 0, -1]}])
+        for hit in (None, {"point": [0, 0, 1]}, {"point": [0, 0, -1]},
+                    {"point": [1, 0, 0]}):
+            query.side_effect = [{"faces": [self.face()]},
+                                 {"frame": "rays", "hits": [hit]}]
+            with self.assertRaisesRegex(RuntimeError, "blind bore floor"):
+                _verify_cylindrical_walls(None, body, [wall], 0.0001)
+        query.side_effect = [{"faces": [self.face(1, 27)]}]
+        with self.assertRaisesRegex(RuntimeError, "axial center"):
+            _verify_cylindrical_walls(None, body, [wall], 0.0001)
+        for override in ({"through": True}, {"blind_from": "left"}):
+            query.side_effect = [{"faces": [self.face()]}]
+            with self.assertRaisesRegex(RuntimeError, "bore access contract"):
+                _verify_cylindrical_walls(None, body, [{**wall, **override}], 0.0001)
+
+    @patch("cad_model_build.cylindrical_verification._query")
+    def test_mixed_bore_directions_share_one_ordered_batch(self, query):
+        walls = [self.wall, {**self.wall, "center_mm": [40, 0],
+                            "through": False, "blind_from": "low"}]
+        query.side_effect = [{"faces": [self.face(), self.face(x=40)]},
+                             {"frame": "rays", "hits": [None, None,
+                                                         {"point": [40, 0, 26]}]}]
+        report = _verify_cylindrical_walls(None, [{"name": "Housing"}], walls, 0.0001)
+        self.assertEqual(query.call_count, 2)
+        self.assertEqual(query.call_args.args[2]["rays"][-1],
+                         {"origin": [40, 0, -1], "dir": [0, 0, 1]})
+        self.assertEqual(report[1]["floor_hit_mm"], [40, 0, 26])
