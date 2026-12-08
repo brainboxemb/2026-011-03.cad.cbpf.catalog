@@ -9,3 +9,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0001 — CBPF S128 dependency update](step0001-s128.md)
 - [step0002 — Temporary full S128 catalog test](step0002-s128-catalog.md)
 - [step0003 — Bolted Flange verification specification](step0003-bolted-flange-specification.md)
+- [step0004 — Wall Hook structure and verification](step0004-wall-hook.md)
