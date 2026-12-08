@@ -3,6 +3,7 @@ from collections import Counter
 from math import isclose, isfinite
 
 from .snapshot_batch import query
+from .cylindrical_verification import _verify_cylindrical_walls
 
 
 def _near(a, b, tolerance):
@@ -123,10 +124,12 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     )
     appearances = []
     cylinder_axes = []
+    cylindrical_walls = []
     flat_patterns = observe_sheet_definitions(backend, tree, mass, matched)
     linked = _linked_bore_groups(contract, mass, matched)
     representatives = {}
     for expected, body in matched:
+        faces = None
         if "local_cylinder_axes" in expected:
             name = body["name"]
             group = linked.get(name)
@@ -136,7 +139,7 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
                 source_name, source_frame, source_faces = representative
                 derived = _place_cylinder_faces(source_faces, source_frame, group[1])
             evidence = {}
-            if reuse_linked_bores and derived is not None:
+            if reuse_linked_bores and derived is not None and "cylindrical_walls" not in expected:
                 faces = derived
                 evidence = {"verification": "linked-definition",
                             "representative_body": source_name}
@@ -160,6 +163,18 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
             cylinder_axes.append({"body": name, "axes": axes,
                                   "native_lines": native_cylinder_lines(faces, tolerance_mm),
                                   **evidence})
+        if "cylindrical_walls" in expected:
+            # Each selected physical body has independently matched geometry
+            # and ownership. Wall area, axial centroid and floor/clearance
+            # rays require a direct observation of this exact native state.
+            name = body["name"]
+            if faces is None:
+                faces = query(backend, "model.faces", {"body": name})["faces"]
+                if face_observations is not None:
+                    face_observations[name] = faces
+            walls = _verify_cylindrical_walls(
+                backend, [body], expected["cylindrical_walls"], tolerance_mm, faces=faces)
+            cylindrical_walls.append({"body": name, "walls": walls})
         if "color" not in expected:
             continue
         look = query(backend, "appearance.list", {"body": body["name"]})["body"]["appearance"]
@@ -178,6 +193,7 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
             "placement_labels": labels,
             "interference": interference, "appearances": appearances,
             "cylinder_axes": cylinder_axes,
+            **({"cylindrical_walls": cylindrical_walls} if cylindrical_walls else {}),
             "body_geometry": measured}
 
 

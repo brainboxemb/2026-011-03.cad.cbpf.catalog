@@ -103,7 +103,7 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | `forbidden_parameters` | Named derived parameters that must not be published as native user inputs. |
 | `holes` | Single-body circular holes: `radius_mm` and XY `centers`. |
 | `planar_faces` | Single-body internal plane locations: cardinal `axis`, `interval_mm`, `coordinates_mm` including multiplicity. |
-| `cylindrical_walls` | Single-body cylindrical geometry: `center_mm`, `radius_mm`, `z_interval_mm` or `axial_interval_mm`, optional cardinal `axis` (default z), and `through` when the entire body is clear along that axis. |
+| `cylindrical_walls` | Cylindrical geometry: `center_mm`, `radius_mm`, `z_interval_mm` or `axial_interval_mm`, optional cardinal `axis` (default z), `through` for a clear axis, or `blind_from: high` / `low` for an accessible flat bore floor. Top-level for a single body, or on an independently matched assembly body. |
 | `conical_faces` | Independent conical face geometry; see implementation and its negative tests for the supported fields. |
 | `appearance`, `presentation` | Native color and, for presentation, material name and density. |
 | `assembly` | Named placements, definition ownership, frames, physical body geometry/material and allowed contacts. |
@@ -137,6 +137,22 @@ continue to require unique labelled single-body placements; omitted changes
 retain the nominal independent expectations. Explicit `bodies` remains
 supported unchanged for partial placement contracts or ordered matching.
 This is a single authored source of expected data, not reuse of measured CAD output.
+
+### Cylindrical geometry of an assembly body
+
+A placement's body expectation (including a nested body in a multi-body
+placement) can declare the same `cylindrical_walls` list as a single-body
+contract. All coordinates in this field are world coordinates. The existing
+assembly matcher selects the unique physical body by its expected ownership,
+pose, bounds and volume; the same native verifier checks cylinder radius,
+axis, area and axial centroid. When `blind_from: high` or `low` is declared,
+a ray from outside the accessible entry must hit the opposite interval
+endpoint at the bore center. This verifies the actual floor, not merely
+a cylindrical surface. It cannot be combined with `through: true`.
+Multiple accessible bores share one ray batch. No body name convention or
+additional native parameter change is required. The check runs on nominal,
+edited and selected reopened states wherever their body contract declares it.
+YAML anchors may reuse independent unchanged wall requirements in edit rows.
 
 ### Fixed sheet-metal product
 
