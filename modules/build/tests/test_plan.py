@@ -22,7 +22,7 @@ class BuildPlanTests(unittest.TestCase):
             stable_branch="main",
             development_branch="dev",
             build_branch="build",
-            forge=ForgePin("brainboxemb/lib.py.solidcraft.forge", "v0.14.0"),
+            forge=ForgePin("brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"),
             solidcraft=SolidCraftPin(
                 "ghcr.io/brainboxemb/cad-solidcraft:v0.3.5",
                 "0.48.1",
@@ -86,7 +86,7 @@ class BuildPlanTests(unittest.TestCase):
             model = ModelConfig(
                 id="box",
                 root=root,
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",),
                 snapshots=(
                     SnapshotSpec(
@@ -203,7 +203,7 @@ class BuildPlanTests(unittest.TestCase):
             model = ModelConfig(
                 id="box",
                 root=root,
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",),
                 snapshots=(),
                 stl_quality="fine",
@@ -227,7 +227,7 @@ class BuildPlanTests(unittest.TestCase):
             repo = Path(tmp)
             model = ModelConfig(
                 id="box", root=repo / "models" / "box",
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",), snapshots=(), stl_chord_mm=0.04,
             )
             plan = resolve_plan(repo=repo, project=self.project(), models=(model,),
@@ -244,8 +244,8 @@ class BuildPlanTests(unittest.TestCase):
                 id="guide-rail",
                 root=root,
                 variants=(
-                    ModelVariant("guide-rail-makita", Path("scpf/makita.py")),
-                    ModelVariant("guide-rail", Path("scpf/model.py")),
+                    ModelVariant("guide-rail-makita", Path("cbpf/makita.py")),
+                    ModelVariant("guide-rail", Path("cbpf/model.py")),
                 ),
                 artifacts=(),
                 snapshots=(),
@@ -264,7 +264,7 @@ class BuildPlanTests(unittest.TestCase):
             self.assertTrue(all(row["owner"] == "guide-rail" for row in plan["models"]))
             self.assertEqual(
                 plan["models"][1]["source"],
-                "models/guide-rail/scpf/makita.py",
+                "models/guide-rail/cbpf/makita.py",
             )
 
 
@@ -314,7 +314,7 @@ class BuildPlanTests(unittest.TestCase):
             first = ModelConfig(
                 id="advanced",
                 root=models_root / "advanced",
-                variants=(ModelVariant("advanced", Path("scpf/model.py")),),
+                variants=(ModelVariant("advanced", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=30,
@@ -322,7 +322,7 @@ class BuildPlanTests(unittest.TestCase):
             second = ModelConfig(
                 id="component-b",
                 root=models_root / "component-b",
-                variants=(ModelVariant("component-b", Path("scpf/model.py")),),
+                variants=(ModelVariant("component-b", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=20,
@@ -330,7 +330,7 @@ class BuildPlanTests(unittest.TestCase):
             third = ModelConfig(
                 id="component-a",
                 root=models_root / "component-a",
-                variants=(ModelVariant("component-a", Path("scpf/model.py")),),
+                variants=(ModelVariant("component-a", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=20,
@@ -360,7 +360,7 @@ class BuildPlanTests(unittest.TestCase):
             dependency = ModelConfig(
                 id="component",
                 root=root / "component",
-                variants=(ModelVariant("component", Path("scpf/model.py")),),
+                variants=(ModelVariant("component", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=50,
@@ -368,7 +368,7 @@ class BuildPlanTests(unittest.TestCase):
             consumer = ModelConfig(
                 id="assembly",
                 root=root / "assembly",
-                variants=(ModelVariant("assembly", Path("scpf/model.py")),),
+                variants=(ModelVariant("assembly", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=10,
@@ -393,20 +393,17 @@ class BuildPlanTests(unittest.TestCase):
             self.assertEqual(plan["models"][1]["execution_dependencies"], [])
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
-    def test_qualification_ref_is_additive_forge_evidence(self, _source_sha):
+    def test_current_plan_records_only_root_cbpf_pin(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
-            ref = "e" * 40
             plan = resolve_plan(
-                repo=Path(tmp),
-                project=self.project(),
-                models=(),
-                selected_ids=(),
-                namespace="dev",
-                forge_ref=ref,
+                repo=Path(tmp), project=self.project(), models=(),
+                selected_ids=(), namespace="dev",
             )
-
-            self.assertEqual(plan["forge"]["version"], "v0.14.0")
-            self.assertEqual(plan["forge"]["qualification_ref"], ref)
+            self.assertEqual(plan["forge"], {
+                "repository": "brainboxemb/lib.py.cad.cbpf",
+                "version": "a" * 40,
+                "snapshot": "step0121",
+            })
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_unknown_namespace_is_rejected_and_test_is_valid(self, _source_sha):

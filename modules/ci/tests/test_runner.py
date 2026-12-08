@@ -39,7 +39,7 @@ class RunnerTests(unittest.TestCase):
         run.assert_not_called()
         build.assert_called_once_with(
             repo=Path("."), project=self.project, models=models, selected_ids=("box",),
-            namespace="dev", source_ref="dev", forge_ref=None, verification="full",
+            namespace="dev", source_ref="dev", verification="full",
             qualification=False, full_models=())
 
     @patch("cad_model_ci.runner.execute_build")
@@ -66,15 +66,13 @@ class RunnerTests(unittest.TestCase):
     def test_execute_tests_modules_and_builds_models_only(self, test, build):
         module = PythonModule("ci", Path("modules/ci"))
         execute(repo=Path("."), project=self.project,
-                selection=BuildSelection("issue/36", ("ci",), ("box",), ("test", "build"),
-                                         forge_ref="d" * 40),
+                selection=BuildSelection("issue/36", ("ci",), ("box",), ("test", "build")),
                 namespace="dev", modules=(module,), models=(self.box,))
         test.assert_called_once_with(module)
         build.assert_called_once()
         self.assertEqual(build.call_args.kwargs["namespace"], "dev")
         self.assertEqual(build.call_args.kwargs["models"], (self.box,))
         self.assertEqual(build.call_args.kwargs["source_ref"], "issue/36")
-        self.assertEqual(build.call_args.kwargs["forge_ref"], "d" * 40)
 
     @patch("cad_model_ci.runner.execute_build")
     def test_no_model_selection_does_not_start_a_native_build(self, build):

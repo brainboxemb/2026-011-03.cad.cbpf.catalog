@@ -23,18 +23,13 @@ class PipelineTests(unittest.TestCase):
             output_root=Path("build"),
         )
 
-    def test_invalid_forge_qualification_ref_is_rejected(self):
+    def test_unpinned_project_is_rejected_before_execution(self):
+        from dataclasses import replace
         with tempfile.TemporaryDirectory() as tmp:
-            with self.assertRaisesRegex(
-                BuildConfigError,
-                "exact 40-character lowercase commit SHA",
-            ):
-                execute(
-                    repo=Path(tmp),
-                    namespace="dev",
-                    selected_ids=(),
-                    forge_ref="exp",
-                )
+            project = replace(self.project(), forge=ForgePin("brainboxemb/lib.py.solidcraft.forge", "v0.14.0"))
+            with self.assertRaisesRegex(BuildConfigError, "exact snapshot and commit SHA"):
+                execute(repo=Path(tmp), namespace="dev", selected_ids=(),
+                        project=project, models=())
 
     @patch("cad_model_build.pipeline.discover_models")
     @patch("cad_model_build.pipeline.load_project")
@@ -115,7 +110,6 @@ class PipelineTests(unittest.TestCase):
                 resolve_plan.call_args.kwargs["source_ref"],
                 "issue/review",
             )
-            self.assertIsNone(resolve_plan.call_args.kwargs["forge_ref"])
             self.assertEqual(build_wheel.call_args.args[0], project.forge)
             run_native.assert_called_once()
             attach.assert_called_once_with(repo / "build/dev", resolve_plan.return_value)

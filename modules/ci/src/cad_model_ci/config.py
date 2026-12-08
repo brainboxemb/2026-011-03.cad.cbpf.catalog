@@ -19,7 +19,6 @@ class ConfigError(ValueError):
 
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-_COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
 @dataclass(frozen=True)
@@ -28,7 +27,6 @@ class BuildSelection:
     modules: tuple[str, ...] | None
     models: tuple[str, ...] | None
     tasks: tuple[str, ...]
-    forge_ref: str | None = None
     output_scope: str | None = None
     verification: str | None = None
     # Internal automatic impact seeds; None retains explicit selection semantics.
@@ -107,31 +105,8 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         if "build" not in tasks:
             raise ConfigError(f"output.scope test requires the build task: {path}")
 
-    forge_ref = None
-    qualification = data.get("qualification")
-    if qualification is not None:
-        if not isinstance(qualification, dict) or set(qualification) != {"forge"}:
-            raise ConfigError(
-                f"qualification may contain only forge: {path}"
-            )
-        forge = qualification.get("forge")
-        if not isinstance(forge, dict) or set(forge) != {"ref"}:
-            raise ConfigError(
-                f"qualification.forge must contain only ref: {path}"
-            )
-        forge_ref = forge.get("ref")
-        if (
-            not isinstance(forge_ref, str)
-            or not _COMMIT_SHA.fullmatch(forge_ref)
-        ):
-            raise ConfigError(
-                f"qualification.forge.ref must be an exact 40-character "
-                f"lowercase commit SHA: {path}"
-            )
-        if "build" not in tasks:
-            raise ConfigError(
-                f"qualification.forge.ref requires the build task: {path}"
-            )
+    if "qualification" in data:
+        raise ConfigError(f"qualification pin overrides are unsupported; pin CBPF in ci.yml: {path}")
 
     verification = data.get("verification")
     if verification not in (None, "baseline", "focused", "regression", "full"):
@@ -144,7 +119,6 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         modules=_ids(data.get("modules"), "modules", path),
         models=_ids(data.get("models"), "models", path),
         tasks=tuple(tasks),
-        forge_ref=forge_ref,
         output_scope=output_scope,
         verification=verification,
     )

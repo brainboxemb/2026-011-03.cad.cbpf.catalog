@@ -59,7 +59,6 @@ def resolve_plan(
     selected_ids: tuple[str, ...],
     namespace: str,
     source_ref: str | None = None,
-    forge_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
     full_models: tuple[str, ...] = (),
@@ -179,11 +178,6 @@ def resolve_plan(
             "repository": project.forge.repository,
             "version": project.forge.version,
             **({"snapshot": project.forge.snapshot} if project.forge.snapshot else {}),
-            **(
-                {"qualification_ref": forge_ref}
-                if forge_ref is not None
-                else {}
-            ),
         },
         "solidcraft": {
             "image": project.solidcraft.image,

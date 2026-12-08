@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from time import perf_counter
-import re
 import tempfile
 
 from .config import BuildConfigError, ModelConfig, ProjectConfig, discover_models, load_project
@@ -16,16 +15,12 @@ from .performance import ModelProfile, phase, runtime_environment
 from .plan import resolve_plan, write_plan
 
 
-_COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
-
-
 def execute(
     *,
     repo: Path,
     namespace: str,
     selected_ids: tuple[str, ...],
     source_ref: str | None = None,
-    forge_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
     full_models: tuple[str, ...] = (),
@@ -34,22 +29,12 @@ def execute(
 ) -> Path:
     """Build selected owners; CI supplies its already validated configuration and inventory."""
     repo = repo.resolve()
-    if (
-        forge_ref is not None
-        and not _COMMIT_SHA.fullmatch(forge_ref)
-    ):
-        raise BuildConfigError(
-            "Forge qualification ref must be an exact 40-character "
-            "lowercase commit SHA"
-        )
     if project is None:
         project = load_project(repo)
     if verification not in ("baseline", "focused", "regression", "full"):
         raise BuildConfigError("invalid verification mode")
     if not project.forge.snapshot:
         raise BuildConfigError("CBPF requires an exact snapshot and commit SHA")
-    if forge_ref is not None:
-        raise BuildConfigError("CBPF already pins an exact commit in ci.yml")
     if models is None:
         models = discover_models(repo, project, include_disabled=True)
     plan = resolve_plan(
@@ -59,7 +44,6 @@ def execute(
         selected_ids=selected_ids,
         namespace=namespace,
         source_ref=source_ref,
-        forge_ref=forge_ref,
         verification=verification,
         qualification=qualification,
         full_models=full_models,

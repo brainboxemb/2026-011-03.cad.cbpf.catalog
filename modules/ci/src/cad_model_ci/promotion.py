@@ -294,7 +294,7 @@ def retain_full_publication(repo, project, branch, selection, modules, models):
 def retain_dev_qualification(repo, project, branch, selection, modules, models):
     """Make complete, successful independent DEV evidence reusable by promotion."""
     if (branch != project.development_branch or not project.forge.snapshot
-            or selection.verification != "full" or selection.forge_ref is not None
+            or selection.verification != "full"
             or set(selection.tasks) != {"test", "build"}):
         return
     # An impacted build-module change may cover all models while selecting
@@ -316,7 +316,7 @@ def retain_full_dev_candidate(repo, project, branch, selection, modules, models,
             or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
             or os.environ.get("GITHUB_BASE_REF") != project.development_branch
             or namespace not in (project.development_branch, "test")
-            or "build" not in selection.tasks or selection.forge_ref is not None):
+            or "build" not in selection.tasks):
         return
     if {m.id for m in models} != {m.id for m in discover_models(repo, project) if m.process}:
         return

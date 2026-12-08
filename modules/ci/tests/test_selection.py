@@ -165,12 +165,12 @@ class SelectionTests(unittest.TestCase):
             modules=(),
             models=("box",),
             tasks=("test", "build"),
-            forge_ref="a" * 40,
+            verification="regression",
             output_scope="test",
         )
         result = expand_model_dependents(selection, MODELS)
 
-        self.assertEqual(result.forge_ref, "a" * 40)
+        self.assertEqual(result.verification, "regression")
         self.assertEqual(result.output_scope, "test")
         self.assertEqual(result.models, ("box", "screen", "case"))
 

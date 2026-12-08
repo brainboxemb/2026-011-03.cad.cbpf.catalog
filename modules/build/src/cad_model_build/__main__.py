@@ -14,7 +14,6 @@ def main(argv=None) -> int:
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--source-ref")
     parser.add_argument("--model", action="append", default=[])
-    parser.add_argument("--forge-ref")
     parser.add_argument("--verification", choices=("baseline", "focused", "regression", "full"), default="full")
     parser.add_argument("--full-model", action="append", default=[],
                         help="owner requiring full tests within an impacted regression")
@@ -27,7 +26,6 @@ def main(argv=None) -> int:
         namespace=args.namespace,
         source_ref=args.source_ref,
         selected_ids=tuple(args.model),
-        forge_ref=args.forge_ref,
         verification=args.verification,
         qualification=args.qualification,
         full_models=tuple(args.full_model),

@@ -64,7 +64,6 @@ def execute(
             selected_ids=tuple(model.id for model in models),
             namespace=namespace,
             source_ref=selection.branch,
-            forge_ref=selection.forge_ref,
             verification=selection.verification or "full",
             qualification=qualification,
             full_models=selection.full_models,

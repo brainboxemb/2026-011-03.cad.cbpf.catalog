@@ -82,25 +82,20 @@ class ConfigTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "duplicate"):
                     load_build(repo, "exp")
 
-    def test_matching_build_yml_can_pin_exact_forge_qualification_commit(self):
+    def test_matching_build_yml_rejects_all_qualification_pin_overrides(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            ref = "a" * 40
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: all\n"
-                "tasks: [build]\n"
-                "qualification:\n"
-                "  forge:\n"
-                f"    ref: {ref}\n",
-                encoding="utf-8",
-            )
-
-            selection = load_build(repo, "chore/forge-candidate")
-
-            self.assertEqual(selection.forge_ref, ref)
+            for ref in ("a" * 40, "exp"):
+                for tasks in ("[build]", "[test]"):
+                    with self.subTest(ref=ref, tasks=tasks):
+                        (repo / "build.yml").write_text(
+                            "schema: 1\nbranch: chore/forge-candidate\n"
+                            "modules: [build]\nmodels: all\n"
+                            f"tasks: {tasks}\nqualification:\n  forge:\n    ref: {ref}\n",
+                            encoding="utf-8",
+                        )
+                        with self.assertRaisesRegex(ValueError, "pin CBPF in ci.yml"):
+                            load_build(repo, "chore/forge-candidate")
 
     def test_matching_build_yml_can_request_rolling_test_output(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -136,45 +131,6 @@ class ConfigTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "requires the build task"):
                 load_build(repo, "chore/review-output")
-
-    def test_forge_qualification_ref_must_be_exact_commit_sha(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: all\n"
-                "tasks: [build]\n"
-                "qualification:\n"
-                "  forge:\n"
-                "    ref: exp\n",
-                encoding="utf-8",
-            )
-
-            with self.assertRaisesRegex(
-                ValueError,
-                "exact 40-character lowercase commit SHA",
-            ):
-                load_build(repo, "chore/forge-candidate")
-
-    def test_forge_qualification_ref_requires_build_task(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: []\n"
-                "tasks: [test]\n"
-                "qualification:\n"
-                "  forge:\n"
-                f"    ref: {'b' * 40}\n",
-                encoding="utf-8",
-            )
-
-            with self.assertRaisesRegex(ValueError, "requires the build task"):
-                load_build(repo, "chore/forge-candidate")
 
     def test_mismatched_build_yml_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:
