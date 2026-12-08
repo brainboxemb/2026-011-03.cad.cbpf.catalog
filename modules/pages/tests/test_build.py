@@ -173,7 +173,7 @@ class PagesBuildTests(unittest.TestCase):
                   patch("cad_model_pages.build.subprocess.run") as render):
                 for dest in (source / ".git", source / "modules",
                              source / "site", scope.parent / "main"):
-                    dest.mkdir(parents=True)
+                    dest.mkdir(parents=True, exist_ok=True)
                     (dest / "keep").touch()
                     with self.subTest(dest=dest), self.assertRaisesRegex(
                             PagesVerificationError, "overlaps"):
