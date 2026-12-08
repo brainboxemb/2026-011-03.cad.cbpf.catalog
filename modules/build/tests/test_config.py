@@ -41,6 +41,30 @@ def write_source(model: Path, relative: str) -> None:
 
 
 class BuildConfigTests(unittest.TestCase):
+    def test_explicit_model_test_groups(self):
+        import yaml
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            write_project(repo)
+            model = repo / "models/box"
+            write_source(model, "cbpf/model.py")
+            path = model / "ci.yml"
+            config = {"schema": 1, "id": "box", "builder": "forge",
+                      "source": "cbpf/model.py"}
+            groups = {"model": ["test_one", "test_two"], "regression": ["test_two"]}
+            path.write_text(yaml.safe_dump({**config, "verification": groups}))
+            result = discover_models(repo, load_project(repo))[0]
+            self.assertEqual(result.verification,
+                             {"model": ("test_one", "test_two"), "regression": ("test_two",)})
+            for invalid in (None, {}, {"model": ["test_one"]},
+                            {"model": ["test_one"], "regression": ["test_two"]},
+                            {"model": ["test_one", "test_one"], "regression": ["test_one"]},
+                            {"model": ["bad"], "regression": ["bad"]},
+                            {"model": ["test_one"], "regression": []}):
+                path.write_text(yaml.safe_dump({**config, "verification": invalid}))
+                with self.subTest(invalid=invalid), self.assertRaises(BuildConfigError):
+                    discover_models(repo, load_project(repo))
+
     def test_native_workers_are_opt_in_and_dev_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

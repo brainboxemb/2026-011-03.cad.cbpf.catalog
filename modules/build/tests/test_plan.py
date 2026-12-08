@@ -32,6 +32,19 @@ class BuildPlanTests(unittest.TestCase):
         )
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_model_test_groups_are_retained_in_plan(self, _source_sha):
+        model = ModelConfig(
+            id="box", root=Path("models/box"),
+            variants=(ModelVariant("box", Path("cbpf/model.py")),),
+            artifacts=(), snapshots=(),
+            verification={"model": ("test_one", "test_two"), "regression": ("test_two",)},
+        )
+        plan = resolve_plan(repo=Path("."), project=self.project(), models=(model,),
+                            selected_ids=("box",), namespace="dev")
+        self.assertEqual(plan["models"][0]["model_tests"],
+                         {"model": ["test_one", "test_two"], "regression": ["test_two"]})
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_single_source_owner_keeps_existing_output_shape(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
