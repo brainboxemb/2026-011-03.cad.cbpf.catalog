@@ -122,9 +122,11 @@ class VerificationPathTests(unittest.TestCase):
                 "unordered_bodies": True}
         invalid_placements = (
             None, [], ["Board"], [body, body],
-            [{k: v for k, v in body.items() if k != "label"}],
             [{k: v for k, v in body.items() if k != "minimum"}],
             [{**body, "bodies": [body]}], [{**body, "closed": "yes"}],
+            [{"bodies": []}], [{"bodies": ["bad"]}],
+            [{"bodies": [{k: v for k, v in body.items() if k != "maximum"}]}],
+            [{"bodies": [{**body, "bodies": [body]}]}],
             [{**body, "minimum": [0, 0]}],
             [{**body, "minimum": [3, 0, 0]}],
             [{**body, "maximum": [2, True, 4]}],
@@ -142,3 +144,26 @@ class VerificationPathTests(unittest.TestCase):
                     path.write_text(yaml.safe_dump(contract))
                     with self.assertRaisesRegex(RuntimeError, "model.expected.yml"):
                         load_expectations(path)
+
+
+    def test_complete_multi_body_projection_preserves_unordered_inventory(self):
+        a = {"closed": True, "minimum": [0, 0, 0],
+             "maximum": [2, 3, 4], "volume_mm3": 24}
+        b = {"closed": True, "minimum": [5, 0, 0],
+             "maximum": [7, 3, 4], "volume_mm3": 24}
+        c = {"closed": True, "minimum": [10, 0, 0],
+             "maximum": [11, 1, 1], "volume_mm3": 1}
+        compact = {"tolerance_mm": 0.0001, "tolerance_mm3": 0.01,
+                   "unordered_bodies": True,
+                   "assembly": {"placements": [{"bodies": [a, b]}, c], "contacts": []}}
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.expected.yml"
+            path.write_text(yaml.safe_dump(compact))
+            derived = load_expectations(path)
+            path.write_text(yaml.safe_dump({**compact, "bodies": [a, b, c]}))
+            self.assertEqual(derived, load_expectations(path))
+        verify_measurements([c, b, a], derived)
+        with self.assertRaises(RuntimeError):
+            verify_measurements([c, b, {**a, "volume_mm3": 23}], derived)
+        with self.assertRaises(RuntimeError):
+            expand_placement_edit(derived, {"placement_changes": {}})

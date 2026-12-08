@@ -4,7 +4,7 @@ from pathlib import Path
 
 import yaml
 
-from .measurements import single_body_placement_expectations
+from .measurements import assembly_body_expectations
 
 
 class _ExpectationLoader(yaml.SafeLoader):
@@ -52,8 +52,8 @@ def load_expectations(path: Path) -> dict:
         if "bodies" not in contract:
             assembly = contract.get("assembly")
             if contract.get("unordered_bodies") is not True or not isinstance(assembly, dict):
-                raise ValueError("Expected bodies or complete unordered single-body assembly")
-            contract["bodies"] = single_body_placement_expectations(assembly.get("placements"))
+                raise ValueError("Expected bodies or complete unordered assembly")
+            contract["bodies"] = assembly_body_expectations(assembly.get("placements"))
         if not isinstance(contract["bodies"], list) or not contract["bodies"]:
             raise ValueError("bodies must be a nonempty list")
         for field in ("unordered_bodies", "model_checks"):
