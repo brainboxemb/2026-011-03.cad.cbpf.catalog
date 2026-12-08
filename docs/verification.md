@@ -246,7 +246,9 @@ The model-checks report records the selected names and actual results; a
 failed run may contain only the tests reached. Baseline does not import the
 Python tests. Assemblies using shared edit observations reuse the same
 loaded test functions; the parameter edit order determines their execution order.
-A pending scope is not successful qualification.
+The scope is created before the native build and marked passed only after verification.
+A verification error records a failed scope and its error; a build failure before
+verification leaves the scope not started. Neither is successful qualification.
 
 ## Running and reviewing tests
 

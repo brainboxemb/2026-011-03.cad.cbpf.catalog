@@ -28,6 +28,10 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     """Compile and execute once; persist per-document neutral and wire evidence."""
     if verification not in ("baseline", "focused", "regression", "full"):
         raise ValueError("invalid native verification mode")
+    scope_path = commands.with_name("verification-scope.json")
+    scope = {"profile": verification, "status": "not_started",
+             "qualification": "pending" if verification == "full" else "deferred"}
+    _write(scope_path, scope)
     engine, backend = batch.session("build")
     trace_start = len(backend.trace)
     with phase("build_document_reset"):
@@ -53,6 +57,29 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     measured = [asdict(body) for body in measurements]
     _write(commands.with_name("measurements.json"), measured)
     print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
+    try:
+        observed = _verify_model(source, saved, commands, batch, backend, measured,
+                                 authored_start, verification, model_tests, scope)
+        _write(commands, {
+            "format": "forge-dev-observed-native-commands",
+            "replayable": False,
+            "commands": observed,
+        })
+    except Exception as exc:
+        scope["status"] = "failed"
+        scope["error"] = {"type": type(exc).__name__, "message": str(exc)}
+        raise
+    else:
+        scope["status"] = "passed"
+        if scope["qualification"] == "pending":
+            scope["qualification"] = "performed"
+    finally:
+        _write(scope_path, scope)
+
+
+def _verify_model(source, saved, commands, batch, backend, measured,
+                  authored_start, verification, model_tests, scope):
+    """Check the nominal and saved design using the selected verification mode."""
     expectation = verification_path(source, ".expected.yml")
     test_path = verification_path(source, ".verify.py")
     contract = load_expectations(expectation) if expectation.is_file() else None
@@ -84,8 +111,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
                      "regression" if verification == "regression" else "model")
 
     shared = full_geometry and "assembly" in (contract or {}) and "REUSE_ASSEMBLY_EDITS" in namespace
-    scope = {
-        "profile": verification,
+    scope.update({
         "model_contract": contract is not None,
         "model_checks": run_model_checks,
         "model_test_selection": selection,
@@ -95,9 +121,8 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         "qualification": "pending" if verification == "full" and contract is not None else
                          "no-contract" if verification == "full" else "deferred",
         "status": "pending",
-    }
-    scope_path = commands.with_name("verification-scope.json")
-    _write(scope_path, scope)
+    })
+    _write(commands.with_name("verification-scope.json"), scope)
     print(f"Verification: {verification}; model tests: {selection}", flush=True)
     if tests:
         print("Selected model tests: " + ", ".join(scope["selected_model_tests"]), flush=True)
@@ -172,15 +197,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
             if counts[name] != count:
                 raise RuntimeError(f"Expected {count} native {name}, got {counts[name]}")
         print(f"Native command counts verified: {len(contract['native_commands'])} assertions", flush=True)
-    scope["status"] = "passed"
-    if scope["qualification"] == "pending":
-        scope["qualification"] = "performed"
-    _write(commands, {
-        "format": "forge-dev-observed-native-commands",
-        "replayable": False,
-        "commands": observed,
-    })
-    _write(scope_path, scope)
+    return observed
 
 
 def _write(path: Path, value: object) -> None:

@@ -1,5 +1,6 @@
 """Check that the verification profiles select the intended native gates."""
 import json
+import runpy
 from pathlib import Path
 import tempfile
 import unittest
@@ -12,7 +13,8 @@ from cad_model_build.snapshot import execute_model
 
 class SnapshotVerificationTests(unittest.TestCase):
     def execute(self, profile, *, sidecar=True, contract=True,
-                fail_checks=False, required_checks=False, model_tests=None):
+                fail_checks=False, required_checks=False, model_tests=None,
+                assembly=False, shared=False):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "cbpf" / "model.py"
@@ -20,13 +22,17 @@ class SnapshotVerificationTests(unittest.TestCase):
             source.parent.mkdir()
             (root / "verify").mkdir()
             if sidecar:
-                (root / "verify" / "model.verify.py").write_text("def test_example(model): pass\n")
+                code = "def test_example(model): pass\n"
+                if shared:
+                    code += "REUSE_ASSEMBLY_EDITS = {'test_example': ('width', 2)}\n"
+                (root / "verify" / "model.verify.py").write_text(code)
             if contract:
                 (root / "verify" / "model.expected.yml").write_text(yaml.safe_dump({
                     "tolerance_mm": 0.001, "tolerance_mm3": 0.01,
                     "bodies": [{"closed": True}],
                     "parameters": {}, "reference_step": {},
                     "model_checks": required_checks,
+                    **({"assembly": {}} if assembly else {}),
                 }))
             engine, backend = Mock(), Mock(trace=[])
             engine.measure.return_value = []
@@ -37,26 +43,50 @@ class SnapshotVerificationTests(unittest.TestCase):
             batch.session.return_value = (engine, backend)
             with (
                 patch("cad_model_build.snapshot.reset_document", return_value="doc"),
-                patch("cad_model_build.snapshot.verify_measurements"),
+                patch("cad_model_build.snapshot.verify_measurements") as nominal,
                 patch("cad_model_build.snapshot.verify_current_parameters", return_value={}) as baseline,
                 patch("cad_model_build.snapshot.verify_saved_parameters") as legacy,
                 patch("cad_model_build.snapshot.verify_saved_reference") as reference,
                 patch("cad_model_build.snapshot.verify_model_checks") as checks,
-                patch("cad_model_build.snapshot.runpy.run_path", wraps=__import__("runpy").run_path) as load_tests,
+                patch("cad_model_build.snapshot.runpy.run_path", wraps=runpy.run_path) as load_tests,
+                patch("cad_model_build.snapshot.observe_assembly",
+                      return_value={"placement_labels": {"Part": {"path": [1]}}}),
+                patch("cad_model_build.snapshot.SharedAssemblyEditChecks") as shared_runner,
             ):
                 if fail_checks:
                     checks.side_effect = RuntimeError("design assertion failed")
-                execute_model(source=source, saved=root / "model.sc",
-                              commands=root / "commands.json", batch=batch,
-                              verification=profile, model_tests=model_tests)
-                scope = json.loads((root / "verification-scope.json").read_text())
+                scope_path = root / "verification-scope.json"
+                try:
+                    execute_model(source=source, saved=root / "model.sc",
+                                  commands=root / "commands.json", batch=batch,
+                                  verification=profile, model_tests=model_tests)
+                except RuntimeError:
+                    scope = json.loads(scope_path.read_text())
+                    self.assertEqual(scope["status"], "failed")
+                    self.assertNotEqual(scope["qualification"], "performed")
+                    if fail_checks:
+                        self.assertEqual(scope["selected_model_tests"], ["test_example"])
+                    else:
+                        nominal.assert_not_called()
+                        checks.assert_not_called()
+                    raise
+                scope = json.loads(scope_path.read_text())
                 self.assertEqual(scope["status"], "passed")
-                self.assertEqual(load_tests.call_count, checks.call_count)
+                self.assertEqual(load_tests.call_count, checks.call_count + shared_runner.call_count)
                 if checks.called:
                     self.assertEqual([name for name, _ in checks.call_args.kwargs["tests"]],
                                      scope["selected_model_tests"])
                     self.assertEqual(checks.call_args.kwargs["test_selection"], scope["model_test_selection"])
                     self.assertEqual(scope["selected_model_tests"], ["test_example"])
+                elif shared_runner.called:
+                    self.assertEqual(scope["model_checks_execution"], "shared-assembly-edits")
+                    self.assertEqual(scope["selected_model_tests"], ["test_example"])
+                    self.assertEqual([name for name, _ in shared_runner.call_args.args[0]],
+                                     ["test_example"])
+                    self.assertEqual(legacy.call_args.kwargs["on_assembly_edit"],
+                                     shared_runner.return_value.observe)
+                    shared_runner.return_value.finish.assert_called_once()
+                    shared_runner.return_value.write.assert_called_once()
                 else:
                     self.assertEqual(scope["selected_model_tests"], [])
                     self.assertEqual(scope["model_test_selection"], "not_requested")
@@ -75,6 +105,19 @@ class SnapshotVerificationTests(unittest.TestCase):
     def test_regression_preserves_saved_and_reference_checks(self):
         self.assertEqual(self.execute("regression"), (0, 1, 1, 1, True))
         self.assertEqual(self.execute("regression", sidecar=False), (0, 1, 0, 1, False))
+
+    def test_assembly_sidecar_is_loaded_once_without_shared_edits(self):
+        for profile in ("full", "regression"):
+            with self.subTest(profile=profile):
+                self.assertEqual(self.execute(profile, assembly=True), (0, 1, 1, 1, True))
+
+    def test_shared_assembly_edits_keep_full_checks_in_both_modes(self):
+        for profile in ("full", "regression"):
+            with self.subTest(profile=profile):
+                self.assertEqual(self.execute(profile, assembly=True, shared=True),
+                                 (0, 1, 0, 1, True))
+        self.assertEqual(self.execute("focused", assembly=True, shared=True), (1, 0, 1, 0, True))
+        self.assertEqual(self.execute("baseline", assembly=True, shared=True), (1, 0, 0, 0, False))
 
     def test_explicit_groups_reach_the_native_runner(self):
         groups = {"model": ["test_example"], "regression": ["test_example"]}
