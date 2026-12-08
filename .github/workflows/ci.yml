@@ -118,6 +118,14 @@ jobs:
             build/*/models/*/drawings/**
           if-no-files-found: warn
 
+      - name: Retain independent mount-position oracle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hub75-mount-position-oracle-${{ github.run_id }}
+          path: build/dev/mount-position-oracle/
+          if-no-files-found: warn
+
       - name: Detect rolling test output
         id: test-output
         env:
