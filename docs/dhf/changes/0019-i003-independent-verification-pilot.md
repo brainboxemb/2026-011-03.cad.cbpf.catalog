@@ -8,7 +8,7 @@ i002 reverse-documented existing Python/YAML assertions as design requirements a
 
 ## Scope and non-scope
 
-Define the general verification strategy and its rationale in the catalog architecture documentation, consolidating the existing S123 comparison evidence. Bolted Flange is the sole model-level reference example; change its executable checks only if the maintainer accepts the proposed specification. Do not change CAD geometry, parameters, public API, pins, CI architecture, other model contracts or MAIN. Retain the i002 original and its evidence. No automatic catalog-wide rollout.
+Define the general verification strategy and its rationale in the catalog architecture documentation, consolidating the existing S123 comparison evidence. Bolted Flange is the sole model-level reference example; change its executable checks only if the maintainer accepts the proposed specification. Do not change CAD geometry, parameters, public API, pins, other model contracts or MAIN. The maintainer subsequently authorized the regression selection and corresponding CI changes (see below). Retain the i002 original and its evidence. No automatic catalog-wide rollout.
 
 ## Ordered checkpoints
 
@@ -275,6 +275,34 @@ actual selected cases and failure detection. No new runner or CI profile
 is selected by this documentation change. Do not equate 14 fewer edit
 transactions with a measured end-to-end speedup. Do not weaken tolerances
 as part of the selection change.
+
+## Implementation of model tests and regression — authorized 2026-12-08
+
+The maintainer explicitly asked to implement the proposed TC-04 and CI
+structure. Implement the distinction in the existing runner, not a second
+test framework. Keep all current numeric tolerances and other model
+contracts unchanged in this work; the proposed new limits are a separate
+decision.
+
+- Use the existing full mode for model qualification, with TC-01–03 and
+  the new TC-04 included. This also qualifies the regression case itself.
+- Add a regression mode that runs the normal nominal checks and the
+  declared regression Python tests (named test_regression_*).
+  For Bolted Flange this is one combined parameter change. An owner
+  without an explicitly named regression test runs all its existing tests.
+  Existing STEP, assembly, joint and legacy edit/reopen checks remain in
+  force; no reduced coverage is inferred for those.
+- Explicit full qualification and stable promotion remain full; regression
+  evidence must never produce a full promotion receipt.
+- Automatic impacted DEV regression may use the shorter test selection
+  after a successful ancestor exists. Direct changes to model files,
+  verification files, CI/build code or project configuration require
+  full testing in this pilot. Missing/unsafe history also requires full.
+  Use an explicit development regression selection to qualify the pilot.
+- Record actual selected profile and executed tests. Test the selection,
+  fallback and full-promotion guard with host tests; run real SolidCraft
+  full and regression cases on Bolted Flange. Report timing with the
+  same model/pin, without claiming a catalog-wide speedup.
 
 ## Status
 
