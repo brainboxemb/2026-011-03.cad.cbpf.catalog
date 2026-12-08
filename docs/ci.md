@@ -241,3 +241,15 @@ scope below `build/` after resolving the new plan. It does not reuse native
 files or reports left by an earlier invocation. Other local scopes, source
 files and separate generated Git checkouts are not touched. Durable model
 reuse remains the responsibility of publication, not the native build.
+
+### Direct Pages inputs (EXP)
+
+Hugo mounts the exact build plan, command JSON and model source files in place.
+The builder creates only a temporary Hugo configuration and model history input.
+No fixed stage directory, CAD file copying or generated history in source is needed.
+`--source-root` identifies model metadata and geometry source; the optional
+`--renderer-root` identifies the repository supplying the site templates.
+The default is the same checkout. Both commits are recorded. A different
+renderer is a read-only compatibility experiment: the publication gate still
+requires the renderer to match the plan's source until a production policy is
+accepted. Native CAD execution remains independent of Pages.

@@ -5,8 +5,8 @@ Generic model page adapter.
   optional physical-owner variant grouping and supplementary source files;
 - site/data/cad/catalog.yml owns taxonomy labels/order;
 - ci.yml owns build/source identity;
-- build/pages-input holds the selected build plan and command JSON during
-  rendering; native files stay in the original build scope;
+- the selected build plan and command JSON are mounted directly by Hugo;
+  native files stay in the original build scope;
 - generated CAD artifacts remain owned by the build branch and are never copied
   into gh-pages;
 - model_history.json owns derived Git last-modified presentation data;

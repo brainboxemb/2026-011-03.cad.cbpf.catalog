@@ -29,13 +29,6 @@ target = "layouts"
 source = "static"
 target = "static"
 
-# Website presentation metadata and build ownership stay separate but are
-# available in one model-root data tree for the Hugo adapter.
-[[mounts]]
-source = "../models"
-target = "data/cad/models"
-files = ["**/model.yml", "**/ci.yml"]
-
 # Optional model-owned prose/assets and the exact declared CBPF sources are
 # presentation resources. They never control build execution.
 [[mounts]]
@@ -43,8 +36,5 @@ source = "../models"
 target = "assets/cad-source"
 files = ["**/model.yml", "**/ci.yml", "**/page.md", "**/*.py", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp"]
 
-# The Pages builder stages only the selected scope's build plan and command JSON
-# at this fixed mount. Native CAD files stay in the original build scope.
-[[mounts]]
-source = "../build/pages-input"
-target = "assets/build"
+# The Pages builder adds the selected build-plan, command JSON and history
+# mounts at runtime. It does not copy CAD files or edit the source checkout.

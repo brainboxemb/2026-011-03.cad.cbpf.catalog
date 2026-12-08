@@ -166,6 +166,7 @@ def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
             "schema": 1,
             "namespace": scope,
             "source_commit": plan_source,
+            "renderer_commit": plan_source,
             "build_commit": build_sha,
             "plan_source_sha": plan_source,
             "plan_sha256": hashlib.sha256((build_scope / "build-plan.json").read_bytes()).hexdigest(),

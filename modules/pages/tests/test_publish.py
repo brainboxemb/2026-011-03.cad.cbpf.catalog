@@ -93,7 +93,7 @@ class LocalPagesPublicationTests(unittest.TestCase):
             plan = json.loads(plan_path.read_text())
             self.write_evidence(scope, {
                 "schema": 1, "namespace": scope, "source_commit": plan["source_sha"],
-                "plan_source_sha": plan["source_sha"], "build_commit": self.build_sha,
+                "renderer_commit": plan["source_sha"], "plan_source_sha": plan["source_sha"], "build_commit": self.build_sha,
                 "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
             })
 
@@ -135,7 +135,8 @@ class LocalPagesPublicationTests(unittest.TestCase):
         path = self.evidence_path("dev")
         evidence = json.loads(path.read_text())
         for changes in ({"build_commit": None}, {"build_commit": "a" * 40},
-                        {"source_commit": self.sha}, {"plan_sha256": "wrong"},
+                        {"source_commit": self.sha}, {"renderer_commit": self.sha},
+                        {"plan_sha256": "wrong"},
                         {"namespace": "test"}):
             self.write_evidence("dev", {**evidence, **changes})
             with self.subTest(changes=changes), self.assertRaisesRegex(PagesPublishError, "evidence"):

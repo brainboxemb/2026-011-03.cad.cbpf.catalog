@@ -17,8 +17,8 @@ class SiteContractTests(unittest.TestCase):
         )
         self.assertIn('source = "../models"', mounts)
         self.assertIn('target = "assets/cad-source"', mounts)
-        self.assertIn('source = "../build/pages-input"', mounts)
-        self.assertIn('target = "assets/build"', mounts)
+        self.assertNotIn('prepared-build', mounts)
+        self.assertNotIn('pages-input', mounts)
 
     def test_adapter_joins_model_ci_build_plan_and_catalog_without_model_names(self):
         adapter = (SITE / "content/models/_content.gotmpl").read_text(
@@ -236,7 +236,8 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn('env["HUGO_PARAMS_BUILDSCOPE"] = build_namespace', build)
-        self.assertIn("_stage_build_scope(source_root, build_scope, plan)", build)
+        self.assertIn("_build_inputs(build_scope, plan)", build)
+        self.assertIn('{"source": str(build_scope), "target": "assets/build", "files": paths}', build)
         self.assertIn("build_scope=build_scope,", build)
         self.assertIn(
             'env["HUGO_PARAMS_CADSOURCEREPOSITORY"] = source_repository',
@@ -246,7 +247,7 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "source_repository or _repository_name(repo)",
+            "source_repository or _repository_name(renderer_root)",
             verify,
         )
 

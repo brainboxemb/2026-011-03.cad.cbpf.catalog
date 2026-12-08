@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 
-from cad_model_pages.build import _stage_build_scope, build, build_checkout_commit
+from cad_model_pages.build import _build_inputs, _hugo_config, build, build_checkout_commit
 from cad_model_pages.verify import PagesVerificationError
 
 
@@ -43,9 +43,9 @@ class PagesBuildTests(unittest.TestCase):
             (scope / "build-plan.json").write_text(json.dumps(plan))
             with (patch("cad_model_pages.build.git_head", return_value="b" * 40),
                   patch("cad_model_pages.build.build_checkout_commit", return_value="c" * 40),
-                  patch("cad_model_pages.build._stage_build_scope"),
+                  patch("cad_model_pages.build._build_inputs", return_value=["build-plan.json"]),
                   patch("cad_model_pages.build.build_manifest"),
-                  patch("cad_model_pages.build.write_manifest"),
+                  patch("cad_model_pages.build._hugo_config", return_value=root / "config"),
                   patch("cad_model_pages.build.subprocess.run", return_value=SimpleNamespace(
                       stdout="github.com/imfing/hextra@v0.13.0")) as hugo,
                   patch("cad_model_pages.build.verify") as verify):
@@ -64,6 +64,7 @@ class PagesBuildTests(unittest.TestCase):
                 self.assertEqual(verify.call_args.kwargs["build_ref"], "c" * 40)
                 evidence = json.loads((dest / "pages-build.json").read_text())
                 self.assertEqual(evidence["source_commit"], "b" * 40)
+                self.assertEqual(evidence["renderer_commit"], "b" * 40)
                 self.assertEqual(evidence["plan_source_sha"], "a" * 40)
                 self.assertEqual(evidence["build_commit"], "c" * 40)
                 self.assertEqual(evidence["namespace"], "dev")
@@ -80,7 +81,7 @@ class PagesBuildTests(unittest.TestCase):
                     "source_sha": "a" * 40, "models": [{"id": "box"}]}
             path = scope / "build-plan.json"
             with (patch("cad_model_pages.build.git_head", return_value="a" * 40),
-                  patch("cad_model_pages.build._stage_build_scope") as stage,
+                  patch("cad_model_pages.build._build_inputs") as stage,
                   patch("cad_model_pages.build.subprocess.run") as render):
                 for changes, ref in (({"source_sha": "b" * 40}, "exp"),
                                      ({"source_ref": "dev"}, "exp"),
@@ -95,51 +96,67 @@ class PagesBuildTests(unittest.TestCase):
                     render.assert_not_called()
                     self.assertTrue((destination / "keep").exists())
 
-    def test_rejects_scope_at_mount_path_without_deleting_it(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            source = Path(tmp) / "source"
-            scope = source / "build/pages-input"
-            scope.mkdir(parents=True)
-            (scope / "build-plan.json").write_text(
-                '{"schema": 1}',
-                encoding="utf-8",
-            )
-
-            with self.assertRaisesRegex(PagesVerificationError, "overlaps"):
-                _stage_build_scope(source, scope, {"models": []})
-            self.assertTrue((scope / "build-plan.json").is_file())
-
-    def test_stages_any_build_scope_at_site_mount_path(self):
+    def test_hugo_mounts_exact_inputs_without_copying_model_or_native_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            source = root / "source"
-            build_scope = root / "build-dev"
-            source.mkdir()
-            build_scope.mkdir()
-            (build_scope / "build-plan.json").write_text(
-                '{"schema": 1}',
-                encoding="utf-8",
-            )
-
-            model = build_scope / "models/box"
+            renderer, source, scope, temporary = (root / n for n in ("renderer", "source", "dev", "temp"))
+            config = renderer / "site/config/_default"
+            config.mkdir(parents=True)
+            module = config / "module.toml"
+            module.write_text('[[mounts]]\nsource = "../models"\ntarget = "assets/cad-source"\n'
+                              'files = ["**/model.yml"]\n')
+            (config / "hugo.toml").write_text('title = "Catalog"')
+            (source / "models").mkdir(parents=True)
+            model = scope / "models/box"
             model.mkdir(parents=True)
-            (model / "solidcraft.json").write_text('{"commands": []}')
-            for name in ("model.sc", "model.step", "model.png", "model.stl"):
-                (model / name).write_bytes(b"native")
-            stale = source / "build/pages-input/models/old"
-            stale.mkdir(parents=True)
-            (stale / "solidcraft.json").write_text("{}")
+            (scope / "build-plan.json").write_text("{}")
+            (model / "solidcraft.json").write_text("{}")
+            (model / "model.sc").write_text("native")
+            temporary.mkdir()
             plan = {"models": [{"id": "box", "commands": "models/box/solidcraft.json"}]}
-            staged = _stage_build_scope(source, build_scope, plan)
+            paths = _build_inputs(scope, plan)
+            result = _hugo_config(temporary=temporary, site_root=renderer / "site",
+                                  source_root=source, build_scope=scope, paths=paths,
+                                  manifest={"roots": {}})
+            mounts = {m["target"]: m for m in json.loads(
+                (result / "_default/module.json").read_text())["mounts"]}
+            self.assertEqual(mounts["assets/build"], {"source": str(scope),
+                "target": "assets/build", "files": ["build-plan.json", "models/box/solidcraft.json"]})
+            self.assertEqual(mounts["assets/cad-source"]["source"], str(source / "models"))
+            self.assertEqual(mounts["assets/cad-source"]["files"], ["**/model.yml"])
+            self.assertTrue(module.is_file())
+            self.assertFalse((source / "site").exists())
+            self.assertFalse(list(temporary.rglob("model.sc")))
+            self.assertTrue((model / "model.sc").is_file())
+            self.assertEqual(json.loads((temporary / "history/model_history.json").read_text()), {"roots": {}})
 
-            self.assertEqual(staged, source / "build/pages-input")
-            self.assertEqual(
-                {p.relative_to(staged).as_posix() for p in staged.rglob("*") if p.is_file()},
-                {"build-plan.json", "models/box/solidcraft.json"},
-            )
-            self.assertEqual((staged / "build-plan.json").read_text(), '{"schema": 1}')
-            self.assertEqual((staged / "models/box/solidcraft.json").read_text(), '{"commands": []}')
-            self.assertTrue((model / "model.step").is_file())
+    def test_separate_renderer_revision_is_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, renderer, scope, dest = (root / n for n in ("source", "renderer", "main", "pages"))
+            (renderer / "site").mkdir(parents=True)
+            scope.mkdir()
+            plan = {"schema": 1, "namespace": "main", "source_sha": "a" * 40,
+                    "models": [{"id": "box"}]}
+            (scope / "build-plan.json").write_text(json.dumps(plan))
+            with (patch("cad_model_pages.build.git_head", side_effect=["a" * 40, "b" * 40]),
+                  patch("cad_model_pages.build.build_checkout_commit", return_value=None),
+                  patch("cad_model_pages.build._build_inputs", return_value=["build-plan.json"]),
+                  patch("cad_model_pages.build.build_manifest"),
+                  patch("cad_model_pages.build._hugo_config", return_value=root / "config"),
+                  patch("cad_model_pages.build.subprocess.run") as hugo,
+                  patch("cad_model_pages.build.verify") as verify):
+                def render(*args, **kwargs):
+                    dest.mkdir(exist_ok=True)
+                    return SimpleNamespace(stdout="github.com/imfing/hextra@v0.13.0")
+                hugo.side_effect = render
+                build(source_root=source, renderer_root=renderer, build_scope=scope,
+                      destination=dest, base_url="https://example.test/", source_ref="a" * 40)
+                evidence = json.loads((dest / "pages-build.json").read_text())
+                self.assertEqual(evidence["source_commit"], "a" * 40)
+                self.assertEqual(evidence["renderer_commit"], "b" * 40)
+                self.assertEqual(hugo.call_args.kwargs["cwd"], renderer / "site")
+                self.assertEqual(verify.call_args.kwargs["renderer_root"], renderer)
 
     def test_destination_cannot_replace_source_or_generated_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -152,10 +169,10 @@ class PagesBuildTests(unittest.TestCase):
             }))
             with (patch("cad_model_pages.build.git_head", return_value="b" * 40),
                   patch("cad_model_pages.build.build_checkout_commit", return_value="c" * 40),
-                  patch("cad_model_pages.build._stage_build_scope") as stage,
+                  patch("cad_model_pages.build._build_inputs") as stage,
                   patch("cad_model_pages.build.subprocess.run") as render):
                 for dest in (source / ".git", source / "modules",
-                             source / "build/pages-input", scope.parent / "main"):
+                             source / "site", scope.parent / "main"):
                     dest.mkdir(parents=True)
                     (dest / "keep").touch()
                     with self.subTest(dest=dest), self.assertRaisesRegex(
@@ -166,19 +183,14 @@ class PagesBuildTests(unittest.TestCase):
                 stage.assert_not_called()
                 render.assert_not_called()
 
-    def test_invalid_input_does_not_replace_previous_mount(self):
+    def test_invalid_or_missing_command_paths_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            source, scope = root / "source", root / "dev"
-            mount = source / "build/pages-input"
-            mount.mkdir(parents=True)
-            (mount / "keep").touch()
-            scope.mkdir()
+            scope = Path(tmp)
             (scope / "build-plan.json").write_text("{}")
             for command in ("../outside.json", "models/other/solidcraft.json", "models/box/solidcraft.json"):
                 with self.subTest(command=command), self.assertRaises(PagesVerificationError):
-                    _stage_build_scope(source, scope, {"models": [{"id": "box", "commands": command}]})
-                self.assertTrue((mount / "keep").exists())
+                    _build_inputs(scope, {"models": [{"id": "box", "commands": command}]})
+            self.assertTrue((scope / "build-plan.json").is_file())
 
 
 if __name__ == "__main__":

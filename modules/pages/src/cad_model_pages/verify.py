@@ -258,15 +258,17 @@ def verify(
     source_repository: str | None = None,
     build_ref: str = "build",
     source_commit: str | None = None,
+    renderer_root: Path | None = None,
 ) -> None:
     repo = repo.resolve()
+    renderer_root = renderer_root.resolve() if renderer_root is not None else repo
     site = site.resolve()
     build_scope = build_scope.resolve()
 
     plan = read_build_plan(build_scope)
     rows = plan["models"]
     namespace = plan["namespace"]
-    repository = source_repository or _repository_name(repo)
+    repository = source_repository or _repository_name(renderer_root)
     if build_ref != "build" and not re.fullmatch(r"[0-9a-f]{40}", build_ref):
         raise PagesVerificationError("invalid build revision")
     if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
@@ -279,7 +281,7 @@ def verify(
         solidcraft.get("version"), str
     ):
         raise PagesVerificationError("build plan lacks SolidCraft version")
-    sections, groups = _catalog(repo)
+    sections, groups = _catalog(renderer_root)
     section_by_id = {row["id"]: row for row in sections}
     group_by_id = {row["id"]: row for row in groups}
     source_by_id = _source_metadata_by_id(repo)
@@ -623,6 +625,7 @@ def main(argv=None) -> int:
     parser.add_argument("--source-repository")
     parser.add_argument("--build-ref", default="build")
     parser.add_argument("--source-commit")
+    parser.add_argument("--renderer-root", type=Path)
     args = parser.parse_args(argv)
 
     verify(
@@ -632,6 +635,7 @@ def main(argv=None) -> int:
         source_repository=args.source_repository,
         build_ref=args.build_ref,
         source_commit=args.source_commit,
+        renderer_root=args.renderer_root,
     )
     print("Generated Pages link durable build artifacts without copying them")
     return 0

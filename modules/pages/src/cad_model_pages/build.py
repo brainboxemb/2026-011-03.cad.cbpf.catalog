@@ -10,9 +10,11 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+import tempfile
+import tomllib
 from time import perf_counter
 
-from .history import build_manifest, git_head, write_manifest
+from .history import build_manifest, git_head
 from .verify import PagesVerificationError, read_build_plan, verify
 
 
@@ -33,42 +35,45 @@ def build_checkout_commit(build_scope: Path) -> str | None:
     return git_head(root)
 
 
-def _stage_build_scope(source_root: Path, build_scope: Path, plan: dict) -> Path:
-    """Stage only the JSON files Hugo reads; native files stay in the build scope."""
-    target = source_root.resolve() / "build" / "pages-input"
-    build_scope = build_scope.resolve()
-    if target.is_symlink() or target.parent.is_symlink():
-        raise PagesVerificationError("Pages input mount must not be a symlink")
-    if build_scope.is_relative_to(target) or target.is_relative_to(build_scope):
-        raise PagesVerificationError("build scope overlaps the Pages input mount")
-
-    paths = [Path("build-plan.json")]
+def _build_inputs(build_scope: Path, plan: dict) -> list[str]:
+    """List only the existing plan and command JSON files needed by Hugo."""
+    paths = ["build-plan.json"]
     for row in plan["models"]:
-        variant = row.get("id")
-        command = row.get("commands")
-        if (not isinstance(variant, str) or not variant or Path(variant).name != variant
-                or variant in (".", "..") or not isinstance(command, str)
-                or Path(command) != Path("models") / variant / "solidcraft.json"):
+        variant, command = row.get("id"), row.get("commands")
+        if (not isinstance(variant, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", variant)
+                or command != f"models/{variant}/solidcraft.json"):
             raise PagesVerificationError("invalid Pages command path")
-        paths.append(Path(command))
+        paths.append(command)
     if len(set(paths)) != len(paths):
         raise PagesVerificationError("duplicate Pages input path")
     for path in paths:
         source = build_scope / path
         if not source.is_file() or source.resolve() != source:
             raise PagesVerificationError(f"missing or external Pages input: {source}")
+    return paths
 
-    if target.exists():
-        shutil.rmtree(target)
-    target.mkdir(parents=True)
-    total_bytes = 0
-    for path in paths:
-        destination = target / path
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(build_scope / path, destination)
-        total_bytes += destination.stat().st_size
-    print(f"Pages input: {len(paths)} JSON files, {total_bytes} bytes", flush=True)
-    return target
+
+def _hugo_config(*, temporary: Path, site_root: Path, source_root: Path,
+                 build_scope: Path, paths: list[str], manifest: dict) -> Path:
+    """Use Hugo's project mounts to read the selected inputs in place."""
+    config = temporary / "config"
+    shutil.copytree(site_root / "config", config)
+    module_file = config / "_default/module.toml"
+    module = tomllib.loads(module_file.read_text(encoding="utf-8"))
+    module_file.unlink()
+    history = temporary / "history"
+    history.mkdir()
+    (history / "model_history.json").write_text(json.dumps(manifest), encoding="utf-8")
+    mounts = module["mounts"]
+    model_mounts = [mount for mount in mounts if mount["target"] == "assets/cad-source"]
+    if len(model_mounts) != 1:
+        raise PagesVerificationError("site requires exactly one model resource mount")
+    model_mounts[0]["source"] = str(source_root / "models")
+    mounts.insert(0, {"source": str(history), "target": "data/cad",
+                      "files": ["model_history.json"]})
+    mounts.append({"source": str(build_scope), "target": "assets/build", "files": paths})
+    module_file.with_suffix(".json").write_text(json.dumps(module), encoding="utf-8")
+    return config
 
 
 def build(
@@ -79,9 +84,11 @@ def build(
     base_url: str,
     source_ref: str,
     source_repository: str | None = None,
+    renderer_root: Path | None = None,
 ) -> None:
     started = perf_counter()
     source_root = source_root.resolve()
+    renderer_root = renderer_root.resolve() if renderer_root is not None else source_root
     build_scope = build_scope.resolve()
     plan = read_build_plan(build_scope)
     build_namespace = plan["namespace"]
@@ -99,21 +106,23 @@ def build(
                     if build_scope.parent != source_root else None)
     destination = destination.resolve()
 
-    site_root = source_root / "site"
+    site_root = renderer_root / "site"
+    renderer_commit = source_commit if renderer_root == source_root else git_head(renderer_root)
     if not site_root.is_dir():
         raise PagesVerificationError(f"missing site root: {site_root}")
-    protected = [source_root / "build" / "pages-input", build_scope]
+    protected = [build_scope]
     if build_commit is not None:
         protected.append(build_scope.parent)
-    if (source_root.is_relative_to(destination)
-            or (destination.is_relative_to(source_root)
-                and not destination.is_relative_to(source_root / "build"))
+    if (any(root.is_relative_to(destination)
+            or (destination.is_relative_to(root) and not destination.is_relative_to(root / "build"))
+            for root in (source_root, renderer_root))
             or any(path.is_relative_to(destination) or destination.is_relative_to(path)
                    for path in protected)):
         raise PagesVerificationError("Pages destination overlaps an input directory")
 
-    _stage_build_scope(source_root, build_scope, plan)
-    write_manifest(source_root, build_manifest(source_root, source_commit=source_commit))
+    paths = _build_inputs(build_scope, plan)
+    manifest = build_manifest(source_root, source_commit=source_commit)
+    print(f"Pages input: {len(paths)} JSON files mounted directly", flush=True)
 
     if destination.exists():
         shutil.rmtree(destination)
@@ -127,31 +136,21 @@ def build(
     if source_repository:
         env["HUGO_PARAMS_CADSOURCEREPOSITORY"] = source_repository
 
-    graph = subprocess.run(
-        ["hugo", "mod", "graph"],
-        cwd=site_root,
-        env=env,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    if _HEXTRA not in graph.stdout:
-        raise PagesVerificationError(
-            f"site does not resolve accepted Hextra version {_HEXTRA}"
+    with tempfile.TemporaryDirectory(prefix="cad-pages-config-") as tmp:
+        config = _hugo_config(temporary=Path(tmp), site_root=site_root,
+                              source_root=source_root, build_scope=build_scope,
+                              paths=paths, manifest=manifest)
+        graph = subprocess.run(
+            ["hugo", "mod", "graph", "--configDir", str(config)],
+            cwd=site_root, env=env, check=True, capture_output=True, text=True,
         )
-
-    subprocess.run(
-        [
-            "hugo",
-            "--minify",
-            "--printPathWarnings",
-            "--destination",
-            str(destination),
-        ],
-        cwd=site_root,
-        env=env,
-        check=True,
-    )
+        if _HEXTRA not in graph.stdout:
+            raise PagesVerificationError(f"site does not resolve accepted Hextra version {_HEXTRA}")
+        subprocess.run(
+            ["hugo", "--configDir", str(config), "--minify", "--printPathWarnings",
+             "--destination", str(destination)],
+            cwd=site_root, env=env, check=True,
+        )
 
     verify(
         repo=source_root,
@@ -160,6 +159,7 @@ def build(
         source_repository=source_repository,
         build_ref=build_commit or "build",
         source_commit=source_commit,
+        renderer_root=renderer_root,
     )
     if build_commit is not None and build_checkout_commit(build_scope) != build_commit:
         raise PagesVerificationError("generated build checkout moved during rendering")
@@ -167,6 +167,7 @@ def build(
         "schema": 1,
         "namespace": build_namespace,
         "source_commit": source_commit,
+        "renderer_commit": renderer_commit,
         "build_commit": build_commit,
         "plan_source_sha": plan.get("source_sha"),
         "plan_sha256": hashlib.sha256((build_scope / "build-plan.json").read_bytes()).hexdigest(),
@@ -183,6 +184,8 @@ def main(argv=None) -> int:
     parser.add_argument("--base-url", required=True)
     parser.add_argument("--source-ref", required=True)
     parser.add_argument("--source-repository")
+    parser.add_argument("--renderer-root", type=Path,
+                        help="repository containing the site templates (default: source root)")
     args = parser.parse_args(argv)
 
     build(
@@ -192,6 +195,7 @@ def main(argv=None) -> int:
         base_url=args.base_url,
         source_ref=args.source_ref,
         source_repository=args.source_repository,
+        renderer_root=args.renderer_root,
     )
     print(f"Built verified Pages scope: {args.destination}")
     return 0
