@@ -24,3 +24,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Component verification | [0017-i002-component-verification.md](0017-i002-component-verification.md) |
 | Assembly verification | [0018-i002-assembly-verification.md](0018-i002-assembly-verification.md) |
 | Independent verification pilot correction | [0019-i003-independent-verification-pilot.md](0019-i003-independent-verification-pilot.md) |
+| DEV temporary scope and publication freeze | [0021-dev-publication-freeze.md](0021-dev-publication-freeze.md) |

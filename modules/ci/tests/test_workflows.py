@@ -12,6 +12,22 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("lib.py.solidcraft.forge", text)
         self.assertNotIn("python -m scpf", text)
 
+    def test_publication_is_frozen_on_dev(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        self.assertIn("false &&", jobs["publish-test"]["if"])
+        for job in ("publish-test", "build"):
+            dispatch = next(s for s in jobs[job]["steps"] if s.get("name") == "Dispatch Pages")
+            self.assertEqual(dispatch["if"], "${{ false }}")
+        publish = next(s for s in jobs["build"]["steps"] if s.get("name") == "Publish build scope")
+        self.assertEqual(publish["if"], "${{ false }}")
+        gate = next(s for s in jobs["verify"]["steps"] if s.get("name", "").startswith("Refuse stable promotion"))
+        self.assertEqual(gate["if"], "github.base_ref == 'main' && github.head_ref == 'dev'")
+        self.assertIn("exit 1", gate["run"])
+        pages = yaml.safe_load(Path(".github/workflows/pages.yml").read_text())
+        self.assertIn("&& false", pages["jobs"]["assemble"]["if"])
+        self.assertIn("&& false", pages["jobs"]["verify"]["if"])
+
     def test_pr_verify_is_read_only_and_publish_jobs_are_explicit(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("if: github.event_name == 'pull_request'", text)
