@@ -1,7 +1,40 @@
 """Check model-owned native geometry expectations."""
 from __future__ import annotations
 
-from math import isclose
+from math import isclose, isfinite
+
+
+def single_body_placement_expectations(placements: list[dict]) -> list[dict]:
+    """Project complete, labelled assembly geometry into the body inventory.
+
+    Used by nominal contracts and compact edits. No observed geometry enters
+    this projection; the owner authors each independent expectation once.
+    """
+    fields = ("closed", "minimum", "maximum", "volume_mm3")
+    if (not isinstance(placements, list) or not placements
+            or any(not isinstance(p, dict) or "bodies" in p
+                   or not set(fields) <= p.keys() for p in placements)):
+        raise ValueError("Expected complete single-body placements")
+    labels = [p.get("label") for p in placements]
+    if (any(not isinstance(label, str) or not label for label in labels)
+            or len(set(labels)) != len(labels)):
+        raise ValueError("Expected unique single-body placement labels")
+
+    def finite_number(value):
+        return type(value) in (int, float) and isfinite(value)
+
+    bodies = []
+    for p in placements:
+        body = {key: p[key] for key in fields}
+        if (type(body["closed"]) is not bool
+                or any(not isinstance(body[key], list) or len(body[key]) != 3
+                       or not all(finite_number(v) for v in body[key])
+                       for key in ("minimum", "maximum"))
+                or any(a > b for a, b in zip(body["minimum"], body["maximum"], strict=True))
+                or not finite_number(body["volume_mm3"]) or body["volume_mm3"] < 0):
+            raise ValueError(f"Invalid body geometry for placement {p['label']}")
+        bodies.append(body)
+    return bodies
 
 
 def verify_measurements(measured: list[dict], expected: dict) -> None:
