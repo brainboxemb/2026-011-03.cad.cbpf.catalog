@@ -97,7 +97,7 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | Field | Meaning and execution |
 | --- | --- |
 | `tolerance_mm`, `tolerance_mm3` | Required absolute geometry and volume tolerances; justify using the independent design accuracy. |
-| `bodies` | Required list of physical bodies: `closed`, world-coordinate `minimum` / `maximum` XYZ, `volume_mm3`. |
+| `bodies` | List of physical bodies: `closed`, world-coordinate `minimum` / `maximum` XYZ, `volume_mm3`. Required except for a complete labelled single-body assembly with `unordered_bodies: true` (see below). |
 | `unordered_bodies` | When true, use unique geometric matching instead of native enumeration order. |
 | `parameters` | Native user parameters by name, each with `value` and `unit`; an empty map explicitly means a fixed model. |
 | `forbidden_parameters` | Named derived parameters that must not be published as native user inputs. |
@@ -119,6 +119,22 @@ Geometry, parameter and assembly contracts are implemented in
 Reference and joint contracts are implemented in `reference_verification.py`
 and `joint_verification.py`. Their tests are in `modules/build/tests/`.
 The YAML loader is in `verification_paths.py`.
+
+### Single-source assembly body expectations
+
+When each physical placement has one body, a unique label and complete
+`closed`, `minimum`, `maximum` and `volume_mm3` values, an assembly with
+`unordered_bodies: true` may omit the duplicate top-level `bodies` list.
+The existing loader projects those same independent values in placement
+order. It rejects missing/ambiguous labels, incomplete or invalid geometry,
+multi-body placements and ordered matching in this compact form.
+
+Both the global body inventory and the per-placement native assembly
+checks still execute. The compact edit/restore path uses the same
+projection; omitted changes retain the nominal independent expectations.
+Explicit `bodies` remains supported unchanged for other model contracts,
+including multi-body assemblies. This is a single authored source of
+expected data, not reuse of measured CAD output.
 
 ### Fixed sheet-metal product
 
