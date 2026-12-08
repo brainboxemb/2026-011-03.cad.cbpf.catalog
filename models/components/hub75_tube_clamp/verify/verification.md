@@ -1,56 +1,26 @@
-# Native Free clamp verification
+# HUB75 Tube Clamp — Free — design verification
 
-Independent source replay reads the retained original female and male SolidCraft
-authoring JSON (pinned Git blobs in reference-replay.py). It rebuilds the active
-features from source expressions without importing the Forge candidate.
-The female parent amendment is taken from source assembly feature 199; the
-earlier recovered assembly source lacks independent original-upload digest
-verification (#221). The original 0.14 mm entry chamfer selects three straight
-edges; the numeric native replay propagates tangentially by default. Forge must
-explicitly request tangent_chain=True to match it.
+## Design intent and independent basis
 
-| Model | Default volume (mm³) | Default reference Git blob |
-| --- | ---: | --- |
-| Female Free | 1064.314862608 | `ae29af7116eeab3f93a8fd2235d64115cbe2d098` |
-| Male Free | 1217.331135018 | `5be75eb0da0f84723f413cdab84cdb99e9614bd9` |
+Female and Male Free dovetail interfaces share an independently replayed 270° tube seat. Original retained source expressions and the independent source replay define each volume, not the current CBPF output. The earlier recovered assembly source lacks a verified original-upload digest; do not make a stronger provenance claim. No Installed/elastic, print-fit or material assumption.
 
-Independent source run [47403555890](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/47403555890)
-passes both default STEP comparisons (max 0.000406852 mm) and native saved-model
-edit sequences (fit 0.3 -> 0.5 -> 0.4 mm, tube 10 -> 11 -> 10 mm).
-Run [47442243087](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/47442243087) additionally
-compares full native edited geometry to eight independently rebuilt STEP
-states: maximum 0.003488669 mm (Female, interference 0.5 mm).
-Both exact original default STEP blobs were transferred from this run and
-verified by Git blob identity before integration. The expected contracts
-also require the complete 270-degree bore surface, correct radius and axial
-length, open axial clearance, exactly two native user parameters, and restored
-default bounds and volume.
+## Requirements and proof
 
-Mesh acceptance uses the same limits as the qualified Couplers: zero welded
-topology defects, one connected component, positive signed volume,
-0.1% maximum relative volume error and 0.05 mm sampled surface/bounds error.
-0.04 mm and 0.02 mm chord did not meet the volume criterion for these smaller
-parts; do not silently relax the threshold. Run [47442471223](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/47442471223)
-qualifies clamp-local 0.01 mm chord on the actual generated STL files:
+| ID | Observable requirement and acceptance | Verification |
+| --- | --- | --- |
+| TC-01 | Each variant one closed body; r=(tube_d−interference)/2, bounds (−r−4.05,−8,−6)..((r+1)/√2+1,8,6), coordinate error ≤0.0001 mm. | Nominal and all edits. |
+| TC-02 | Female nominal volume 1064.3148626078569, Male 1217.3311350184908 mm³; error ≤0.05 mm³. Edited volumes are independent source replay values. | [Female YAML](female.expected.yml), [Male YAML](male.expected.yml) and respective Python volumes. |
+| TC-03 | Complete 270° cylindrical seat radius r (nominal 4.8), axial interval −6..6 along Z, clear axial passage. Two public inputs tube_d=10 and interference=0.4 mm. | Native table and cylindrical walls/rays, every checked state. |
+| TC-04 | Pinned nominal Female STEP ae29af7116eeab3f93a8fd2235d64115cbe2d098 and Male 5be75eb0da0f84723f413cdab84cdb99e9614bd9; limits 0.05 mm and 0.05 mm³, spacing 0.25 mm. | Full nominal reference comparison. |
 
-| Model | Bytes | Triangles | Sampled surface max (mm) | Volume error (%) | Export warnings |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Female | 1607584 | 32150 | 0.012388 | -0.069254 | 2 |
-| Male | 665784 | 13314 | 0.012203 | -0.063691 | 0 |
+## Coverage and limitations
 
-Both meshes have one connected component and zero welded topology defects.
-The 0.01 mm chord is a model-local choice; Couplers retain 0.04 mm.
-Sampled deviation is measured, not assumed equal to the export chord.
+Each variant runs four cumulative transactions: interference 0.3, 0.5, atomic tube diameter 11/interference 0.4, tube diameter 10 restore. Eight total; no current edited save/reopen or full edited STEP comparison is asserted. Historical STEP and mesh qualification are retained; the 0.01 mm STL chord was selected historically to meet the 0.1% relative mesh volume and 0.05 mm sampled surface/bounds targets. Physical Installed behavior is not qualified.
 
-Free geometry only. Existing model IDs and historical SCPF sources remain.
-No Installed deformation, physical print test, or assembly interference
-acceptance is claimed. #281 / PR #282 remain gated; #426 is separate.
+Exact current numeric expectations are in the variant YAML; inherited tolerances are verification limits, not manufacturing tolerances. See the [verification guide](../../../../docs/verification.md).
 
-## Consumer-owned material choice — #445
+## Historical evidence
 
-Both Free clamp geometry definitions already have no material or appearance
-assignment. Keep concrete material unspecified, rather than assuming PETG/PLA
-or a density from the printable classification. Standalone entrypoints remain
-valid without material; supplementary source files expose both reusable
-geometries in Pages. Existing four saved edits per interface and retained STEP
-gates passed 47516129849. No physical Installed/elastic behavior is inferred.
+[verification.md](../../../../docs/dhf/history/design/models/components/hub75_tube_clamp/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_tube_clamp/verify/verification.md))
+
+Historical source and evidence remain unchanged; old paths refer to their pinned original context.
