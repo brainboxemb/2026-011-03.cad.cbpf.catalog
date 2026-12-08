@@ -81,6 +81,7 @@ class Body:
 @dataclass
 class Part(Body):
     placement: dict
+    _observed_faces: list | None = field(default=None, kw_only=True, repr=False)
 
     @property
     def origin(self):
@@ -91,7 +92,10 @@ class Part(Body):
         return self.placement["component"]
 
     def require_bores(self, expected):
-        faces = query(self.backend, "model.faces", {"body": self.body["name"]})["faces"]
+        # Shared edit checks can consume the raw observation of this exact physical body.
+        faces = self._observed_faces
+        if faces is None:
+            faces = query(self.backend, "model.faces", {"body": self.body["name"]})["faces"]
         observed = verify_local_cylinder_axes(
             faces, self.placement["frame"], expected, self.tolerance)
         self._record("local_cylinder_axes", observed)
@@ -106,7 +110,7 @@ def single_body(measured, backend, tolerance):
 class AssemblyState:
     """Resolve labels from the independently checked baseline to native paths."""
 
-    def __init__(self, measured, mass, labels, backend, tolerance):
+    def __init__(self, measured, mass, labels, backend, tolerance, *, face_observations=None):
         by_name = {b["name"]: b for b in measured}
         rows = [r for r in mass["occurrences"] if r["bodies"]]
         by_path = {tuple(r["path"]): r for r in rows}
@@ -124,7 +128,8 @@ class AssemblyState:
             if name in used or name not in by_name or not by_name[name]["closed"]:
                 raise RuntimeError(f"Focused native body invalid: {label}")
             used.add(name)
-            self.parts[label] = Part(by_name[name], backend, tolerance, row)
+            self.parts[label] = Part(by_name[name], backend, tolerance, row,
+                                     _observed_faces=(face_observations or {}).get(name))
 
     def part(self, label):
         return self.parts[label]
@@ -271,7 +276,8 @@ class SharedAssemblyEditChecks:
         self.seen = set()
         self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": []}
 
-    def observe(self, values, response, table, measured, assembly, backend, index):
+    def observe(self, values, response, table, measured, assembly, backend, index,
+                *, face_observations=None):
         if len(values) != 1:
             return
         key = next(iter(values.items()))
@@ -287,7 +293,8 @@ class SharedAssemblyEditChecks:
         row = {"name": name, "status": "failed", "edits": [edit]}
         self.report["tests"].append(row)
         try:
-            state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance)
+            state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance,
+                                  face_observations=face_observations)
             for part in state.parts.values():
                 part.observations = edit["checks"]
             probe = _ObservedEditProbe(key, state)

@@ -114,6 +114,10 @@ def test_thickness(model):
 The example requires that thickness_mm really is a public input. The Python
 runner is the existing `model_probe.py`; no second CAD runner or new CAD
 session per assertion. Reuse an already verified state where supported.
+Shared assembly edit tests reuse raw face observations for the same physical
+body and exact edit, but evaluate their own independent bore expectations.
+A different body, subsequent native edit or reopened document requires a
+fresh observation. Missing observations use the ordinary native query.
 For the fixed Latch the YAML nominal contract is sufficient; no Python edit
 test is needed.
 

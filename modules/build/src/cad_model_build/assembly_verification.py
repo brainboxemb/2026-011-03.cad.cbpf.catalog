@@ -112,7 +112,8 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
     return identities, matched
 
 
-def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3):
+def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3,
+                     face_observations=None):
     tree = query(backend, "component.list", {})
     mass = query(backend, "assembly.mass_properties", {"every_placement": True})
     interference = query(backend, "inspect.interference", {"budget_s": 120})
@@ -126,6 +127,8 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     for expected, body in matched:
         if "local_cylinder_axes" in expected:
             faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
+            if face_observations is not None:
+                face_observations[body["name"]] = faces
             axes = verify_local_cylinder_axes(faces, expected["frame"],
                                               expected["local_cylinder_axes"], tolerance_mm)
             cylinder_axes.append({"body": body["name"], "axes": axes,
