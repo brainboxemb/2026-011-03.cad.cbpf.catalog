@@ -328,6 +328,26 @@ class LocalCylinderAxisTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
             verify_local_cylinder_axes(faces, pose, expected, 1e-4)
 
+    def test_nested_body_cylindrical_wall_uses_the_matched_physical_body(self):
+        self.multi_body_fixture()
+        housing = self.contract["placements"][0]["bodies"][0]
+        housing["cylindrical_walls"] = [{"center_mm": [-5, 0],
+                                        "radius_mm": 0.5,
+                                        "z_interval_mm": [0.5, 2]}]
+        faces = {"faces": [{"cylinder": {"radius": 0.5, "origin": [-5, 0, 0],
+                                        "axis": [0, 0, 1]},
+                            "area": 2 * pi * 0.5 * 1.5,
+                            "centroid": [-5, 0, 1.25]}]}
+        report, rpc = self.observe_bores([faces])
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(rpc.call_args.args[1:], ("model.faces", {"body": "seed"}))
+        self.assertEqual(report["cylindrical_walls"][0]["body"], "seed")
+        bad = copy.deepcopy(faces)
+        bad["faces"][0]["area"] /= 2
+        with self.assertRaisesRegex(RuntimeError, "Expected cylindrical wall"):
+            self.observe_bores([bad])
+
+
 class SheetFlatPatternTests(unittest.TestCase):
     def test_exact_native_sheet_contract(self):
         flat = {"rule": "Sheet rule", "thickness": 2, "k_factor": 0.4,
@@ -422,22 +442,3 @@ class SheetFlatPatternTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "bend_count"):
             self.observe_linked(fixture)
 
-
-    def test_nested_body_cylindrical_wall_uses_the_matched_physical_body(self):
-        self.multi_body_fixture()
-        housing = self.contract["placements"][0]["bodies"][0]
-        housing["cylindrical_walls"] = [{"center_mm": [-5, 0],
-                                        "radius_mm": 0.5,
-                                        "z_interval_mm": [0.5, 2]}]
-        faces = {"faces": [{"cylinder": {"radius": 0.5, "origin": [-5, 0, 0],
-                                        "axis": [0, 0, 1]},
-                            "area": 2 * pi * 0.5 * 1.5,
-                            "centroid": [-5, 0, 1.25]}]}
-        report, rpc = self.observe_bores([faces])
-        self.assertEqual(rpc.call_count, 4)
-        self.assertEqual(rpc.call_args.args[1:], ("model.faces", {"body": "seed"}))
-        self.assertEqual(report["cylindrical_walls"][0]["body"], "seed")
-        bad = copy.deepcopy(faces)
-        bad["faces"][0]["area"] /= 2
-        with self.assertRaisesRegex(RuntimeError, "Expected cylindrical wall"):
-            self.observe_bores([bad])
