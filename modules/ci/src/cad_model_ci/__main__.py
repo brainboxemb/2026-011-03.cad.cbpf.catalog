@@ -70,7 +70,16 @@ def _selection(repo, project, branch, modules, models):
             models=models,
         )
 
-    return load_build(repo, branch) or full_selection(branch)
+    selection = load_build(repo, branch)
+    if branch == project.experimental_branch:
+        if (selection is None or selection.modules is None or not selection.models
+                or selection.output_scope is not None
+                or selection.verification not in ("full", "regression")):
+            raise ValueError("EXP requires explicit module/model selection and full or regression verification")
+        active = {model.id for model in models if model.process}
+        if not set(selection.models) <= active:
+            raise ValueError("EXP selection must contain only active models")
+    return selection or full_selection(branch)
 
 
 def qualification_selection(repo, project, branch, modules, models, *, scope, source_sha):
@@ -104,8 +113,8 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
 
 
 def _output_namespace(project, branch: str, selection) -> str:
-    if branch == "exp":
-        return "exp"
+    if branch == project.experimental_branch:
+        return project.experimental_branch
 
     if selection.output_scope == "test":
         return "test"

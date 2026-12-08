@@ -70,12 +70,13 @@ def resolve_plan(
         project.stable_branch,
         project.development_branch,
         "test",
-        "exp",
+        project.experimental_branch,
     }
-    if namespace == "exp" and source_ref != "exp":
-        raise BuildConfigError("experiment output requires source ref exp")
-    if source_ref == "exp" and namespace != "exp":
-        raise BuildConfigError("experiment source requires output namespace exp")
+    experimental = project.experimental_branch
+    if namespace == experimental and source_ref != experimental:
+        raise BuildConfigError(f"experiment output requires source ref {experimental}")
+    if source_ref == experimental and namespace != experimental:
+        raise BuildConfigError(f"experiment source requires output namespace {experimental}")
     if namespace not in allowed:
         raise BuildConfigError(
             f"output namespace must be one of {', '.join(sorted(allowed))}"
@@ -95,8 +96,8 @@ def resolve_plan(
             or not set(full_models) <= {model.id for model in selected}):
         raise BuildConfigError("full-model overrides require selected regression owners")
     if verification == "regression" and (not project.forge.snapshot
-            or namespace != project.development_branch):
-        raise BuildConfigError("regression requires CBPF development")
+            or namespace not in (project.development_branch, experimental)):
+        raise BuildConfigError("regression requires CBPF development or experiment")
     # Retain previews for owners that supply generated artifacts to consumers.
     execution_inputs = {dep for model in selected for dep in
                         (model.dependencies if model.execution_dependencies is None

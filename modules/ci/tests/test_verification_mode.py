@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import _output_namespace, model_selection, verification_mode
+from cad_model_ci.__main__ import _output_namespace, _selection, model_selection, verification_mode
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig, load_build
 from cad_model_ci.history import last_successful_dev_sha
 from cad_model_ci.items import CadModel
@@ -22,6 +22,25 @@ class VerificationModeTests(unittest.TestCase):
     def test_exp_uses_its_own_output_namespace(self):
         self.assertEqual(_output_namespace(self.project(), "exp", self.selection("full")), "exp")
         self.assertEqual(_output_namespace(self.project(), "feature/test", self.selection()), "dev")
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_exp_requires_explicit_active_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            models = (CadModel("part", Path("models/part"), "forge"),
+                      CadModel("parked", Path("models/parked"), "forge", process=False))
+            with self.assertRaisesRegex(ValueError, "explicit"):
+                _selection(repo, self.project(), "exp", (), models)
+            raw = ("schema: 1\nbranch: exp\nmodules: [ci]\nmodels: [part]\n"
+                   "tasks: [test, build]\nverification: regression\n")
+            path = repo / "build.yml"
+            path.write_text(raw)
+            self.assertEqual(_selection(repo, self.project(), "exp", (), models).models, ("part",))
+            for invalid in (raw.replace("[part]", "all"), raw.replace("[part]", "[parked]"),
+                            raw.replace("regression", "baseline"), raw + "output: {scope: test}\n"):
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    _selection(repo, self.project(), "exp", (), models)
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_dev_defaults_to_baseline_but_can_explicitly_request_full(self):

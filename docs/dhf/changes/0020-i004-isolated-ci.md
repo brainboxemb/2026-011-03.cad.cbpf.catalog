@@ -37,3 +37,20 @@ Carry the accepted Change 0022 (PR #181, DEV `d77174fb87fa8da996e9912b417c1304a8
 EXP full [48131719084](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48131719084) passed: 110 CI tests, 254 build tests, one native variant, 16 edits, native 6.34 s, host 23.76 s. Regression remains open. See [CI comparison and design direction](../architecture/i004-ci-comparison.md) for the four-repository review before any further refactoring.
 
 Maintainer clarification: retain explicit PR review builds and publication to the isolated rolling test scope (local build/test, generated branch build directory test/, Pages /test/), as supported by the old SCPF catalog. This is a future architecture requirement; no publication is enabled now. See the publication scopes in the comparison.
+
+## Iteration plan
+
+Work in small qualified iterations on exp. Only Bolted Flange is active. No full catalog runs during redesign; later multi-owner evidence requires a separate agreed scope. Keep publication disabled.
+
+| Iteration | Deliverable | Acceptance |
+| --- | --- | --- |
+| 1 | Carry explicit test selection from DEV | Full 16 edits; regression one edit; no geometry changes |
+| 2 | Cross-repository comparison and common branch/config terms | Explicit experimental branch, fail-closed EXP scope, both native modes |
+| 3 | One readable selection and build plan | Trace duplicate discovery and selection; preserve impacted dependency rules with software tests |
+| 4 | Build and runtime | Measure actual setup/native cost; remove proven redundant work |
+| 5 | Verification | Clear ownership and unchanged independent checks; compare library code before moving it |
+| 6 | Qualification | Exact-source evidence and no unnecessary repeated build; preserve release gates |
+| 7 | Publication | Separate main/dev/exp/test scopes, no cross-scope writes; enable only with permission |
+| 8 | Final review | Measured results, limitations, final acceptance plan; no automatic reintegration |
+
+Iteration 2 implementation: restore branches.experimental from the old SCPF catalog in both existing readers, keep the same namespace guard, and fail closed on missing, implicit or parked EXP selection. The existing build plan previously rejected regression for exp even when the CI selection accepted it; allow the same CBPF regression checks in the isolated exp namespace. Run regression first, then restore full as the default. No publication changes. No full catalog build.

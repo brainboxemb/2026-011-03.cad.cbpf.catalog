@@ -13,7 +13,7 @@ class ConfigTests(unittest.TestCase):
             repo = Path(tmp)
             (repo / "ci.yml").write_text(
                 "schema: 1\n"
-                "branches: {stable: main, development: dev}\n"
+                "branches: {stable: main, development: dev, experimental: exp}\n"
                 "dependencies:\n"
                 "  forge:\n"
                 "    repository: brainboxemb/lib.py.solidcraft.forge\n"
@@ -23,6 +23,7 @@ class ConfigTests(unittest.TestCase):
             )
             config = load_project(repo)
             self.assertEqual(config.development_branch, "dev")
+            self.assertEqual(config.experimental_branch, "exp")
             self.assertEqual(config.forge.version, "v0.13.2")
             self.assertEqual(config.modules_root, Path("modules"))
             self.assertEqual(config.output_root, Path("build"))

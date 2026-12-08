@@ -43,11 +43,12 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_only_bolted_flange_is_active_and_selected(self):
         repo = Path(__file__).resolve().parents[3]
         project = load_project(repo)
+        self.assertEqual(project.experimental_branch, "exp")
         models = discover_models(repo, project)
         self.assertEqual([m.id for m in select(models, None)], ["bolted-flange"])
         selection = load_build(repo, "exp")
         self.assertEqual(selection.models, ("bolted-flange",))
-        self.assertEqual(selection.verification, "full")
+        self.assertIn(selection.verification, ("full", "regression"))
         self.assertEqual(selection.tasks, ("test", "build"))
         self.assertIsNone(selection.output_scope)
         self.assertEqual(selection.modules, ("ci", "build"))

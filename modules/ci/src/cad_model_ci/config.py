@@ -37,6 +37,7 @@ class ProjectConfig:
     modules_root: Path
     models_root: Path
     output_root: Path
+    experimental_branch: str = "exp"
 
 
 @dataclass(frozen=True)
@@ -108,11 +109,15 @@ def load_project(repo: Path) -> ProjectConfig:
 
     stable = branches.get("stable")
     development = branches.get("development")
+    experimental = branches.get("experimental", "exp")
     if not all(
         isinstance(value, str)
-        for value in (stable, development)
+        for value in (stable, development, experimental)
     ):
         raise ConfigError(f"branch names must be strings: {path}")
+    if (not all(_ID.fullmatch(value) for value in (stable, development, experimental))
+            or len({stable, development, experimental, "test"}) != 4):
+        raise ConfigError(f"branch names must be distinct valid output scopes: {path}")
 
     forge = dependencies.get("forge")
     if not isinstance(forge, dict):
@@ -137,6 +142,7 @@ def load_project(repo: Path) -> ProjectConfig:
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
+        experimental_branch=experimental,
         forge=ForgeDependency(repository, version, snapshot),
         modules_root=_relative(roots.get("modules"), "roots.modules", path),
         models_root=_relative(roots.get("models"), "roots.models", path),

@@ -82,6 +82,7 @@ class ProjectConfig:
     output_root: Path
     native_workers: int = 1
     import_paths: tuple[str, ...] = ()
+    experimental_branch: str = "exp"
 
 
 def _mapping(path: Path) -> dict[str, Any]:
@@ -410,11 +411,15 @@ def load_project(repo: Path) -> ProjectConfig:
 
     stable = branches.get("stable")
     development = branches.get("development")
+    experimental = branches.get("experimental", "exp")
     if not all(
         isinstance(value, str)
-        for value in (stable, development)
+        for value in (stable, development, experimental)
     ):
         raise BuildConfigError(f"branch names must be strings: {path}")
+    if (not all(_ID.fullmatch(value) for value in (stable, development, experimental))
+            or len({stable, development, experimental, "test"}) != 4):
+        raise BuildConfigError(f"branch names must be distinct valid output scopes: {path}")
     build_branch = generated.get("build_branch")
     if not isinstance(build_branch, str) or not _ID.fullmatch(build_branch):
         raise BuildConfigError(f"generated.build_branch is invalid: {path}")
@@ -484,6 +489,7 @@ def load_project(repo: Path) -> ProjectConfig:
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
+        experimental_branch=experimental,
         native_workers=workers,
         import_paths=tuple(import_paths),
         build_branch=build_branch,

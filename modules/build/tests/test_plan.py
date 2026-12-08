@@ -51,6 +51,18 @@ class BuildPlanTests(unittest.TestCase):
                         resolve_plan(**kwargs, namespace=namespace, source_ref=source)
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_exp_regression_uses_same_isolated_namespace(self, _source_sha):
+        project = replace(self.project(), forge=ForgePin(
+            "brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"))
+        kwargs = dict(repo=Path("."), project=project, models=(), selected_ids=(),
+                      namespace="exp", source_ref="exp", verification="regression")
+        result = resolve_plan(**kwargs)
+        self.assertEqual(result["verification"], "regression")
+        for namespace, source in (("main", "main"), ("test", "issue/review"), ("dev", "exp")):
+            with self.subTest(namespace=namespace), self.assertRaises(BuildConfigError):
+                resolve_plan(**{**kwargs, "namespace": namespace, "source_ref": source})
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_model_test_groups_are_retained_in_plan(self, _source_sha):
         model = ModelConfig(
             id="box", root=Path("models/box"),
