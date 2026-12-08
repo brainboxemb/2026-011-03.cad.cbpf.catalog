@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 
 from .performance import phase
+from .native_benchmark import benchmark
 
 
 def run_native_batch(
@@ -57,4 +58,4 @@ def run_native_batch(
         container_plan,
     ]
     with phase("docker_run"):
-        subprocess.run(command, cwd=repo, check=True)
+        benchmark(repo, output_root, plan_path, command)
