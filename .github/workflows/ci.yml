@@ -30,12 +30,31 @@ jobs:
 
       - run: python -m pip install PyYAML==6.0.2
 
+      # One-off check: the full run must replace actual native regression output.
+      - name: Build native regression in the same local scope
+        env:
+          PYTHONPATH: modules/build/src
+        run: >-
+          python -m cad_model_build
+          --namespace exp --source-ref exp --model bolted-flange --verification regression
+
+      - name: Retain first native regression evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: exp-first-regression-${{ github.sha }}-${{ github.run_id }}
+          path: |
+            build/exp/build-plan.json
+            build/exp/host-performance.json
+            build/exp/models/*/model-checks.json
+          if-no-files-found: error
+
       - name: Test and build selected model
         env:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
 
       - name: Set up Hugo for local Pages verification
+        if: success() && hashFiles('build/exp/build-plan.json') != ''
         uses: peaceiris/actions-hugo@v3
         with:
           hugo-version: "0.169.0"
@@ -60,37 +79,6 @@ jobs:
         with:
           name: exp-pages-${{ github.sha }}-${{ github.run_id }}
           path: build/pages/exp/
-          if-no-files-found: error
-
-      # One-off i004 compatibility qualification: only read existing Git output.
-      - name: Check out exact durable build
-        uses: actions/checkout@v7
-        with:
-          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
-          path: build/compatibility/durable
-          fetch-depth: 1
-          persist-credentials: false
-          sparse-checkout: |
-            main
-            dev
-            test
-
-      - name: Assemble existing durable sites with EXP renderer
-        env:
-          PYTHONPATH: modules/pages/src
-        run: >-
-          python -m cad_model_pages.assemble
-          --repo .
-          --build-root build/compatibility/durable
-          --destination build/compatibility/site
-          --base-url "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/"
-          --source-repository "${{ github.repository }}"
-
-      - name: Retain verified historical site assembly
-        uses: actions/upload-artifact@v7
-        with:
-          name: exp-durable-pages-${{ github.sha }}-${{ github.run_id }}
-          path: build/compatibility/site/
           if-no-files-found: error
 
       - name: Retain experiment evidence
