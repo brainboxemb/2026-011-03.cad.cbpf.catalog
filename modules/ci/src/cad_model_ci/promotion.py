@@ -11,6 +11,8 @@ import tempfile
 
 import yaml
 
+from cad_model_build.verification_paths import load_expectations
+
 from .history import _json
 from .items import discover_models
 
@@ -170,7 +172,10 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
             raise ValueError("Obsolete JSON verification contract")
         expectation = verify_source.with_suffix(".expected.yml")
         model_checks = verify_source.with_suffix(".verify.py").is_file()
-        contract = yaml.safe_load(expectation.read_text(encoding="utf-8")) if expectation.is_file() else {}
+        try:
+            contract = load_expectations(expectation) if expectation.is_file() else {}
+        except RuntimeError as exc:
+            raise ValueError(f"Invalid promotion verification contract: {model_id}") from exc
         model_dir = bundle / "models" / model_id
         scope = _read_json(model_dir / "verification-scope.json")
         if (scope.get("profile") != "full"
