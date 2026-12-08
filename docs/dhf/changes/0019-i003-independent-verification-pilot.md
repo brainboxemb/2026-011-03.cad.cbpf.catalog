@@ -226,6 +226,16 @@ remain in force until the plan and an equivalent implementation are
 accepted. No new experiments or executable changes are part of this
 documentation correction.
 
+The maintainer requested a self-contained model description, worked
+calculations, context for inspection commands and written test cases
+with preconditions, procedures, expected results and postconditions.
+The plan now includes nominal and changed hole coordinates, component
+volume arithmetic and numerical expectations for all 15 existing edits.
+The commands are explicitly labelled as pseudocode, except for the
+existing API names explained in their session context. No test cases,
+executable criteria or code have changed; the proposed limits still
+require acceptance.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
