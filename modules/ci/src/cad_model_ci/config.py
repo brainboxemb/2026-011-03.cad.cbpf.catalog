@@ -65,6 +65,8 @@ def _ids(value: object, field: str, path: Path) -> tuple[str, ...] | None:
         raise ConfigError(f"{field} must be 'all' or a list: {path}")
     if not all(isinstance(item, str) and _ID.fullmatch(item) for item in value):
         raise ConfigError(f"{field} contains an invalid id: {path}")
+    if len(set(value)) != len(value):
+        raise ConfigError(f"{field} contains duplicate ids: {path}")
     return tuple(value)
 
 
@@ -88,6 +90,8 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         or not all(isinstance(task, str) for task in tasks)
     ):
         raise ConfigError(f"tasks must be a non-empty string list: {path}")
+    if len(set(tasks)) != len(tasks):
+        raise ConfigError(f"tasks contains duplicates: {path}")
     unsupported = sorted(set(tasks) - {"test", "build"})
     if unsupported:
         raise ConfigError(f"unsupported task(s): {', '.join(unsupported)}")

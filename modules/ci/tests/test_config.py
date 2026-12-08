@@ -69,6 +69,18 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(selection.modules, ("ci",))
             self.assertEqual(selection.tasks, ("test",))
 
+    def test_duplicate_selections_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            raw = ("schema: 1\nbranch: exp\nmodules: [ci]\nmodels: [box]\n"
+                   "tasks: [test, build]\nverification: full\n")
+            for bad in (raw.replace("[ci]", "[ci, ci]"),
+                        raw.replace("[box]", "[box, box]"),
+                        raw.replace("[test, build]", "[test, test, build]")):
+                (repo / "build.yml").write_text(bad)
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    load_build(repo, "exp")
+
     def test_matching_build_yml_can_pin_exact_forge_qualification_commit(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

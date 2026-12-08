@@ -1,10 +1,58 @@
 # CI and GitHub Actions
 
-The YAML is orchestration; the existing Python modules implement policy.
-There is one CAD runner, not one runner per workflow. Model configuration
-belongs in the owner-local `ci.yml`; branch work selection belongs in root
-`build.yml`. No model names, Python programs or publication policy in
-workflow steps. Generated output belongs on `build` and `gh-pages`, not source.
+## Current EXP experiment
+
+The experiment has one read-only CI job. Only Bolted Flange is enabled.
+The workflow checks out the exact source commit, reads the requested work
+from root `build.yml`, runs the selected software tests and, if requested,
+builds and verifies the selected CAD model. It retains evidence as Actions
+artifacts. It does not publish to the generated branch or Pages.
+
+| File | Responsibility |
+| --- | --- |
+| Root ci.yml | Branch roles, toolchain pins and execution settings |
+| Root build.yml | Requested tasks, modules, models and verification mode |
+| Model ci.yml | Model sources, variants, dependencies, activation and test groups |
+| Model verify/ | Independent expectations, executable checks and verification plan |
+
+Run from the repository root with Python 3.12 and PyYAML 6.0.2:
+
+```bash
+PYTHONPATH=modules/ci/src:modules/build/src python -m cad_model_ci
+```
+
+For a native model qualification on EXP:
+
+```yaml
+schema: 1
+branch: exp
+modules: [ci, build]
+models: [bolted-flange]
+tasks: [test, build]
+verification: full
+```
+
+Use `verification: regression` for the shorter accepted regression group.
+Both use the same build and native verifier. The model's own ci.yml lists
+which functions run. A software-only infrastructure check needs no CAD
+execution:
+
+```yaml
+schema: 1
+branch: exp
+modules: [ci, build]
+models: []
+tasks: [test]
+```
+
+EXP does not accept implicit all-model selection or parked owners. A task
+must have explicit items; omit verification when not building. CI logs
+the selected tasks, module IDs, model IDs and verification mode. A green
+software-only run is not native model qualification. Local output for a
+native run is `build/exp`. Publication stays disabled.
+
+The following production responsibilities are retained design constraints,
+not active EXP workflows. See the [i004 comparison](dhf/architecture/i004-ci-comparison.md).
 
 ## Workflow responsibilities
 

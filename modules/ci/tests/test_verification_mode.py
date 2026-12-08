@@ -43,6 +43,24 @@ class VerificationModeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     _selection(repo, self.project(), "exp", (), models)
 
+    @patch.dict(os.environ, {}, clear=True)
+    def test_exp_can_run_only_software_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            path = repo / "build.yml"
+            raw = "schema: 1\nbranch: exp\nmodules: [ci]\nmodels: []\ntasks: [test]\n"
+            path.write_text(raw)
+            selection = _selection(repo, self.project(), "exp", (), ())
+            self.assertEqual(selection.tasks, ("test",))
+            self.assertEqual(selection.models, ())
+            self.assertIsNone(selection.verification)
+            for bad in (raw.replace("[ci]", "[]"), raw.replace("models: []", "models: all"),
+                        raw.replace("models: []", "models: [part]"),
+                        raw.replace("tasks: [test]", "tasks: [test, build]")):
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    _selection(repo, self.project(), "exp", (), ())
+
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_dev_defaults_to_baseline_but_can_explicitly_request_full(self):
         self.assertEqual(verification_mode(self.project(), "feature/test", self.selection()), "baseline")

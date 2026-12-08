@@ -78,3 +78,9 @@ First checkpoint: use the existing build configuration reader as the owner of mo
 ### Iteration 3 checkpoint B — one project and execution path
 
 Remove the duplicate CI project reader and use build's typed project configuration, including runtime pins and the modules root. Use the same typed runtime in promotion validation. The CI runner now calls the existing build pipeline with its already loaded project and selected model objects instead of starting another Python CLI that rescans every owner. The standalone build CLI retains the same pipeline and loads its own inputs when needed. Keep the existing software-test subprocesses and native managed container. Test exact forwarded selection, skipped empty selection and no second configuration/inventory read. No new framework, no changes to native checks, no publication. Qualify Bolted Flange only.
+
+Checkpoint B full [48135134217](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48135134217) at `8c519bd0c7934439b9d216c5976f0dc2db9eb3ab` passed 111 CI tests, 257 build tests, one variant, 16 edits. Native 5.01 s, host pipeline 24.52 s. Across checkpoints A and B the seven affected implementation files decreased by 305 lines in total. CI now has one model inventory and one project reader, not two. The existing native container is unchanged.
+
+### Iteration 3 checkpoint C — explicit work and readable selection
+
+Permit the existing software-only task on exp without running CAD, but require a nonempty explicit selection for every enabled task, reject duplicate IDs/tasks and keep the active-model and no-publication guards. Log the actual scope. EXP must never enter the independent DEV qualification/promotion path. Correct the CI manual to distinguish active EXP behavior from retained production requirements. Prove a software-only run first, then regression and full on Bolted Flange with the same implementation. No all-catalog run.
