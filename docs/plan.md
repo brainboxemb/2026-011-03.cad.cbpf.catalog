@@ -68,16 +68,21 @@ Unmerged historical PRs and issues are linked in #1.
   not need new Forge APIs. Use documented public instance() for linked occurrences
   and immutable factory presentation variants where appropriate.
 - Use independent retained source geometry, native parameter/edit/reopen
-  and ownership/fit checks; no tolerance relaxation or private CBPF
-  imports. Qualification-only cases never appear as published products.
+  and ownership/fit checks. Justify changes to acceptance criteria by design
+  requirements, never CI cost or failures; no private CBPF imports or CAD
+  workarounds. Qualification-only cases never appear as published products.
 - Work on dev-targeted branches, using the exact accepted CBPF pin. Keep
   the historical SCPF catalog unchanged. Review genuine upstream blockers in
   existing issues before creating new ones. Do not activate unqualified owners.
 
 ## CI follow-up (#10)
 
-- Preserve the accepted independent complete profiles, retained STEP blobs,
-  model-local edit/reopen assertions and exact qualification receipts.
+- Define SMART design requirements and distinguish initial qualification from
+  recurring requalification. Review the necessary evidence by risk and change
+  impact, not historical test count; retain independent reference provenance
+  and exact qualification receipts. Improve or replace test infrastructure if
+  demonstrably simpler or more effective. No gate or selection change without
+  sufficient equivalent evidence; see [verification.md](verification.md).
 - S121 DEV measured 164.04 s baseline and 309.81 s full; MAIN measured
   91.33 s baseline, all with 64/64 cases. Runner variation is significant. Goals remain <90 s baseline
   and <240 s full, not correctness waivers or release blockers.

@@ -206,6 +206,24 @@ edit solely to evaluate another assertion on the same state. Keep model-local
 persistence checkpoints only where they protect a distinct design risk;
 preserve all independently required design-state checks.
 
+Verification requirements must be SMART: identify the actual product and
+state, observable quantity or behavior, independent expected value and
+acceptance tolerance, applicable limits, and the gate at which it must
+be demonstrated. Initial qualification of a new or substantially changed
+model may require more extensive exploration and boundary evidence than
+routine requalification of an unchanged design. Requalification must
+demonstrate the relevant accepted requirements and affected risks at the
+new source/toolchain; it need not repeat historical feasibility research.
+See the distinction in [verification.md](docs/verification.md).
+
+Test infrastructure is not frozen. Improve or replace a framework when
+it makes the tests simpler to author, understand, maintain or execute and
+demonstrably supports the required evidence. Prefer one coherent
+architecture over parallel implementations. Do not introduce workarounds
+for missing or defective public CAD capabilities; address the owner of the
+defect. Verification requirements and tolerances may evolve for documented
+design reasons, never merely to make CI green or meet a timing target.
+
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
 model-owned Python checks, or `verification: full` in matching `build.yml`
