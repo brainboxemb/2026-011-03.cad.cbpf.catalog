@@ -8,11 +8,11 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 
 Infrastructure redesign i004 (#177, Change 0020) is isolated on `exp`.
-Restore the previously accepted DEV inventory and qualify it at S128 (#186, Change 0024).
+DEV remains restricted to Bolted Flange (#178, Change 0021). The previously active catalog passed temporary full S128 qualification (#186, Change 0024); restore the single-model configuration before integration.
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-Active functional delivery: step0002, full catalog S128 requalification. DEV pins accepted S128; before this delivery only Bolted Flange was requalified. Bolted Flange tolerance and boundary redesign
+Active functional delivery: step0002, full catalog S128 requalification. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
