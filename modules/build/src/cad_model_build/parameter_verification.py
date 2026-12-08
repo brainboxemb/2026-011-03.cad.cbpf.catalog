@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
-from math import hypot, isclose, pi
+from math import isclose
 from pathlib import Path
 
 from .measurements import assembly_body_expectations, verify_measurements
+from .cylindrical_verification import _verify_cylindrical_walls, verify_cylindrical_walls
 from .assembly_verification import observe_assembly, physical_assembly_change
 from .performance import phase
 from .snapshot_batch import SnapshotBatch, query as _query, reset_document
@@ -383,108 +384,6 @@ def verify_planar_faces(faces: list[dict], expected: list[dict], tolerance: floa
         observed.append({"axis": group["axis"], "coordinates_mm": coords})
     return observed
 
-
-def _wall_frame(wall: dict) -> tuple[int, list[int], list[float]]:
-    """Accept the original Z contract and explicit cardinal cylinder axes."""
-    axis = {"x": 0, "y": 1, "z": 2}[wall.get("axis", "z")]
-    transverse = [i for i in range(3) if i != axis]
-    interval = wall.get("axial_interval_mm", wall.get("z_interval_mm"))
-    return axis, transverse, interval
-
-
-def _verify_cylindrical_walls(backend, bodies: list[dict], expected: list[dict],
-                              tolerance: float, *, faces=None) -> list:
-    """Check cylindrical surface geometry and axial clearance on one body."""
-    if len(bodies) != 1:
-        raise RuntimeError("Cylindrical wall verification requires one body")
-    body = bodies[0]["name"]
-    if faces is None:
-        faces = _query(backend, "model.faces", {"body": body})["faces"]
-    observed = verify_cylindrical_walls(faces, expected, tolerance)
-    through = []
-    rays = []
-    for wall in expected:
-        if not wall.get("through", False):
-            continue
-        axis, transverse, (low, high) = _wall_frame(wall)
-        # Rays are unbounded: use only for holes whose axis is clear across
-        # the entire body, not for a local bore obstructed by another arm.
-        origin = [0, 0, 0]
-        for i, coord in zip(transverse, wall["center_mm"], strict=True):
-            origin[i] = coord
-        through.append(wall)
-        for axial, sign in ((high + 1, -1), (low - 1, 1)):
-            point = list(origin)
-            point[axis] = axial
-            direction = [0, 0, 0]
-            direction[axis] = sign
-            rays.append({"origin": point, "dir": direction})
-    if rays:
-        result = _query(backend, "view.pick", {"rays": rays, "bodies": [body],
-                                              "clouds": False})
-        hits = result.get("hits")
-        if (result.get("frame") != "rays" or result.get("warnings")
-                or not isinstance(hits, list) or len(hits) != len(rays)):
-            raise RuntimeError(f"Expected open through bore ray batch of {len(rays)}, got {result}")
-        for index, wall in enumerate(through):
-            pair = hits[2 * index:2 * index + 2]
-            if pair != [None, None]:
-                raise RuntimeError(f"Expected open through bore at {wall['center_mm']}, got {pair}")
-    return observed
-
-
-def verify_cylindrical_walls(faces: list[dict], expected: list[dict],
-                             tolerance: float) -> list:
-    """Check cardinal cylindrical walls, including partial and split surfaces.
-
-    center_mm lists coordinates on the two transverse axes in XYZ order.
-    sweep_deg defaults to 360; radial_direction optionally pins the angular
-    midpoint of a partial cylinder. Use the direction of the transverse
-    centroid rather than its magnitude: native face centroids can be sampled.
-    """
-    observed = []
-    for wall in expected:
-        radius = wall["radius_mm"]
-        center = wall["center_mm"]
-        axis, transverse, (low, high) = _wall_frame(wall)
-        direction = [int(i == axis) for i in range(3)]
-        matches = []
-        for face in faces:
-            cylinder = face.get("cylinder")
-            if not cylinder:
-                continue
-            if (isclose(cylinder["radius"], radius, rel_tol=0, abs_tol=tolerance)
-                    and all(isclose(cylinder["origin"][i], b, rel_tol=0, abs_tol=tolerance)
-                            for i, b in zip(transverse, center, strict=True))
-                    and all(isclose(a, b, rel_tol=0, abs_tol=tolerance)
-                            for a, b in zip(map(abs, cylinder["axis"]),
-                                            direction, strict=True))):
-                matches.append(face)
-        area = sum(face["area"] for face in matches)
-        wanted_area = 2 * pi * radius * (high - low) * wall.get("sweep_deg", 360) / 360
-        if not matches or not isclose(area, wanted_area, rel_tol=1e-7, abs_tol=0.01):
-            raise RuntimeError(
-                f"Expected cylindrical wall at {center}, radius {radius}, "
-                f"area {wanted_area}, got {area}"
-            )
-        centroid = [sum(face["area"] * face["centroid"][i] for face in matches) / area
-                    for i in range(3)]
-        axial_center = centroid[axis]
-        if not isclose(axial_center, (low + high) / 2, rel_tol=0,
-                       abs_tol=wall.get("axial_centroid_tolerance_mm", tolerance)):
-            raise RuntimeError(f"Incorrect cylindrical wall axial center: {axial_center}")
-        if "radial_direction" in wall:
-            radial = [centroid[i] - c for i, c in zip(transverse, center, strict=True)]
-            length = hypot(*radial)
-            if length <= tolerance or not all(
-                isclose(a / length, b, rel_tol=0, abs_tol=tolerance)
-                for a, b in zip(radial, wall["radial_direction"], strict=True)
-            ):
-                raise RuntimeError(f"Incorrect cylindrical wall angular direction: {centroid}")
-        observed.append({"center_mm": center, "radius_mm": radius,
-                         "axis": wall.get("axis", "z"), "area_mm2": area,
-                         "axial_center_mm": axial_center, "centroid_mm": centroid})
-    return observed
 
 def verify_conical_faces(faces: list[dict], expected: list[dict],
                          tolerance: float) -> list:
