@@ -6,7 +6,7 @@ from dataclasses import asdict
 from math import hypot, isclose, pi
 from pathlib import Path
 
-from .measurements import single_body_placement_expectations, verify_measurements
+from .measurements import assembly_body_expectations, verify_measurements
 from .assembly_verification import observe_assembly, physical_assembly_change
 from .performance import phase
 from .snapshot_batch import SnapshotBatch, query as _query, reset_document
@@ -204,7 +204,7 @@ def expand_placement_edit(contract: dict, edit: dict) -> dict:
     allowed = {"minimum", "maximum", "volume_mm3", "frame",
                "origin", "local_cylinder_axes"}
     try:
-        baseline_bodies = single_body_placement_expectations(placements)
+        baseline_bodies = assembly_body_expectations(placements, single_body=True)
     except ValueError as exc:
         raise RuntimeError("Compact edits require complete unique single-body placements") from exc
     labels = [p["label"] for p in placements]
@@ -224,7 +224,7 @@ def expand_placement_edit(contract: dict, edit: dict) -> dict:
         expanded.append(row)
     result = {k: v for k, v in edit.items() if k != "placement_changes"}
     try:
-        result["bodies"] = single_body_placement_expectations(expanded)
+        result["bodies"] = assembly_body_expectations(expanded, single_body=True)
     except ValueError as exc:
         raise RuntimeError("Invalid compact edited body geometry") from exc
     result["assembly"] = {**baseline, "placements": expanded}
