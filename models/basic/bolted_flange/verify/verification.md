@@ -2,298 +2,248 @@
 
 ## 1. Model description
 
-The Bolted Flange is a circular mounting plate with a raised cylindrical
-hub. The plate and hub form one solid. A central bore passes through both
-parts. Six equally spaced mounting holes pass through the plate.
+The [Bolted Flange](../cbpf/model.py) is a round mounting plate with a raised
+hub in the centre, a bore through both, and a ring of mounting holes through
+the plate. The result is one solid.
 
-The flange is centred on the Z axis. Its bottom is at Z=0, and the hub
-starts at the top of the plate. The first mounting hole lies on +X.
+The origin is at the centre of the bottom face (X = Y = 0, Z = 0).
+The hub sits on top of the plate. The first mounting hole lies on +X;
+the others follow at equal angles from +X towards +Y.
 
-This specification checks the shape, dimensions, hole positions and response
-to changes in the eight user parameters. All dimensions are in millimetres.
+This specification checks the geometry at the nominal dimensions and after
+parameter changes. The table below defines the expected design values;
+[model.yml](../model.yml) describes the model for presentation. The executable
+test expectations must agree with the design values.
 
-| Parameter | Symbol | Nominal | Changed |
-| --- | --- | ---: | ---: |
-| `flange_diameter_mm` — flange diameter | D | 100 | 110 |
-| `flange_thickness_mm` — plate thickness | t | 10 | 12 |
-| `hub_diameter_mm` — hub diameter | H | 44 | 48 |
-| `hub_height_mm` — hub height | h | 16 | 20 |
-| `bore_diameter_mm` — central bore diameter | B | 24 | 26 |
-| `bolt_diameter_mm` — mounting hole diameter | d | 9 | 10 |
-| `bolt_circle_mm` — pitch circle diameter | P | 70 | 76 |
-| `bolt_count` — number of mounting holes | n | 6 | 8 |
-
-| Expected result | Nominal | All parameters changed |
-| --- | --- | --- |
-| Overall X × Y × Z | 100 × 100 × 26 mm | 110 × 110 × 32 mm |
-| Bounding coordinates (min / max) | (−50, −50, 0) / (50, 50, 26) | (−55, −55, 0) / (55, 55, 32) |
-| Central through bore | Ø24 | Ø26 |
-| Mounting through holes | 6 × Ø9 on Ø70 | 8 × Ø10 on Ø76 |
-| Material volume | 87,289.15 mm³ | 125,701.41 mm³ |
-
-The design requirements and independently calculated values in this
-specification define the acceptance target. The model source
-([model.py](../cbpf/model.py)) implements the design; [model.yml](../model.yml)
-describes it for presentation. The executable expectations must agree with
-this specification. A discrepancy must be resolved from the design, not by
-changing the expected result to match a measured model.
+| Symbol | Meaning | Model parameter | Nominal | Changed |
+| --- | --- | --- | ---: | ---: |
+| D | Flange diameter | `flange_diameter_mm` | 100 mm | 110 mm |
+| t | Flange thickness | `flange_thickness_mm` | 10 mm | 12 mm |
+| H | Hub diameter | `hub_diameter_mm` | 44 mm | 48 mm |
+| h | Hub height | `hub_height_mm` | 16 mm | 20 mm |
+| B | Bore diameter | `bore_diameter_mm` | 24 mm | 26 mm |
+| d | Mounting hole diameter | `bolt_diameter_mm` | 9 mm | 10 mm |
+| P | Bolt circle diameter | `bolt_circle_mm` | 70 mm | 76 mm |
+| n | Number of mounting holes | `bolt_count` | 6 | 8 |
 
 ## 2. Test environment
 
-| Component | Role |
-| --- | --- |
-| SolidCraft | CAD system. Builds the solid, measures geometry and changes user parameters. |
-| CBPF Forge | Loads the Python model, executes it in SolidCraft and provides the measurement interface. |
-| [Root ci.yml](../../../../ci.yml) | Exact CBPF snapshot and SolidCraft version used for a test. |
-| [Model ci.yml](../ci.yml) | Lists the full model tests and the regression subset. |
-| [model.expected.yml](model.expected.yml) | Independent nominal geometry, parameter values and operation counts. |
-| [model.verify.py](model.verify.py) | Python tests for parameter changes. Calculates expected geometry from the requested values. |
-| [CI runner](../../../../modules/ci/src/cad_model_ci/__main__.py) | Selects the model and verification mode for the build. |
-| [Build verification runner](../../../../modules/build/src/cad_model_build/snapshot.py) | Builds and saves the SolidCraft document, runs the checks and writes evidence. |
+| Component | Role | Defined in |
+| --- | --- | --- |
+| SolidCraft | CAD system running in a container | [Root ci.yml](../../../../ci.yml), `dependencies.solidcraft` |
+| CBPF Forge | Builds the model and provides the measurement interface | [Root ci.yml](../../../../ci.yml), `dependencies.forge` |
+| Test runner | `cad_model_build`, Python 3.12 | [Verification guide](../../../../docs/verification.md) |
+| CI | GitHub Actions and `cad_model_ci` select the build mode | [CI description](../../../../docs/ci.md) |
+| Test selection | Python tests for model and regression modes | [Model ci.yml](../ci.yml) |
+| Nominal expectations | Values for TC-01 | [model.expected.yml](model.expected.yml) |
+| Parameter change tests | TC-02, TC-03 and TC-04 | [model.verify.py](model.verify.py) |
 
-The tests use geometry measured directly in SolidCraft. The shared Python
-verification functions compare those measurements with the expected values.
-No image or independent STEP comparison is required by this model.
-
+CAD dependency versions are listed in the root `ci.yml`. Measurements come
+directly from the SolidCraft model: body data, face data and test rays.
 The [verification strategy](../../../../docs/dhf/architecture/verification-strategy.md)
-explains the choice of inspection method; the
-[verification guide](../../../../docs/verification.md) describes the shared
-test infrastructure.
+explains why this method is used.
 
-## 3. Checks and acceptance criteria
+## 3. Verification checks
 
-BF stands for Bolted Flange. BF-01 to BF-06 describe the design and its
-editable parameters. BF-07 is a separate implementation check.
+BF stands for Bolted Flange. Expected values follow from the requested
+parameters (Section 1 and Appendix A), never from the measured model.
 
-| ID | Requirement and expected result | Verification method and pass criterion |
+| ID | Subject | Pass criterion |
 | --- | --- | --- |
-| BF-01 | Flange centred on Z, radius D/2, from Z=0 to t. | Inspect the outer cylindrical wall. Check its radius, XY centre, axis, area and axial centre using the wall limits below. |
-| BF-02 | Hub centred on Z, radius H/2, from Z=t to t+h. | Inspect the hub wall using the same wall limits. |
-| BF-03 | Central bore, radius B/2, from Z=0 to t+h. | Check the cylindrical wall and a clear ray along the bore axis from each end. |
-| BF-04 | Exactly n distinct mounting-hole centres on the pitch circle, starting at +X, with equal angular spacing. Each hole has radius d/2 and extends from Z=0 to t. | Compare the calculated XY centres, wall geometry and clear axial rays. Centre coordinates and radius: ±0.0001 mm. Hole count must match exactly. |
-| BF-05 | One closed solid. Bounds (−D/2, −D/2, 0) to (D/2, D/2, t+h). Material volume as calculated in Appendix A. | Measure body count, closure, each bounding coordinate (±0.0001 mm) and volume (±0.01 mm³). |
-| BF-06 | Exactly the eight named user parameters, with the specified values and units. After a change, requested values are applied and unchanged values are retained. | Read the user parameter table; names and units must match exactly, values within 1e-8 in the parameter's unit. Reject parameter errors or cycles; each requested edit must report successful recomputation or restoration. |
-| BF-07 | The nominal build uses two cylinder, two hole and one circular-pattern operation. | Count the observed native commands: `solid.cylinder` = 2, `solid.hole` = 2, `solid.pattern.circular` = 1. This checks implementation, not product geometry. |
+| BF-01 | Flange wall | Cylinder of radius D/2 on the Z axis, complete from Z = 0 to t. |
+| BF-02 | Hub wall | Cylinder of radius H/2 on the Z axis, complete from Z = t to t + h. |
+| BF-03 | Central bore | Cylinder of radius B/2 on the Z axis, complete from Z = 0 to t + h, with a clear axis. |
+| BF-04 | Mounting holes | Exactly n distinct centres of cylinders with radius d/2 at the calculated positions. Each wall is complete from Z = 0 to t, with a clear axis. |
+| BF-05 | Solid | One closed body. X and Y from −D/2 to +D/2, Z from 0 to t + h. Volume as calculated. |
+| BF-06 | Parameters | Exactly the eight user parameters of Section 1 with the requested values and units, no parameter errors or cycles. Each change reports successful recomputation or restoration. |
+| BF-07 | Modeling operations | The nominal build uses two `solid.cylinder`, two `solid.hole` and one `solid.pattern.circular` operation. This is an implementation check, not a design requirement. |
 
-### Cylindrical wall and bore checks (BF-01–04)
+**Complete wall.** The faces matching the expected radius, centre and axis
+must together have the area 2 × π × r × length. Their area-weighted centre
+must be halfway along that length. This check supports split cylinder faces.
 
-For a full cylindrical wall with radius r between Z=low and Z=high,
-the expected area is 2πr(high − low). Its axial centre is (low + high)/2.
-The verifier adds the areas of matching cylinder faces and uses their
-area-weighted centre height. Split cylinder faces are therefore supported.
+**Clear axis.** A ray along the hole axis, sent once from above and once
+from below, must hit nothing. The ray response must be valid and contain
+no warnings.
 
-| Measurement | Acceptance limit |
+### 3.1 Comparison limits
+
+| Quantity | Limit |
 | --- | --- |
-| Radius and each XY centre coordinate | ±0.0001 mm |
-| Absolute axis-vector components compared with (0, 0, 1) | ±0.0001 per component |
-| Axial centre height | ±0.0001 mm |
-| Total cylindrical wall area | ±0.01 mm² or 0.00001% of area, whichever is larger |
-| Through-bore axis | No hit from either end; ray response valid and without warnings |
+| Bounding coordinates, radii, XY centres, wall centre height | ±0.0001 mm |
+| Cylinder axis direction | ±0.0001 per vector component, sign ignored |
+| Wall area | ±0.01 mm² or ±0.00001% of the expected area, whichever is larger |
+| Volume | ±0.01 mm³ |
+| Parameter value | ±0.00000001 in the parameter's unit |
+| Body count, closure, hole count, clear axes, parameter names and units, operation counts | Exact |
 
-These limits are numerical CAD comparison limits, not manufacturing
-tolerances. A radius error of 0.0001 mm corresponds to a diameter error
-of 0.0002 mm.
+These are numerical CAD comparison limits, not manufacturing tolerances.
+A redesign of the limits is deferred ([issue #174](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/174)).
 
-### Actual verification functions
+### 3.2 Test functions and CAD operations
 
-The catalog's Python build module implements the checks below. These are
-test functions, not CBPF modeling APIs.
+The shared functions below belong to the catalog's Python build module.
+The nominal checks use `model.expected.yml`; the change tests use
+`model.verify.py` and the same shared geometry checks.
 
-| Check | Nominal implementation | Implementation after a parameter change |
+| Check | Test function and implementation | CAD interface |
 | --- | --- | --- |
-| BF-01–03 | YAML `cylindrical_walls`; shared cylinder verifier. | `_check_flange()` → `Body.require_cylindrical_walls()`. |
-| BF-04 | YAML `holes` and `cylindrical_walls`; `verify_hole_centers()` and cylinder verifier. | `_check_flange()` → `Body.require_cylindrical_walls(walls, holes=...)`. |
-| BF-05 | YAML `bodies`; `verify_measurements()`. | `single_body()` checks closure and count; `_check_flange()` compares bounds and volume using `math.isclose()`. |
-| BF-06 | YAML `parameters`; `verify_table()`. | `NativeModelProbe.edit()` or `edit_sequence()` checks edit status and calls `verify_table()`. |
-| BF-07 | YAML `native_commands`; `execute_model()` counts commands. | Not repeated. |
-
-The following implementation links show which CAD operations each test
-helper uses:
-
-| Test functionality | Source and underlying CAD operation |
-| --- | --- |
-| Measure and check solid | [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) and [`single_body()`](../../../../modules/build/src/cad_model_build/model_probe.py); body data from CBPF `engine.measure()`. |
-| Check hole centres | [`verify_hole_centers()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); SolidCraft `model.faces`. |
-| Check walls and clear bore axes | [`Body.require_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/model_probe.py) calls [`_verify_cylindrical_walls()` / `verify_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/cylindrical_verification.py); SolidCraft `model.faces` and batched `view.pick` rays. The nominal check uses these same shared verifiers. |
-| Change parameters | [`NativeModelProbe.edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py); `doc.open`, `parameters.change`, `parameters.list`, then `engine.measure()`. |
-| Check parameters and nominal face geometry | [`verify_current_parameters()` / `verify_saved_parameters()` / `verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); `parameters.list`, nominal geometry checks, and `doc.open` for the saved-document check. |
-| Run verification and count modeling commands | [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py); invokes the functions above and counts observed native commands. |
+| BF-01–04: cylinder walls and clear axes | [`verify_cylindrical_walls()` and `_verify_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/cylindrical_verification.py); the edit tests call these through [`Body.require_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/model_probe.py). | SolidCraft `model.faces`, `view.pick` |
+| BF-04: hole positions | [`verify_hole_centers()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); also called by `Body.require_cylindrical_walls()` when hole centres are supplied. | SolidCraft `model.faces` |
+| BF-05: solid | [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) for nominal geometry; [`single_body()`](../../../../modules/build/src/cad_model_build/model_probe.py) and [`_check_flange()`](model.verify.py) for edited geometry. | CBPF `engine.measure()` |
+| BF-06: parameter changes and values | [`NativeModelProbe.edit()` / `edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py) apply changes and check the response; [`verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py) checks parameter values. | SolidCraft `doc.open`, `parameters.change`, `parameters.list` |
+| BF-07: modeling operations | [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py) counts commands observed during the build. | SolidCraft command trace |
 
 ## 4. Test cases
 
-### Test overview
+| Test case | What changes | Starting point | Changes | Python test |
+| --- | --- | --- | ---: | --- |
+| TC-01 Nominal | Nothing | New document | 0 | YAML expectations |
+| TC-02 Cumulative | One parameter per step, earlier steps kept | Saved nominal model | 8 | `test_parameter_sequence` |
+| TC-03 Individual | One parameter only | Saved nominal model, for each case | 7 | One per case |
+| TC-04 Combined | All eight parameters at once | Saved nominal model | 1 | `test_combined_parameters` |
 
-| Case | Purpose | Executable check | Checks | Parameter changes |
-| --- | --- | --- | --- | ---: |
-| TC-01 | Nominal geometry and model definition | `model.expected.yml` | BF-01–07 | 0 |
-| TC-02 | Cumulative changes | `test_parameter_sequence` | BF-01–06 | 8 |
-| TC-03 | Individual changes | Seven named functions in the table below | BF-01–06 | 7 |
-| TC-04 | Combined change | `test_combined_parameters` | BF-01–06 | 1 |
-
-TC-02.01 changes only the flange thickness from the nominal state. It
-also covers that individual change, so TC-03 does not repeat it.
+TC-01 checks BF-01 to BF-07. The change tests repeat BF-01 to BF-06.
+Edited models are never saved. The saved nominal model stays as it was.
 
 ### TC-01 — Nominal geometry
 
-**Starting condition:** a fresh SolidCraft document with the model source
-available.
+1. Build the model in a new document with the nominal inputs and save it.
+2. Check body measurements and modeling operations (BF-05 and BF-07).
+3. In baseline and focused mode, check BF-01 to BF-04 and BF-06 in the open
+   document. In full and regression mode, reopen the saved model and check
+   BF-01 to BF-06 in that document.
 
-**Procedure:** build the model with the nominal inputs in Section 1.
-Measure the solid and save the nominal SolidCraft document. Check
-BF-05 and BF-07 against `model.expected.yml`. In baseline and focused
-mode, check BF-01–04 and BF-06 in the open document. In full and
-regression mode, reopen the nominal document and check BF-01–06 there.
+Expected: height 26 mm, six mounting holes, volume 87,289.15 mm³.
+All seven checks must pass.
 
-**Pass condition:** all seven nominal checks pass. In full and regression
-mode, the reopened document also meets BF-01–06.
+### TC-02 — Cumulative changes
 
-**Final condition:** the saved nominal document is available for the
-parameter-change tests.
+Open the saved nominal model once. Make the changes in the order below.
+After each step, apply BF-01 to BF-06, using all changes made so far.
 
-### Shared procedure for TC-02, TC-03 and TC-04
+| Step | Change | Height (mm) | P (mm) | n | Volume (mm³) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| TC-02.01 | t → 12 mm | 28 | 70 | 6 | 101,328.93 |
+| TC-02.02 | h → 20 mm | 32 | 70 | 6 | 105,601.50 |
+| TC-02.03 | P → 76 mm | 32 | 76 | 6 | 105,601.50 |
+| TC-02.04 | n → 8 | 32 | 76 | 8 | 104,074.68 |
+| TC-02.05 | d → 10 mm | 32 | 76 | 8 | 102,642.12 |
+| TC-02.06 | B → 26 mm | 32 | 76 | 8 | 100,128.84 |
+| TC-02.07 | H → 48 mm | 32 | 76 | 8 | 105,909.37 |
+| TC-02.08 | D → 110 mm | 32 | 76 | 8 | 125,701.41 |
 
-Start each Python test by opening the saved nominal document. The test
-runner applies the specified change, checks the parameter readback and
-measures the resulting body. Calculate the expected geometry from the
-requested input values (Appendix A), then apply BF-01–06. Each specified
-state must pass. Earlier changes are retained only within TC-02.
+### TC-03 — Individual changes
 
-The edited states are checked in memory. They are not saved or reopened.
-The saved nominal file remains unchanged for the next test.
+For each case, open the saved nominal model, change one parameter and apply
+BF-01 to BF-06. All other parameters remain nominal. A change of t alone is
+already covered by TC-02.01.
 
-### TC-02 — Cumulative parameter changes
+| Case | Change | Python test | Height (mm) | P (mm) | n | Volume (mm³) |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| TC-03.01 | h → 20 mm | `test_hub_height` | 30 | 70 | 6 | 91,561.72 |
+| TC-03.02 | P → 76 mm | `test_bolt_circle` | 26 | 76 | 6 | 87,289.15 |
+| TC-03.03 | n → 8 | `test_bolt_count` | 26 | 70 | 8 | 86,016.81 |
+| TC-03.04 | d → 10 mm | `test_bolt_diameter` | 26 | 70 | 6 | 86,393.80 |
+| TC-03.05 | B → 26 mm | `test_bore_diameter` | 26 | 70 | 6 | 85,247.12 |
+| TC-03.06 | H → 48 mm | `test_hub_diameter` | 26 | 70 | 6 | 91,913.58 |
+| TC-03.07 | D → 110 mm | `test_flange_diameter` | 26 | 70 | 6 | 103,782.51 |
 
-Apply the following changes in order in the same open document.
-After every row, check BF-01–06 using all changes made so far.
+### TC-04 — Combined change
 
-| Case | Change | Height mm | PCD mm / holes | Expected volume mm³ |
-| --- | --- | ---: | ---: | ---: |
-| TC-02.01 | t → 12 (also the individual thickness test) | 28 | 70 / 6 | 101,328.93 |
-| TC-02.02 | h → 20 | 32 | 70 / 6 | 105,601.50 |
-| TC-02.03 | P → 76 | 32 | 76 / 6 | 105,601.50 |
-| TC-02.04 | n → 8 | 32 | 76 / 8 | 104,074.68 |
-| TC-02.05 | d → 10 | 32 | 76 / 8 | 102,642.12 |
-| TC-02.06 | B → 26 | 32 | 76 / 8 | 100,128.84 |
-| TC-02.07 | H → 48 | 32 | 76 / 8 | 105,909.37 |
-| TC-02.08 | D → 110 | 32 | 76 / 8 | 125,701.41 |
+Open the saved nominal model. Change all eight parameters to the Changed
+values of Section 1 in one step. Apply BF-01 to BF-06.
 
-**Pass condition:** all eight states pass BF-01–06. The final state
-matches the fully changed model in Section 1.
+Expected: height 32 mm, eight mounting holes, volume 125,701.41 mm³.
 
-### TC-03 — Individual parameter changes
+This is the regression edit test. It shows that the model can still be
+edited, not that each parameter works on its own. TC-02 and TC-03 cover that.
 
-Reopen the nominal document before each row. Change only the specified
-input and leave the other seven at their nominal values.
+## 5. Test execution
 
-| Case | Python function | Change | Height mm | PCD mm / holes | Expected volume mm³ |
-| --- | --- | --- | ---: | ---: | ---: |
-| TC-03.01 | `test_hub_height` | h → 20 | 30 | 70 / 6 | 91,561.72 |
-| TC-03.02 | `test_bolt_circle` | P → 76 | 26 | 76 / 6 | 87,289.15 |
-| TC-03.03 | `test_bolt_count` | n → 8 | 26 | 70 / 8 | 86,016.81 |
-| TC-03.04 | `test_bolt_diameter` | d → 10 | 26 | 70 / 6 | 86,393.80 |
-| TC-03.05 | `test_bore_diameter` | B → 26 | 26 | 70 / 6 | 85,247.12 |
-| TC-03.06 | `test_hub_diameter` | H → 48 | 26 | 70 / 6 | 91,913.58 |
-| TC-03.07 | `test_flange_diameter` | D → 110 | 26 | 70 / 6 | 103,782.51 |
+### 5.1 Modes
 
-**Pass condition:** each of the seven independent changes passes BF-01–06.
-The individual thickness check is TC-02.01.
-
-### TC-04 — Combined parameter change
-
-Change all eight inputs together to the Changed column in Section 1,
-using one `parameters.change` request.
-
-**Pass condition:** BF-01–06 pass for the fully changed geometry:
-110 × 110 × 32 mm overall, Ø26 central bore, eight Ø10 mounting holes
-on Ø76 PCD and 125,701.41 mm³ volume (use unrounded values, ±0.01 mm³).
-BF-07 is checked only in TC-01.
-
-## 5. Execution and results
-
-### Test selection
-
-| Build mode | Test cases | Parameter changes | Independent nominal save/reopen check |
+| Mode | Test cases | Parameter changes | Check nominal model after reopen |
 | --- | --- | ---: | --- |
-| `baseline` — normal build | TC-01 | 0 | No |
-| `focused` — model development | TC-01 to TC-04 | 16 | No |
-| `full` — full model qualification | TC-01 to TC-04 | 16 | Yes |
-| `regression` — shorter repeat test | TC-01 and TC-04 | 1 | Yes |
+| `baseline` | TC-01 | 0 | No |
+| `regression` | TC-01, TC-04 | 1 | Yes |
+| `focused` | TC-01 to TC-04 | 16 | No |
+| `full` | TC-01 to TC-04 | 16 | Yes |
 
-The model's `ci.yml` lists the nine Python functions in
-`verification.model` and `test_combined_parameters` in
-`verification.regression`. The shared build runner uses
-[`select_model_tests()`](../../../../modules/build/src/cad_model_build/model_probe.py)
-to select that list. Nominal checks always run. Full mode includes the
-regression case; the combined change alone does not establish independent
-editability of all eight parameters.
+The model's `ci.yml` defines `verification.model` (all nine Python tests)
+and `verification.regression` (the combined change). The
+[CI description](../../../../docs/ci.md) defines when CI uses each mode.
 
-See [CI — Model tests and regression](../../../../docs/ci.md#model-tests-and-regression)
-for the repository-wide rules on when to select these modes.
-
-### Run locally
-
-From a clean repository checkout, with Python 3.12, PyYAML and Docker
-available, run:
+To run the full test locally, from the repository root, with Python 3.12,
+PyYAML and Docker:
 
 ```bash
 PYTHONPATH=modules/build/src python -m cad_model_build \
   --repo . --namespace dev --model bolted-flange --verification full
 ```
 
-Use `--verification regression` for TC-01 and TC-04. This command builds
-locally; it does not publish to GitHub Pages.
+Use `--verification regression` for the shorter repeat test. This command
+does not publish the model.
 
-### Result files
+### 5.2 Pass and fail
 
-The local output directory is `build/dev/models/bolted-flange/`. The
-CI run retains selected verification files and the build plan in its
-verification artifact; nominal build checks also appear in the CI log.
-The following JSON files are written locally:
+The model passes when every required check of every selected test case
+passes. A failure stops the remaining checks for this model.
 
-| File | Contents |
-| --- | --- |
-| `measurements.json` | Measured nominal body inventory, closure, bounds and volume. |
-| `parameter-baseline.json` | Nominal parameter and face checks in baseline or focused mode. |
-| `parameter-verification.json` | Nominal geometry and parameters after reopen in full or regression mode. |
-| `model-checks.json` | Selected Python tests, status, parameter readback, changed geometry and bore observations for each edit. |
-| `solidcraft.json` | Observed native modeling commands for BF-07. |
-| `verification-scope.json` | Verification mode and whether the model tests were executed. |
-| `../../build-plan.json` | Resolved build selection and test groups. |
+### 5.3 Evidence
 
-The CI log records the pass/fail result, including BF-07. The retained
-verification artifact includes the build plan, parameter-verification,
-model-checks and verification-scope files when produced. It does not
-retain every local output file. Test history is kept separately.
+Local results are written to `build/<namespace>/models/bolted-flange/`.
 
-## 6. Verification limitations
+| File | Content | Modes |
+| --- | --- | --- |
+| `measurements.json` | Body measurements of the nominal build | All |
+| `parameter-baseline.json` | Nominal parameters and face checks | baseline, focused |
+| `parameter-verification.json` | Nominal parameters and geometry after reopen | regression, full |
+| `model-checks.json` | Per Python test: parameters, measurements and result | All except baseline |
+| `solidcraft.json` | Observed CAD commands for BF-07 | All |
+| `verification-scope.json` | Which mode ran | All |
 
-- An axial ray checks the bore centreline, not the whole open cross-section.
-  An off-axis obstruction may escape the ray; wall area, centre and volume
-  checks provide additional but not complete coverage.
-- Matching overall volume, bounds and cylinder measurements does not prove
-  the absence of every possible extra cut or addition. The numerical
-  tolerance and boundary review is tracked separately in
-  [issue #174](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/174).
-- Only the specified parameter states are tested. Arbitrary input ranges
-  and invalid combinations are not qualified.
-- Full and regression mode check reopening the nominal document, but
-  do not test saving and reopening the edited states. There is no independent
-  STEP or image-based geometry check.
+The build plan in `build/<namespace>/build-plan.json` records the selected
+model and test groups. CI retains selected verification files and the plan
+as artifacts; BF-07 also reports its result in the CI log.
 
-## Appendix A — Independent geometry calculations
+## 6. Limitations
 
-### A.1 Dimensions and mounting-hole positions
+**Geometry and parameter coverage**
 
-The overall height is t+h. The flange is centred on X=Y=0; the flange
-top is at Z=t and the hub top at Z=t+h.
+- A ray only tests the hole axis. It does not find an obstruction beside it.
+- Wall and volume checks cannot rule out every extra cut or addition.
+- Only the specified parameter states are tested; valid input ranges are
+  not established. Edited models are not saved and reopened.
+- This specification does not check the exported STEP file.
 
-For hole index i=0…n−1:
+**Recorded evidence**
 
-- Radius of pitch circle: P/2.
-- Angle: 360° × i/n, starting at +X.
-- X = (P/2) cos(angle), Y = (P/2) sin(angle).
+- The cylinder wall report records the expected radius and centre, not
+  the measured values. Area and axial centre are measured.
+- Results do not contain a complete record of comparison limits or
+  structured BF and TC identifiers. Use the test names and Section 4.
+- The PR verification artifact does not include `measurements.json`,
+  `parameter-baseline.json` or `solidcraft.json`.
 
-| Hole | Nominal centre (X, Y), mm | Changed centre (X, Y), mm |
+Generic improvements to the test evidence belong to
+[the infrastructure review (i004)](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/177).
+
+## Appendix A — Calculations
+
+### Height
+
+Height = t + h
+
+### Mounting hole centres
+
+For hole i = 0 … n − 1:
+
+- angle = i × 360° / n
+- X = P/2 × cos(angle)
+- Y = P/2 × sin(angle)
+
+| Hole | Nominal (X, Y) in mm | Changed (X, Y) in mm |
 | --- | --- | --- |
 | 1 | (35, 0) | (38, 0) |
 | 2 | (17.5, 30.31089) | (26.87006, 26.87006) |
@@ -304,21 +254,16 @@ For hole index i=0…n−1:
 | 7 | — | (0, −38) |
 | 8 | — | (26.87006, −26.87006) |
 
-### A.2 Material volume
+### Volume
 
-Add the flange and hub cylinders, then subtract the central bore and
-mounting holes:
+V = π/4 × [(D² − B² − n × d²) × t + (H² − B²) × h]
 
-`V = π/4 × [(D² − B² − n × d²) × t + (H² − B²) × h]`
+| Part | Nominal (mm³) | Changed (mm³) |
+| --- | ---: | ---: |
+| Flange plate | 78,539.82 | 114,039.81 |
+| Hub | 24,328.49 | 36,191.15 |
+| Bore | −11,762.12 | −16,989.73 |
+| Mounting holes | −3,817.04 | −7,539.82 |
+| **Total** | **87,289.15** | **125,701.41** |
 
-| Component | Nominal calculation | Nominal mm³ | Changed calculation | Changed mm³ |
-| --- | --- | ---: | --- | ---: |
-| Flange | π × 50² × 10 | 78,539.82 | π × 55² × 12 | 114,039.81 |
-| Hub | π × 22² × 16 | 24,328.49 | π × 24² × 20 | 36,191.15 |
-| Central bore | −π × 12² × 26 | −11,762.12 | −π × 13² × 32 | −16,989.73 |
-| Mounting holes | −6 × π × 4.5² × 10 | −3,817.04 | −8 × π × 5² × 12 | −7,539.82 |
-| Total | 27785 × π | 87,289.15 | 40012 × π | 125,701.41 |
-
-All calculations use the requested design dimensions, not measured CAD
-output. Values in the tables are rounded for reading; the tests compare
-unrounded expected values.
+The values shown are rounded. The tests compare with unrounded values.

@@ -23,9 +23,12 @@ my-model/
 Nested variants use matching paths: `cbpf/variants/short.py` maps to
 `verify/variants/short.expected.yml` and optionally `short.verify.py`.
 Only actual model sources belong in `cbpf/`. Test helpers belong in `verify/`.
-Write one verification plan in `verify/verification.md`. Describe the model,
-work out the expected values, explain the inspection method and write the test
-cases with starting conditions, steps, pass criteria and final conditions.
+Write one Verification Specification in `verify/verification.md`. Begin with
+the model description and parameters, then describe the test environment,
+checks and acceptance limits, test cases, execution and limitations. Name the
+actual shared test functions and CAD operations. Keep the model's test selection
+explicit in its `ci.yml` where supported. Put longer independent calculations
+in an appendix. Follow the Bolted Flange example linked below.
 Keep test results and development history separate. Follow the shared
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
 explicit types where available and useful failure diagnostics. See the
