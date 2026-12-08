@@ -45,6 +45,62 @@ class AssemblyVerificationTests(unittest.TestCase):
         identities, _ = self.verify()
         self.assertEqual(identities, [(1, 2, (2,)), (1, 3, (3,))])
 
+    def linked_bore_contract(self):
+        for placement in self.contract["placements"]:
+            placement.update(definition_key="part", no_children=True,
+                             local_cylinder_axes=[{"axis": "z", "point_mm": [0.5, 0, 0],
+                                                   "radius_mm": 0.25}])
+        self.contract["linked_bore_definitions"] = ["part"]
+        # The second instance turns 90 degrees about Z; local +X becomes +Y.
+        rotated = {"origin": [5, 0, 0], "x": [0, 1, 0], "y": [-1, 0, 0], "z": [0, 0, 1]}
+        self.contract["placements"][1]["frame"] = rotated
+        self.mass["occurrences"][1]["frame"] = rotated
+        first = {"faces": [{"cylinder": {"origin": [-4.5, 0, 0], "axis": [0, 0, 1],
+                                        "radius": 0.25}}]}
+        second = {"faces": [{"cylinder": {"origin": [5, 0.5, 2], "axis": [0, 0, -1],
+                                         "radius": 0.25}}]}
+        return first, second
+
+    def observe_bores(self, replies, *, reuse=False):
+        with patch("cad_model_build.assembly_verification.query",
+                   side_effect=[self.tree, self.mass, self.interference, *replies]) as rpc:
+            report = observe_assembly(None, self.bodies, self.contract,
+                                      tolerance_mm=0.0001, tolerance_mm3=0.05,
+                                      reuse_linked_bores=reuse)
+        return report, rpc
+
+    def test_linked_bore_proof_matches_rotated_native_observation_and_reuses_one_query(self):
+        first, second = self.linked_bore_contract()
+        direct, rpc = self.observe_bores([first, second])
+        self.assertEqual(rpc.call_count, 5)
+        self.assertEqual(direct["cylinder_axes"][1]["verification"], "direct-linked-audit")
+        reused, rpc = self.observe_bores([first], reuse=True)
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(reused["cylinder_axes"][1]["verification"], "linked-definition")
+        self.assertEqual(reused["cylinder_axes"][1]["representative_body"], "seed")
+        self.assertEqual(direct["cylinder_axes"][1]["native_lines"],
+                         reused["cylinder_axes"][1]["native_lines"])
+
+    def test_linked_bore_proof_rejects_moved_bore_and_wrong_pose(self):
+        first, second = self.linked_bore_contract()
+        second["faces"][0]["cylinder"]["origin"][1] = 0.6
+        with self.assertRaisesRegex(RuntimeError, "Linked native cylinder lines disagree"):
+            self.observe_bores([first, second])
+        shifted = copy.deepcopy(first)
+        shifted["faces"][0]["cylinder"]["origin"][0] += 0.1
+        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
+            self.observe_bores([shifted], reuse=True)
+        self.mass["occurrences"][1]["frame"] = frame(5)
+        with self.assertRaisesRegex(RuntimeError, "native placement"):
+            self.observe_bores([first], reuse=True)
+
+    def test_linked_bore_proof_does_not_accept_distinct_native_definitions(self):
+        first, _ = self.linked_bore_contract()
+        self.tree["components"].append({"id": 4, "name": "Part", "bodies": ["copy"]})
+        self.mass["occurrences"][1]["component"] = 4
+        with self.assertRaisesRegex(RuntimeError, "shared component definitions"):
+            self.observe_bores([first], reuse=True)
+
     def test_wrong_owner_rejected(self):
         self.tree["components"][0]["bodies"] = ["stray"]
         with self.assertRaisesRegex(RuntimeError, "ownership"):
