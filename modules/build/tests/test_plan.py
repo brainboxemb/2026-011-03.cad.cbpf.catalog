@@ -381,7 +381,7 @@ class BuildPlanTests(unittest.TestCase):
             self.assertEqual(plan["forge"]["qualification_ref"], ref)
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
-    def test_exp_is_rejected_and_test_is_a_valid_output_namespace(self, _source_sha):
+    def test_unknown_namespace_is_rejected_and_test_is_valid(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             with self.assertRaisesRegex(BuildConfigError, "output namespace"):
@@ -390,8 +390,8 @@ class BuildPlanTests(unittest.TestCase):
                     project=self.project(),
                     models=(),
                     selected_ids=(),
-                    namespace="exp",
-                    source_ref="exp",
+                    namespace="unknown",
+                    source_ref="unknown",
                 )
             test = resolve_plan(
                 repo=repo,
