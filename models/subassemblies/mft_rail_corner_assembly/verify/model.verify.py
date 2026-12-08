@@ -1,4 +1,8 @@
 """S116: linked length-driven corner rails and independent source delta."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, verify_corner_rail
 from hashlib import sha256
 from math import isclose, pi
@@ -7,6 +11,9 @@ from tempfile import TemporaryDirectory
 
 from cad_model_build.reference_verification import reference_bytes, verify_comparison
 from cad_model_build.snapshot_batch import query
+
+if TYPE_CHECKING:
+    from cad_model_build.verification import NativeModelProbe
 
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
@@ -18,38 +25,8 @@ REFERENCE = {
 }
 
 
-def near(actual, expected, tolerance=0.0001):
-    assert isclose(actual, expected, abs_tol=tolerance, rel_tol=0), (actual, expected)
-
-
-def openings(length):
-    rounds = [12.5 + 50 * i for i in range(41)
-              if 12.5 + 50 * i + 6.25 <= length]
-    longitudinal = [37.5 + 100 * i for i in range(21)
-                    if 37.5 + 100 * i + 5 <= length]
-    transverse = [87.5 + 100 * i for i in range(21)
-                  if 87.5 + 100 * i + 4.2 <= length]
-    area = (len(rounds) * pi * 6.25**2
-            + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
-            + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
-    stations = ([(0, y, 6.25) for y in rounds]
-                + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
-                + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
-    return area, stations, bool(transverse)
-
-
-def switch_state(model, present, identity=None):
-    table = query(model.backend, "config.table", {})
-    (switch,) = [row["target"]["suppress"] for row in table["targets"]
-                 if "suppress" in row["target"]]
-    if identity is not None:
-        assert switch == identity
-    feature = query(model.backend, "timeline.inspect", {"feature": switch})
-    assert feature["error"] is None and feature["suppressed"] == (not present)
-    return switch
-
-
-def test_rail_length_and_fit(model):
+def test_rail_length_and_fit(model: NativeModelProbe) -> None:
+    """Verify linked rail length, fit, suppression and selected edited reopen."""
     # The 85 mm stock is long enough for the 75 mm bracket but has no
     # transverse slot. Both linked occurrences must share one switch.
     identity = switch_state(model, True)
@@ -105,7 +82,42 @@ def test_rail_length_and_fit(model):
     _check_original_assembly_reference(model)
 
 
-def _check_original_assembly_reference(model):
+def near(actual, expected, tolerance=0.0001):
+    """Assert an independently derived numerical relationship."""
+    assert isclose(actual, expected, abs_tol=tolerance, rel_tol=0), (actual, expected)
+
+
+def openings(length):
+    """Enumerate complete opening area and local cylindrical stations."""
+    rounds = [12.5 + 50 * i for i in range(41)
+              if 12.5 + 50 * i + 6.25 <= length]
+    longitudinal = [37.5 + 100 * i for i in range(21)
+                    if 37.5 + 100 * i + 5 <= length]
+    transverse = [87.5 + 100 * i for i in range(21)
+                  if 87.5 + 100 * i + 4.2 <= length]
+    area = (len(rounds) * pi * 6.25**2
+            + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+            + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+    stations = ([(0, y, 6.25) for y in rounds]
+                + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+    return area, stations, bool(transverse)
+
+
+def switch_state(model, present, identity=None):
+    """Verify suppression and stable native feature identity."""
+    table = query(model.backend, "config.table", {})
+    (switch,) = [row["target"]["suppress"] for row in table["targets"]
+                 if "suppress" in row["target"]]
+    if identity is not None:
+        assert switch == identity
+    feature = query(model.backend, "timeline.inspect", {"feature": switch})
+    assert feature["error"] is None and feature["suppressed"] == (not present)
+    return switch
+
+
+def _check_original_assembly_reference(model: NativeModelProbe) -> None:
+    """Verify unchanged reference geometry and approved differences."""
     # Original SCPF assembly has no lower gusset screwdriver clearance
     # (catalog #28 is the intentional subsequent design change).
     # Both rails now contain two additional source-intended complete openings.
