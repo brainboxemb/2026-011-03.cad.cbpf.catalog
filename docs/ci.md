@@ -168,3 +168,12 @@ On the current EXP CBPF runner, `ci.yml` is the only dependency-pin source.
 A matching `build.yml` must not contain legacy `qualification.forge.ref` overrides,
 and the current build CLI does not offer `--forge-ref`. For historical SCPF
 replay, use the historical checkout and its own runner instead.
+
+Qualification reuse requires a completed full verification scope and the
+complete selected Python test inventory. The model check report must contain
+a passed result and at least one native edit for each selected test. Explicit
+test groups must match the checked-out owner configuration and build plan.
+A missing or inconsistent report falls back to fresh full verification.
+A shared assembly report may list results in native parameter-edit order.
+This checks the completeness of the recorded native evidence; it does not
+rerun the model's design assertions on the host.
