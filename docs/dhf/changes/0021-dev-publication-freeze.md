@@ -21,3 +21,5 @@ The MAIN publication freeze is a separate administrative action or MAIN-only cha
 Candidate preparation. No production promotion permitted.
 
 Candidate Pages run 48126516196 failed as expected for the reduced inventory: the previously published DEV scope still contains Benchdog Clamp and other parked owners. Disable the DEV Pages verification job for the duration of the publication freeze as well; do not modify the published website to make the check pass. Keep the Pages software tests. Also document the existing focused mode in the model plan.
+
+Maintainer direction 2026-12-08: restore the previously active DEV model inventory for S128 requalification under Change 0024 / #186. This supersedes the temporary single-model restriction on DEV only. The publication and promotion freeze remains in force.

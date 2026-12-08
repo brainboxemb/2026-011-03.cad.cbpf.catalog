@@ -99,10 +99,10 @@ duration. Maintain the normal qualification and merge gates throughout.
 
 ## Branch model
 
-Temporary restriction (#178): DEV runs only Bolted Flange. Publication from
-DEV and promotion to MAIN are frozen. Infrastructure redesign takes place on
-`exp` (#177), not DEV. Restore and independently qualify the full catalog
-before re-enabling publication or promotion.
+DEV publication and promotion to MAIN remain frozen (#178). The previously
+accepted catalog inventory is restored for full S128 qualification (#186).
+Infrastructure redesign takes place on `exp` (#177), not DEV. Re-enabling
+publication or promotion requires separate maintainer approval.
 
 Permanent source branches are `main` and `dev`. The imported S107 tree is the
 initial baseline; there is no active `exp` branch in this repository. All
