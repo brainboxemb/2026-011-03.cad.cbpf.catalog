@@ -1,0 +1,23 @@
+# Change 0020 — i004 isolated CI architecture experiment
+
+Controlling issue #177. Authorized 2026-12-08. Experiment branch `feature/exp`, from accepted DEV `fb2324e27af00de5ee7b84dfe3324ea4589514b3`.
+
+## Objective
+
+Provide an isolated, small working environment for CI redesign without interrupting CAD development on DEV. Disable all publication first. Keep only the existing standalone Bolted Flange model active; all other model owners remain in the tree with `process: false`.
+
+## Setup and acceptance
+
+1. Preserve DEV and MAIN and their published output. Do not change their workflows, model configs, pins, references or geometry.
+2. On the experiment branch, replace the existing CI workflow with a single read-only job invoking the existing runner. No build-branch writes, Pages publication or independent DEV dispatch. Remove the Pages workflow from this branch only.
+3. Select Bolted Flange in branch-local `build.yml`, with full model tests and existing module tests. Keep all other model files and expectations intact. The temporary process flags are experimental only.
+4. Verify an actual experiment CI run selects exactly one model and exercises its full existing test contract. No experimental result qualifies a release.
+5. Develop and review a genuinely simpler architecture here. Any later production integration starts from current DEV with normal model selection and gates; do not merge the experiment freeze or disabled model flags.
+
+## Non-scope
+
+No change to CAD geometry, references, tolerances, upstream dependencies, normal DEV CAD workflow or MAIN. No automatic promotion, new test framework or publication during the experiment. A compact experimental workflow is not by itself a finished production design.
+
+## Status
+
+Experiment setup in progress. Actual CI evidence and subsequent architecture decisions are recorded in #177.

@@ -4,11 +4,12 @@ This file contains unfinished work only. Historical migration evidence is in
 [migration-history.md](../migration-history.md); model-local verification files
 and exact CI/PR records remain the source of acceptance evidence.
 
-## Delivery boundary
+## Active experiment — i004 (#177, Change 0020)
 
-No new functional catalog step or infrastructure package is started. The next
-functional identifier is step0001 and the next infrastructure identifier is i004;
-both are documentary identifiers. Bolted Flange tolerance and boundary redesign
+Infrastructure redesign is isolated on `feature/exp`. No publication; only
+Bolted Flange is active. DEV remains available for CAD model development.
+Do not merge the temporary experiment configuration into DEV or MAIN.
+The next functional identifier remains step0001. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.

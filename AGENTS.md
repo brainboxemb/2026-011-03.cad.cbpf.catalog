@@ -99,6 +99,13 @@ duration. Maintain the normal qualification and merge gates throughout.
 
 ## Branch model
 
+`feature/exp` is the isolated i004 infrastructure experiment (#177). On this
+branch only, publication is disabled and Bolted Flange is the sole active
+model. The experimental `build.yml`, temporary model process flags and
+publication freeze must not be merged into DEV or MAIN. CAD development
+continues independently on DEV. Reintegrate only reviewed infrastructure
+changes from a fresh DEV-based acceptance branch with normal gates.
+
 Permanent source branches are `main` and `dev`. The imported S107 tree is the
 initial baseline; there is no active `exp` branch in this repository. All
 unqualified model owners stay process-disabled. The former exp verification
