@@ -7,6 +7,7 @@ This plan describes the current model tests and regression tests.
 | Mode | Nominal model (TC-01) | Individual and sequential edits (TC-02/03) | Combined edit (TC-04) |
 | --- | --- | --- | --- |
 | `baseline` | Yes | No | No |
+| `focused` | Yes | Yes | Yes |
 | `full` | Yes | Yes | Yes |
 | `regression` | Yes | No | Yes |
 
@@ -19,9 +20,13 @@ branch. On permanent DEV, the CI runner selects the mode from the changed files.
 | Test case | Executable check | When |
 | --- | --- | --- |
 | TC-01 | `model.expected.yml` | Every model build |
-| TC-02 | `test_parameter_sequence` | Full model test |
-| TC-03 | Seven `test_*` functions for individual dimensions | Full model test |
-| TC-04 | `test_regression_combined_parameters` | Full and regression |
+| TC-02 | `test_parameter_sequence` | Full or focused model test |
+| TC-03 | Seven `test_*` functions for individual dimensions | Full or focused model test |
+| TC-04 | `test_regression_combined_parameters` | Full, focused and regression |
+
+For this model `focused` runs the same nine Python functions as `full`,
+but does not perform the generic saved-document parameter verification of
+full mode. It is not complete qualification.
 
 There is no model-local list of test cases to run. The runner discovers `test_*`
 functions and, for regression, selects names beginning with `test_regression_`.

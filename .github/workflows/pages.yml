@@ -22,7 +22,7 @@ jobs:
   # Verify site changes using the matching durable build scope.
   verify:
     name: pages
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && false
     runs-on: ubuntu-latest
     steps:
       - name: Check out pull request source

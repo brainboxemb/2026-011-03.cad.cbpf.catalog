@@ -26,6 +26,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("exit 1", gate["run"])
         pages = yaml.safe_load(Path(".github/workflows/pages.yml").read_text())
         self.assertIn("&& false", pages["jobs"]["assemble"]["if"])
+        self.assertIn("&& false", pages["jobs"]["verify"]["if"])
 
     def test_pr_verify_is_read_only_and_publish_jobs_are_explicit(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
