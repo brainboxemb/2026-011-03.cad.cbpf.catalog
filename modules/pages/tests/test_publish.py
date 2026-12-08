@@ -72,6 +72,7 @@ class LocalPagesPublicationTests(unittest.TestCase):
             directory = self.seed / scope
             directory.mkdir()
             plan = {"schema": 1, "namespace": scope, "models": [{"id": "box"}],
+                    "source_ref": "issue/review" if scope == "test" else scope,
                     "source_sha": self.sha if scope == "main" else self.earlier}
             (directory / "build-plan.json").write_text(json.dumps(plan))
         self.git(self.seed, "add", ".")
@@ -217,6 +218,25 @@ class LocalPagesPublicationTests(unittest.TestCase):
 
         with patch("cad_model_pages.publish._replace_site", side_effect=move_after_replace):
             with self.assertRaisesRegex(PagesPublishError, "source ref moved: build"):
+                self.publish()
+        self.assertEqual(self.pages_sha(), before)
+
+    def test_stable_ref_moving_during_assembly_rejects_push(self):
+        before = self.pages_sha()
+
+        def move_after_replace(source, target):
+            _replace_site(source, target)
+            # Advance the actual remote ref from another checkout, without
+            # changing the publisher's renderer checkout.
+            other = self.repo.parent / "other-stable"
+            self.git(self.repo.parent, "clone", "--branch", "main", str(self.remote), str(other))
+            self.git(other, "config", "user.name", "Local Test")
+            self.git(other, "config", "user.email", "test@example.invalid")
+            self.git(other, "commit", "--allow-empty", "-m", "new stable renderer")
+            self.git(other, "push", "origin", "main")
+
+        with patch("cad_model_pages.publish._replace_site", side_effect=move_after_replace):
+            with self.assertRaisesRegex(PagesPublishError, "source ref moved: main"):
                 self.publish()
         self.assertEqual(self.pages_sha(), before)
 

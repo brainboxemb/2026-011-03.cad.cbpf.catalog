@@ -41,6 +41,7 @@ class AssemblyTests(unittest.TestCase):
             directory.mkdir()
             (directory / "build-plan.json").write_text(json.dumps({
                 "schema": 1, "namespace": scope, "source_sha": sha,
+                "source_ref": "issue/review" if scope == "test" else scope,
                 "models": [{"id": "box"}],
             }))
         self.git(self.generated, "add", ".")
@@ -83,6 +84,7 @@ class AssemblyTests(unittest.TestCase):
         scope.mkdir()
         (scope / "build-plan.json").write_text(json.dumps({
             "schema": 1, "namespace": "exp", "source_sha": self.current,
+            "source_ref": "exp",
             "models": [{"id": "box"}],
         }))
         self.git(self.generated, "add", "exp")
@@ -129,6 +131,22 @@ class AssemblyTests(unittest.TestCase):
                 assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
                          base_url="https://example.test/")
             render.assert_not_called()
+
+    def test_wrong_permanent_or_rolling_source_ref_is_rejected(self):
+        for scope, invalid in (("dev", "main"), ("test", "dev"), ("test", None),
+                               ("test", "issue/review\nother")):
+            path = self.generated / scope / "build-plan.json"
+            original = path.read_text()
+            plan = json.loads(original)
+            plan["source_ref"] = invalid
+            path.write_text(json.dumps(plan))
+            with self.subTest(scope=scope, invalid=invalid), patch(
+                    "cad_model_pages.assemble.build") as render:
+                with self.assertRaisesRegex(PagesVerificationError, "source ref"):
+                    assemble(repo=self.repo, build_root=self.generated, destination=self.destination,
+                             base_url="https://example.test/")
+                render.assert_not_called()
+            path.write_text(original)
 
     def test_failed_render_releases_worktree(self):
         with patch("cad_model_pages.assemble.build", side_effect=RuntimeError("render failed")):

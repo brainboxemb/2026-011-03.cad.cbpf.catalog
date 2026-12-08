@@ -189,3 +189,63 @@ publisher now use one receipt contract. Local Git tests cover website-only
 updates, unrelated stable CAD, PR renderer refusal, and existing stale
 source/build checks. Publication remains frozen. A future dispatch must
 use MAIN's trusted workflow rather than dispatching Pages on a PR ref.
+
+## Production acceptance transfer map (after iterations 20–25)
+
+The EXP experiments now prove the actual rolling review chain using one native
+Bolted Flange candidate, 48 unchanged inherited DEV variant trees, and 49 TEST
+pages. All writes were to a disposable local bare Git remote. They also prove
+actual historical three-scope Pages assembly and publication to a local remote
+with a synthetic stable renderer. The independent DEV S128 source replay passed
+configuration and plan checks for 33 owners, 52 total variants (49 public,
+three internal), one currently active owner, the actual explicit bracket
+selection, and docs/website/shared-build impacts. These are configuration and
+publication tests, not native acceptance of the S128 catalog.
+
+The independent DEV snapshot `9856b5a3` has 14 commits after the original
+merge base `fb2324e2` and 42 changed model files. Do not merge EXP wholesale.
+The following is the concrete transfer plan for a new authorized DEV-based
+change, not instructions to activate production now.
+
+| Area | Transfer rule |
+| --- | --- |
+| Model source, verification and activation | Keep current DEV's model files, owner flags, functional step reports and S128 pins; never copy EXP's single-model settings. |
+| Build configuration and runtime | Reconcile shared config, plan, snapshot, model probe and runtime changes with DEV's explicit model test groups; carry the single inventory, scoped cleanup, POSIX UID/GID and complete verification evidence. |
+| CI | Transfer selection/runner and evidence changes; retain normal PR, permanent build, independent qualification and promotion gates. Preserve the current publication freeze until acceptance. |
+| Pages | Transfer direct mounts, pinned go.sum, clean input guards, assembly and preview, and the proposed one-stable-renderer publication contract. |
+| Tests | Retain DEV production workflow tests and update their expected command paths, scope and permissions. Do not replace them with EXP boundary tests. Keep the opt-in local historical integration tests separate from ordinary software tests. |
+| Documentation | Reconcile AGENTS.md, current plan and verification conventions; retain already accepted numbered changes and DEV functional reports. |
+
+### Proposed production workflow contract
+
+| Event | Read-only verification/build | Authorized write after acceptance |
+| --- | --- | --- |
+| Temporary PR | Exact head; matching build.yml selects modules/models. No implicit publication. | Explicit same-repository TEST request only; verify exact source, completion evidence and run ordering. Never overwrite MAIN/DEV/EXP. |
+| DEV integration | Incremental selected build; independent qualification on exact immutable source. | Publish accepted DEV candidate; dispatch Pages on MAIN. Qualification itself never publishes. |
+| DEV to MAIN | Complete full acceptance or exact valid reused qualification evidence. | Stable full build publication only after normal promotion gate. |
+| Pages PR | Use PR renderer read-only with `assemble --scope <base>`; a rolling TEST preview requires the exact published candidate SHA. | None. |
+| Pages dispatch | Check out exact current MAIN renderer and immutable generated build tree; run `cad_model_pages.assemble` once. | Only trusted MAIN workflow may run `cad_model_pages.publish`; recheck stable and generated refs, then publish the complete verified site. |
+
+The current frozen DEV Pages workflow checks out three different renderer
+sources and does not provide the new publisher's build-root argument. Its
+PR routing also imports CI without the build source path. Replace those
+steps in the authorized integration change, not by enabling the old workflow.
+The old rolling CI job dispatches Pages on the PR ref; the proposed route
+must dispatch on MAIN, regardless of which source requested TEST. For the
+write-enabled CAD candidate job, decide explicitly whether same-repository
+PR authors are trusted maintainers or require a separate stable-controlled
+publisher that consumes the completed read-only run's artifact. A PR must
+never supply untrusted executable code to a trusted publication job.
+
+The proposed renderer policy can serve the last accepted stable CAD while
+MAIN's website changes; it does not yet change the stable CI rule that a
+MAIN build selects all active owners. A website-only skip must compare
+against the exact accepted MAIN build source and conservatively fall back
+if CAD-affecting changes are present. Do not weaken the existing promotion
+qualification merely to accelerate a website-only change. The present DEV
+reduced activation is deliberate: turning publication back on now would
+replace the public inventory with the reduced active set. Explicit parked
+model qualification remains possible, but a parked public variant cannot
+enter a rolling review unless the activation/publication policy is revised.
+These decisions remain part of production acceptance; no direct EXP merge,
+production workflow activation or actual publication is authorized.

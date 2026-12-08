@@ -244,10 +244,16 @@ def read_durable_scopes(build_root: Path) -> dict[str, dict]:
         if path.is_symlink():
             raise PagesVerificationError(f"generated scope must be a real directory: {scope}")
         plan = read_build_plan(path)
-        sha = plan.get("source_sha")
+        sha, ref = plan.get("source_sha"), plan.get("source_ref")
         if (plan["namespace"] != scope or not isinstance(sha, str)
                 or not re.fullmatch(r"[0-9a-f]{40}", sha)):
             raise PagesVerificationError(f"invalid generated source identity: {scope}")
+        if scope == "test":
+            if (not isinstance(ref, str) or not ref or "\n" in ref or "\r" in ref
+                    or ref in PUBLIC_SCOPES):
+                raise PagesVerificationError("rolling test plan needs a temporary source ref")
+        elif ref != scope:
+            raise PagesVerificationError(f"generated scope source ref does not match: {scope}")
         scopes[scope] = plan
     return scopes
 
