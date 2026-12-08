@@ -91,6 +91,8 @@ def resolve_plan(
     built_source_sha = source_sha(repo)
     rows = []
     selected = _selected_in_build_order(models, selected_ids)
+    if namespace == experimental and any(not model.process for model in selected):
+        raise BuildConfigError("experiment selection must contain only active models")
     if (len(set(full_models)) != len(full_models)
             or (full_models and verification != "regression")
             or not set(full_models) <= {model.id for model in selected}):

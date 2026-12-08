@@ -59,7 +59,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_retains_experiment_evidence_even_after_failure(self):
         steps = self.workflow["jobs"]["verify"]["steps"]
         step = next(s for s in steps if s.get("name") == "Retain experiment evidence")
-        self.assertEqual(step["if"], "always()")
+        self.assertEqual(step["if"], "always() && hashFiles('build/exp/build-plan.json') != ''")
         self.assertIn("${{ github.sha }}", step["with"]["name"])
         for path in ("build/exp/build-plan.json",
                      "build/exp/models/*/model-checks.json"):

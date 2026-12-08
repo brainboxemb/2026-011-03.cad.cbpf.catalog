@@ -35,7 +35,7 @@ jobs:
         run: python -m cad_model_ci
 
       - name: Retain experiment evidence
-        if: always()
+        if: always() && hashFiles('build/exp/build-plan.json') != ''
         uses: actions/upload-artifact@v7
         with:
           name: exp-verification-${{ github.sha }}-${{ github.run_id }}

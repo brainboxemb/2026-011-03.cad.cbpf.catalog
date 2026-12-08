@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import _output_namespace, _selection, model_selection, verification_mode
+from cad_model_ci.__main__ import _output_namespace, _selection, main, model_selection, verification_mode
 from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_ci.config import BuildSelection, load_build
 from cad_model_ci.history import last_successful_dev_sha
@@ -42,6 +42,16 @@ class VerificationModeTests(unittest.TestCase):
                 path.write_text(invalid)
                 with self.assertRaises(ValueError):
                     _selection(repo, self.project(), "exp", (), models)
+
+    @patch("cad_model_ci.__main__.discover_modules")
+    @patch("cad_model_ci.__main__.current_branch", return_value="exp")
+    @patch("cad_model_ci.__main__.load_project")
+    def test_exp_cannot_start_independent_dev_qualification(self, load, branch, discover):
+        load.return_value = self.project()
+        with self.assertRaises(SystemExit) as failure:
+            main(["--qualification"])
+        self.assertEqual(failure.exception.code, 2)
+        discover.assert_not_called()
 
     @patch.dict(os.environ, {}, clear=True)
     def test_exp_can_run_only_software_tests(self):

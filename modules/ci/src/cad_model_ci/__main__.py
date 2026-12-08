@@ -245,7 +245,8 @@ def main(argv=None) -> None:
         print(json.dumps(evidence, indent=2), flush=True)
 
     namespace = _output_namespace(project, branch, selection)
-    print(f"Tasks: {', '.join(selection.tasks)}; output: build/{namespace}", flush=True)
+    output = project.output_root / namespace if "build" in selection.tasks and selected_models else "none"
+    print(f"Tasks: {', '.join(selection.tasks)}; output: {output}", flush=True)
     print("Software tests: " + (", ".join(item.id for item in selected_modules)
                                 if "test" in selection.tasks and selected_modules else "none"), flush=True)
     print("Model owners: " + (", ".join(item.id for item in selected_models)

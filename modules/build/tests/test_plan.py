@@ -44,6 +44,9 @@ class BuildPlanTests(unittest.TestCase):
                           selected_ids=("box",))
             plan = resolve_plan(**kwargs, namespace="exp", source_ref="exp")
             self.assertEqual((plan["namespace"], plan["source_ref"]), ("exp", "exp"))
+            with self.assertRaisesRegex(BuildConfigError, "only active models"):
+                resolve_plan(**{**kwargs, "models": (replace(model, process=False),)},
+                             namespace="exp", source_ref="exp")
             for namespace, source in (("dev", "exp"), ("main", "exp"),
                                       ("exp", "dev"), ("exp", None)):
                 with self.subTest(namespace=namespace, source=source):
