@@ -24,3 +24,5 @@ Flange verification specification structure.
 ## Status
 
 In progress.
+
+Regression candidate `0d56b17c9951bca0accaaa9c22cbafa6a07c470a` passed [48150767496](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48150767496): one native variant, one combined edit, independent STEP comparison and drawing artifacts, 9.40 s native / 25.15 s host. The full candidate will retain identical model, verification and drawing files; only the branch's verification mode changes.
