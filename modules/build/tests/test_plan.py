@@ -144,7 +144,8 @@ class BuildPlanTests(unittest.TestCase):
                 "snapshots": [expected["snapshots"][1]]})
             self.assertEqual(actual["verification"], "full")
             for changes in ({"namespace": "main"}, {"verification": "baseline"},
-                            {"project": self.project()}, {"source_ref": "feature/test"}):
+                            {"project": replace(self.project(), forge=ForgePin(
+                                "brainboxemb/lib.py.solidcraft.forge", "v0.14.0"))}, {"source_ref": "feature/test"}):
                 with self.subTest(changes=changes), self.assertRaisesRegex(
                         BuildConfigError, "full CBPF DEV verification"):
                     resolve_plan(**{**kwargs, **changes}, qualification=True)
