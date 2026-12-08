@@ -1,6 +1,6 @@
 # Bolted Flange — Verification plan
 
-*Draft for review. The acceptance limits are proposed; the existing tests still use their current, stricter limits.*
+This plan describes the current model tests and regression tests.
 
 ## 1. Model description
 
@@ -102,48 +102,53 @@ for inspection.
 
 | Check | How to verify | Pass criterion |
 | --- | --- | --- |
-| BF-01 Flange | Inspect the outer cylinder and bottom and flange-top planes. | Diameter D, thickness t, centre (0,0) and bottom/top Z=0/t within 0.01 mm. |
-| BF-02 Hub | Inspect the hub cylinder and its base and top. | Diameter H, height h, centre (0,0) and base Z=t within 0.01 mm; top Z=t+h within 0.02 mm. |
-| BF-03 Central bore | Measure the bore cylinder and check its passage along the Z axis. | Diameter B and centre (0,0) within 0.01 mm; bottom Z=0 within 0.01 mm; top Z=t+h and length within 0.02 mm; open through. |
-| BF-04 Mounting holes | Count the holes, measure their diameters, check their centres and passages. | Exactly n holes; diameter d, centre positions, bolt circle diameter P, end Z positions and length t within 0.01 mm; all open through. |
-| BF-05 Solid and volume | Measure the body and inspect the boundary for unwanted geometry. | One closed solid; X and Y bounds −D/2 to +D/2 within 0.01 mm; bottom Z=0 within 0.01 mm; top Z=t+h within 0.02 mm; no unintended cuts or additions; volume within the specified limit. |
+| BF-01 Flange | Inspect the outer cylinder from Z=0 to t. | Radius D/2, centre (0,0), Z direction and wall size as specified below. |
+| BF-02 Hub | Inspect the outer cylinder from Z=t to t+h. | Radius H/2, centre (0,0), Z direction and wall size as specified below. |
+| BF-03 Central bore | Inspect the bore cylinder from Z=0 to t+h and check its passage. | Radius B/2, centre (0,0), Z direction and wall size as specified below; open through. |
+| BF-04 Mounting holes | Find the distinct cylinder axes at radius d/2, compare their XY positions with the calculated centres, inspect the walls and check the passages. | Exactly n distinct centres at the specified positions; wall size from Z=0 to t; open through. |
+| BF-05 Solid and volume | Measure body count, closure, bounding coordinates and material volume. | One closed body; X and Y bounds −D/2 to +D/2, Z bounds 0 to t+h; volume as calculated in section 2. |
 | BF-06 Parameter changes | Change the native parameters and rebuild. Read back their values and units, then repeat BF-01–05. | Requested values applied, unchanged parameters retained, all geometry checks pass. |
-
-For cylinder axes, compare XY positions at both end planes using
-the distance to the expected position.
 
 ### Inspection commands
 
 The following pseudocode describes one inspection of the active model.
-The names in parentheses are the corresponding existing inspection
-operations, not a new programming interface.
+Names in parentheses are existing inspection operations, not a new
+programming interface.
 
 ```text
 Measure bodies (engine.measure())
 Inspect faces of the measured body (model.faces)
-Compare bounds, volume, cylinder diameters, axes and lengths
-Check for unexpected boundary geometry
+Compare bounds, volume, cylinder radii, axes and wall sizes
 Check the central bore and each mounting hole (view.pick)
-Record BF-01 through BF-05
+Record the result of the geometry checks
 ```
 
-For a complete cylindrical wall, its length is surface area divided by
-circumference. Its ends are the axial centroid ± half that length.
-Use boundary measurements if the wall is not known to be complete.
-The expected boundary consists of two outer cylinders, the central bore,
-n mounting bores and horizontal planes at Z=0, t and t+h. Multiple faces
-on the same surface are allowed. Check each bore axis from both ends
-with rays; there must be no obstruction. The wall inspection also
-checks the dimensions of each passage.
+For each expected cylinder of radius r extending from Z=low to Z=high,
+calculate its full wall area as 2 × π × r × (high − low). Calculate
+its centre height as (low + high)/2. Add the areas of matching cylinder
+faces and calculate their area-weighted centre height. This checks the
+wall size and location without depending on individual face IDs.
+Check the axis of each bore from both ends with rays; there must be
+no obstruction.
 
 ### Acceptance limits
 
-The proposed volume limits are ±126 mm³ nominal and ±161 mm³ changed.
-For each intermediate case, calculate the largest volume change
-when the six volume-related dimensions vary by ±0.01 mm, keeping
-the hole count fixed, and round up to a whole mm³.
-Use volume together with the shape checks. These are digital CAD
-verification limits, not manufacturing tolerances.
+| Measurement | Current numerical comparison limit |
+| --- | --- |
+| Each bounding coordinate, cylinder radius and XY centre coordinate | ±0.0001 mm |
+| Cylinder axis direction | ±0.0001 per unit-vector component |
+| Cylinder centre height | ±0.0001 mm |
+| Cylinder wall area | ±0.01 mm² or 0.00001% of expected area, whichever is larger |
+| Material volume | ±0.01 mm³ |
+| Body count, closure, distinct hole centres and open passages | Must match the specified result |
+
+These are the existing numerical CAD checks, not manufacturing
+tolerances. A radius limit of 0.0001 mm corresponds to a diameter
+limit of 0.0002 mm. The volume and wall checks are useful for detecting
+unintended geometry, but they do not prove the absence of every possible
+extra cut or addition. The current build also checks the authoring
+operation counts (two cylinders, two hole operations and one circular
+pattern); this is an implementation check, not a design requirement.
 
 ## 4. Test cases
 
@@ -159,7 +164,7 @@ verification limits, not manufacturing tolerances.
 
 **Expected result:** one closed solid, the specified flange and hub,
 one central through bore and six through mounting holes.
-Overall height 26 mm; volume 87,289.15 mm³ within ±126 mm³.
+Overall height 26 mm; volume 87,289.15 mm³ within ±0.01 mm³.
 All measurements and positions meet section 3.
 
 **Postcondition:** retain the nominal document unchanged as the starting
@@ -177,14 +182,14 @@ all expected dimensions and positions from section 2.
 
 | Case | Change | Height mm | PCD mm / holes | Volume mm³ | Volume limit mm³ |
 | --- | --- | ---: | ---: | ---: | ---: |
-| TC-02.01 | Flange thickness (t) → 12 mm | 28 | 70 / 6 | 101,328.93 | ±132 |
-| TC-02.02 | Hub height (h) → 20 mm | 32 | 70 / 6 | 105,601.50 | ±136 |
-| TC-02.03 | Bolt circle diameter (P) → 76 mm | 32 | 76 / 6 | 105,601.50 | ±136 |
-| TC-02.04 | Mounting-hole count (n) → 8 | 32 | 76 / 8 | 104,074.68 | ±138 |
-| TC-02.05 | Mounting-hole diameter (d) → 10 mm | 32 | 76 / 8 | 102,642.12 | ±139 |
-| TC-02.06 | Central bore diameter (B) → 26 mm | 32 | 76 / 8 | 100,128.84 | ±138 |
-| TC-02.07 | Hub diameter (H) → 48 mm | 32 | 76 / 8 | 105,909.37 | ±142 |
-| TC-02.08 | Flange diameter (D) → 110 mm | 32 | 76 / 8 | 125,701.41 | ±161 |
+| TC-02.01 | Flange thickness (t) → 12 mm | 28 | 70 / 6 | 101,328.93 | ±0.01 |
+| TC-02.02 | Hub height (h) → 20 mm | 32 | 70 / 6 | 105,601.50 | ±0.01 |
+| TC-02.03 | Bolt circle diameter (P) → 76 mm | 32 | 76 / 6 | 105,601.50 | ±0.01 |
+| TC-02.04 | Mounting-hole count (n) → 8 | 32 | 76 / 8 | 104,074.68 | ±0.01 |
+| TC-02.05 | Mounting-hole diameter (d) → 10 mm | 32 | 76 / 8 | 102,642.12 | ±0.01 |
+| TC-02.06 | Central bore diameter (B) → 26 mm | 32 | 76 / 8 | 100,128.84 | ±0.01 |
+| TC-02.07 | Hub diameter (H) → 48 mm | 32 | 76 / 8 | 105,909.37 | ±0.01 |
+| TC-02.08 | Flange diameter (D) → 110 mm | 32 | 76 / 8 | 125,701.41 | ±0.01 |
 
 **Expected result:** all eight steps pass. The final model has the
 changed dimensions from section 2, including eight mounting holes,
@@ -204,13 +209,13 @@ The flange-thickness-only case is already covered by TC-02.01.
 
 | Case | Change | Height mm | PCD mm / holes | Volume mm³ | Volume limit mm³ |
 | --- | --- | ---: | ---: | ---: | ---: |
-| TC-03.01 | Hub height (h) → 20 mm | 30 | 70 / 6 | 91,561.72 | ±131 |
-| TC-03.02 | Bolt circle diameter (P) → 76 mm | 26 | 76 / 6 | 87,289.15 | ±126 |
-| TC-03.03 | Mounting-hole count (n) → 8 | 26 | 70 / 8 | 86,016.81 | ±128 |
-| TC-03.04 | Mounting-hole diameter (d) → 10 mm | 26 | 70 / 6 | 86,393.80 | ±127 |
-| TC-03.05 | Central bore diameter (B) → 26 mm | 26 | 70 / 6 | 85,247.12 | ±126 |
-| TC-03.06 | Hub diameter (H) → 48 mm | 26 | 70 / 6 | 91,913.58 | ±130 |
-| TC-03.07 | Flange diameter (D) → 110 mm | 26 | 70 / 6 | 103,782.51 | ±145 |
+| TC-03.01 | Hub height (h) → 20 mm | 30 | 70 / 6 | 91,561.72 | ±0.01 |
+| TC-03.02 | Bolt circle diameter (P) → 76 mm | 26 | 76 / 6 | 87,289.15 | ±0.01 |
+| TC-03.03 | Mounting-hole count (n) → 8 | 26 | 70 / 8 | 86,016.81 | ±0.01 |
+| TC-03.04 | Mounting-hole diameter (d) → 10 mm | 26 | 70 / 6 | 86,393.80 | ±0.01 |
+| TC-03.05 | Central bore diameter (B) → 26 mm | 26 | 70 / 6 | 85,247.12 | ±0.01 |
+| TC-03.06 | Hub diameter (H) → 48 mm | 26 | 70 / 6 | 91,913.58 | ±0.01 |
+| TC-03.07 | Flange diameter (D) → 110 mm | 26 | 70 / 6 | 103,782.51 | ±0.01 |
 
 **Expected result:** each of the seven independent edits passes the
 geometry and parameter checks. Use section 2 to calculate any remaining
@@ -255,7 +260,7 @@ Record BF-01 through BF-06
 
 **Expected result:** the changed geometry in section 2, including eight
 10 mm through holes on a 76 mm bolt circle, a 26 mm central through bore,
-32 mm overall height and 125,701.41 mm³ volume within ±161 mm³.
+32 mm overall height and 125,701.41 mm³ volume within ±0.01 mm³.
 All applicable checks in section 3 must pass.
 
 **Postcondition:** the saved nominal document is unchanged. The edited
@@ -288,12 +293,13 @@ Models without a separate regression case keep their full tests.
 A CAD toolchain version update without other changes runs regression.
 Changes to shared test infrastructure or other project settings require
 full qualification. Stable promotion still requires full qualification.
-The proposed numerical limits in this plan are not yet in use.
+
 
 ## 6. Results
 
-Record the test case, check ID, expected value, measured value,
-acceptance limit and PASS/FAIL. The model passes when all checks
-required for the selected activity pass.
+The build records the body measurements, parameter readback, hole
+centres, cylindrical wall areas and centre heights, and the result
+of the selected tests. Compare these with the expectations in this
+plan. The model passes when all required checks pass.
 
 Design dimensions: [model description](../model.yml).

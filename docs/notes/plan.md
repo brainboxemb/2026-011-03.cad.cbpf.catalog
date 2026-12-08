@@ -6,12 +6,11 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Active delivery — i003 corrective verification pilot (#172, Change 0019)
 
-Correct the verification plan for Bolted Flange only. The maintainer authorized
-separate model and regression tests and their CI selection. Both have passed
-native tests. Full catalog candidate qualification passed; final review and
-exact-source requalification remain. The proposed numerical limits still need
-explicit acceptance. Keep the existing executable limits until then. No merge
-or wider model rollout before review, and no MAIN promotion during i003.
+Correct the verification plan for Bolted Flange only. Separate model and
+regression tests and CI selection have passed full qualification. The maintainer
+requested completion; retain the current executable limits and defer a change
+to the geometry acceptance limits and additional boundary checks. Exact final
+qualification and permanent DEV acceptance remain. No MAIN promotion during i003.
 Remote #119 remains deferred until a stable release is available.
 
 Next functional catalog step: step0001 (not started). Catalog numbering is

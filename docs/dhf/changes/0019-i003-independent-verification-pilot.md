@@ -379,10 +379,33 @@ candidate after this correction. Also reconcile the live plan with the
 authorized regression implementation and distinguish the unchanged
 executable criteria from the proposed dimensions and volume band.
 
+## Completion scope — 2026-12-08
+
+The maintainer requested completion after the exact full candidate
+[e343e7c9 / 48112823312](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48112823312)
+passed 420 host tests, 52 native variants and 307 edits (366.03 s
+native, 392.25 s host). The regression structure and CI selection are
+the accepted implementation scope. No explicit approval of the wider
+geometric tolerance proposal was given. Retain all existing executable
+limits and document them in the current plan; do not make a new
+acceptance criterion appear active when it is not implemented.
+
+Defer the 0.01 mm dimensional proposal and the associated volume band
+and additional boundary checks as one separate design decision. The
+local negative witness showed why merely increasing the volume band
+is unsafe. This is a conservative scope decision, not a claim that the
+existing numerical limits are optimal or a complete geometry proof.
+The original proposed limits and investigation remain in this record
+and its linked evidence. The final review must explicitly report the
+deferred work. No automatic rollout to other models.
+
+Correct the module docstring to include TC-04 and align the current
+plan with the actual inspection operations and numerical comparisons.
+No executable test logic, CAD source, pins or tolerances change in
+this final correction.
+
 ## Status
 
-The maintainer authorized the regression test and CI selection. Both
-passed the native pilot and full candidate. The numerical acceptance
-limits remain proposed; the current executable limits are unchanged.
-Final review and exact-head qualification of the safety correction
-remain. No merge, permanent DEV acceptance or wider rollout yet.
+Regression implementation qualified; final documentation correction
+requires exact-head qualification and permanent DEV acceptance.
+Numerical tolerance redesign is deferred, not approved.

@@ -5,7 +5,8 @@ It opens the saved SolidCraft model, changes parameters and returns
 the measured geometry.
 
 Each test starts with the nominal model. The sequence test keeps
-earlier changes; the other tests change one parameter at a time.
+earlier changes, the individual tests change one parameter at a time,
+and the regression test changes all eight parameters together.
 Expected dimensions and volume are calculated from the requested
 parameter values, not from the measured model.
 
