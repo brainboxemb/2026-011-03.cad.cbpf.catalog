@@ -15,6 +15,13 @@ REUSE_ASSEMBLY_EDITS = {
     "test_side_panel_depth": ("side_panel_depth_mm", 122),
     "test_rear_board_thickness": ("panel_wood_thickness_mm", 10),
     "test_corner_radius": ("corner_radius_mm", 5),
+    "test_bracket_width": ("bracket_width_mm", 26),
+    "test_opening_height": ("opening_height_mm", 366),
+    "test_panel_recess": ("panel_recess_depth_mm", 27),
+    "test_glazing_depth": ("glazing_wood_depth_mm", 13),
+    "test_glazing_width": ("glazing_wood_width_mm", 13),
+    "test_roof_front_overhang": ("roof_front_overhang_mm", 12),
+    "test_roof_rear_overhang": ("roof_rear_overhang_mm", 2),
 }
 
 
@@ -51,20 +58,20 @@ def lower_bays(state, *, width=844, thickness=12, height=70, depth=120):
     near(shelf.volume, width * thickness * (depth - 10), "shelf volume", 0.05)
 
 
-def display_stack(state, *, thickness=12, height=70):
+def display_stack(state, *, thickness=12, height=70, opening_height=362):
     opening_bottom = 2 * thickness + height
-    opening_top = opening_bottom + 362
+    opening_top = opening_bottom + opening_height
     near(state.part("Shelf").maximum[2], opening_bottom, "display opening floor")
     near(state.part("Roof").minimum[2], opening_top, "display opening ceiling")
     near(state.part("Roof").maximum[2], opening_top + thickness, "cabinet height")
     window = state.part("Window")
-    near(window.minimum[2], opening_bottom + 1, "window lower clearance")
-    near(window.maximum[2], opening_top - 1, "window upper clearance")
+    near(window.minimum[2], opening_bottom + (opening_height - 360) / 2, "window lower clearance")
+    near(window.maximum[2], opening_top - (opening_height - 360) / 2, "window upper clearance")
     for i in range(1, 6):
         panel = state.part(f"Panel-{i}")
         near(panel.origin[0], (i - 3) * 160, "panel pitch")
         near((panel.minimum[2] + panel.maximum[2]) / 2,
-             opening_bottom + 181, "panel centered in opening")
+             opening_bottom + opening_height / 2, "panel centered in opening")
     for corner in ("TopLeft", "TopRight"):
         for side in ("Front", "Rear"):
             near(state.part(f"{corner}-{side}").origin[2],
@@ -142,3 +149,84 @@ def test_corner_radius(model):
     for name, depth in (("Bottom", 120), ("Roof", 131)):
         expected = 868 * 12 * depth - 2 * 5**2 * (1 - pi / 4) * depth
         near(state.part(name).volume, expected, f"{name} rounded corners", 0.05)
+
+
+def test_bracket_width(model):
+    state = model.edit("bracket_width_mm", 26)
+    linked = set()
+    for corner, x, z in (
+        ("TopLeft", -434, 468), ("TopRight", 434, 468),
+        ("BottomLeft", -434, 0), ("BottomRight", 434, 0),
+    ):
+        for side, y in (("Front", 13), ("Rear", 107)):
+            bracket = state.part(f"{corner}-{side}")
+            linked.add(bracket.component)
+            near(bracket.size[1], 26, "bracket width")
+            for actual, expected in zip(bracket.origin, (x, y, z), strict=True):
+                near(actual, expected, "bracket seat follows width")
+    if len(linked) != 1:
+        raise AssertionError("Eight brackets must reuse one native definition")
+
+
+def test_opening_height(model):
+    state = model.edit("opening_height_mm", 366)
+    lower_bays(state)
+    display_stack(state, opening_height=366)
+    side_volume(state, height=448)
+    rear_volume(state, height=378)
+
+
+def test_panel_recess(model):
+    state = model.edit("panel_recess_depth_mm", 27)
+    for i in range(1, 6):
+        panel = state.part(f"Panel-{i}")
+        near(panel.minimum[1], 27, "panel front setback")
+        near(panel.size[1], 14.5, "fixed panel depth")
+        near(panel.origin[0], (i - 3) * 160, "panel pitch")
+    near(state.part("Window").minimum[1], 12, "window stays fixed")
+    display_stack(state)
+
+
+def glazing(state, *, width=12, depth=12):
+    # Four mitred strips: trapezoid area = width * (outer length - width).
+    for name in ("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"):
+        strip = state.part(name)
+        horizontal = name in ("GlassBottom", "GlassTop")
+        length = 844 if horizontal else 362
+        near(strip.size[0 if horizontal else 2], length, "retainer outer length")
+        near(strip.size[2 if horizontal else 0], width, "retainer width")
+        near(strip.minimum[1], 0, "retainer front datum")
+        near(strip.maximum[1], depth, "retainer depth")
+        near(strip.volume, width * (length - width) * depth,
+             "mitred retainer volume", 0.05)
+    window = state.part("Window")
+    near(window.minimum[1], depth, "window against retainers")
+    near(window.size[1], 4, "fixed window thickness")
+
+
+def test_glazing_depth(model):
+    state = model.edit("glazing_wood_depth_mm", 13)
+    glazing(state, depth=13)
+
+
+def test_glazing_width(model):
+    state = model.edit("glazing_wood_width_mm", 13)
+    glazing(state, width=13)
+
+
+def roof_overhang(state, *, front=10, rear=1):
+    roof = state.part("Roof")
+    near(roof.minimum[1], -front, "roof front edge")
+    near(roof.maximum[1], 120 + rear, "roof rear edge")
+    area = 868 * 12 - 2 * 4**2 * (1 - pi / 4)
+    near(roof.volume, area * (120 + front + rear), "roof volume", 0.05)
+    near(state.part("Bottom").maximum[1], 120, "bottom depth unchanged")
+    near(state.part("Rear").maximum[1], 120, "rear datum unchanged")
+
+
+def test_roof_front_overhang(model):
+    roof_overhang(model.edit("roof_front_overhang_mm", 12), front=12)
+
+
+def test_roof_rear_overhang(model):
+    roof_overhang(model.edit("roof_rear_overhang_mm", 2), rear=2)
