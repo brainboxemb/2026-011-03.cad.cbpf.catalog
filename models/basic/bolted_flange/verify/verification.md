@@ -2,6 +2,35 @@
 
 This plan describes the current model tests and regression tests.
 
+## What runs, and where it is selected
+
+| Mode | Nominal model (TC-01) | Individual and sequential edits (TC-02/03) | Combined edit (TC-04) |
+| --- | --- | --- | --- |
+| `baseline` | Yes | No | No |
+| `full` | Yes | Yes | Yes |
+| `regression` | Yes | No | Yes |
+
+The nominal checks are defined in [`model.expected.yml`](model.expected.yml).
+The parameter-change tests are implemented in [`model.verify.py`](model.verify.py).
+The model configuration [`../ci.yml`](../ci.yml) enables the model; it does not
+select the test cases. The root `build.yml` selects the mode for a matching work
+branch. On permanent DEV, the CI runner selects the mode from the changed files.
+
+| Test case | Executable check | When |
+| --- | --- | --- |
+| TC-01 | `model.expected.yml` | Every model build |
+| TC-02 | `test_parameter_sequence` | Full model test |
+| TC-03 | Seven `test_*` functions for individual dimensions | Full model test |
+| TC-04 | `test_regression_combined_parameters` | Full and regression |
+
+There is no model-local list of test cases to run. The runner discovers `test_*`
+functions and, for regression, selects names beginning with `test_regression_`.
+The selection is implemented in `modules/build/src/cad_model_build/model_probe.py`
+(`select_model_tests`), not in this Markdown file. `snapshot.py` decides whether
+to execute these Python tests in the selected mode. The root CI module
+`modules/ci/src/cad_model_ci/__main__.py` decides which model and mode to run.
+
+
 ## 1. Model description
 
 The model is a round mounting flange with a raised cylindrical hub in

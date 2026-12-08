@@ -82,7 +82,7 @@ jobs:
   # Rebuild and publish the three prepared site scopes.
   assemble:
     name: pages-build
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && false
     runs-on: ubuntu-latest
     permissions:
       contents: write
