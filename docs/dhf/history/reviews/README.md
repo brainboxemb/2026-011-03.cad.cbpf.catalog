@@ -3,3 +3,4 @@
 One final review per accepted functional step (stepNNNN-topic.md) or infrastructure package (iNNN-topic.md). Write it only after required permanent acceptance; promotion and Pages are included when in scope. Report scope, evidence, exact revisions, chronology, measured and unknown durations, errors, decisions, rejected work and improvements. Working checkpoints remain in the issue/PR. The review is documentation-only; it is not a new step or snapshot.
 
 - [i001 — Catalog stabilization](i001-stabilization.md)
+- [i002 — Engineering quality and verification documentation](i002-engineering-quality.md)

@@ -4,16 +4,13 @@ This file contains unfinished work only. Historical migration evidence is in
 [migration-history.md](../migration-history.md); model-local verification files
 and exact CI/PR records remain the source of acceptance evidence.
 
-## Active delivery — i002 engineering quality (#168, Change 0015)
+## Delivery boundary
 
-i001 is accepted on MAIN at 14063069; see [review](../dhf/history/reviews/i001-stabilization.md).
-Improve current verification contracts and Python readability, beginning with Bolted Flange.
-Keep geometry, independent references and qualification policy unchanged.
-Remote #119 is deferred until a stable release is available. Do not mix functional
-development or performance experiments into i002.
-
-Next functional catalog step: step0001 (not yet started). Next infrastructure
-package after i002: i003. These are documentary identifiers only.
+No new functional catalog step or infrastructure package is started. The next
+functional identifier is step0001 and the next infrastructure identifier is i003;
+both are documentary identifiers. Remote #119 remains deferred until a stable
+release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
+for completed work rather than duplicating their evidence here.
 
 ## Now — standalone CBPF catalog (#1)
 

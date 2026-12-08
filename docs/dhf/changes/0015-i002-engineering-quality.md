@@ -24,4 +24,4 @@ Make the current design and verification contract understandable without reconst
 
 ## Status
 
-Approved; pilot prepared separately from frozen promotion. No implementation evidence or final acceptance yet.
+Accepted on DEV at 238bf59f (PR #169). Pilot and complete catalog qualification, permanent DEV build and independent full qualification passed. See the [i002 review](../history/reviews/i002-engineering-quality.md) for exact evidence and process deviations.
