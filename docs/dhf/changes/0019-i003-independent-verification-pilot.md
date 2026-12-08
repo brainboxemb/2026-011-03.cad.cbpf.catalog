@@ -336,6 +336,21 @@ Full verification must subsequently cover the complete catalog because
 shared CI and build modules changed. The temporary build.yml scope is
 not the permanent CI policy.
 
+The regression control run
+[48097010291](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48097010291)
+passed on source `53cc2267`: 109 CI tests, 250 build tests, three models
+and nine edits. Bolted Flange ran only TC-04 (one edit, two face queries,
+32 rays, 2.53 s model time); Sample Plate ran its existing four edits
+and Simple MFT Assembly retained its four edits and reference checks.
+The native batch took 65.69 s with three workers; host pipeline 82.13 s.
+This demonstrates actual regression selection and unchanged-model
+fallback, not a catalog-wide speedup.
+
+Restore the work-branch build selection to all modules and all models,
+full mode, for the shared-runner qualification. The existing stricter
+model acceptance limits are unchanged. No promotion or merge from a
+reduced regression result.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
