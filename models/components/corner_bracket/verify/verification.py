@@ -6,6 +6,8 @@ and accepted sharp baseline, not measured candidate output.
 """
 from math import isclose, pi, sqrt
 
+from cad_model_build.snapshot_batch import query
+
 DEFAULTS = {
     "arm_width_mm": 24,
     "arm_height_mm": 12,
@@ -108,10 +110,15 @@ def check_sequence(model, variant):
     values = DEFAULTS.copy()
     changes = tuple((name, value) for name, value in CHANGES
                     if variant != "sharp" or name != "inner_corner_size_mm")
-    for (name, value), body in zip(changes, model.edit_sequence(changes), strict=True):
+    for index, ((name, value), body) in enumerate(
+            zip(changes, model.edit_sequence(changes), strict=True)):
         values[name] = value
         check_bracket(body, values, expected_volume(values, variant),
                       state=f"{variant}: {name}={value}")
+        # Nominal-size, changed corner size and final changed envelope.
+        # Screw-seat-only changes cannot establish a different corner type.
+        if index == 0 or name in ("inner_corner_size_mm", "arm_width_mm"):
+            check_inner_profile(body, values, variant)
 
 
 def check_bracket(body, p, volume, *, state):
@@ -128,6 +135,51 @@ def check_bracket(body, p, volume, *, state):
         f"CB-02 {state}: volume {body.volume} mm³, expected {volume} mm³")
     walls, cones = screw_seats(p)
     body.require_cylindrical_walls(walls, cones=cones)
+
+
+def inner_profile_points(p, variant):
+    """Independent mid-width section of the inside corner in the XZ plane."""
+    size = p["inner_corner_size_mm"]
+    result = []
+    for z in (-size / 4, -3 * size / 4, -size - 1):
+        if variant == "sharp" or z < -size:
+            x = 0
+        elif variant == "fillet":
+            x = size - sqrt(size**2 - (z + size)**2)
+        elif variant == "chamfer":
+            x = size + z
+        else:
+            raise ValueError(f"Unknown independent corner variant: {variant}")
+        result.append((x, 0, z))
+    return result
+
+
+def check_inner_profile(body, p, variant):
+    """Observe three exact surface intersections, not a rendered silhouette."""
+    expected = inner_profile_points(p, variant)
+    name = body.body["name"]
+    outside = p["horizontal_arm_length_mm"] + 1
+    result = query(body.backend, "view.pick", {
+        "rays": [{"origin": [outside, y, z], "dir": [-1, 0, 0]}
+                 for _, y, z in expected],
+        "bodies": [name], "clouds": False,
+    })
+    hits = result.get("hits")
+    assert result.get("frame") == "rays" and not result.get("warnings"), (
+        f"CB-06 {variant}: invalid native corner rays {result}")
+    assert isinstance(hits, list) and len(hits) == len(expected), (
+        f"CB-06 {variant}: missing native corner intersections")
+    actual = []
+    for hit, point in zip(hits, expected, strict=True):
+        assert hit and hit["body"] == name, f"CB-06 {variant}: missing corner surface {point}"
+        observed = hit["point"]
+        assert all(isclose(a, e, rel_tol=0, abs_tol=DIMENSION_TOLERANCE_MM)
+                   for a, e in zip(observed, point, strict=True)), (
+                       f"CB-06 {variant}: corner point {observed}, expected {point}")
+        actual.append(observed)
+    body.observations.append({"kind": "inner_corner_profile", "requirement": "CB-06",
+                              "variant": variant, "size_mm": p["inner_corner_size_mm"],
+                              "expected_mm": expected, "observed_mm": actual})
 
 
 def screw_seats(p):
