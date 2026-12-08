@@ -44,3 +44,29 @@ all required independent geometry checks passed. The source and reference
 geometry are unchanged. Since #58 these model-local verification notes and
 contracts do not propagate native regression to consumers; changes to the
 shared model source still do.
+
+## Six finite rear mounting bores — independent acceptance (#10 / #124)
+
+Source: retained [v2 native source](../reference/SOURCE.md) and original
+[detailed SCPF design](../detailed/scpf/model.py), not candidate output.
+In the local/world frame of the standalone Detailed panel, exactly the
+six specified axes at X=−72/+72 and Y=−152/0/+152 must have cylindrical
+wall radius 1.5 mm, interval Z=2..15 mm, and an accessible flat floor
+at Z=2 mm (nominal 13 mm depth). For the existing depth edit to 15 mm,
+the interval is Z=2..15.5 mm (13.5 mm depth). For the existing diameter
+edit to 3.2 mm, radius becomes 1.6 mm with nominal axial interval.
+Rail edits and restores retain the nominal bore contract.
+
+Use the existing geometric acceptance tolerance of 0.0001 mm and
+the existing cylindrical-wall area tolerance (0.01 mm² absolute,
+1e-7 relative). Native wall radius, axis, area, axial centroid and a
+center ray from the rear verify these requirements on the independently
+matched housing body. The nominal, six edit/restore states and three
+selected edited reopens carry the requirement; no extra parameter
+transaction is introduced. Existing volume, bounds, all eight bodies,
+appearance, identity and interference checks remain. No continuous
+parameter range or new product geometry is claimed.
+
+First qualify the existing ungrouped design; only then compare the
+six-profile sketch candidate from #124 against the same expectations
+and all actual affected consumer models. No candidate-derived oracle.
