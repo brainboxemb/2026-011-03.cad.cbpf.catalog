@@ -152,10 +152,9 @@ justified expectation; never relax a tolerance simply to pass CI.
 
 Start from the independent design requirement, not the available native
 command. The CBPF S123 investigation
-([Change 0297, comparative verification benchmark](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/04454ebcae7b64efca3e8c8318ef4ffa22386a48/docs/dhf/changes/0297-native-exploded-views.md))
-compared geometric verification boundaries. Its local CadQuery/OCCT
-measurements are exploratory, not timings of this catalog's SolidCraft
-runtime.
+([Change 0297, comparative verification benchmark](https://github.com/brainboxemb/lib.py.cad.cbpf/blob/2d4c1da4fd1e26320db7e8cc33b7306a8caf6033/docs/dhf/changes/0297-native-exploded-views.md))
+compared geometric verification boundaries. Separate local CadQuery/OCCT
+measurements from the controlled SolidCraft 0.57.0 native diagnostic below.
 
 | Design requirement | Preferred evidence | Limitation |
 | --- | --- | --- |
@@ -174,7 +173,32 @@ observations, 276.93 ms for warm mesh projection, 29.33 ms for STEP export,
 comparison (median of five warm repetitions, local OCCT). These are not
 SolidCraft inspect.compare times. In particular, do not introduce a
 rendering dependency or substitute a raster mask for the existing
-0.05 mm reference tolerance. S123 is not an accepted consumer pin.
+0.05 mm reference tolerance. The diagnostic uses the same SolidCraft
+version as the current catalog but does not change its accepted CBPF pin.
+
+S123 subsequently measured SolidCraft 0.57.0 directly, five paired warm
+repetitions after warm-up, one persistent session per model:
+
+| Native operation (median ms) | 12 holes | 100 holes |
+| --- | ---: | ---: |
+| inspect.measure | 0.905 | 1.018 |
+| model.faces | 28.334 | 222.521 |
+| inspect.silhouette (600 rows) | 16.319 | 15.211 |
+| screenshot (700 × 600) | 69.385 | 133.879 |
+| STEP export | 2.026 | 7.162 |
+| STEP import | 72.742 | 604.921 |
+| inspect.compare | 3770.773 | 7544.050 |
+
+Compare spacing was 0.25 mm, tolerance 0.05 mm; the reference was a
+self-export, not independent design evidence. The sampled calibrated top
+mask detected a shifted hole and changed width but missed thickness.
+Cylinder centres missed both width and thickness; combine with nominal
+dimensions. Use native silhouette only for an explicitly visible occupancy
+requirement, not as a substitute for complete 3D parity. Its RPC is faster
+than screenshot generation, but neither result establishes catalog-wide
+speedup. See the [native plate diagnostic](https://github.com/brainboxemb/lib.py.cad.cbpf/actions/runs/47922042964/job/146987372170).
+Publication-only model previews are not design assertions; the independent
+DEV qualification omits redundant previews as described in [CI](ci.md).
 
 Catalog #10 tracks performance work. Use the existing native phase
 and direct-RPC report to separate reference import, analytic profile

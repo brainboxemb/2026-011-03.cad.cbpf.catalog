@@ -61,6 +61,7 @@ def resolve_plan(
     source_ref: str | None = None,
     forge_ref: str | None = None,
     verification: str = "full",
+    qualification: bool = False,
 ) -> dict:
     if verification not in ("baseline", "focused", "full"):
         raise BuildConfigError("invalid verification mode")
@@ -76,10 +77,19 @@ def resolve_plan(
     if len(set(selected_ids)) != len(selected_ids):
         raise BuildConfigError("selected model ids must be unique")
 
+    if qualification and (not project.forge.snapshot or verification != "full"
+                          or namespace != project.development_branch
+                          or source_ref not in (None, project.development_branch)):
+        raise BuildConfigError("Preview-free qualification requires full CBPF DEV verification")
     built_source_sha = source_sha(repo)
     rows = []
     selected = _selected_in_build_order(models, selected_ids)
+    # Retain previews for owners that supply generated artifacts to consumers.
+    execution_inputs = {dep for model in selected for dep in
+                        (model.dependencies if model.execution_dependencies is None
+                         else model.execution_dependencies)}
     for model in selected:
+        previews = not qualification or model.id in execution_inputs
         relative_root = model.root.relative_to(repo).as_posix()
         for variant in sorted(model.variants, key=lambda item: item.id):
             target = f"models/{variant.id}"
@@ -102,7 +112,7 @@ def resolve_plan(
                     "native": {
                         "sc": f"{target}/model.sc",
                         "step": f"{target}/model.step",
-                        "png": f"{target}/model.png",
+                        "png": f"{target}/model.png" if previews else None,
                         "stl": f"{target}/model.stl"
                         if "stl" in model.artifacts
                         else None,
@@ -120,6 +130,7 @@ def resolve_plan(
                             ),
                         }
                         for item in model.snapshots
+                        if previews or item.exploded_view is not None
                     ],
                     "artifacts": list(model.artifacts),
                     "artifact_options": (
@@ -142,6 +153,7 @@ def resolve_plan(
         "source_ref": source_ref or namespace,
         "source_sha": built_source_sha,
         "verification": verification,
+        **({"publication_previews": False} if qualification else {}),
         **({"execution": {"native_workers": project.native_workers,
                           **({"import_paths": list(project.import_paths)} if project.import_paths else {})}}
            if project.forge.snapshot else {}),

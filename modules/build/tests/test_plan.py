@@ -72,6 +72,49 @@ class BuildPlanTests(unittest.TestCase):
             )
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_independent_qualification_omits_only_publication_previews(self, _source_sha):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            model = ModelConfig(
+                id="box", root=repo / "models/box",
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
+                artifacts=("stl",),
+                snapshots=(SnapshotSpec("top.png", {"pitch": 1}),
+                           SnapshotSpec("exploded.png", {}, exploded_view="Assembly review")),
+            )
+            project = replace(self.project(), forge=ForgePin(
+                "brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"))
+            kwargs = dict(repo=repo, project=project, models=(model,),
+                          selected_ids=("box",), namespace="dev")
+            ordinary = resolve_plan(**kwargs)
+            qualification = resolve_plan(**kwargs, qualification=True)
+            self.assertIs(qualification["publication_previews"], False)
+            self.assertNotIn("publication_previews", ordinary)
+            expected = ordinary["models"][0]
+            actual = qualification["models"][0]
+            self.assertEqual(actual, {**expected,
+                "native": {**expected["native"], "png": None},
+                "snapshots": [expected["snapshots"][1]]})
+            self.assertEqual(actual["verification"], "full")
+            for changes in ({"namespace": "main"}, {"verification": "baseline"},
+                            {"project": self.project()}, {"source_ref": "feature/test"}):
+                with self.subTest(changes=changes), self.assertRaisesRegex(
+                        BuildConfigError, "full CBPF DEV verification"):
+                    resolve_plan(**{**kwargs, **changes}, qualification=True)
+            consumer = replace(model, id="assembly", root=repo / "models/assembly",
+                               variants=(ModelVariant("assembly", Path("cbpf/model.py")),),
+                               dependencies=("box",))
+            with_dependency = resolve_plan(**{**kwargs, "models": (model, consumer),
+                "selected_ids": ("box", "assembly")}, qualification=True)
+            self.assertEqual(with_dependency["models"][0]["native"]["png"],
+                             "models/box/model.png")
+            self.assertIsNone(with_dependency["models"][1]["native"]["png"])
+            source_only = replace(consumer, execution_dependencies=())
+            source_plan = resolve_plan(**{**kwargs, "models": (model, source_only),
+                "selected_ids": ("box", "assembly")}, qualification=True)
+            self.assertIsNone(source_plan["models"][0]["native"]["png"])
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_s110_import_paths_are_recorded_in_plan(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
