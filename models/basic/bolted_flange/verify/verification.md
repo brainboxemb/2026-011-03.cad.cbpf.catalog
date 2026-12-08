@@ -94,30 +94,30 @@ These limits are numerical CAD comparison limits, not manufacturing
 tolerances. A radius error of 0.0001 mm corresponds to a diameter error
 of 0.0002 mm.
 
-### Functions used to perform the checks
+### Actual verification functions
 
-These are the actual functions in the test implementation. The shared
-functions are part of the catalog's Python build module, not modeling APIs.
+The catalog's Python build module implements the checks below. These are
+test functions, not CBPF modeling APIs.
 
-| Check | Nominal check (YAML field and shared function) | Check after a parameter change |
+| Check | Nominal implementation | Implementation after a parameter change |
 | --- | --- | --- |
-| BF-01–03 | `cylindrical_walls`; `_verify_state_geometry()` calls the shared cylinder verifier. | `_check_flange()` calls `Body.require_cylindrical_walls()`. |
-| BF-04 | `holes` and `cylindrical_walls`; `verify_hole_centers()` and the shared cylinder verifier. | `_check_flange()` calculates the hole centres, then calls `Body.require_cylindrical_walls(walls, holes=...)`. |
-| BF-05 | `bodies`; `verify_measurements()`. | `single_body()` checks count and closure; `_check_flange()` compares `body.minimum`, `body.maximum` and `body.volume` using Python's `math.isclose()`. |
-| BF-06 | `parameters`; `verify_table()`. | `NativeModelProbe.edit()` or `edit_sequence()` checks edit status and calls `verify_table()` before and after the changes. |
-| BF-07 | `native_commands`; command counts in `execute_model()`. | Not repeated for changed states. |
+| BF-01–03 | YAML `cylindrical_walls`; shared cylinder verifier. | `_check_flange()` → `Body.require_cylindrical_walls()`. |
+| BF-04 | YAML `holes` and `cylindrical_walls`; `verify_hole_centers()` and cylinder verifier. | `_check_flange()` → `Body.require_cylindrical_walls(walls, holes=...)`. |
+| BF-05 | YAML `bodies`; `verify_measurements()`. | `single_body()` checks closure and count; `_check_flange()` compares bounds and volume using `math.isclose()`. |
+| BF-06 | YAML `parameters`; `verify_table()`. | `NativeModelProbe.edit()` or `edit_sequence()` checks edit status and calls `verify_table()`. |
+| BF-07 | YAML `native_commands`; `execute_model()` counts commands. | Not repeated. |
 
-Implementation and underlying CAD operations:
+The following implementation links show which CAD operations each test
+helper uses:
 
-| Shared function / interface | What it uses |
+| Test functionality | Source and underlying CAD operation |
 | --- | --- |
-| [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) and [`single_body()`](../../../../modules/build/src/cad_model_build/model_probe.py) | Body data returned by CBPF `engine.measure()`: closure, count, bounds and volume. |
-| [`verify_hole_centers()`](../../../../modules/build/src/cad_model_build/parameter_verification.py) | Cylinder radii and centres returned by SolidCraft `model.faces`. |
-| [`verify_cylindrical_walls()` and `_verify_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/cylindrical_verification.py) | Face geometry from `model.faces`; for through bores, sends the axial rays in one SolidCraft `view.pick` request. |
-| [`Body.require_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/model_probe.py) | Calls the same cylinder verifier and, when hole centres are supplied, `verify_hole_centers()`. |
-| [`NativeModelProbe.edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py) | Opens the saved nominal document with `doc.open`, sends `parameters.change`, reads `parameters.list`, checks edit status and measures the changed solid. `edit()` performs one such change. |
-| [`verify_current_parameters()` / `verify_saved_parameters()` / `verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py) | Read and compare parameters and nominal face geometry. The saved-document check reopens the nominal file in a separate verification session. |
-| [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py) | Runs the build, saves the model, invokes verification functions and counts the observed native modeling commands. |
+| Measure and check solid | [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) and [`single_body()`](../../../../modules/build/src/cad_model_build/model_probe.py); body data from CBPF `engine.measure()`. |
+| Check hole centres | [`verify_hole_centers()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); SolidCraft `model.faces`. |
+| Check walls and clear bore axes | [`Body.require_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/model_probe.py) calls [`_verify_cylindrical_walls()` / `verify_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/cylindrical_verification.py); SolidCraft `model.faces` and batched `view.pick` rays. The nominal check uses these same shared verifiers. |
+| Change parameters | [`NativeModelProbe.edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py); `doc.open`, `parameters.change`, `parameters.list`, then `engine.measure()`. |
+| Check parameters and nominal face geometry | [`verify_current_parameters()` / `verify_saved_parameters()` / `verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); `parameters.list`, nominal geometry checks, and `doc.open` for the saved-document check. |
+| Run verification and count modeling commands | [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py); invokes the functions above and counts observed native commands. |
 
 ## 4. Test cases
 
@@ -139,12 +139,13 @@ also covers that individual change, so TC-03 does not repeat it.
 available.
 
 **Procedure:** build the model with the nominal inputs in Section 1.
-Measure the solid, save the nominal SolidCraft document and perform
-BF-01–07 against `model.expected.yml`. In full and regression mode,
-reopen the saved document and repeat BF-01–06 at nominal values.
+Measure the solid and save the nominal SolidCraft document. Check
+BF-05 and BF-07 against `model.expected.yml`. In baseline and focused
+mode, check BF-01–04 and BF-06 in the open document. In full and
+regression mode, reopen the nominal document and check BF-01–06 there.
 
-**Pass condition:** all seven nominal checks pass. The saved document
-has the nominal dimensions, eight parameters and specified holes.
+**Pass condition:** all seven nominal checks pass. In full and regression
+mode, the reopened document also meets BF-01–06.
 
 **Final condition:** the saved nominal document is available for the
 parameter-change tests.
@@ -245,8 +246,9 @@ locally; it does not publish to GitHub Pages.
 ### Result files
 
 The local output directory is `build/dev/models/bolted-flange/`. The
-CI run retains generated verification files as artifacts. The following
-JSON files contain the evidence:
+CI run retains selected verification files and the build plan in its
+verification artifact; nominal build checks also appear in the CI log.
+The following JSON files are written locally:
 
 | File | Contents |
 | --- | --- |
@@ -258,9 +260,10 @@ JSON files contain the evidence:
 | `verification-scope.json` | Verification mode and whether the model tests were executed. |
 | `../../build-plan.json` | Resolved build selection and test groups. |
 
-The test passes only when every required check in the selected mode passes.
-Test results and qualification history are kept separately from this
-specification.
+The CI log records the pass/fail result, including BF-07. The retained
+verification artifact includes the build plan, parameter-verification,
+model-checks and verification-scope files when produced. It does not
+retain every local output file. Test history is kept separately.
 
 ## 6. Verification limitations
 
