@@ -104,6 +104,9 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
 
 
 def _output_namespace(project, branch: str, selection) -> str:
+    if branch == "exp":
+        return "exp"
+
     if selection.output_scope == "test":
         return "test"
 

@@ -6,7 +6,8 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 ## Active experiment — i004 (#177, Change 0020)
 
-Infrastructure redesign is isolated on `feature/exp`. No publication; only
+Infrastructure redesign is isolated on `exp`. Local output is `build/exp`; future publication targets the generated `build/exp`
+scope and the website `/exp/`. Publication remains disabled for now; only
 Bolted Flange is active. DEV remains available for CAD model development.
 Do not merge the temporary experiment configuration into DEV or MAIN.
 The next functional identifier remains step0001. Bolted Flange tolerance and boundary redesign

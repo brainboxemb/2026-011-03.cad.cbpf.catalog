@@ -32,6 +32,25 @@ class BuildPlanTests(unittest.TestCase):
         )
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_experiment_output_is_isolated(self, _source_sha):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            model = ModelConfig(
+                id="box", root=repo / "models/box",
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
+                artifacts=(), snapshots=(),
+            )
+            kwargs = dict(repo=repo, project=self.project(), models=(model,),
+                          selected_ids=("box",))
+            plan = resolve_plan(**kwargs, namespace="exp", source_ref="exp")
+            self.assertEqual((plan["namespace"], plan["source_ref"]), ("exp", "exp"))
+            for namespace, source in (("dev", "exp"), ("main", "exp"),
+                                      ("exp", "dev"), ("exp", None)):
+                with self.subTest(namespace=namespace, source=source):
+                    with self.assertRaisesRegex(BuildConfigError, "experiment"):
+                        resolve_plan(**kwargs, namespace=namespace, source_ref=source)
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_single_source_owner_keeps_existing_output_shape(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

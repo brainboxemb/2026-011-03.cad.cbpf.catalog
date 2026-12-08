@@ -70,7 +70,12 @@ def resolve_plan(
         project.stable_branch,
         project.development_branch,
         "test",
+        "exp",
     }
+    if namespace == "exp" and source_ref != "exp":
+        raise BuildConfigError("experiment output requires source ref exp")
+    if source_ref == "exp" and namespace != "exp":
+        raise BuildConfigError("experiment source requires output namespace exp")
     if namespace not in allowed:
         raise BuildConfigError(
             f"output namespace must be one of {', '.join(sorted(allowed))}"

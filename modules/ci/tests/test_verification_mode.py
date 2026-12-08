@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import model_selection, verification_mode
+from cad_model_ci.__main__ import _output_namespace, model_selection, verification_mode
 from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig, load_build
 from cad_model_ci.history import last_successful_dev_sha
 from cad_model_ci.items import CadModel
@@ -17,6 +17,11 @@ class VerificationModeTests(unittest.TestCase):
 
     def selection(self, mode=None):
         return BuildSelection("feature/test", None, None, ("build",), verification=mode)
+
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_exp_uses_its_own_output_namespace(self):
+        self.assertEqual(_output_namespace(self.project(), "exp", self.selection("full")), "exp")
+        self.assertEqual(_output_namespace(self.project(), "feature/test", self.selection()), "dev")
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_dev_defaults_to_baseline_but_can_explicitly_request_full(self):

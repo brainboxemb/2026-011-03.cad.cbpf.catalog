@@ -13,12 +13,12 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.workflow = yaml.safe_load(self.path.read_text(encoding="utf-8"))
 
     def test_experiment_has_one_read_only_job(self):
-        self.assertEqual(self.workflow[True]["push"]["branches"], ["feature/exp"])
+        self.assertEqual(self.workflow[True]["push"]["branches"], ["exp"])
         self.assertEqual(set(self.workflow[True]), {"push", "workflow_dispatch"})
         self.assertEqual(self.workflow["permissions"], {"contents": "read"})
         self.assertEqual(set(self.workflow["jobs"]), {"verify"})
         job = self.workflow["jobs"]["verify"]
-        self.assertEqual(job["if"], "github.ref == 'refs/heads/feature/exp'")
+        self.assertEqual(job["if"], "github.ref == 'refs/heads/exp'")
         self.assertNotIn("permissions", job)
         self.assertEqual(job["name"], "ci")
         self.assertEqual(self.workflow["concurrency"]["cancel-in-progress"], True)
@@ -45,7 +45,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         project = load_project(repo)
         models = discover_models(repo, project)
         self.assertEqual([m.id for m in select(models, None)], ["bolted-flange"])
-        selection = load_build(repo, "feature/exp")
+        selection = load_build(repo, "exp")
         self.assertEqual(selection.models, ("bolted-flange",))
         self.assertEqual(selection.verification, "full")
         self.assertEqual(selection.tasks, ("test", "build"))
@@ -57,8 +57,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         step = next(s for s in steps if s.get("name") == "Retain experiment evidence")
         self.assertEqual(step["if"], "always()")
         self.assertIn("${{ github.sha }}", step["with"]["name"])
-        for path in ("build/dev/build-plan.json",
-                     "build/dev/models/*/model-checks.json"):
+        for path in ("build/exp/build-plan.json",
+                     "build/exp/models/*/model-checks.json"):
             self.assertIn(path, step["with"]["path"])
 
     def test_workflow_actions_use_readable_release_tags(self):

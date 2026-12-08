@@ -1,6 +1,6 @@
 # Change 0020 — i004 isolated CI architecture experiment
 
-Controlling issue #177. Authorized 2026-12-08. Experiment branch `feature/exp`, from accepted DEV `fb2324e27af00de5ee7b84dfe3324ea4589514b3`.
+Controlling issue #177. Authorized 2026-12-08. Experiment branch `exp`, from accepted DEV `fb2324e27af00de5ee7b84dfe3324ea4589514b3`.
 
 ## Objective
 
@@ -25,3 +25,5 @@ Experiment setup in progress. Actual CI evidence and subsequent architecture dec
 Setup run [48124087494](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48124087494) failed before native execution: the old CI tests assert the five-job production layout, and one catalog replay test assumed enabled production owners. On feature/exp only, replace layout-specific checks with direct assertions of the read-only one-job experiment, exact checkout, single active model and evidence; replay the original production dependency test with its participants enabled in memory. All model tests and existing domain logic remain unchanged. Production workflow tests remain on DEV.
 
 Second setup run [48124308910](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48124308910) passed the adjusted CI and build suites, but the Pages module's five production workflow tests correctly failed because Pages is disabled. Select only CI and build modules in this experiment; do not modify or skip individual Pages tests. The Pages, merge-policy and branch-cleanup modules are outside this initial experiment and unchanged. DEV retains their production qualification.
+
+Maintainer correction: the original branch name is `exp`, not `feature/exp`. The green setup run 48124437691 at `feb1b3ba` remains historical evidence. Local output must be `build/exp` with source ref `exp`, not `build/dev`. When publication is explicitly restored, use only `exp/` on the generated `build` branch and `/exp/` on the website. Publication remains disabled during initial redesign. DEV, MAIN and their published scopes are untouched. The superseded `feature/exp` ref is not the active experiment.

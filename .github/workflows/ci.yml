@@ -2,7 +2,7 @@ name: CI experiment
 
 on:
   push:
-    branches: [feature/exp]
+    branches: [exp]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     name: ci
-    if: github.ref == 'refs/heads/feature/exp'
+    if: github.ref == 'refs/heads/exp'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -40,10 +40,10 @@ jobs:
         with:
           name: exp-verification-${{ github.sha }}-${{ github.run_id }}
           path: |
-            build/dev/build-plan.json
-            build/dev/performance.json
-            build/dev/host-performance.json
-            build/dev/native-batch-sessions.json
-            build/dev/models/*/*verification*.json
-            build/dev/models/*/model-checks.json
+            build/exp/build-plan.json
+            build/exp/performance.json
+            build/exp/host-performance.json
+            build/exp/native-batch-sessions.json
+            build/exp/models/*/*verification*.json
+            build/exp/models/*/model-checks.json
           if-no-files-found: warn
