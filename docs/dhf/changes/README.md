@@ -1,0 +1,20 @@
+# Controlled changes
+
+Every substantive change starts with a uniquely numbered NNNN-topic.md record: objective, scope and non-scope, requirements/design impact, dependencies, ordered implementation and verification checkpoints, SMART acceptance criteria, status and actual evidence. Link PRs and issues. Never reuse numbers. New records are prospective; 0001–0013 are retrospective inventory IDs, assigned alphabetically, not historical sequence. Original records are byte-identical; legacy paths link here.
+
+| Original record | Canonical record |
+| --- | --- |
+| issue-10-independent-profile-verification.md | [0001-independent-profile-verification.md](0001-independent-profile-verification.md) |
+| issue-10-mft-folded-rail-profiles.md | [0002-mft-folded-rail-profiles.md](0002-mft-folded-rail-profiles.md) |
+| issue-10-mft-profile-verification.md | [0003-mft-profile-verification.md](0003-mft-profile-verification.md) |
+| issue-10-mft-worktop-profile.md | [0004-mft-worktop-profile.md](0004-mft-worktop-profile.md) |
+| issue-10-rear-board-profiles.md | [0005-rear-board-profiles.md](0005-rear-board-profiles.md) |
+| issue-10-rectangular-profile-verification.md | [0006-rectangular-profile-verification.md](0006-rectangular-profile-verification.md) |
+| issue-10-reuse-folded-rail-drawing.md | [0007-reuse-folded-rail-drawing.md](0007-reuse-folded-rail-drawing.md) |
+| issue-10-rounded-and-slotted-profiles.md | [0008-rounded-and-slotted-profiles.md](0008-rounded-and-slotted-profiles.md) |
+| issue-10-s121-native-weights.md | [0009-s121-native-weights.md](0009-s121-native-weights.md) |
+| issue-117-latch-direct-verification.md | [0010-latch-direct-verification.md](0010-latch-direct-verification.md) |
+| s121-catalog-mft.md | [0011-s121-catalog-mft.md](0011-s121-catalog-mft.md) |
+| s121-native-hinge-consumer.md | [0012-s121-native-hinge-consumer.md](0012-s121-native-hinge-consumer.md) |
+| verification-source-cleanup.md | [0013-verification-source-cleanup.md](0013-verification-source-cleanup.md) |
+| New governance | [0014-i001-development-governance.md](0014-i001-development-governance.md) |
