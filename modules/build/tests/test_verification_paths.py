@@ -5,6 +5,8 @@ import unittest
 
 import yaml
 
+from cad_model_build.measurements import verify_measurements
+from cad_model_build.parameter_verification import expand_placement_edit
 from cad_model_build.verification_paths import load_expectations, verification_path
 
 
@@ -79,5 +81,64 @@ class VerificationPathTests(unittest.TestCase):
                         "!!python/object:example {}"):
                 with self.subTest(bad=bad):
                     path.write_text(bad)
+                    with self.assertRaisesRegex(RuntimeError, "model.expected.yml"):
+                        load_expectations(path)
+
+
+    def test_single_body_assembly_projection_preserves_nominal_and_edited_contract(self):
+        board = {"closed": True, "minimum": [0, 0, 0],
+                 "maximum": [2, 3, 4], "volume_mm3": 24}
+        placement = {**board, "label": "Board", "definition": "Board",
+                     "frame": {"origin": [0, 0, 0], "x": [1, 0, 0],
+                               "y": [0, 1, 0], "z": [0, 0, 1]}}
+        compact = {"tolerance_mm": 0.0001, "tolerance_mm3": 0.01,
+                   "unordered_bodies": True,
+                   "assembly": {"placements": [placement], "contacts": []}}
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.expected.yml"
+            path.write_text(yaml.safe_dump(compact))
+            derived = load_expectations(path)
+            path.write_text(yaml.safe_dump({**compact, "bodies": [board]}))
+            explicit = load_expectations(path)
+        self.assertEqual(derived, explicit)
+        verify_measurements([board], derived)
+        for actual in ({**board, "closed": False},
+                       {**board, "minimum": [1, 0, 0]},
+                       {**board, "volume_mm3": 23}):
+            with self.subTest(actual=actual), self.assertRaises(RuntimeError):
+                verify_measurements([actual], derived)
+        for edit in (
+            {"placement_changes": {"Board": {"maximum": [4, 3, 4],
+                                              "volume_mm3": 48}}},
+            {"placement_changes": {}},
+        ):
+            self.assertEqual(expand_placement_edit(derived, edit),
+                             expand_placement_edit(explicit, edit))
+
+    def test_incomplete_implicit_body_contract_fails_closed(self):
+        body = {"label": "Board", "closed": True,
+                "minimum": [0, 0, 0], "maximum": [2, 3, 4], "volume_mm3": 24}
+        base = {"tolerance_mm": 0.0001, "tolerance_mm3": 0.01,
+                "unordered_bodies": True}
+        invalid_placements = (
+            None, [], ["Board"], [body, body],
+            [{k: v for k, v in body.items() if k != "label"}],
+            [{k: v for k, v in body.items() if k != "minimum"}],
+            [{**body, "bodies": [body]}], [{**body, "closed": "yes"}],
+            [{**body, "minimum": [0, 0]}],
+            [{**body, "minimum": [3, 0, 0]}],
+            [{**body, "maximum": [2, True, 4]}],
+            [{**body, "volume_mm3": float("nan")}],
+            [{**body, "volume_mm3": -1}],
+        )
+        invalid = [base, {**base, "unordered_bodies": False,
+                          "assembly": {"placements": [body]}}]
+        invalid.extend({**base, "assembly": {"placements": p}}
+                       for p in invalid_placements)
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.expected.yml"
+            for contract in invalid:
+                with self.subTest(contract=contract):
+                    path.write_text(yaml.safe_dump(contract))
                     with self.assertRaisesRegex(RuntimeError, "model.expected.yml"):
                         load_expectations(path)
