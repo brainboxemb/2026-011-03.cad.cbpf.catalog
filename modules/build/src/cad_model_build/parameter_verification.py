@@ -6,7 +6,7 @@ from dataclasses import asdict
 from math import hypot, isclose, pi
 from pathlib import Path
 
-from .measurements import verify_measurements
+from .measurements import single_body_placement_expectations, verify_measurements
 from .assembly_verification import observe_assembly, physical_assembly_change
 from .performance import phase
 from .snapshot_batch import SnapshotBatch, query as _query, reset_document
@@ -201,15 +201,14 @@ def expand_placement_edit(contract: dict, edit: dict) -> dict:
         raise RuntimeError("Invalid compact assembly edit")
     baseline = contract["assembly"]
     placements = baseline["placements"]
-    body_fields = ("closed", "minimum", "maximum", "volume_mm3")
     allowed = {"minimum", "maximum", "volume_mm3", "frame",
                "origin", "local_cylinder_axes"}
-    labels = [p.get("label") for p in placements]
-    if (any(not isinstance(label, str) or not label for label in labels)
-            or len(set(labels)) != len(labels)
-            or any("bodies" in p or not set(body_fields) <= p.keys() for p in placements)):
-        raise RuntimeError("Compact edits require unique single-body placement labels")
-    if [{k: p[k] for k in body_fields} for p in placements] != contract["bodies"]:
+    try:
+        baseline_bodies = single_body_placement_expectations(placements)
+    except ValueError as exc:
+        raise RuntimeError("Compact edits require complete unique single-body placements") from exc
+    labels = [p["label"] for p in placements]
+    if baseline_bodies != contract["bodies"]:
         raise RuntimeError("Compact edit baseline body/placement mismatch")
     if not changes.keys() <= set(labels):
         raise RuntimeError("Unknown compact edit placement")
@@ -224,7 +223,10 @@ def expand_placement_edit(contract: dict, edit: dict) -> dict:
             row["frame"] = {**p["frame"], "origin": patch["origin"]}
         expanded.append(row)
     result = {k: v for k, v in edit.items() if k != "placement_changes"}
-    result["bodies"] = [{k: p[k] for k in body_fields} for p in expanded]
+    try:
+        result["bodies"] = single_body_placement_expectations(expanded)
+    except ValueError as exc:
+        raise RuntimeError("Invalid compact edited body geometry") from exc
     result["assembly"] = {**baseline, "placements": expanded}
     return result
 
