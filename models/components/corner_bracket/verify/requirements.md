@@ -13,6 +13,16 @@ The tolerances are geometric verification tolerances, not manufacturing toleranc
 | CB-04 | Fillet nominal geometry agrees with the independent production STEP: 0.05 mm surface and 0.05 mm³ volume tolerance, 0.25 mm sampling spacing. | Full pinned STEP comparison; no change to reference bytes. |
 | CB-05 | Sharp exposes no unused inner-corner-size parameter; Fillet/Chamfer expose it. The documented native construction uses no corrective combine/mirror solids. | Nominal parameter and operation-count contracts; the latter specifically protects the maintainer's native-construction decision. |
 
+| CB-06 | At mid-width Y=0, the inside XZ corner has the declared shape. At Z=-r/4 and -3r/4 (r=4 or changed 5 mm), the surface X is 0 for Sharp, r-sqrt(r²-(Z+r)²) for Fillet, and r+Z for Chamfer; at Z=-r-1 it is 0 for all. Coordinate tolerance 0.0001 mm. | Three exact native `view.pick` intersections in each nominal-size, changed-corner-size and changed-envelope checkpoint. |
+
+The inner profile checks add local shape evidence that total volume and
+screw-seat checks alone do not provide. They use the actual B-rep ray
+intersections in SolidCraft 0.57.0, not mesh pixels. At nominal r=4 the
+first two X coordinates are 0/0 (Sharp), approximately 1.35425/0.12702
+(Fillet), and 3/1 (Chamfer). They distinguish the three variants; three
+sampled points are not a proof of the complete corner surface, and the
+independent Fillet STEP comparison remains required.
+
 ## Development versus recurring verification
 
 The existing 35 edits (12 fillet, 11 sharp, 12 chamfer) are a cumulative
