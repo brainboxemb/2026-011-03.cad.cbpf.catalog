@@ -1,7 +1,17 @@
 """Design envelope and retained independent complex-solid volumes."""
+
+from __future__ import annotations
+
 from math import isclose, sqrt
 
-def test_parameter_sequence(model):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
+
+
+def test_parameter_sequence(model: NativeModelProbe) -> None:
+    """Check five independent dimension edit/restore pairs against source-derived volumes."""
     changes = (("hole_diameter_mm", 19.9),
                ("hole_diameter_mm", 20),
                ("interference_mm", 0.3),
@@ -23,7 +33,7 @@ def test_parameter_sequence(model):
         assert isclose(body.volume, volume, abs_tol=0.05, rel_tol=0)
 
 
-def test_installed_checkbox(model):
+def test_installed_checkbox(model: NativeModelProbe) -> None:
     """Check the actual native drive, both states and saved restoration."""
     from dataclasses import asdict
     from tempfile import TemporaryDirectory
@@ -43,7 +53,8 @@ def test_installed_checkbox(model):
     # Independent CadQuery 2.8.0 oracle, not the native candidate.
     volumes = {False: 11711.40681062187, True: 11654.439532946024}
 
-    def check_state(enabled):
+    def check_state(enabled: bool) -> dict:
+        """Measure the selected native representation and independent logo points."""
         table = query(backend, "config.table", {})
         assert table["active"] == "Normal" and table["matches"]
         assert table["rules"][0]["enabled"] is enabled

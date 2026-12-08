@@ -1,7 +1,17 @@
 """The annular cross section stays constant for all tube lengths."""
+
+from __future__ import annotations
+
 from math import isclose, pi
 
-def test_tube_length(model):
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
+
+
+def test_tube_length(model: NativeModelProbe) -> None:
+    """Check the constant annular profile at 300, 500 and restored 360 mm."""
     lengths = (300, 500, 360)
     changes = tuple(("length_mm", length) for length in lengths)
     for length, body in zip(lengths, model.edit_sequence(changes), strict=True):
