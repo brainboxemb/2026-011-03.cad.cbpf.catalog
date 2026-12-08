@@ -1,9 +1,15 @@
-"""Behavioral design checks for the Bolted Flange.
+"""Tests for parameter changes in the Bolted Flange.
 
-The independent design contract is verification.md (BF-01–06).
-The native probe opens the saved nominal model per sequence; cumulative
-edits retain prior parameter changes, independent edits start from nominal.
-No expected geometry is imported from the CBPF model under test.
+The test runner passes a NativeModelProbe object to each test.
+It opens the saved SolidCraft model, changes parameters and returns
+the measured geometry.
+
+Each test starts with the nominal model. The sequence test keeps
+earlier changes; the other tests change one parameter at a time.
+Expected dimensions and volume are calculated from the requested
+parameter values, not from the measured model.
+
+See verification.md for the test plan.
 """
 
 from __future__ import annotations

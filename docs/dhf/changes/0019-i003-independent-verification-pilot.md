@@ -236,6 +236,13 @@ existing API names explained in their session context. No test cases,
 executable criteria or code have changed; the proposed limits still
 require acceptance.
 
+The maintainer also pointed out unclear English and unexplained
+`NativeModelProbe` terminology in the model test script. The module
+docstring now explains that the test runner supplies a helper which
+opens the saved SolidCraft model, changes parameters and returns
+measured geometry. AGENTS.md extends the plain-language rule to code
+comments and docstrings. The remainder of the test script is unchanged.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.

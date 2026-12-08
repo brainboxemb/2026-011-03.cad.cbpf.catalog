@@ -62,6 +62,11 @@ not in the user-facing verification plan. Link those records when useful
 instead of repeating them. Do not turn a verification plan into a
 verification of the verification process.
 
+Use the same plain engineering language in code comments and docstrings.
+When introducing a project-specific class or helper, briefly explain what
+it does, what it works on and what it returns when that is not obvious
+from its name. Do not expect the reader to know internal terminology.
+
 Before submitting documentation, read it as an engineer unfamiliar with
 the implementation. Prefer a short, useful document over an exhaustive
 account of the work performed.
