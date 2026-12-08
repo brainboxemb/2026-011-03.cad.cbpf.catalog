@@ -4,6 +4,7 @@ from pathlib import Path
 import tempfile
 from unittest.mock import Mock, patch
 
+from cad_model_build.performance import ModelProfile
 from cad_model_build.model_probe import (
     AssemblyState, NativeModelProbe, SharedAssemblyEditChecks, single_body, verify_model_checks,
 )
@@ -43,6 +44,31 @@ class ModelProbeTests(unittest.TestCase):
         self.assertEqual(checks.report["status"], "passed")
         self.assertEqual(checks.report["tests"][0]["edits"][0]["edit_index"], 0)
         self.assertEqual(checks.report["tests"][0]["edits"][0]["geometry"], self.measured)
+
+    @patch("cad_model_build.model_probe.query")
+    def test_shared_bore_observation_uses_exact_current_body_and_rechecks_expectation(self, query):
+        expected = [{"axis": "z", "point_mm": [1, 2, 0], "radius_mm": 0.5}]
+        def test_board(model):
+            model.edit("width", 2).part("Board").require_bores(expected)
+        faces = [{"cylinder": {"axis": [0, 0, 1], "origin": [1, 2, 0], "radius": 0.5}}]
+        def observe(checks, observations):
+            checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
+                           {"mass": self.mass}, object(), 0, face_observations=observations)
+        checks = self.shared(test_board)
+        observe(checks, {"B": faces})
+        checks.finish()
+        query.assert_not_called()
+        self.assertEqual(checks.report["tests"][0]["edits"][0]["checks"][0]["kind"],
+                         "local_cylinder_axes")
+        # A fresh edit with equal bounds/volume but a shifted bore must fail.
+        shifted = [{"cylinder": {"axis": [0, 0, 1], "origin": [1.5, 2, 0], "radius": 0.5}}]
+        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
+            observe(self.shared(test_board), {"B": shifted})
+        query.assert_not_called()
+        # A different body's observation cannot satisfy this check.
+        query.return_value = {"faces": faces}
+        observe(self.shared(test_board), {"Other": shifted})
+        self.assertEqual(query.call_args.args[1:], ("model.faces", {"body": "B"}))
 
     def test_shared_assertions_reject_actual_geometry_regression(self):
         def test_board(model):
@@ -153,8 +179,13 @@ class ModelProbeTests(unittest.TestCase):
         probe = NativeModelProbe(Path("model.sc"), engine, object(),
                                  {"parameters": rows(1, 2)["user"], "tolerance_mm": 1e-4},
                                  None)
-        with patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row):
+        profile = ModelProfile()
+        with profile.activate(), patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row):
             states = list(probe.edit_sequence((("a", 3), ("b", 4))))
+        phases = profile.report()["phases"]
+        self.assertEqual(phases["verify_document_reset_open"]["count"], 1)
+        self.assertEqual(phases["parameter_edit"]["count"], 2)
+        self.assertEqual(phases["parameter_edit"]["failures"], 0)
         self.assertEqual(len(states), 2)
         reset.assert_called_once()
         self.assertEqual([c.args[1] for c in query.call_args_list],
@@ -162,6 +193,23 @@ class ModelProbeTests(unittest.TestCase):
         self.assertEqual(probe.edits[1]["parameters"]["user"], rows(3, 4)["user"])
         self.assertEqual(probe.edits[0]["geometry"], self.measured)
         self.assertIs(states[1].observations, probe.edits[1]["checks"])
+
+    @patch("cad_model_build.model_probe._parameter_table")
+    @patch("cad_model_build.model_probe.query")
+    @patch("cad_model_build.model_probe.reset_document")
+    def test_failed_edit_rpc_is_recorded_in_same_phase(self, reset, query, table):
+        baseline = {"size_mm": {"value": 50, "unit": "mm"}}
+        table.return_value = {"user": baseline, "all": baseline}
+        query.side_effect = [{}, RuntimeError("native connection failed")]
+        probe = NativeModelProbe(Path("model.sc"), Mock(), object(),
+                                 {"parameters": baseline}, None)
+        profile = ModelProfile()
+        with profile.activate(), self.assertRaisesRegex(RuntimeError, "native connection failed"):
+            probe.edit("size_mm", 60)
+        phases = profile.report()["phases"]
+        self.assertEqual(phases["verify_document_reset_open"]["count"], 1)
+        self.assertEqual(phases["parameter_edit"]["count"], 1)
+        self.assertEqual(phases["parameter_edit"]["failures"], 1)
 
     @patch("cad_model_build.model_probe._verify_presentation")
     @patch("cad_model_build.model_probe._verify_cylindrical_walls")

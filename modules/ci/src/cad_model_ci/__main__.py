@@ -218,6 +218,7 @@ def main(argv=None) -> None:
         namespace=_output_namespace(project, branch, selection),
         modules=selected_modules,
         models=selected_models,
+        qualification=args.qualification,
     )
     if args.qualification:
         retain_dev_qualification(repo, project, branch, selection, selected_modules, selected_models)

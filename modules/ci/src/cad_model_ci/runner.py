@@ -47,6 +47,7 @@ def build_models(
     source_ref: str = "dev",
     forge_ref: str | None = None,
     verification: str = "full",
+    qualification: bool = False,
 ) -> None:
     if not models:
         return
@@ -63,6 +64,8 @@ def build_models(
         source_ref,
     ]
     command.extend(["--verification", verification])
+    if qualification:
+        command.append("--qualification")
     if forge_ref is not None:
         command.extend(["--forge-ref", forge_ref])
 
@@ -80,6 +83,7 @@ def execute(
     namespace: str,
     modules: tuple[PythonModule, ...],
     models: tuple[CadModel, ...],
+    qualification: bool = False,
 ) -> None:
     if "test" in selection.tasks:
         for module in modules:
@@ -94,4 +98,5 @@ def execute(
             source_ref=selection.branch,
             forge_ref=selection.forge_ref,
             verification=selection.verification or "full",
+            qualification=qualification,
         )

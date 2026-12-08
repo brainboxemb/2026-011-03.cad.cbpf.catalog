@@ -72,7 +72,7 @@ class _LatchBail:
 # Physical geometry.
 
 
-def pull_bail(pin_hole_diameter_mm=4.1):
+def pull_bail():
     THICKNESS_MM = 2
     BEND_RADIUS_MM = 1
     K_FACTOR = 0.40
@@ -99,8 +99,8 @@ def pull_bail(pin_hole_diameter_mm=4.1):
         rule_name="Pull bail 2 mm",
     )
     with Sketch("Bail pin holes", offset=THICKNESS_MM) as holes:
-        Circle2D(d=pin_hole_diameter_mm).move(x=-END_X_MM, y=6)
-        Circle2D(d=pin_hole_diameter_mm).move(x=END_X_MM, y=6)
+        Circle2D(d=4.1).move(x=-END_X_MM, y=6)
+        Circle2D(d=4.1).move(x=END_X_MM, y=6)
     bail = bail - holes.extrude(-2 * THICKNESS_MM)
 
     # Original six fold lines and ordering, including opposite handed picks.
@@ -120,7 +120,7 @@ def pull_bail(pin_hole_diameter_mm=4.1):
 
 
 
-def handle(k_factor=0.40):
+def handle():
     THICKNESS_MM = 1.6
     BEND_RADIUS_MM = 0.9
 
@@ -147,7 +147,7 @@ def handle(k_factor=0.40):
         ])
 
     handle = blank.sheet_metal(
-        thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM, k_factor=k_factor,
+        thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM, k_factor=0.40,
         rule_name="Operating handle 1.6 mm",
     )
 
@@ -177,20 +177,20 @@ def handle(k_factor=0.40):
 
 
 
-def hinge_pin(diameter_mm=3.8, length_mm=16.9):
-    return Cylinder(d=diameter_mm, h=length_mm, axis=Axis.Y)
+def hinge_pin():
+    return Cylinder(d=3.8, h=16.9, axis=Axis.Y)
 
 
 
-def bail_rivet_left(shank_diameter_mm=4):
+def bail_rivet_left():
     with Sketch("left bail rivet profile", plane=Plane.XY) as profile:
         Polygon2D([
             (0, -6.25),
             (2.2, -6.25),
             (2.45, -6.45),
             (2.45, -6.63),
-            (shank_diameter_mm / 2, -6.63),
-            (shank_diameter_mm / 2, -10.47),
+            (2, -6.63),
+            (2, -10.47),
             (2.6, -10.47),
             (2.6, -10.92),
             (2.25, -11.12),
@@ -201,15 +201,15 @@ def bail_rivet_left(shank_diameter_mm=4):
 
 
 
-def bail_rivet_right(shank_diameter_mm=4):
+def bail_rivet_right():
     with Sketch("right bail rivet profile", plane=Plane.XY) as profile:
         Polygon2D([
             (0, 6.25),
             (2.2, 6.25),
             (2.45, 6.45),
             (2.45, 6.63),
-            (shank_diameter_mm / 2, 6.63),
-            (shank_diameter_mm / 2, 10.47),
+            (2, 6.63),
+            (2, 10.47),
             (2.6, 10.47),
             (2.6, 10.92),
             (2.25, 11.12),
@@ -220,14 +220,14 @@ def bail_rivet_right(shank_diameter_mm=4):
 
 
 
-def locking_rivet(shank_diameter_mm=3.1):
+def locking_rivet():
     with Sketch("locking spring rivet profile", plane=Plane.XZ) as profile:
         Polygon2D([
             (0, 0),
             (1.95, 0),
             (1.95, 0.37),
-            (shank_diameter_mm / 2, 0.37),
-            (shank_diameter_mm / 2, 2.72),
+            (1.55, 0.37),
+            (1.55, 2.72),
             (2.15, 2.72),
             (2.15, 3.04),
             (1.85, 3.24),
@@ -238,7 +238,7 @@ def locking_rivet(shank_diameter_mm=3.1):
 
 
 
-def mounting_foot(mounting_hole_diameter_mm=4.2):
+def mounting_foot():
     THICKNESS_MM = 2.0
     BEND_RADIUS_MM = 0.6
     K_FACTOR = 0.40
@@ -304,7 +304,7 @@ def mounting_foot(mounting_hole_diameter_mm=4.2):
 
     with Sketch("Mounting foot through-holes", plane=Plane.XY, offset=THICKNESS_MM) as holes:
         for x_mm in (38.5, 52.5):
-            Circle2D(d=mounting_hole_diameter_mm).move(x=x_mm)
+            Circle2D(d=4.2).move(x=x_mm)
         for side in (-1, 1):
             Circle2D(d=4.1).move(x=45.5, y=side * REAR_AXIS_MM)
             Circle2D(d=3.9).move(x=20.5, y=side * FRONT_AXIS_MM)
@@ -329,7 +329,8 @@ def mounting_foot(mounting_hole_diameter_mm=4.2):
 
 
 
-def locking_spring(width_mm=8.4):
+def locking_spring():
+    WIDTH_MM = 8.4
     THICKNESS_MM = 0.7
     BEND_RADIUS_MM = 0.8
     K_FACTOR = 0.42
@@ -350,14 +351,14 @@ def locking_spring(width_mm=8.4):
         )
 
     spring = chain.contour_flange(
-        distance=width_mm, thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM,
+        distance=WIDTH_MM, thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM,
         k_factor=K_FACTOR, rule_name="Locking spring 0.7 mm",
     )
 
     # The contour operation creates the native rolls first; drill the straight
     # mounting leg at the equivalent developed pre-punch location.
     spring = spring + Hole(d=3.2, through_all=True).at(
-        45.5, -width_mm / 2, -2,
+        45.5, -WIDTH_MM / 2, -2,
     )
 
     return spring

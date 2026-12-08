@@ -418,7 +418,7 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
     native = row["native"]
     saved = output_root / native["sc"]
     step = output_root / native["step"]
-    png = output_root / native["png"]
+    png = output_root / native["png"] if native["png"] else None
     saved.parent.mkdir(parents=True, exist_ok=True)
     execute_model(
         source=Path("/workspace") / row["source"],
@@ -431,7 +431,7 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
     export_start = len(backend.trace)
     with phase("export_step"):
         export_model(backend, step, format="step")
-    required = [saved, step, png]
+    required = [saved, step]
     if native.get("stl"):
         stl = output_root / native["stl"]
         quality, chord = _stl_options(row.get("artifact_options", {}))
@@ -442,10 +442,12 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
         json.dumps(list(backend.trace[export_start:]), indent=2, default=str) + "\n",
         encoding="utf-8")
     presentation_start = len(batch.native_snapshots)
-    camera = row.get("snapshot", {}).get("camera")
-    with phase("snapshot"):
-        if not batch.snapshot(png, camera):
-            _snapshot(saved, png, camera, runner=batch.run_snapshot_cli)
+    if png is not None:
+        camera = row.get("snapshot", {}).get("camera")
+        with phase("snapshot"):
+            if not batch.snapshot(png, camera):
+                _snapshot(saved, png, camera, runner=batch.run_snapshot_cli)
+        required.append(png)
     for extra in row.get("snapshots", []):
         target = output_root / extra["path"]
         camera = extra.get("camera")
@@ -572,8 +574,14 @@ def write_reports(root: Path, report: dict, performance: dict, *, log=True) -> N
     (root / "performance.json").write_text(
         json.dumps(performance, indent=2) + "\n", encoding="utf-8")
     if log:
-        print(f"Native performance: {json.dumps(performance)}", flush=True)
-        print(f"Native batch sessions: {json.dumps(report)}", flush=True)
+        models = performance.get("models", [])
+        failed = [row["id"] for row in models if row["status"] != "passed"]
+        print(f"Native batch: {report['status']}; {len(models)} variants; "
+              f"{report['elapsed_seconds']:.2f} s", flush=True)
+        if failed:
+            print("Failed variants: " + ", ".join(failed), flush=True)
+        print("Detailed timings and session evidence: performance.json, native-batch-sessions.json",
+              flush=True)
 
 
 def main(argv=None) -> int:

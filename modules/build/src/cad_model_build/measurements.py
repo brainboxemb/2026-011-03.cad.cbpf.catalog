@@ -1,7 +1,53 @@
 """Check model-owned native geometry expectations."""
 from __future__ import annotations
 
-from math import isclose
+from math import isclose, isfinite
+
+
+def assembly_body_expectations(placements: list[dict], *, single_body=False) -> list[dict]:
+    """Project complete independent placement geometry into the body inventory.
+
+    Nominal unordered assemblies may contain multiple bodies per placement.
+    Compact edits use the same projection but require unique labelled single
+    bodies. No observed geometry enters either projection.
+    """
+    fields = ("closed", "minimum", "maximum", "volume_mm3")
+    if (not isinstance(placements, list) or not placements
+            or any(not isinstance(p, dict) for p in placements)):
+        raise ValueError("Expected complete assembly placements")
+    labels = [p["label"] for p in placements if "label" in p]
+    if (any(not isinstance(label, str) or not label for label in labels)
+            or len(set(labels)) != len(labels)
+            or (single_body and len(labels) != len(placements))):
+        raise ValueError("Expected unique placement labels")
+
+    def finite_number(value):
+        return type(value) in (int, float) and isfinite(value)
+
+    bodies = []
+    for index, p in enumerate(placements):
+        label = p.get("label", index)
+        if "bodies" in p:
+            if single_body or set(fields) & p.keys():
+                raise ValueError(f"Ambiguous or unsupported multi-body placement {label}")
+            rows = p["bodies"]
+        else:
+            rows = [p]
+        if (not isinstance(rows, list) or not rows
+                or any(not isinstance(row, dict) or "bodies" in row
+                       or not set(fields) <= row.keys() for row in rows)):
+            raise ValueError(f"Expected complete body geometry for placement {label}")
+        for row in rows:
+            body = {key: row[key] for key in fields}
+            if (type(body["closed"]) is not bool
+                    or any(not isinstance(body[key], list) or len(body[key]) != 3
+                           or not all(finite_number(v) for v in body[key])
+                           for key in ("minimum", "maximum"))
+                    or any(a > b for a, b in zip(body["minimum"], body["maximum"], strict=True))
+                    or not finite_number(body["volume_mm3"]) or body["volume_mm3"] < 0):
+                raise ValueError(f"Invalid body geometry for placement {label}")
+            bodies.append(body)
+    return bodies
 
 
 def verify_measurements(measured: list[dict], expected: dict) -> None:

@@ -17,13 +17,22 @@ its own directory, configuration and tests/verification.
 
 Before changing anything:
 
-1. read `docs/plan.md`;
+1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); reserve the numbered change before implementation;
 2. create/switch to a short-lived branch from `dev`; never target the former
    SCPF repository's `exp` lane;
 3. update root `build.yml.branch` to the exact branch name;
 4. select only the modules/models this branch changes;
 5. select only the required tasks;
 6. keep generated output below `build/`.
+
+## Controlled delivery
+
+Use [numbered change records](docs/dhf/changes/README.md), catalog-local
+stepNNNN for functional delivery, and iNNN for infrastructure. Follow
+[development policy](docs/dhf/architecture/development-policy.md) for
+scope, checkpoints, and [post-acceptance reviews](docs/dhf/history/reviews/README.md).
+The upstream dependency step in ci.yml is not a catalog step. No new milestone
+or snapshot is created for a retrospective.
 
 ## Continuous work and reporting
 
@@ -105,7 +114,10 @@ published there after successful build publication.
 
 Place active CBPF modeling Python in `cbpf/` only. Put model-owned expected
 results, Python checks, shared verification helpers and verification reports in
-owner-local `verify/`, mirroring the relative source path below `cbpf/`. Keep retained historical SCPF files in `scpf/` until their model is
+owner-local `verify/`, mirroring the relative source path below `cbpf/`.
+Use human-readable `*.expected.yml` for independent static expectations and
+`*.verify.py` for necessary behavioral checks. Follow [verification.md](docs/verification.md).
+Do not add synthetic CAD model roots or copy generated observation JSON into source. Keep retained historical SCPF files in `scpf/` until their model is
 migrated; do not rename a historical source just to change its branding.
 The neutral builder schema and upstream `cbpf.forge` module are unchanged.
 
@@ -156,6 +168,13 @@ Never replace an independent reference with candidate output. Reproduce
 in a separate location; distinguish byte retrieval, geometry regeneration
 and verified results, recording unknown provenance honestly.
 
+## Workflow maintenance
+
+GitHub Actions YAML files describe orchestration only: triggers, permissions,
+checkout, module commands and artifacts. Keep executable policy in the existing
+Python modules with unit tests; do not embed Python programs in workflow YAML.
+See [CI manual](docs/ci.md). Qualification never publishes or dispatches Pages.
+
 ## CI selection modes
 
 CI has three modes.
@@ -195,6 +214,24 @@ to CBPF/runtime. Do not duplicate those checks per model or repeat a native
 edit solely to evaluate another assertion on the same state. Keep model-local
 persistence checkpoints only where they protect a distinct design risk;
 preserve all independently required design-state checks.
+
+Verification requirements must be SMART: identify the actual product and
+state, observable quantity or behavior, independent expected value and
+acceptance tolerance, applicable limits, and the gate at which it must
+be demonstrated. Initial qualification of a new or substantially changed
+model may require more extensive exploration and boundary evidence than
+routine requalification of an unchanged design. Requalification must
+demonstrate the relevant accepted requirements and affected risks at the
+new source/toolchain; it need not repeat historical feasibility research.
+See the distinction in [verification.md](docs/verification.md).
+
+Test infrastructure is not frozen. Improve or replace a framework when
+it makes the tests simpler to author, understand, maintain or execute and
+demonstrably supports the required evidence. Prefer one coherent
+architecture over parallel implementations. Do not introduce workarounds
+for missing or defective public CAD capabilities; address the owner of the
+defect. Verification requirements and tolerances may evolve for documented
+design reasons, never merely to make CI green or meet a timing target.
 
 Ordinary dev and dev-targeted work-branch CI build and verify the native
 baseline. A work branch may explicitly use `verification: focused` for
@@ -337,7 +374,7 @@ to compensate for temporary migration fragmentation.
 Workflow YAML stays thin and bootstraps only its owning module.
 
 Normal CI verify/build jobs use ref-scoped concurrency with cancellation so a
-newer run supersedes an older build. The exp qualification scheduler is not in
+newer run supersedes an older build. The DEV qualification scheduler is not in
 that concurrency group; full qualification is isolated by exact source SHA.
 
 ## External ownership

@@ -6,6 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
+from cad_model_build.verification_paths import load_expectations
 from cad_model_build.reference_verification import (
     _verify_historical_correction, _verify_multi_reference, match_reference_bodies,
     reference_bytes, reference_translation,
@@ -69,11 +70,11 @@ class ReferenceVerificationTests(unittest.TestCase):
                 owner = next(p for p in step.parents if (p / "ci.yml").is_file())
                 self.assertTrue(step.is_relative_to(owner / "reference"))
                 self.assertTrue((owner / "reference" / "README.md").is_file())
-        for expectation in models.rglob("*.expected.json"):
-            contract = json.loads(expectation.read_text(encoding="utf-8")).get("reference_step")
+        for expectation in models.rglob("*.expected.yml"):
+            contract = load_expectations(expectation).get("reference_step")
             if contract is None:
                 continue
-            source = expectation.with_name(expectation.name.removesuffix(".expected.json") + ".py")
+            source = expectation.with_name(expectation.name.removesuffix(".expected.yml") + ".py")
             for ref in (contract, contract.get("source_correction")):
                 if ref is not None:
                     with self.subTest(contract=expectation.relative_to(models), file=ref["file"]):

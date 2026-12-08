@@ -11,6 +11,8 @@ import tempfile
 
 import yaml
 
+from cad_model_build.verification_paths import load_expectations
+
 from .history import _json
 from .items import discover_models
 
@@ -23,7 +25,8 @@ DEV_REUSED = "reused-dev-qualification"
 ORIGIN = "qualification-origin.json"
 EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
                   "assembly-verification.json", "parameter-verification.json",
-                  "model-checks.json", "reference-comparison.json")
+                  "model-checks.json", "reference-comparison.json",
+                  "joint-baseline.json", "joint-verification.json")
 
 
 def git(repo, *args):
@@ -109,6 +112,45 @@ def _independent_receipt_matches(observed, expected):
             and observed == {**expected, "pull_request": None, "modules": modules})
 
 
+def _validate_joint_evidence(model_dir, motion, measurements):
+    """Retain the actual complete saved-motion proof, not only nominal bodies."""
+    baseline = _read_json(model_dir / "joint-baseline.json")
+    report = _read_json(model_dir / "joint-verification.json")
+    if not isinstance(baseline, dict) or not isinstance(report, dict):
+        raise ValueError("Invalid joint qualification reports")
+    identity = baseline.get("identity")
+    if (not isinstance(identity, list) or len(identity) != 5
+            or report.get("identity") != identity
+            or report.get("status") != "passed"
+            or baseline.get("geometry") != measurements):
+        raise ValueError("Incomplete joint baseline or qualification")
+
+    def complete_observation(observation, state):
+        return (isinstance(observation, dict)
+                and observation.get("identity") == identity
+                and all(isinstance(observation.get(key), dict)
+                        for key in ("joint", "fixed", "moving"))
+                and isinstance(observation.get("geometry"), list)
+                and len(observation["geometry"]) == len(state["bodies"]))
+
+    if (not complete_observation(baseline, motion["initial"])
+            or not complete_observation(report.get("initial_reopened"), motion["initial"])):
+        raise ValueError("Incomplete initial joint observation")
+    states = report.get("states")
+    expected = motion["states"]
+    if not isinstance(states, list) or len(states) != len(expected):
+        raise ValueError("Incomplete joint motion states")
+    for index, (row, state) in enumerate(zip(states, expected, strict=True)):
+        if (not isinstance(row, dict) or row.get("status") != "passed"
+                or any(row.get(key) != state[key] for key in ("requested_deg", "value_deg"))
+                or not isinstance(row.get("drive"), dict)
+                or not complete_observation(row.get("observation"), state)
+                or ("reopened" in row) != (index == motion["reopen_after"])
+                or (index == motion["reopen_after"]
+                    and not complete_observation(row.get("reopened"), state))):
+            raise ValueError(f"Incomplete joint motion evidence at state {index}")
+
+
 def validate_bundle(repo, bundle, expected, project, *, namespace=None):
     """Check that the receipt is accompanied by its full model evidence."""
     if _read_json(bundle / RECEIPT) != expected:
@@ -162,13 +204,18 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
             raise ValueError("Promotion source is outside the owner CBPF directory")
         # Same owner-local mapping as the build verifier. Reject obsolete
         # adjacent files rather than accepting a missing migrated contract.
-        for suffix in (".expected.json", ".verify.py"):
+        for suffix in (".expected.json", ".expected.yml", ".verify.py"):
             if source.with_suffix(suffix).exists():
                 raise ValueError("Obsolete source-adjacent verification sidecar")
         verify_source = owner / "verify" / source.relative_to(cbpf)
-        expectation = verify_source.with_suffix(".expected.json")
+        if verify_source.with_suffix(".expected.json").exists():
+            raise ValueError("Obsolete JSON verification contract")
+        expectation = verify_source.with_suffix(".expected.yml")
         model_checks = verify_source.with_suffix(".verify.py").is_file()
-        contract = _read_json(expectation) if expectation.is_file() else {}
+        try:
+            contract = load_expectations(expectation) if expectation.is_file() else {}
+        except RuntimeError as exc:
+            raise ValueError(f"Invalid promotion verification contract: {model_id}") from exc
         model_dir = bundle / "models" / model_id
         scope = _read_json(model_dir / "verification-scope.json")
         if (scope.get("profile") != "full"
@@ -194,6 +241,8 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
                     or not isinstance(assembly["mass"].get("occurrences"), list)
                     or assembly["body_geometry"] != measurements):
                 raise ValueError(f"Incomplete native assembly evidence: {model_id}")
+        if "joint_motion" in contract:
+            _validate_joint_evidence(model_dir, contract["joint_motion"], measurements)
         required = []
         if "parameters" in contract:
             required.append("parameter-verification.json")

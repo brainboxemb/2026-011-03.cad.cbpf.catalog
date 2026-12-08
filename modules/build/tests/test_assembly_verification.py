@@ -1,4 +1,5 @@
 import copy
+from math import pi
 import unittest
 from unittest.mock import patch
 
@@ -44,6 +45,62 @@ class AssemblyVerificationTests(unittest.TestCase):
     def test_linked_placements(self):
         identities, _ = self.verify()
         self.assertEqual(identities, [(1, 2, (2,)), (1, 3, (3,))])
+
+    def linked_bore_contract(self):
+        for placement in self.contract["placements"]:
+            placement.update(definition_key="part", no_children=True,
+                             local_cylinder_axes=[{"axis": "z", "point_mm": [0.5, 0, 0],
+                                                   "radius_mm": 0.25}])
+        self.contract["linked_bore_definitions"] = ["part"]
+        # The second instance turns 90 degrees about Z; local +X becomes +Y.
+        rotated = {"origin": [5, 0, 0], "x": [0, 1, 0], "y": [-1, 0, 0], "z": [0, 0, 1]}
+        self.contract["placements"][1]["frame"] = rotated
+        self.mass["occurrences"][1]["frame"] = rotated
+        first = {"faces": [{"cylinder": {"origin": [-4.5, 0, 0], "axis": [0, 0, 1],
+                                        "radius": 0.25}}]}
+        second = {"faces": [{"cylinder": {"origin": [5, 0.5, 2], "axis": [0, 0, -1],
+                                         "radius": 0.25}}]}
+        return first, second
+
+    def observe_bores(self, replies, *, reuse=False):
+        with patch("cad_model_build.assembly_verification.query",
+                   side_effect=[self.tree, self.mass, self.interference, *replies]) as rpc:
+            report = observe_assembly(None, self.bodies, self.contract,
+                                      tolerance_mm=0.0001, tolerance_mm3=0.05,
+                                      reuse_linked_bores=reuse)
+        return report, rpc
+
+    def test_linked_bore_proof_matches_rotated_native_observation_and_reuses_one_query(self):
+        first, second = self.linked_bore_contract()
+        direct, rpc = self.observe_bores([first, second])
+        self.assertEqual(rpc.call_count, 5)
+        self.assertEqual(direct["cylinder_axes"][1]["verification"], "direct-linked-audit")
+        reused, rpc = self.observe_bores([first], reuse=True)
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(reused["cylinder_axes"][1]["verification"], "linked-definition")
+        self.assertEqual(reused["cylinder_axes"][1]["representative_body"], "seed")
+        self.assertEqual(direct["cylinder_axes"][1]["native_lines"],
+                         reused["cylinder_axes"][1]["native_lines"])
+
+    def test_linked_bore_proof_rejects_moved_bore_and_wrong_pose(self):
+        first, second = self.linked_bore_contract()
+        second["faces"][0]["cylinder"]["origin"][1] = 0.6
+        with self.assertRaisesRegex(RuntimeError, "Linked native cylinder lines disagree"):
+            self.observe_bores([first, second])
+        shifted = copy.deepcopy(first)
+        shifted["faces"][0]["cylinder"]["origin"][0] += 0.1
+        with self.assertRaisesRegex(RuntimeError, "Expected local cylinder axis"):
+            self.observe_bores([shifted], reuse=True)
+        self.mass["occurrences"][1]["frame"] = frame(5)
+        with self.assertRaisesRegex(RuntimeError, "native placement"):
+            self.observe_bores([first], reuse=True)
+
+    def test_linked_bore_proof_does_not_accept_distinct_native_definitions(self):
+        first, _ = self.linked_bore_contract()
+        self.tree["components"].append({"id": 4, "name": "Part", "bodies": ["copy"]})
+        self.mass["occurrences"][1]["component"] = 4
+        with self.assertRaisesRegex(RuntimeError, "shared component definitions"):
+            self.observe_bores([first], reuse=True)
 
     def test_wrong_owner_rejected(self):
         self.tree["components"][0]["bodies"] = ["stray"]
@@ -258,6 +315,27 @@ class AssemblyVerificationTests(unittest.TestCase):
             self.verify()
 
 
+    def test_nested_body_cylindrical_wall_uses_the_matched_physical_body(self):
+        self.multi_body_fixture()
+        housing = self.contract["placements"][0]["bodies"][0]
+        housing["cylindrical_walls"] = [{"center_mm": [-5, 0],
+                                        "radius_mm": 0.5,
+                                        "z_interval_mm": [0.5, 2]}]
+        faces = {"faces": [{"cylinder": {"radius": 0.5, "origin": [-5, 0, 0],
+                                        "axis": [0, 0, 1]},
+                            "area": 2 * pi * 0.5 * 1.5,
+                            "centroid": [-5, 0, 1.25]}]}
+        report, rpc = self.observe_bores([faces])
+        self.assertEqual(rpc.call_count, 4)
+        self.assertEqual(rpc.call_args.args[1:], ("model.faces", {"body": "seed"}))
+        self.assertEqual(report["cylindrical_walls"][0]["body"], "seed")
+        bad = copy.deepcopy(faces)
+        bad["faces"][0]["area"] /= 2
+        with self.assertRaisesRegex(RuntimeError, "Expected cylindrical wall"):
+            self.observe_bores([bad])
+
+
+
 class LocalCylinderAxisTests(unittest.TestCase):
     def test_quarter_turn_and_reversed_native_axis(self):
         pose = {"origin": [100, 12, 200], "x": [0, 0, -1],
@@ -290,6 +368,31 @@ class SheetFlatPatternTests(unittest.TestCase):
         del flat["cutout_shapes"]
         with self.assertRaisesRegex(RuntimeError, "cutout_count"):
             verify_sheet_flat_pattern(flat, expected)
+
+    def test_native_flat_geometry_is_order_independent_and_exact(self):
+        circles = [{"circle": {"center": [10, 0], "radius": 2}},
+                   {"circle": {"center": [20, 0], "radius": 1.6}}]
+        pocket = {"depth_mm": 0.4, "z0_mm": 0, "z1_mm": 0.4,
+                  "outline_shape": {"circle": {"center": [20, 0], "radius": 2}},
+                  "cutout_shapes": [circles[1]]}
+        flat = {"bends": [{"radius": 0.6, "angle_deg": -90},
+                          {"radius": 0.6, "angle_deg": 90}],
+                "cutout_shapes": list(reversed(circles)), "pockets": [pocket]}
+        expected = {"bend_count": 2, "uniform_bends": {"radius": 0.6, "absolute_angle_deg": 90},
+                    "cutout_shapes": circles, "pockets": [pocket]}
+        verify_sheet_flat_pattern(flat, expected)
+        for key, value in (
+            ("cutout_shapes", [circles[0], circles[0]]),
+            ("cutout_shapes", [{"circle": {"center": [10.01, 0], "radius": 2}}, circles[1]]),
+            ("pockets", [{**pocket, "depth_mm": 0.5}]),
+            ("pockets", [{**pocket, "cutout_shapes": []}]),
+            ("uniform_bends", {"radius": 0.8, "absolute_angle_deg": 90}),
+            ("uniform_bends", {"radius": 0.6, "absolute_angle_deg": 45}),
+        ):
+            with self.subTest(key=key), self.assertRaisesRegex(RuntimeError, "flat-pattern mismatch"):
+                verify_sheet_flat_pattern(flat, {**expected, key: value})
+        with self.assertRaisesRegex(RuntimeError, "cutout_shapes"):
+            verify_sheet_flat_pattern({**flat, "cutout_shapes": None}, expected)
 
     def linked_fixture(self):
         fixture = AssemblyVerificationTests()
@@ -339,3 +442,4 @@ class SheetFlatPatternTests(unittest.TestCase):
         fixture.contract["placements"][1]["bodies"][1]["flat_pattern"]["bend_count"] = 3
         with self.assertRaisesRegex(RuntimeError, "bend_count"):
             self.observe_linked(fixture)
+

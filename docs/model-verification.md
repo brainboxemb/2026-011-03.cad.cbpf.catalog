@@ -22,7 +22,7 @@ defects and retain the independent reference STEP.
 
 - Development/PR: changed models plus impacted owners, baseline geometry,
   explicit targeted parameter cases during development.
-- Permanent dev/exp: incremental build and publication; no wait for exhaustive
+- Permanent dev: incremental build and publication; no wait for exhaustive
   catalog checks.
 - Independent asynchronous catalog regression: exact source/toolchain pins,
   source-SHA scoped concurrency, complete selected-owner evidence, visible
@@ -47,7 +47,7 @@ Initial PR retains all existing native assertions and is not a CI speed claim.
 mirroring the source path under `cbpf/`. For example `cbpf/model.py` maps
 to `verify/model.verify.py` and `cbpf/edge/tube.py` maps to
 `verify/edge/tube.verify.py`. Expected results use the same relative path
-with `.expected.json`. Legacy source-adjacent sidecars are rejected.
+with `.expected.yml`. Legacy source-adjacent sidecars are rejected.
 A named `test_*` function receives a native probe. Its usual
 `edit(name, value)` opens the unmodified saved baseline and applies one
 parameter in SolidCraft. Use `edit_sequence(changes)` only when retaining a
@@ -78,7 +78,7 @@ covers cumulative edits and remains unchanged until equivalence is proven.
 ### Retiring duplicate legacy edit data
 
 A model whose independent Python checks replace the legacy edit list declares
-`"model_checks": true` in its remaining baseline JSON contract. All profiles
+`"model_checks": true` in its remaining baseline YAML contract. All profiles
 fail closed if the required sidecar disappears. Full verification retains
 the independent saved-baseline check and STEP reference where applicable;
 the model-owned tests now own parameter geometry. The single-body probe
@@ -135,7 +135,7 @@ state. Retain the original numeric volume oracle per state because the
 intersecting print relief and structural bevel volume is not a simple
 analytic primitive. Preserve the 12/12/11 cumulative edits and the fillet
 STEP reference; no tolerance changes. Sharp still forbids the unused
-inner-corner parameter. Baseline JSON retains its independent geometry.
+inner-corner parameter. Baseline YAML retains its independent geometry.
 
 ### Remaining ordinary solid sequences
 

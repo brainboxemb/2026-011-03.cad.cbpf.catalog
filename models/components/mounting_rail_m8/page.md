@@ -25,11 +25,11 @@ end threshold it touches the rail end; this is a geometric inclusion rule,
 not a claim of adequate manufacturing edge clearance.
 
 The historic 250 mm explicit-repeat example had eight openings. The new
-length-only 250 mm example has ten. Both the original STEP and its strict
-explicit-repeat verification are retained. The existing full Simple MFT model
-still uses the previous explicit-repeat component until fixed occurrence and
-independent switch binding are supported upstream
-([CBPF #620](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/620)).
+length-only 250 mm example has ten. The original STEP is retained and the
+actual length-driven model verifies the two additional openings against it.
+Both the corner and full Simple MFT assemblies now use the length-driven
+component. The obsolete explicit-repeat model is retained in Git history,
+not as an active diagnostic model.
 
 ## References
 

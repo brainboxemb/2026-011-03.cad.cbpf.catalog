@@ -1,4 +1,5 @@
 """Independent length-driven rail geometry; no imported model formulas."""
+from dataclasses import asdict
 from math import isclose, pi
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -20,18 +21,19 @@ def openings(length):
     return rounds, longitudinal, transverse
 
 
-def check_state(model, body_name, length, switch=None):
-    (body,) = model.engine.measure()
-    assert body.closed
-    for actual, expected in ((body.minimum, (-13.5, 0, 0)),
-                             (body.maximum, (13.5, length, 18))):
+def check_state(model, body, length, switch=None):
+    """Use the measurement of this exact native state; never remeasure it here."""
+    body_name = body["name"]
+    assert body["closed"]
+    for actual, expected in ((body["minimum"], (-13.5, 0, 0)),
+                             (body["maximum"], (13.5, length, 18))):
         assert all(isclose(a, e, rel_tol=0, abs_tol=0.0001)
                    for a, e in zip(actual, expected, strict=True))
     rounds, longitudinal, transverse = openings(length)
     area = (len(rounds) * pi * 6.25**2
             + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
             + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
-    assert isclose(body.volume_mm3, SECTION * length - 1.25 * area,
+    assert isclose(body["volume_mm3"], SECTION * length - 1.25 * area,
                    rel_tol=0, abs_tol=0.05)
     flat = query(model.backend, "sheet.flat_pattern", {"body": body_name})
     assert flat["rule"] == "Mounting Rail M8 Rule"
@@ -67,16 +69,16 @@ def check_state(model, body_name, length, switch=None):
     assert feature["suppressed"] == (not transverse)
     return identity, {"kind": "length_driven_rail", "length_mm": length,
                       "rounds": len(rounds), "longitudinal": len(longitudinal),
-                      "transverse": len(transverse), "volume_mm3": body.volume_mm3}
+                      "transverse": len(transverse), "volume_mm3": body["volume_mm3"]}
 
 
 def exercise(model, initial, lengths, checkpoints):
     (body,) = model.engine.measure()
-    switch, _ = check_state(model, body.name, initial)
+    switch, _ = check_state(model, asdict(body), initial)
     states = model.edit_sequence(tuple(("length_mm", value) for value in lengths))
     for length, state in zip(lengths, states, strict=True):
-        name = state.body["name"]
-        _, report = check_state(model, name, length, switch)
+        # NativeModelProbe measured the body after this exact edit.
+        _, report = check_state(model, state.body, length, switch)
         model.edits[-1]["checks"].append(report)
         if length in checkpoints:
             with TemporaryDirectory(prefix="rail-edit-", dir=model.saved.parent) as tmp:
@@ -84,5 +86,7 @@ def exercise(model, initial, lengths, checkpoints):
                 model.engine.save(path)
                 reset_document(model.engine, model.backend)
                 query(model.backend, "doc.open", {"path": str(path.resolve())})
-                _, reopened = check_state(model, name, length, switch)
+                (reopened_body,) = model.engine.measure()
+                assert reopened_body.name == state.body["name"]
+                _, reopened = check_state(model, asdict(reopened_body), length, switch)
                 model.edits[-1]["checks"].append({**reopened, "kind": "edited_reopen"})

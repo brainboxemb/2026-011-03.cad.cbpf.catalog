@@ -1,8 +1,9 @@
 """Model-owned native assembly expectations; no product-specific CI hooks."""
 from collections import Counter
-from math import isclose
+from math import isclose, isfinite
 
 from .snapshot_batch import query
+from .cylindrical_verification import _verify_cylindrical_walls
 
 
 def _near(a, b, tolerance):
@@ -112,7 +113,8 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
     return identities, matched
 
 
-def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3):
+def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3,
+                     face_observations=None, reuse_linked_bores=False):
     tree = query(backend, "component.list", {})
     mass = query(backend, "assembly.mass_properties", {"every_placement": True})
     interference = query(backend, "inspect.interference", {"budget_s": 120})
@@ -122,20 +124,67 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     )
     appearances = []
     cylinder_axes = []
+    cylindrical_walls = []
     flat_patterns = observe_sheet_definitions(backend, tree, mass, matched)
+    linked = _linked_bore_groups(contract, mass, matched)
+    representatives = {}
     for expected, body in matched:
+        faces = None
         if "local_cylinder_axes" in expected:
-            faces = query(backend, "model.faces", {"body": body["name"]})["faces"]
+            name = body["name"]
+            group = linked.get(name)
+            representative = representatives.get(group[0]) if group is not None else None
+            derived = None
+            if representative is not None:
+                source_name, source_frame, source_faces = representative
+                derived = _place_cylinder_faces(source_faces, source_frame, group[1])
+            evidence = {}
+            if reuse_linked_bores and derived is not None and "cylindrical_walls" not in expected:
+                faces = derived
+                evidence = {"verification": "linked-definition",
+                            "representative_body": source_name}
+            else:
+                faces = query(backend, "model.faces", {"body": name})["faces"]
+                if face_observations is not None:
+                    face_observations[name] = faces
+                if derived is not None:
+                    # Baseline and persisted checkpoints still observe every physical
+                    # body. Cross-check the linked proof against actual native lines.
+                    if not _same_cylinder_lines(native_cylinder_lines(faces, tolerance_mm),
+                                                native_cylinder_lines(derived, tolerance_mm),
+                                                tolerance_mm):
+                        raise RuntimeError(f"Linked native cylinder lines disagree: {name}")
+                    evidence = {"verification": "direct-linked-audit",
+                                "representative_body": source_name}
+                elif group is not None:
+                    representatives[group[0]] = (name, group[1], faces)
             axes = verify_local_cylinder_axes(faces, expected["frame"],
                                               expected["local_cylinder_axes"], tolerance_mm)
-            cylinder_axes.append({"body": body["name"], "axes": axes,
-                                  "native_lines": native_cylinder_lines(faces, tolerance_mm)})
+            cylinder_axes.append({"body": name, "axes": axes,
+                                  "native_lines": native_cylinder_lines(faces, tolerance_mm),
+                                  **evidence})
+        if "cylindrical_walls" in expected:
+            # Each selected physical body has independently matched geometry
+            # and ownership. Wall area, axial centroid and floor/clearance
+            # rays require a direct observation of this exact native state.
+            name = body["name"]
+            if faces is None:
+                faces = query(backend, "model.faces", {"body": name})["faces"]
+                if face_observations is not None:
+                    face_observations[name] = faces
+            walls = _verify_cylindrical_walls(
+                backend, [body], expected["cylindrical_walls"], tolerance_mm, faces=faces)
+            cylindrical_walls.append({"body": name, "walls": walls})
         if "color" not in expected:
             continue
         look = query(backend, "appearance.list", {"body": body["name"]})["body"]["appearance"]
         if str(look.get("color")).upper() != expected["color"].upper():
             raise RuntimeError(f"Native assembly appearance mismatch: {body['name']}")
         appearances.append({"body": body["name"], "appearance": look})
+    if linked:
+        audited = sum(row.get("verification") == "direct-linked-audit" for row in cylinder_axes)
+        reused = sum(row.get("verification") == "linked-definition" for row in cylinder_axes)
+        print(f"Linked bore proof: {audited} direct audits, {reused} reused placements", flush=True)
     by_body = {b["name"]: {"path": row["path"], "component": row["component"]}
                for row in mass["occurrences"] for b in row["bodies"]}
     labels = {p["label"]: by_body[body["name"]] for p, body in matched if "label" in p}
@@ -144,7 +193,81 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
             "placement_labels": labels,
             "interference": interference, "appearances": appearances,
             "cylinder_axes": cylinder_axes,
+            **({"cylindrical_walls": cylindrical_walls} if cylindrical_walls else {}),
             "body_geometry": measured}
+
+
+def _linked_bore_groups(contract, mass, matched):
+    """Use only explicit single-body rigid linked definitions, never display names."""
+    keys = contract.get("linked_bore_definitions", [])
+    if (not isinstance(keys, list) or any(not isinstance(key, str) or not key for key in keys)
+            or len(keys) != len(set(keys))):
+        raise RuntimeError("linked_bore_definitions requires unique definition keys")
+    if not keys:
+        return {}
+    result = {}
+    for key in keys:
+        placements = [p for p in contract["placements"] if p.get("definition_key") == key]
+        if (len(placements) < 2 or any("bodies" in p or not p.get("no_children")
+                                      or not p.get("local_cylinder_axes") for p in placements)
+                or any(p["local_cylinder_axes"] != placements[0]["local_cylinder_axes"]
+                       for p in placements)):
+            raise RuntimeError(f"Linked bore proof needs one shared single-body contract: {key}")
+        component_ids = set()
+        for placement in placements:
+            # verify_assembly has independently checked native identity, geometry,
+            # frames and complete interference before this proof is considered.
+            names = [b["name"] for expected, b in matched if expected is placement]
+            rows = [r for r in mass["occurrences"] if len(r["bodies"]) == 1
+                    and r["bodies"][0]["name"] in names]
+            if len(rows) != 1:
+                raise RuntimeError(f"Linked bore proof needs one unique physical frame: {key}")
+            row = rows[0]
+            actual = row["frame"]
+            if not _cardinal_frame(actual):
+                raise RuntimeError(f"Linked bore proof requires a rigid cardinal frame: {key}")
+            component_ids.add(row["component"])
+            name = row["bodies"][0]["name"]
+            if name in result:
+                raise RuntimeError(f"Linked bore proof repeats a physical body: {name}")
+            result[name] = (key, actual)
+        if len(component_ids) != 1:
+            raise RuntimeError(f"Linked bore proof requires one native definition: {key}")
+    return result
+
+
+def _cardinal_frame(frame):
+    axes = [frame[key] for key in ("x", "y", "z")]
+    if (not all(isfinite(v) for v in frame["origin"])
+            or any(sum(isclose(abs(v), 1, abs_tol=1e-8, rel_tol=0) for v in axis) != 1
+                   or any(not (isclose(v, 0, abs_tol=1e-8, rel_tol=0)
+                               or isclose(abs(v), 1, abs_tol=1e-8, rel_tol=0))
+                          for v in axis) for axis in axes)):
+        return False
+    a, b, c = axes
+    cross = (a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0])
+    return isclose(_dot(cross, c), 1, abs_tol=1e-8, rel_tol=0)
+
+
+def _place_cylinder_faces(faces, source, target):
+    """Map actual cylinder lines between independently observed rigid frames."""
+    axes = ("x", "y", "z")
+
+    def rotate(vector):
+        local = [_dot(vector, source[key]) for key in axes]
+        return [sum(local[j] * target[key][i] for j, key in enumerate(axes))
+                for i in range(3)]
+
+    result = []
+    for face in faces:
+        cylinder = face.get("cylinder")
+        if not cylinder:
+            continue
+        relative = [p - o for p, o in zip(cylinder["origin"], source["origin"], strict=True)]
+        origin = [p + o for p, o in zip(rotate(relative), target["origin"], strict=True)]
+        result.append({"cylinder": {"origin": origin, "axis": rotate(cylinder["axis"]),
+                                    "radius": cylinder["radius"]}})
+    return result
 
 
 def observe_sheet_definitions(backend, tree, mass, matched):
@@ -194,6 +317,41 @@ def observe_sheet_definitions(backend, tree, mass, matched):
     return list(reports.values())
 
 
+def _sheet_geometry_matches(actual, wanted, *, tolerance=1e-7):
+    """Match explicitly specified native geometry fields, not incidental metadata."""
+    if isinstance(wanted, dict):
+        return isinstance(actual, dict) and bool(wanted) and all(
+            key in actual and _sheet_geometry_matches(
+                actual[key], value, tolerance=1e-6 if key == "center" else tolerance)
+            for key, value in wanted.items())
+    if isinstance(wanted, list):
+        return isinstance(actual, list) and len(actual) == len(wanted) and all(
+            _sheet_geometry_matches(a, b, tolerance=tolerance)
+            for a, b in zip(actual, wanted, strict=True))
+    if type(wanted) in (int, float):
+        return type(actual) in (int, float) and _near(actual, wanted, tolerance)
+    return type(actual) is type(wanted) and actual == wanted
+
+
+def _sheet_rows_match(actual, wanted):
+    """Compare complete unordered rows one-to-one, allowing native metadata."""
+    if not isinstance(actual, list) or not isinstance(wanted, list) or len(actual) != len(wanted):
+        return False
+    # Match each expected row to a distinct observation, including coincident
+    # or overlapping expectations. Counts alone cannot prove geometric parity.
+    assigned = {}
+    def match(index, seen):
+        for i, row in enumerate(actual):
+            if i in seen or not _sheet_geometry_matches(row, wanted[index]):
+                continue
+            seen.add(i)
+            if i not in assigned or match(assigned[i], seen):
+                assigned[i] = index
+                return True
+        return False
+    return all(match(index, set()) for index in range(len(wanted)))
+
+
 def verify_sheet_flat_pattern(flat, expected):
     """Check a native sheet development against independent body expectations."""
     counts = {"bend_count": "bends", "cutout_count": "cutout_shapes",
@@ -211,6 +369,19 @@ def verify_sheet_flat_pattern(flat, expected):
             size = flat.get(key)
             valid = isinstance(size, list) and len(size) == len(wanted) == 3 and all(
                 _near(a, b, 1e-6) for a, b in zip(size, wanted, strict=True))
+        elif key in ("cutout_shapes", "pockets"):
+            valid = _sheet_rows_match(flat.get(key), wanted)
+        elif key == "uniform_bends":
+            rows = flat.get("bends")
+            valid = (isinstance(rows, list) and bool(rows)
+                     and isinstance(wanted, dict)
+                     and set(wanted) == {"radius", "absolute_angle_deg"}
+                     and all(isinstance(row, dict)
+                             and type(row.get("radius")) in (int, float)
+                             and type(row.get("angle_deg")) in (int, float)
+                             and _near(row["radius"], wanted["radius"], 1e-7)
+                             and _near(abs(row["angle_deg"]), wanted["absolute_angle_deg"], 1e-7)
+                             for row in rows))
         elif key == "rolls":
             rows = flat.get("roll_table")
             valid = isinstance(rows, list) and len(rows) == len(wanted) and all(

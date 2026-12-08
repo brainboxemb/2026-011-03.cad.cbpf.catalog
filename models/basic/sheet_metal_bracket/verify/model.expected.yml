@@ -1,0 +1,58 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.05
+
+bodies:
+  - closed: true
+    minimum: [-2.005, 0, -2.01]
+    maximum: [133.378113837, 60, 30]
+    volume_mm3: 30855.259738563425
+
+reference_step:
+  file: "reference/production-reference.step"
+  git_blob: "c6323c6ebe53cfcdc5f5af10e0578235ab646326"
+  tolerance_mm: 0.05
+  volume_tolerance_mm3: 0.05
+  spacing_mm: 0.5
+
+parameters:
+  width_mm:
+    unit: "mm"
+    value: 120
+  depth_mm:
+    unit: "mm"
+    value: 60
+  thickness_mm:
+    unit: "mm"
+    value: 2
+  bend_radius_mm:
+    unit: "mm"
+    value: 2
+  k_factor:
+    unit: ""
+    value: 0.44
+  long_flange_height_mm:
+    unit: "mm"
+    value: 30
+  long_flange_angle_deg:
+    unit: "deg"
+    value: 90
+  end_flange_height_mm:
+    unit: "mm"
+    value: 20
+  end_flange_angle_deg:
+    unit: "deg"
+    value: 60
+  hem_length_mm:
+    unit: "mm"
+    value: 8
+
+model_checks: true
+
+native_commands:
+  "sheet.flange": 3
+  "sheet.hem": 1
+  "sheet.fold": 0
+  "sheet.perforate": 0
+  "sheet.manage_rules": 1

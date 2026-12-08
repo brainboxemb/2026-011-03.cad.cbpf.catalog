@@ -1,0 +1,88 @@
+# Independent model expectations. See docs/verification.md for fields and units.
+tolerance_mm: 0.0001
+
+tolerance_mm3: 0.05
+
+unordered_bodies: true
+
+
+assembly:
+  placements:
+    - label: "X rail"
+      definition: "MountingRailLengthDriven"
+      definition_key: "rail"
+      frame:
+        origin: [0, 0, -13.5]
+        x: [0, 0, -1]
+        "y": [1, 0, 0]
+        z: [0, -1, 0]
+      minimum: [0, -18, -27]
+      maximum: [150, 0, 0]
+      volume_mm3: 11784.641208246077
+      material: "Galvanized steel"
+      density_g_cm3: 7.85
+      color: "#9EA6AA"
+      closed: true
+      parent_definition: "MFTRailCornerLengthDriven"
+      no_children: true
+    - label: "Y rail"
+      definition: "MountingRailLengthDriven"
+      definition_key: "rail"
+      frame:
+        origin: [0, 0, -13.5]
+        x: [0, 0, 1]
+        "y": [0, 1, 0]
+        z: [-1, 0, 0]
+      minimum: [-18, 0, -27]
+      maximum: [0, 150, 0]
+      volume_mm3: 11784.641208246077
+      material: "Galvanized steel"
+      density_g_cm3: 7.85
+      color: "#9EA6AA"
+      closed: true
+      parent_definition: "MFTRailCornerLengthDriven"
+      no_children: true
+    - label: "Corner bracket"
+      definition: "MFTRailCornerBracket"
+      definition_key: "bracket"
+      frame:
+        origin: [0, 0, -33]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      minimum: [-18, -18, -33]
+      maximum: [75, 75, 0]
+      volume_mm3: 49683.07342572093
+      material: "PETG prototype"
+      density_g_cm3: 1.27
+      color: "#30343B"
+      closed: true
+      parent_definition: "MFTRailCornerLengthDriven"
+      no_children: true
+    - label: "Corner insert"
+      definition: "MFTRailCornerInsert"
+      definition_key: "insert"
+      frame:
+        origin: [0, 0, -26.8]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      minimum: [-18.25, -18.25, -26.8]
+      maximum: [5.5, 5.5, -0.2]
+      volume_mm3: 6544.030830062914
+      material: "PETG prototype"
+      density_g_cm3: 1.27
+      color: "#30343B"
+      closed: true
+      parent_definition: "MFTRailCornerLengthDriven"
+      no_children: true
+  contacts: []
+
+parameters:
+  rail_length_mm:
+    unit: "mm"
+    value: 150
+
+model_checks: true
+
+forbidden_parameters: ["rail_repeat_count", "rail_repeat_pitch_mm", "round_count", "longitudinal_count", "transverse_count"]

@@ -17,6 +17,7 @@ from .parameter_verification import (
     verify_planar_faces,
     verify_table,
 )
+from .performance import phase
 from .snapshot_batch import query, reset_document
 from .verification_paths import verification_path
 
@@ -80,6 +81,7 @@ class Body:
 @dataclass
 class Part(Body):
     placement: dict
+    _observed_faces: list | None = field(default=None, kw_only=True, repr=False)
 
     @property
     def origin(self):
@@ -90,7 +92,10 @@ class Part(Body):
         return self.placement["component"]
 
     def require_bores(self, expected):
-        faces = query(self.backend, "model.faces", {"body": self.body["name"]})["faces"]
+        # Shared edit checks can consume the raw observation of this exact physical body.
+        faces = self._observed_faces
+        if faces is None:
+            faces = query(self.backend, "model.faces", {"body": self.body["name"]})["faces"]
         observed = verify_local_cylinder_axes(
             faces, self.placement["frame"], expected, self.tolerance)
         self._record("local_cylinder_axes", observed)
@@ -105,7 +110,7 @@ def single_body(measured, backend, tolerance):
 class AssemblyState:
     """Resolve labels from the independently checked baseline to native paths."""
 
-    def __init__(self, measured, mass, labels, backend, tolerance):
+    def __init__(self, measured, mass, labels, backend, tolerance, *, face_observations=None):
         by_name = {b["name"]: b for b in measured}
         rows = [r for r in mass["occurrences"] if r["bodies"]]
         by_path = {tuple(r["path"]): r for r in rows}
@@ -123,7 +128,8 @@ class AssemblyState:
             if name in used or name not in by_name or not by_name[name]["closed"]:
                 raise RuntimeError(f"Focused native body invalid: {label}")
             used.add(name)
-            self.parts[label] = Part(by_name[name], backend, tolerance, row)
+            self.parts[label] = Part(by_name[name], backend, tolerance, row,
+                                     _observed_faces=(face_observations or {}).get(name))
 
     def part(self, label):
         return self.parts[label]
@@ -143,8 +149,9 @@ class NativeModelProbe:
         """Yield cumulative states after one native transaction per tuple or change map."""
         expected = {name: dict(row) for name, row in self.contract["parameters"].items()}
         forbidden = self.contract.get("forbidden_parameters", [])
-        reset_document(self.engine, self.backend)
-        query(self.backend, "doc.open", {"path": str(self.saved.resolve())})
+        with phase("verify_document_reset_open"):
+            reset_document(self.engine, self.backend)
+            query(self.backend, "doc.open", {"path": str(self.saved.resolve())})
         verify_table(_parameter_table(self.backend), expected, forbidden)
         for change in changes:
             if isinstance(change, dict):
@@ -157,7 +164,8 @@ class NativeModelProbe:
             request, values = _edit_request(authored, expected)
             if not any(expected[name]["value"] != value for name, value in values.items()):
                 raise RuntimeError(f"Focused test requires a changed native parameter: {values}")
-            response = query(self.backend, "parameters.change", request)
+            with phase("parameter_edit"):
+                response = query(self.backend, "parameters.change", request)
             edit = {**identity, "native_response": response, "checks": []}
             self.edits.append(edit)
             if self.labels is None:
@@ -224,14 +232,11 @@ def verify_model_checks(*, saved: Path, source: Path, batch, contract: dict,
         report["status"] = "passed"
     finally:
         evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-        # Keep console output compact; the artifact contains the measured evidence.
-        summary = {**report, "tests": [
-            {**row, "edits": [{k: v for k, v in edit.items()
-                               if k not in ("parameters", "geometry", "checks")}
-                              for edit in row["edits"]]}
-            for row in report["tests"]
-        ]}
-        print("Focused model verification: " + json.dumps(summary), flush=True)
+        for row in report["tests"]:
+            print(f"  {row['name']}: {row['status']} ({len(row['edits'])} edits)", flush=True)
+            if "error" in row:
+                print(f"    {row['error']['type']}: {row['error']['message']}", flush=True)
+        print(f"Model verification: {report['status']} (details: {evidence.name})", flush=True)
 
 
 class _ObservedEditProbe:
@@ -271,7 +276,8 @@ class SharedAssemblyEditChecks:
         self.seen = set()
         self.report = {"profile": "shared-assembly-edits", "status": "failed", "tests": []}
 
-    def observe(self, values, response, table, measured, assembly, backend, index):
+    def observe(self, values, response, table, measured, assembly, backend, index,
+                *, face_observations=None):
         if len(values) != 1:
             return
         key = next(iter(values.items()))
@@ -287,7 +293,8 @@ class SharedAssemblyEditChecks:
         row = {"name": name, "status": "failed", "edits": [edit]}
         self.report["tests"].append(row)
         try:
-            state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance)
+            state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance,
+                                  face_observations=face_observations)
             for part in state.parts.values():
                 part.observations = edit["checks"]
             probe = _ObservedEditProbe(key, state)
