@@ -1,4 +1,4 @@
-"""Repository scan -> plan -> Forge compile -> SolidCraft batch."""
+"""Resolve a build plan and execute it in one managed SolidCraft batch."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import tempfile
 
 from .config import BuildConfigError, ModelConfig, ProjectConfig, discover_models, load_project
 from .drawing_artifacts import attach_drawing_artifacts
-from .forge import build_wheel, compile_plan, tested_solidcraft_version
+from .forge import build_wheel
 from .native import run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
 from .plan import resolve_plan, write_plan
@@ -46,10 +46,10 @@ def execute(
         project = load_project(repo)
     if verification not in ("baseline", "focused", "regression", "full"):
         raise BuildConfigError("invalid verification mode")
-    if verification != "full" and not project.forge.snapshot:
-        raise BuildConfigError("reduced verification requires Forge DEV")
-    if project.forge.snapshot and forge_ref is not None:
-        raise BuildConfigError("Forge DEV snapshot already pins an exact commit")
+    if not project.forge.snapshot:
+        raise BuildConfigError("CBPF requires an exact snapshot and commit SHA")
+    if forge_ref is not None:
+        raise BuildConfigError("CBPF already pins an exact commit in ci.yml")
     if models is None:
         models = discover_models(repo, project, include_disabled=True)
     plan = resolve_plan(
@@ -76,20 +76,7 @@ def execute(
     try:
         with profile.activate(), tempfile.TemporaryDirectory(prefix="cad-model-forge-") as tmp:
             with phase("forge_wheel"):
-                wheel = build_wheel(
-                    project.forge, Path(tmp), qualification_ref=forge_ref)
-            if not project.forge.snapshot:
-                with phase("forge_compile"):
-                    qualified = tested_solidcraft_version(wheel)
-                    if qualified != project.solidcraft.version:
-                        raise RuntimeError(
-                            f"Forge {forge_ref or project.forge.version} qualifies "
-                            f"SolidCraft {qualified}, "
-                            f"but ci.yml pins {project.solidcraft.version}"
-                        )
-                    compile_plan(
-                        repo=repo, output_root=output_root, plan=plan, wheel=wheel)
-                    write_plan(output_root, plan)
+                wheel = build_wheel(project.forge, Path(tmp))
             run_native_batch(
                 repo=repo,
                 output_root=output_root,
@@ -99,9 +86,8 @@ def execute(
                 solidcraft_version=project.solidcraft.version,
                 allowed_paths=project.solidcraft.allowed_paths,
             )
-        if project.forge.snapshot:
-            attach_drawing_artifacts(output_root, plan)
-            write_plan(output_root, plan)
+        attach_drawing_artifacts(output_root, plan)
+        write_plan(output_root, plan)
         passed = True
     finally:
         report = {

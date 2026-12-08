@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+from unittest.mock import Mock
 from types import SimpleNamespace
 import tempfile
 import unittest
@@ -32,4 +34,29 @@ class NativeDrawingArtifactTests(unittest.TestCase):
             self.assertEqual(row["inspect"], "models/plate/drawings/Plate.json")
             (root / "drawings/Plate.pdf").write_bytes(b"not PDF")
             with self.assertRaises(RuntimeError):
+                attach_drawing_artifacts(output, plan)
+
+    def test_invalid_or_duplicate_drawing_names_fail_before_export(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            engine = Mock()
+            for stems in (("../escape",), ("Plate", "Plate"), ("",), (".",)):
+                model = SimpleNamespace(drawings=[
+                    SimpleNamespace(name=stem, artifact_stem=stem) for stem in stems])
+                with self.subTest(stems=stems), self.assertRaises(RuntimeError):
+                    export_declared_drawings(engine, model, root)
+            engine.create_drawing.assert_not_called()
+            engine.export.assert_not_called()
+
+    def test_manifest_cannot_escape_model_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            root = output / "models/plate"
+            root.mkdir(parents=True)
+            (root / "drawing-artifacts.json").write_text(json.dumps([{
+                "name": "Bad", "path": "../escape.pdf",
+                "preview": "drawings/Bad.png", "inspect": "drawings/Bad.json",
+            }]))
+            plan = {"models": [{"commands": "models/plate/solidcraft.json", "drawings": []}]}
+            with self.assertRaisesRegex(RuntimeError, "Invalid native drawing artifact path"):
                 attach_drawing_artifacts(output, plan)

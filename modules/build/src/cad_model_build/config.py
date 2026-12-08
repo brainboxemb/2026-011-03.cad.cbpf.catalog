@@ -17,7 +17,6 @@ class BuildConfigError(ValueError):
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
 _PNG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.png$")
 _SUPPORTED_ARTIFACTS = frozenset({"stl"})
 _ARTIFACT_QUALITY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -438,17 +437,14 @@ def load_project(repo: Path) -> ProjectConfig:
     if not isinstance(repository, str) or not _REPOSITORY.fullmatch(repository):
         raise BuildConfigError(f"invalid Forge repository: {path}")
     snapshot = forge.get("snapshot")
-    if snapshot is None:
-        if not isinstance(version, str) or not _VERSION.fullmatch(version):
-            raise BuildConfigError(f"Forge version must be a v-prefixed release tag: {path}")
-    elif (
+    if (
         repository != "brainboxemb/lib.py.cad.cbpf"
         or not isinstance(snapshot, str)
         or not re.fullmatch(r"step[0-9]{4}", snapshot)
         or not isinstance(version, str)
         or not re.fullmatch(r"[0-9a-f]{40}", version)
     ):
-        raise BuildConfigError(f"Forge DEV requires an exact snapshot and commit SHA: {path}")
+        raise BuildConfigError(f"CBPF requires an exact snapshot and commit SHA: {path}")
 
     image = solidcraft.get("image")
     solidcraft_version = solidcraft.get("version")
@@ -465,7 +461,7 @@ def load_project(repo: Path) -> ProjectConfig:
     allowed_paths = solidcraft.get("allowed_paths", [])
     if allowed_paths not in ([], ["/usr/share/fonts"]):
         raise BuildConfigError(f"invalid SolidCraft allowed_paths: {path}")
-    if allowed_paths and (snapshot is None or int(snapshot[4:]) < 115):
+    if allowed_paths and int(snapshot[4:]) < 115:
         raise BuildConfigError(f"SolidCraft allowed_paths requires CBPF S115 or later: {path}")
 
     execution = data.get("execution", {})
@@ -474,8 +470,6 @@ def load_project(repo: Path) -> ProjectConfig:
     workers = execution.get("native_workers", 1)
     if type(workers) is not int or not 1 <= workers <= 4:
         raise BuildConfigError(f"execution.native_workers must be an integer from 1 to 4: {path}")
-    if workers != 1 and snapshot is None:
-        raise BuildConfigError(f"parallel native execution requires Forge DEV: {path}")
 
     import_paths = execution.get("import_paths", [])
     if not isinstance(import_paths, list) or not all(
@@ -485,7 +479,7 @@ def load_project(repo: Path) -> ProjectConfig:
         for value in import_paths
     ):
         raise BuildConfigError(f"execution.import_paths must be repository-relative directory patterns: {path}")
-    if import_paths and (snapshot is None or int(snapshot[4:]) < 110):
+    if import_paths and int(snapshot[4:]) < 110:
         raise BuildConfigError(f"execution.import_paths requires CBPF S110 or later: {path}")
 
     return ProjectConfig(

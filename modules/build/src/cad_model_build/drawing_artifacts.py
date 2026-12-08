@@ -42,6 +42,9 @@ def export_declared_drawings(engine, model, root: Path) -> None:
     if not declarations:
         return
     stems = [drawing.artifact_stem for drawing in declarations]
+    if any(not isinstance(stem, str) or not re.fullmatch(r"[A-Za-z0-9._-]+", stem)
+           or stem in {".", ".."} for stem in stems):
+        raise RuntimeError("Invalid native drawing artifact name")
     if len(set(stems)) != len(stems):
         raise RuntimeError("Duplicate native drawing artifact name")
     (root / "drawings").mkdir(parents=True, exist_ok=True)

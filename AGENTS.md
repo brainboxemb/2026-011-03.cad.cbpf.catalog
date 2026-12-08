@@ -469,3 +469,5 @@ other internal implementation modules, even for typing or temporary fixes.
 A missing public capability is an upstream issue, not permission to bypass
 it. Keep the affected model or variant unqualified or defer it; never merge
 an internal API workaround just to obtain green CI.
+
+On EXP, the catalog now executes only CBPF from the exact root ci.yml pin. All configured model sources, including parked owners and qualification cases, use cbpf/. The old SCPF catalog and retained historical source revisions own SCPF regeneration; do not reintroduce a second SCPF execution path here. Keep shared CBPF rendering, drawing and verification capabilities and historical reference bytes unchanged.

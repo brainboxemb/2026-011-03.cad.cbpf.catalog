@@ -18,15 +18,16 @@ class ConfigTests(unittest.TestCase):
                 "dependencies:\n"
                 "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
                 "  forge:\n"
-                "    repository: brainboxemb/lib.py.solidcraft.forge\n"
-                "    version: v0.13.2\n"
+                "    repository: brainboxemb/lib.py.cad.cbpf\n"
+                "    version: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+                "    snapshot: step0121\n"
                 "roots: {modules: modules, models: models, output: build}\n",
                 encoding="utf-8",
             )
             config = load_project(repo)
             self.assertEqual(config.development_branch, "dev")
             self.assertEqual(config.experimental_branch, "exp")
-            self.assertEqual(config.forge.version, "v0.13.2")
+            self.assertEqual(config.forge.version, "a" * 40)
             self.assertEqual(config.modules_root, Path("modules"))
             self.assertEqual(config.solidcraft.version, "0.57.0")
             self.assertEqual(config.build_branch, "build")
