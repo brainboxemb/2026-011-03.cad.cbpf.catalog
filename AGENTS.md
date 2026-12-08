@@ -43,6 +43,29 @@ design contract and test purpose, and keep historical evidence separate from
 current model requirements. See [verification](docs/verification.md).
 Do not introduce a second specification or test framework just for cleanup.
 
+## Documentation for users
+
+Write user-facing documentation in plain, accessible engineering English.
+Address the engineer who wants to use or understand the product, not an
+architecture review board. Use familiar engineering terms, short direct
+sentences, concrete dimensions, examples and tables where they help.
+Explain technical terms only when needed. Avoid inflated language,
+abstract architecture jargon, bureaucratic wording and unnecessary detail.
+
+A model verification plan must tell the reader what is checked, the
+independently expected result, how to check it, and the pass/fail limit.
+It must be usable without reading the test code or the development history.
+Explain why the selected method is appropriate where that helps the reader.
+Keep research, benchmarking, test-framework analysis, implementation
+discussions and verification results in their own technical records,
+not in the user-facing verification plan. Link those records when useful
+instead of repeating them. Do not turn a verification plan into a
+verification of the verification process.
+
+Before submitting documentation, read it as an engineer unfamiliar with
+the implementation. Prefer a short, useful document over an exhaustive
+account of the work performed.
+
 ## Continuous work and reporting
 
 When the maintainer requests an uninterrupted work block, treat the requested

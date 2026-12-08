@@ -202,6 +202,17 @@ One manual source-transfer line formatting discrepancy was corrected and
 both original source blobs verified before the replay. No production code,
 dependency, verification criterion, CI selection or other model changed.
 
+## Documentation correction requested by the maintainer
+
+2026-12-08: the user rejected the model document as an analysis of
+verification rather than a usable verification plan. First add a general
+documentation rule to AGENTS.md: plain, accessible engineering language,
+written for users, with concrete expectations and methods. Keep research,
+benchmarking, implementation analysis and results separate. The subsequent
+model document must be a concise standalone verification plan, not a
+history of the development of its verifier. No executable acceptance
+change is authorized by this clarification.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
