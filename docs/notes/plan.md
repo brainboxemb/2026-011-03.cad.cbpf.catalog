@@ -12,7 +12,7 @@ DEV is temporarily restricted to Bolted Flange (#178, Change 0021).
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-The next functional identifier is step0001. Bolted Flange tolerance and boundary redesign
+Active functional delivery: step0001, CBPF S128 dependency update (#183, Change 0023). Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
