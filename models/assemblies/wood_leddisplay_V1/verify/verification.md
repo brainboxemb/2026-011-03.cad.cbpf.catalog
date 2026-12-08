@@ -1,174 +1,53 @@
-# S100 original wooden cabinet migration
+# Wood LED Display V1 — product verification requirements
 
-First focused native execution probe of the existing five-panel cabinet.
-Preserve the twelve input dimensions, five lightweight panels, five plywood
-boards, eight linked corner brackets, four mitred strips and the fixed
-plexiglass window (23 physical bodies). Keep source local datums and named
-subassembly hierarchy. Material selection stays in the assembly/presentation
-layer and reuses the already-qualified panel and bracket components.
+V1 owns its five-panel cabinet design independently of V2. The original
+[design datums](../scpf/model.py), [frame](../scpf/assemblies/wood_frame.py)
+and [glazing](../scpf/assemblies/glass_frame.py), the clarified bracket-seat
+binding recorded in [verification.md](../../../../docs/dhf/history/design/models/assemblies/wood_leddisplay_V1/verification.md), and the pinned
+production STEP define the independent expectations.
 
-The original production STEP blob 4149ea741e9d54a158ee406d935551c3661f643b
-is retained without modification. Independent world-space body comparisons,
-native parameter edit/restore, occurrence identity and original interference
-state must pass before activation. In particular the S100 shared CornerBracket
-must be compared against the cabinet's retained production STEP; no assumption
-of equivalence from standalone qualification. No geometry redesign or
-publication claim at this stage.
+Dimensions are in mm and volumes in mm³. Nominal and edited geometry use
+0.0001 mm and 0.05 mm³ acceptance tolerances. The independent production
+reference uses 0.05 mm deviation, 0.05 mm³ volume tolerance and 0.25 mm
+sample spacing. These are verification limits, not manufacturing tolerances.
 
-Focused run 47565481144 constructed all 23 closed physical bodies (native
-5.98 s). The model-owned baseline and 20 edit/restore states derive from
-source dimensions, rectangular/trapezoidal area formulae, analytic rounded
-board volumes and quarter-turn transforms. The default corner bracket
-volume is the independently qualified standalone source reference, not the
-cabinet candidate. Test all original root parameters in the native table;
-the bracket width and corner-radius edits require separate independent
-bracket geometry expectations. The existing original cabinet STEP remains
-the acceptance source for baseline parity; add multi-body native comparison
-after #470's generic comparator is integrated. Preserve material assignment
-and five panel/eight bracket/two side/two horizontal and two vertical strip
-linked definitions. All modeled source interfaces must remain non-interfering.
+| ID | Observable requirement | Evidence |
+|---|---|---|
+| V1-01 | Exactly 23 closed physical bodies: five panels, five boards, eight linked brackets, four glazing strips and one window; correct occurrence identities, material, appearance, no unintended interference. | Full nominal and assembly-state contract |
+| V1-02 | Clear opening 844 × 362; centered in X, starts at Z=12. Outside width 868, roof top Z=386. Thickness and opening edits move dependent parts without changing fixed panel/window stock. | Named thickness, width and height checks; all native edit states |
+| V1-03 | Five panels on 160 pitch at X=-320,-160,0,160,320; center Z=193; front setback Y=25, depth 14.5. Fixed window 840 × 360 × 4, centered vertically and seated against glazing. | Nominal and height/recess/glazing checks |
+| V1-04 | Frame front datum Y=0; cabinet depth 100. Rear board starts at Y=100, grows outward by its 9 mm thickness. Roof extends from Y=-10 to Y=110, following both stock thickness and separately editable overhangs. | Nominal and rear thickness, cabinet depth, roof checks |
+| V1-05 | Four mitred glazing strips: horizontal outer length 844, vertical 362, width/depth 12; independent volume width × (outer length − width) × depth. Window follows retainer rear plane; panel setback remains unchanged. | Named glazing and height checks; independent profiles |
+| V1-06 | Eight brackets share one native definition; width and radius edits preserve the intended seats and poses. Four bore axes per bracket at local 24/42 from the corner, changing to 25/43 for 13 mm plywood. Bore radius 2.7. Bottom and roof have two R4 longitudinal outside corners. | Bracket tests, native local cylinder axes and analytic rounded board volumes |
+| V1-07 | Twelve root inputs editable at the specific qualified values below. Restore nominal after each changed state. Preserve all physical geometry, ownership and fit; independently reopen the five existing representative states. | 24 full native transactions, named model checks and persistence contract |
+| V1-08 | Nominal geometry matches the immutable 23-body production STEP at the stated tolerances; retain independent profiles and existing linked-definition comparison proof. | Full STEP comparison and reference contract |
 
-Run 47565670221 passed default and reopened assembly checks and the
-opening_width_mm=854 independent physical assembly expectations, then
-failed on zero recomputed/restored counters (existing Forge DEV #494).
-The next diagnostic uses the existing per-edit exception for all explicit
-assembly states to identify precisely which of the twenty changes report
-zero counters. Every edit still requires the source-derived physical
-change and save/reopen checks; narrow the exceptions to observed cases
-before activation. No generic gate relaxation.
+## Qualified input states
 
-Run 47565818144 independently passed opening width, opening height and
-cabinet depth edits/restores (six states, all zero native counters with
-physical change). The frame thickness edit failed geometric match for body
-5. This is not a telemetry exception. Reconcile accepted Benchdog Clamp
-92f0bae5 and use its generic native multi-body comparator for a separate
-default STEP probe. The twenty-state edit contract remains in parent
-4a400ef5; this commit deliberately runs only default/reopened assembly and
-original STEP parity before further edit diagnostics. Restore edit checks
-before activation. No source geometry change.
+Each changed value is qualified individually from nominal, then restored.
+These are discrete accepted states, not proof of continuous ranges or
+combined extrema.
 
-Run 47566047676 passed all 23 original production STEP body comparisons,
-max deviation 0.010314 mm, max absolute volume difference 2.4011e-10 mm³.
-Native 112.06 s, including 215 million two-way sample points at the
-existing 0.25 mm spacing. Default/reopened assembly and material checks
-passed. Restore the complete twenty-state edit contract. Run the previously
-failing frame thickness edit last, preserving its exact independent bounds
-and volume oracle. Improve unordered body mismatch diagnostics (closest
-world bounds) without changing the acceptance gate. The owner remains
-process-disabled until native edit qualification is complete.
+| Input | Nominal → changed | Edited reopen |
+|---|---:|---|
+| frame_wood_thickness_mm | 12 → 13 | Changed and restored |
+| corner_radius_mm | 4 → 5 | Changed |
+| bracket_width_mm | 24 → 26 | — |
+| opening_width_mm | 844 → 854 | Changed |
+| opening_height_mm | 362 → 366 | — |
+| cabinet_depth_mm | 100 → 105 | — |
+| panel_recess_depth_mm | 25 → 27 | — |
+| glazing_wood_depth_mm | 12 → 13 | — |
+| panel_wood_thickness_mm | 9 → 10 | — |
+| roof_front_overhang_mm | 10 → 12 | — |
+| roof_rear_overhang_mm | 1 → 2 | — |
+| glazing_wood_width_mm | 12 → 13 | Restored |
 
-Run 47566376432 independently passed eighteen edit/restore states before the
-frame thickness edit. Twelve states show the known zero-counter symptom;
-six return ordinary counters. Narrow exceptions accordingly. At frame
-thickness 13 the bracket bounds follow the source exactly, but its volume
-changes from expected 35136.38448349045 to 35139.04855406073 mm³, despite
-no authored bracket geometry input changing. Do not waive this mismatch.
-Run frame thickness first from a fresh saved document to distinguish a
-single-edit defect from accumulated edit history.
-
-Independent local CadQuery reconstruction of the original SCPF bracket
-profile, edge treatment, wedge relief and four screw seats reproduces the
-default volume 35136.384483490474 mm³. Changing R4 to R5 gives
-35182.89299351899 mm³; changing width 24 to 26 gives 38256.53174226175 mm³.
-Add four source-derived bracket edit/restore states, including the matching
-rounded board volumes and changed front/rear bracket poses. The full contract
-now covers all twelve original inputs (24 states); the owner stays parked.
-
-Run 47566758387 reproduced the same 2.66407057028 mm³ bracket volume
-increase on the first frame-thickness edit from a fresh reopened native
-assembly. Therefore it is not accumulated edit/restore history. Create
-an internal focused qualification of the actual CornerBrackets subassembly
-with eight linked occurrences and the same three root parameters. It uses
-the unchanged shared component and the original source placement formulae.
-The full 24-state cabinet contract is retained unchanged. This diagnostic
-is not an additional public model and cannot activate the cabinet.
-
-Run 47566901316 selected a qualification-only ID directly and executed no native models; it is not evidence. Select the parked owner explicitly with a temporary diagnostic source entry, then restore forge/model.py before any integration.
-
-Run 47566976836 was a genuine focused native run (19.28 s), eight linked
-brackets with all six thickness/radius/width edit/restore states passing
-and stable reopened occurrence identities. The thickness and width edits
-show tracked zero counters; radius has ordinary counters. This proves the
-isolated bracket geometry and placement API are not sufficient to reproduce
-the full cabinet failure. Add only the real WoodFrame sibling with all
-shared source root parameters; keep exact source expected geometry for
-all thirteen bodies. Test the same six states. Do not report a general
-placement defect until the failing interaction is isolated.
-
-Run 47567123157 reproduced the exact bracket volume drift with only
-WoodFrame plus CornerBrackets (13 physical bodies) and the original source
-root parameters. Eight brackets alone passed. Reverse only the order of
-these two subassemblies as a diagnostic, not as an accepted modeling
-workaround. On a geometry mismatch log changed native parameter rows to
-identify unintended cross-definition dependencies; the independent body
-contract and tolerances remain unchanged.
-
-Run 47567256266 passed all six edits/reopens in the same 13-body
-subassembly after reversing only the two sibling instance calls. This
-isolates a native order-dependent recomputation problem, not an incorrect
-cabinet equation or incomplete bracket modeling. Existing upstream #210
-has the exact evidence and source refs (comment 7445103521). No new issue.
-
-For diagnostic purposes only, run the complete original 23-body cabinet
-with the two sibling calls reversed and the full 24-state source-derived
-contract. This is not authorization to integrate an ordering workaround.
-The model stays process-disabled and the original source order is retained
-in commit 40fe1d78. The optional independent CadQuery bracket oracle below
-reproduces the source-derived bracket edit volumes and confirms rigid
-translations preserve volume.
-
-## Design correction — wood thickness drives fixing-seat positions
-
-The designer clarified that the fixed bracket envelope does not imply fixed
-local geometry: material_thickness_mm controls the fixing seat locations.
-The migrated assembly omitted this existing parameter binding. The SCPF
-cabinet also omitted plywood_thickness when instantiating the component.
-Bind the existing Forge component parameter to frame_wood_thickness_mm;
-restore the original WoodFrame-before-CornerBrackets order in the full model
-and reduced diagnostic. No component redesign or tolerance change.
-
-For 12 -> 13 mm plywood, the two fixing axes on each arm move from 24/42
-mm to 25/43 mm in the bracket-local frame; the fixed arm cross section and
-hole sizes are unchanged. The four separated seats remove the same volume
-at these positions (also consistent with the previously qualified standalone
-material_thickness edit). The volume check is retained but is insufficient
-on its own. Each of the eight physical bracket occurrences now has four
-explicit model-owned local cylindrical bore axes, mapped to world coordinates
-using its independently expected frame. These checks run at baseline, each
-edit, and each reopen through observe_assembly. The independent CadQuery
-oracle now accepts wood thickness explicitly; execution of its new case and
-native qualification are pending. Previous order observations remain diagnostic,
-not proof that the intended design requires rigid geometry; see upstream
-#210 correction comment 7445220008. Publication stays disabled.
-
-Corrected native focused run 47568537585 on a9ac2958 passed, using the
-original WoodFrame-before-CornerBrackets order. All 24 saved edit/restore
-states and each reopened assembly pass. Each state checks 8 occurrences ×
-4 independently expected local bore axes; original 23-body STEP parity
-passes again. CadQuery 2.8.0 independently confirms all four cases, and
-12/13 mm solids have a 607.0081295418605 mm³ symmetric difference despite
-identical total volume. Existing per-edit #494 counter discrepancies remain
-physical-evidence-gated. The old diagnostic probes are preserved at their
-exact historical commits, not shipped as additional model owners. Activate
-only through the full catalog candidate gate; publication still pending.
-
-## Linked definition comparison prototype (#10; not yet accepted)
-
-S107 diagnostic run 47656498356 found nine linked candidate/reference
-definitions across all 23 independently matched physical bodies.
-S115 requalification retains world-space matching, immutable STEP blob,
-sample spacing and tolerances. The opt-in prototype compares one
-representative per proved linked group, retaining explicit occurrence
-identity and pose evidence; near-boundary and failed representatives
-trigger direct group comparisons. Historical source corrections cannot
-use this shortcut. V2 remains direct comparison only, with an occurrence
-audit for profiling. Sampling invariance remains a review gate before merge.
-
-Exact S115 candidate run 47798027798 passed 191 build tests and both
-models. V1: 9 direct / 14 linked, all 23 accepted, 24 parameter edits;
-V2: direct-only diagnostic found 11 one-to-one definition pairs and all
-26 physical placements, including a unique singleton historical rear-board
-defect. The next prototype permits reuse for strictly matched V2 groups
-only if that singleton remains directly compared and its independent source
-correction passes unchanged. Any missing proof or additional mismatch
-falls back to all direct comparisons.
+[model.verify.py](model.verify.py) expresses all twelve changes with
+model-owned independent assertions, using the existing
+REUSE_ASSEMBLY_EDITS mapping. In full verification the named checks run on
+the already required native changed states; no additional native edits
+or reopens are requested. Existing native bore inspection is unchanged.
+The full YAML contract remains authoritative for complete nominal,
+changed and restored physical states. Neither the physical acceptance
+criteria nor the existing persistence/reference gates are reduced.
