@@ -44,7 +44,8 @@ class PromotionBundleTests(unittest.TestCase):
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})
         self.verify_source.with_suffix(".expected.yml").write_text(yaml.safe_dump(
-            {"bodies": [{}], "parameters": {}, "reference_step": {}, "assembly": {}}))
+            {"tolerance_mm": 0.001, "tolerance_mm3": 0.001, "bodies": [{}],
+             "parameters": {}, "reference_step": {}, "assembly": {}}))
         self.verify_source.with_suffix(".verify.py").write_text("# tests")
         self.write(self.output / RECEIPT, self.expected)
         self.write(self.scope / "build-plan.json", {
@@ -75,6 +76,28 @@ class PromotionBundleTests(unittest.TestCase):
         bundle = self.output / BUNDLE
         validate_bundle(self.root, bundle, self.expected, self.project)
         self.assertTrue((bundle / "models/box/reference-comparison.json").is_file())
+
+    def test_derived_body_inventory_is_validated_by_promotion(self):
+        path = self.verify_source.with_suffix(".expected.yml")
+        contract = yaml.safe_load(path.read_text())
+        del contract["bodies"]
+        contract["unordered_bodies"] = True
+        contract["assembly"] = {"placements": [
+            {"label": "box", **{k: v for k, v in self.measurements[0].items() if k != "name"}}
+        ]}
+        path.write_text(yaml.safe_dump(contract))
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        validate_bundle(self.root, bundle, self.expected, self.project)
+        model = bundle / "models/box"
+        self.write(model / "measurements.json", [])
+        self.write(model / "assembly-verification.json", {**self.assembly, "body_geometry": []})
+        with self.assertRaisesRegex(ValueError, "measurements"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        contract["assembly"]["placements"][0].pop("volume_mm3")
+        path.write_text(yaml.safe_dump(contract))
+        with self.assertRaisesRegex(ValueError, "Invalid promotion verification contract"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
 
     def test_missing_or_failed_model_evidence_rejected(self):
         self.write(self.model / "reference-comparison.json", {"status": "failed"})
