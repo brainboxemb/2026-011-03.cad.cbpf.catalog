@@ -21,6 +21,31 @@ assembly:
           maximum: [79.85, 159.855, 17.5]
           volume_mm3: 321824.066089855
           color: "#B8B8B8"
+          cylindrical_walls: &nominal_mount_walls
+            - center_mm: [-72, -152]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
+            - center_mm: [-72, 0]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
+            - center_mm: [-72, 152]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
+            - center_mm: [72, -152]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
+            - center_mm: [72, 0]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
+            - center_mm: [72, 152]
+              radius_mm: 1.5
+              z_interval_mm: [2, 15]
+              blind_from: high
         - closed: true
           minimum: [-13.95, -118.25, 2.63]
           maximum: [13.95, -108.75, 13.27]
@@ -144,6 +169,31 @@ edits:
               maximum: [79.85, 159.855, 18]
               volume_mm3: 330626.9383475326
               color: "#B8B8B8"
+              cylindrical_walls: &deep_mount_walls
+                - center_mm: [-72, -152]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
+                - center_mm: [-72, 0]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
+                - center_mm: [-72, 152]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
+                - center_mm: [72, -152]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
+                - center_mm: [72, 0]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
+                - center_mm: [72, 152]
+                  radius_mm: 1.5
+                  z_interval_mm: [2, 15.5]
+                  blind_from: high
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
@@ -227,6 +277,7 @@ edits:
               maximum: [79.85, 159.855, 17.5]
               volume_mm3: 321824.066089855
               color: "#B8B8B8"
+              cylindrical_walls: *nominal_mount_walls
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
@@ -310,6 +361,7 @@ edits:
               maximum: [79.85, 159.855, 17.5]
               volume_mm3: 324489.64252365474
               color: "#B8B8B8"
+              cylindrical_walls: *nominal_mount_walls
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
@@ -393,6 +445,7 @@ edits:
               maximum: [79.85, 159.855, 17.5]
               volume_mm3: 321824.066089855
               color: "#B8B8B8"
+              cylindrical_walls: *nominal_mount_walls
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
@@ -476,6 +529,31 @@ edits:
               maximum: [79.85, 159.855, 17.5]
               volume_mm3: 321748.10237949115
               color: "#B8B8B8"
+              cylindrical_walls: &wide_mount_walls
+                - center_mm: [-72, -152]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
+                - center_mm: [-72, 0]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
+                - center_mm: [-72, 152]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
+                - center_mm: [72, -152]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
+                - center_mm: [72, 0]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
+                - center_mm: [72, 152]
+                  radius_mm: 1.6
+                  z_interval_mm: [2, 15]
+                  blind_from: high
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
@@ -559,6 +637,7 @@ edits:
               maximum: [79.85, 159.855, 17.5]
               volume_mm3: 321824.066089855
               color: "#B8B8B8"
+              cylindrical_walls: *nominal_mount_walls
             - closed: true
               minimum: [-13.95, -118.25, 2.63]
               maximum: [13.95, -108.75, 13.27]
