@@ -4,17 +4,14 @@ This file contains unfinished work only. Historical migration evidence is in
 [migration-history.md](../migration-history.md); model-local verification files
 and exact CI/PR records remain the source of acceptance evidence.
 
-## Active delivery — i003 corrective verification pilot (#172, Change 0019)
+## Delivery boundary
 
-Correct the verification plan for Bolted Flange only. Separate model and
-regression tests and CI selection have passed full qualification. The maintainer
-requested completion; retain the current executable limits and defer a change
-to the geometry acceptance limits and additional boundary checks. Exact final
-qualification and permanent DEV acceptance remain. No MAIN promotion during i003.
-Remote #119 remains deferred until a stable release is available.
-
-Next functional catalog step: step0001 (not started). Catalog numbering is
-documentary only. The i002 accepted technical evidence remains historical.
+No new functional catalog step or infrastructure package is started. The next
+functional identifier is step0001 and the next infrastructure identifier is i004;
+both are documentary identifiers. Bolted Flange tolerance and boundary redesign
+(#174) is deferred pending explicit agreement. Remote #119 remains deferred
+until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
+for completed work rather than duplicating their evidence here.
 
 ## Now — standalone CBPF catalog (#1)
 
