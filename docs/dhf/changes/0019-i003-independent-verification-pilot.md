@@ -351,6 +351,34 @@ full mode, for the shared-runner qualification. The existing stricter
 model acceptance limits are unchanged. No promotion or merge from a
 reduced regression result.
 
+## Full catalog candidate and final review
+
+The complete candidate
+[48097551413](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48097551413)
+passed on source `e3cde1a0`: 418 host tests, 52/52 native variants,
+307 parameter edits without failure. Bolted Flange ran 16 edits,
+including TC-04; 17 face queries and 266 rays. Native wall time
+448.44 s; host pipeline 468.25 s. Full candidate evidence artifact
+16183649918, performance 16184193872, verification 16184597970.
+
+Compared with i002's full candidate (304.13 s native), this run was
+slower across otherwise unchanged models and RPC phases. The call
+counts for the full catalog differ by one parameter edit, one face
+query and one ray RPC (18 rays). Reference comparisons remained at 37.
+There is no controlled evidence of a catalog-wide performance regression
+or speedup; runner variation and contention are not measured separately.
+
+Final review of the new pin-only selection found that Git's default
+rename detection can hide a removed model path when a file is moved
+into docs. Disable rename detection in changed-path collection and
+return no usable diff if Git cannot read either revision. Test both
+old/new paths using a real temporary Git repository, including the
+pin-only classification. This is a conservative safety correction
+before integration, not a new verification mode. Requalify the exact
+candidate after this correction. Also reconcile the live plan with the
+authorized regression implementation and distinguish the unchanged
+executable criteria from the proposed dimensions and volume band.
+
 ## Status
 
 Authorized; specification draft pending explicit review. Maintainer clarification 2026-12-08: the missing shared strategy must precede the model-specific selection, explicitly considering image and STEP alternatives and the prior performance experiments. No executable or acceptance changes authorized at this checkpoint.
