@@ -2,39 +2,24 @@
 
 This plan describes the current model tests and regression tests.
 
-## What runs, and where it is selected
+## What runs
 
-| Mode | Nominal model (TC-01) | Individual and sequential edits (TC-02/03) | Combined edit (TC-04) |
-| --- | --- | --- | --- |
-| `baseline` | Yes | No | No |
-| `focused` | Yes | Yes | Yes |
-| `full` | Yes | Yes | Yes |
-| `regression` | Yes | No | Yes |
+The model's [ci.yml](../ci.yml) lists the tests for model verification and
+regression. [model.expected.yml](model.expected.yml) contains the nominal
+geometry checks. [model.verify.py](model.verify.py) contains the edit tests.
 
-The nominal checks are defined in [`model.expected.yml`](model.expected.yml).
-The parameter-change tests are implemented in [`model.verify.py`](model.verify.py).
-The model configuration [`../ci.yml`](../ci.yml) enables the model; it does not
-select the test cases. The root `build.yml` selects the mode for a matching work
-branch. On permanent DEV, the CI runner selects the mode from the changed files.
+| Test case | Model test | Regression | Executable check |
+| --- | :---: | :---: | --- |
+| TC-01 — Nominal geometry | Yes | Yes | model.expected.yml |
+| TC-02 — Sequential changes | Yes | No | test_parameter_sequence |
+| TC-03 — Individual changes | Yes | No | Seven individual test functions |
+| TC-04 — Combined change | Yes | Yes | test_combined_parameters |
 
-| Test case | Executable check | When |
-| --- | --- | --- |
-| TC-01 | `model.expected.yml` | Every model build |
-| TC-02 | `test_parameter_sequence` | Full or focused model test |
-| TC-03 | Seven `test_*` functions for individual dimensions | Full or focused model test |
-| TC-04 | `test_regression_combined_parameters` | Full, focused and regression |
-
-For this model `focused` runs the same nine Python functions as `full`,
-but does not perform the generic saved-document parameter verification of
-full mode. It is not complete qualification.
-
-There is no model-local list of test cases to run. The runner discovers `test_*`
-functions and, for regression, selects names beginning with `test_regression_`.
-The selection is implemented in `modules/build/src/cad_model_build/model_probe.py`
-(`select_model_tests`), not in this Markdown file. `snapshot.py` decides whether
-to execute these Python tests in the selected mode. The root CI module
-`modules/ci/src/cad_model_ci/__main__.py` decides which model and mode to run.
-
+A normal build checks TC-01 only. A full model test checks all four cases
+(16 edit transactions). Regression checks TC-01 and TC-04 (one transaction).
+The CI runner chooses the verification mode; the model's ci.yml determines
+which Python tests belong to that mode. The `focused` mode also runs all
+model tests, but omits generic saved-document verification.
 
 ## 1. Model description
 

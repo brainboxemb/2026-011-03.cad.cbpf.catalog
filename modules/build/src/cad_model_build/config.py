@@ -68,6 +68,7 @@ class ModelConfig:
     dependencies: tuple[str, ...] = ()
     process: bool = True
     execution_dependencies: tuple[str, ...] | None = None
+    verification: dict[str, tuple[str, ...]] | None = None
 
 
 @dataclass(frozen=True)
@@ -530,6 +531,28 @@ def _resolved_priority(
     return groups.get(models_root, _DEFAULT_MODEL_PRIORITY)
 
 
+def _verification(data: dict, path: Path) -> dict[str, tuple[str, ...]] | None:
+    """Read explicit model test groups; both lists must contain unique names."""
+    if "verification" not in data:
+        return None
+    raw = data["verification"]
+    if not isinstance(raw, dict) or set(raw) != {"model", "regression"}:
+        raise BuildConfigError(f"verification requires model and regression lists: {path}")
+    if "source" not in data or "qualifications" in data:
+        raise BuildConfigError(f"explicit verification requires one model source: {path}")
+    groups = {}
+    for group, names in raw.items():
+        if (not isinstance(names, list) or not names
+                or not all(isinstance(name, str) and re.fullmatch(r"test_[A-Za-z0-9_]+", name)
+                           for name in names)
+                or len(set(names)) != len(names)):
+            raise BuildConfigError(f"verification.{group} requires unique test names: {path}")
+        groups[group] = tuple(names)
+    if not set(groups["regression"]) <= set(groups["model"]):
+        raise BuildConfigError(f"verification.regression must be a subset of model: {path}")
+    return groups
+
+
 def discover_models(
     repo: Path, project: ProjectConfig, *, include_disabled: bool = False
 ) -> tuple[ModelConfig, ...]:
@@ -589,6 +612,7 @@ def discover_models(
                     groups=groups,
                 ),
                 process=process,
+                verification=_verification(data, path),
                 dependencies=_dependencies(
                     data,
                     owner_id=owner_id,

@@ -229,12 +229,17 @@ exploded states. Evidence distinguishes direct and derived observations.
 For the fixed Latch the YAML nominal contract is sufficient; no Python edit
 test is needed.
 
-For a model that has separate regression tests, use names beginning with
-`test_regression_`. Full verification runs those tests as well as the other
-model tests. Regression runs only these named tests for a single-body model;
-assemblies and models without such tests retain their existing coverage.
-The [Bolted Flange plan](../models/basic/bolted_flange/verify/verification.md)
-shows a combined parameter change as a regression case.
+Declare the model and regression test groups in the model owner's `ci.yml`.
+The [Bolted Flange configuration](../models/basic/bolted_flange/ci.yml) is
+an example. List every Python test in `verification.model` and the shorter
+subset in `verification.regression`. Names must be unique and match existing
+functions in the model's verify file. Full and focused modes run the model
+group; regression runs the regression group. An undeclared group means all
+tests run. Explicit groups currently support single-source, single-body
+models; existing assemblies and other owners keep their full checks.
+Nominal, generic saved-document and reference checks retain their existing
+mode rules. The build plan records the configured groups and the native
+model-checks report records which functions actually ran.
 
 ## Running and reviewing tests
 
@@ -259,7 +264,7 @@ PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
 | --- | --- |
 | baseline | Build once, check nominal geometry, native parameters and declared baseline assembly/joint evidence. |
 | focused | Baseline plus model-owned Python edit checks; no full STEP or legacy edit table. |
-| regression | Same saved-document, reference and geometry checks as full; run only named `test_regression_*` Python tests for parts that provide them. Otherwise run all tests. |
+| regression | Same saved-document, reference and geometry checks as full; run the explicitly configured regression group. Otherwise run all Python tests. |
 | full | Baseline, declared native edit/reopen and all Python tests (including regression cases), independent STEP comparison. |
 
 The full result contains separate measurement, parameter, assembly, model-check

@@ -426,6 +426,7 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
         commands=output_root / row["commands"],
         batch=batch,
         verification=row.get("verification", "full"),
+        **({"model_tests": row["model_tests"]} if "model_tests" in row else {}),
     )
     _, backend = batch.session("build")
     export_start = len(backend.trace)

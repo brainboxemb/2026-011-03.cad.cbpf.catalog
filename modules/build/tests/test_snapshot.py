@@ -12,7 +12,7 @@ from cad_model_build.snapshot import execute_model
 
 class SnapshotVerificationTests(unittest.TestCase):
     def execute(self, profile, *, sidecar=True, contract=True,
-                fail_checks=False, required_checks=False):
+                fail_checks=False, required_checks=False, model_tests=None):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = root / "cbpf" / "model.py"
@@ -47,7 +47,9 @@ class SnapshotVerificationTests(unittest.TestCase):
                     checks.side_effect = RuntimeError("design assertion failed")
                 execute_model(source=source, saved=root / "model.sc",
                               commands=root / "commands.json", batch=batch,
-                              verification=profile)
+                              verification=profile, model_tests=model_tests)
+                if model_tests is not None and checks.called:
+                    self.assertEqual(checks.call_args.kwargs["model_tests"], model_tests)
                 scope = json.loads((root / "verification-scope.json").read_text())
                 return (baseline.call_count, legacy.call_count, checks.call_count,
                         reference.call_count, scope["model_checks"])
@@ -64,6 +66,13 @@ class SnapshotVerificationTests(unittest.TestCase):
     def test_regression_preserves_saved_and_reference_checks(self):
         self.assertEqual(self.execute("regression"), (0, 1, 1, 1, True))
         self.assertEqual(self.execute("regression", sidecar=False), (0, 1, 0, 1, False))
+
+    def test_explicit_groups_reach_the_native_runner(self):
+        groups = {"model": ["test_example"], "regression": ["test_example"]}
+        self.assertEqual(self.execute("regression", model_tests=groups), (0, 1, 1, 1, True))
+        self.assertEqual(self.execute("full", model_tests=groups), (0, 1, 1, 1, True))
+        with self.assertRaisesRegex(RuntimeError, "require model.verify.py"):
+            self.execute("full", sidecar=False, model_tests=groups)
 
     def test_regression_failure_is_not_swallowed(self):
         with self.assertRaisesRegex(RuntimeError, "design assertion failed"):
