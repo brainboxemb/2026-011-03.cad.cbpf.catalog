@@ -1,8 +1,12 @@
-"""Wall hook: screw bores and retained profile/fillet volume oracles."""
+"""Check the Wall Hook after screw-hole parameter changes.
+
+The nominal volume comes from the retained production STEP reference.
+See verification.md for the design and test cases.
+"""
 
 from __future__ import annotations
 
-from math import isclose
+from math import isclose, pi
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -46,6 +50,28 @@ def test_parameter_sequence(model: NativeModelProbe) -> None:
     for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
         p[row[0]] = row[1]
         _check_design(body, p, row[2])
+
+
+def test_combined_parameters(model: NativeModelProbe) -> None:
+    """TC-03: Change the four tested screw-hole inputs together."""
+    changes = {
+        "hole_diameter_mm": 4.4,
+        "front_hole_chamfer_mm": 0.8,
+        "rear_hole_relief_mm": 0.4,
+        "upper_hole_from_top_mm": 11,
+    }
+    p = {**DEFAULTS, **changes}
+    body = next(model.edit_sequence((changes,)))
+    volume = 10142.262488640554 - 2 * (_hole_volume(p) - _hole_volume(DEFAULTS))
+    _check_design(body, p, volume)
+
+
+def _hole_volume(p: dict[str, float]) -> float:
+    """Calculate material removed by a straight bore and two 90-degree entries."""
+    r = p["hole_diameter_mm"] / 2
+    f = p["front_hole_chamfer_mm"]
+    b = p["rear_hole_relief_mm"]
+    return pi * (p["rib_mm"] * r**2 + r * (f**2 + b**2) + (f**3 + b**3) / 3)
 
 
 def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
