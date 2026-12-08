@@ -72,6 +72,24 @@ Before submitting documentation, read it as an engineer unfamiliar with
 the implementation. Prefer a short, useful document over an exhaustive
 account of the work performed.
 
+### Timing terminology
+
+Use concrete engineering terms in documentation, CI summaries and user reports.
+Do not use the expressions "native execution", "native time", or the Dutch
+"native uitvoering" as timing labels. They do not identify the measured work.
+
+- **CAD build and verification time**: elapsed time of the CAD batch inside
+  the container, including model generation, applicable checks and exports.
+- **Total build pipeline time**: elapsed time of the build pipeline, including
+  dependency preparation, container image retrieval and container execution.
+- **CI job time**: elapsed time of the complete GitHub Actions job.
+- Name individual operation timings explicitly, for example parameter-change
+  time, STEP comparison time or drawing export time.
+
+State the scope of each measurement. Do not equate CAD batch time with pure
+SolidCraft kernel calculation time or imply that the program runs directly on
+the host OS. Machine-readable field names and historical logs remain unchanged.
+
 ## Continuous work and reporting
 
 When the maintainer requests an uninterrupted work block, treat the requested
