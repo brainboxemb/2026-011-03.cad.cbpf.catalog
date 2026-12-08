@@ -4,11 +4,16 @@ This file contains unfinished work only. Historical migration evidence is in
 [migration-history.md](../migration-history.md); model-local verification files
 and exact CI/PR records remain the source of acceptance evidence.
 
-## Active delivery — i001 stabilization (#165, Change 0014)
+## Active delivery — i002 engineering quality (#168, Change 0015)
 
-Freeze new functionality and performance experiments until permanent MAIN and Pages are verified. #163 merged at aa06d796; exact permanent runs 48050683517 and 48050697469 pending at planning checkpoint. Keep the original HUB75 geometry and three native workers. #124/#164 grouping and #148 narrower verification are not accepted product changes. #69 Pages layout, #128/#129 Remote descriptors and imports, #134/#136 authoring cleanup and curved slot remain deferred until a separate numbered change reconciles current DEV and qualifies affected owners. No promotion of those candidates. Remaining delivery order below resumes only after i001.
+i001 is accepted on MAIN at 14063069; see [review](../dhf/history/reviews/i001-stabilization.md).
+Improve current verification contracts and Python readability, beginning with Bolted Flange.
+Keep geometry, independent references and qualification policy unchanged.
+Remote #119 is deferred until a stable release is available. Do not mix functional
+development or performance experiments into i002.
 
-Next functional catalog step: step0001 (not yet started). Next infrastructure package after acceptance: i002. These are catalog-local identifiers, distinct from upstream CBPF S121.
+Next functional catalog step: step0001 (not yet started). Next infrastructure
+package after i002: i003. These are documentary identifiers only.
 
 ## Now — standalone CBPF catalog (#1)
 
@@ -19,8 +24,8 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-S121 is accepted and published on MAIN (64 native cases, 49 public variants).
-DEV now has 52 active native cases: the same 49 public variants and three real
+S121 is accepted and published on MAIN and DEV (52 native cases, 49 public variants).
+The 52 active native cases comprise the same 49 public variants and three real
 internal geometry variants (short M8 stock and two patterned HUB75 representations).
 The Latch and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](../migration-history.md) for exact acceptance evidence. Issue #72 remains open for
