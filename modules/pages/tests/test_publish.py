@@ -93,7 +93,7 @@ class LocalPagesPublicationTests(unittest.TestCase):
             plan = json.loads(plan_path.read_text())
             self.write_evidence(scope, {
                 "schema": 1, "namespace": scope, "source_commit": plan["source_sha"],
-                "renderer_commit": plan["source_sha"], "plan_source_sha": plan["source_sha"], "build_commit": self.build_sha,
+                "renderer_commit": self.sha, "plan_source_sha": plan["source_sha"], "build_commit": self.build_sha,
                 "plan_sha256": hashlib.sha256(plan_path.read_bytes()).hexdigest(),
             })
 
@@ -135,7 +135,7 @@ class LocalPagesPublicationTests(unittest.TestCase):
         path = self.evidence_path("dev")
         evidence = json.loads(path.read_text())
         for changes in ({"build_commit": None}, {"build_commit": "a" * 40},
-                        {"source_commit": self.sha}, {"renderer_commit": self.sha},
+                        {"source_commit": self.sha}, {"renderer_commit": self.earlier},
                         {"plan_sha256": "wrong"},
                         {"namespace": "test"}):
             self.write_evidence("dev", {**evidence, **changes})
@@ -148,6 +148,56 @@ class LocalPagesPublicationTests(unittest.TestCase):
         self.write_evidence("dev", evidence)
         (self.site / "test/index.html").unlink()
         with self.assertRaisesRegex(PagesPublishError, "index"):
+            self.publish()
+        self.assertEqual(self.pages_sha(), before)
+
+    def test_website_update_uses_accepted_cad_without_changing_build(self):
+        old = self.publish()
+        (self.repo / "site").mkdir()
+        (self.repo / "site/layout.html").write_text("new renderer")
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "website only")
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        self.git(self.repo, "push", "origin", "main")
+        for scope in ("main", "dev", "exp", "test"):
+            evidence = json.loads(self.evidence_path(scope).read_text())
+            self.write_evidence(scope, {**evidence, "renderer_commit": self.sha})
+        commit = self.publish()
+        self.assertNotEqual(commit, old)
+        self.assertEqual(self.pages_sha(), commit)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), self.build_sha)
+        evidence = json.loads(self.git(self.remote, "show", "gh-pages:pages-build.json"))
+        self.assertNotEqual(evidence["source_commit"], self.sha)
+        self.assertEqual(evidence["renderer_commit"], self.sha)
+
+    def test_pr_renderer_cannot_publish_even_with_correct_cad_inputs(self):
+        before = self.pages_sha()
+        self.git(self.repo, "switch", "-c", "issue/review")
+        self.git(self.repo, "commit", "--allow-empty", "-m", "unaccepted renderer")
+        sha = self.git(self.repo, "rev-parse", "HEAD")
+        for scope in ("main", "dev", "exp", "test"):
+            evidence = json.loads(self.evidence_path(scope).read_text())
+            self.write_evidence(scope, {**evidence, "renderer_commit": sha})
+        with self.assertRaisesRegex(PagesPublishError, "exact stable source"):
+            publish(repo=self.repo, site=self.site, build_root=self.build_root,
+                    source_ref="issue/review", source_sha=sha)
+        with self.assertRaisesRegex(PagesPublishError, "source ref moved: main"):
+            publish(repo=self.repo, site=self.site, build_root=self.build_root,
+                    source_ref="main", source_sha=sha)
+        self.assertEqual(self.pages_sha(), before)
+
+    def test_unrelated_stable_cad_source_is_rejected(self):
+        before = self.pages_sha()
+        path = self.seed / "main/build-plan.json"
+        plan = json.loads(path.read_text())
+        plan["source_sha"] = self.build_sha
+        path.write_text(json.dumps(plan))
+        self.git(self.seed, "add", ".")
+        self.git(self.seed, "commit", "-m", "unrelated stable input")
+        self.git(self.seed, "push", "origin", "build")
+        self.git(self.build_root, "pull", "--ff-only")
+        self.build_sha = self.git(self.build_root, "rev-parse", "HEAD")
+        with self.assertRaisesRegex(PagesPublishError, "not an ancestor"):
             self.publish()
         self.assertEqual(self.pages_sha(), before)
 

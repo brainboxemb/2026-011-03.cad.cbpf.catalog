@@ -222,12 +222,14 @@ No separate source clone is needed per scope.
 
 Each site slice records the model source commit, renderer commit, generated
 build commit and exact plan digest in `pages-build.json`. Durable artifact
-links use the generated commit instead of a moving branch. The current
-publication preflight still requires each renderer to equal its plan
-source, and the MAIN plan source to equal current MAIN. The one-renderer
-assembly is therefore a compatibility experiment, not publication
-authorization. Production must explicitly accept a trusted renderer policy
-before website-only changes can be published independently of CAD.
+links use the generated commit instead of a moving branch. The proposed EXP publication preflight requires the renderer of every
+slice to equal the exact current stable source. The accepted MAIN model
+source must be an ancestor of that stable commit, but does not have to
+equal it. Historical CAD remains identified by its own source and generated
+build revision. This permits a website-only update without CAD rebuilding.
+The experimental preflight is tested only with local Git remotes; actual
+publication stays disabled until production acceptance. The stable workflow
+must render from trusted source, not a PR checkout.
 
 ### Rolling review order (proposed)
 

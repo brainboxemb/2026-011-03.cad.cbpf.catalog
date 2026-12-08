@@ -134,8 +134,9 @@ def _replace_site(source: Path, target: Path) -> None:
     (target / ".nojekyll").write_text("", encoding="utf-8")
 
 
-def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
-    """Require every published slice to have been verified against one generated commit."""
+def _verified_site_inputs(repo: Path, site: Path, build_root: Path, source_sha: str) -> str:
+    """Require one trusted stable renderer and exact accepted CAD inputs."""
+
     if not (build_root / ".git").exists():
         raise PagesPublishError("publication requires a separate generated Git checkout")
     build_sha = git_head(build_root)
@@ -156,8 +157,12 @@ def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
         except PagesVerificationError as exc:
             raise PagesPublishError(f"invalid generated scope {scope}: {exc}") from exc
         plan_source = scopes[scope]["source_sha"]
-        if scope == "main" and plan_source != source_sha:
-            raise PagesPublishError(f"invalid generated source identity: {scope}")
+        if scope == "main":
+            # The accepted stable CAD may predate a website update. Never
+            # accept an unrelated source as the stable build.
+            if _run(["git", "merge-base", "--is-ancestor", plan_source, source_sha],
+                    cwd=repo, check=False).returncode:
+                raise PagesPublishError("stable CAD source is not an ancestor of the renderer")
         path = site_scope / "pages-build.json"
         try:
             observed = json.loads(path.read_text(encoding="utf-8"))
@@ -167,7 +172,7 @@ def _verified_site_inputs(site: Path, build_root: Path, source_sha: str) -> str:
             "schema": 1,
             "namespace": scope,
             "source_commit": plan_source,
-            "renderer_commit": plan_source,
+            "renderer_commit": source_sha,
             "build_commit": build_sha,
             "plan_source_sha": plan_source,
             "plan_sha256": hashlib.sha256((build_scope / "build-plan.json").read_bytes()).hexdigest(),
@@ -196,7 +201,7 @@ def publish(
         raise PagesPublishError("Pages publication requires the exact stable source checkout")
     if build_root == repo or (site / ".git").exists():
         raise PagesPublishError("source, generated checkout and site must be separate")
-    build_sha = _verified_site_inputs(site, build_root, source_sha)
+    build_sha = _verified_site_inputs(repo, site, build_root, source_sha)
 
     def require_fresh_inputs():
         _require_fresh_source(repo, source_ref, source_sha)

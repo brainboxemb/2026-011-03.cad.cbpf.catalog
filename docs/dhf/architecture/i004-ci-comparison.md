@@ -174,3 +174,18 @@ Actual EXP evidence is now sufficient for reviewing the isolated approach.
 It is not a substitute for the production workflow or multi-owner native
 acceptance in the table above. No integration or publication is authorized
 by this checkpoint.
+
+## Candidate renderer policy — iteration 20
+
+Propose current MAIN as the one trusted renderer for all public slices. A
+PR may verify its proposed presentation separately, but must never supply
+renderer code to a write-enabled workflow. The accepted generated build
+commit identifies the public CAD inventory. Each plan retains its exact
+model source. MAIN CAD may predate the renderer, provided that its source
+is an ancestor of the stable renderer. This deliberately serves the last
+accepted CAD output until a newer CAD build is published; it does not
+represent a historical model as newly built. The assembler and proposed
+publisher now use one receipt contract. Local Git tests cover website-only
+updates, unrelated stable CAD, PR renderer refusal, and existing stale
+source/build checks. Publication remains frozen. A future dispatch must
+use MAIN's trusted workflow rather than dispatching Pages on a PR ref.

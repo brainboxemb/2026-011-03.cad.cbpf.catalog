@@ -406,3 +406,9 @@ Corrected run [48155943854](https://github.com/brainboxemb/2026-011-04.cad.cbpf.
 ## Iteration 19 — Restore the normal experiment and prepare acceptance review
 
 Remove the temporary two-build workflow steps. Retain the single selected Bolted Flange full run. Cover optional durable EXP/TEST scope combinations in the assembler's local Git tests. Consolidate the current Pages and output documentation, record historical assembly evidence and explicitly retain the unresolved production renderer policy. No actual publication, DEV merge or model change.
+
+Iteration 19 [48156591496](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48156591496), source `cffde88be8a3dc23e9453eebd1645c4ecf1f6164`, passed 115 CI, 272 build and 43 executed Pages tests (five skipped). Bolted Flange full 6.81 s native, 26.26 s host; Pages 2.54 s. The work-block report is in #177.
+
+## Iteration 20 — Align assembly and proposed publication renderer identity
+
+The existing read-only assembler has one renderer but the publisher requires each scope's historical renderer. That prevents website-only updates. Experiment on EXP with one trusted stable renderer, exact accepted generated commit and exact per-scope model source. Require the stable CAD plan's source to be an ancestor of the stable renderer, not necessarily equal. Display historical CAD provenance unchanged. The production workflow must use stable code even when a PR requests rolling review output. Test the proposal with local bare Git remotes only; do not activate any publication, change branch policy, or merge into DEV. Select Pages software tests only; no CAD execution is needed for this change.
