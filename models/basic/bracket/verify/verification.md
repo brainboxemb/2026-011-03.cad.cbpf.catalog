@@ -120,7 +120,8 @@ earlier changes. After every change, check LB-01 to LB-04.
 Open the saved nominal model. Change H to 35 mm, with all other inputs
 unchanged. Check LB-01 to LB-04.
 
-Expected: 40 × 60 × 35; 25, ±15; 24,185.31 mm³ (size, hole centres, volume).
+Expected size 40 × 60 × 35 mm; hole centres (25, ±15) mm;
+volume 24,185.31 mm³.
 The minimum Z is −35 mm.
 
 ### TC-04 — Combined change
