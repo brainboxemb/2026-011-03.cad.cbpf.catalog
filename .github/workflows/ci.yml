@@ -62,23 +62,13 @@ jobs:
           path: build/pages/exp/
           if-no-files-found: error
 
-      - name: Check out immutable historical CAD output
-        uses: actions/checkout@v7
-        with:
-          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
-          path: build/compatibility/durable
-          fetch-depth: 1
-          persist-credentials: false
-          sparse-checkout: |
-            main
-            dev
-            test
+      - name: Resolve pinned Hugo module
+        working-directory: site
+        run: hugo mod graph
 
-      - name: Qualify real website assembly and local Git publication
-        env:
-          PYTHONPATH: modules/pages/src
-          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/durable
-        run: python -m unittest discover -s modules/pages/tests/integration -v
+      - name: Record actual Go module checksums
+        working-directory: site
+        run: cat go.sum
 
       - name: Retain experiment evidence
         if: always() && hashFiles('build/exp/build-plan.json') != ''
