@@ -13,7 +13,7 @@ from cad_model_build.snapshot_batch import query
 from runpy import run_path
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import Body, NativeModelProbe
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 _profile = run_path(str(Path(__file__).with_name("folded_rail_profile.py")))
 observe_rail = _profile["observe_rail"]

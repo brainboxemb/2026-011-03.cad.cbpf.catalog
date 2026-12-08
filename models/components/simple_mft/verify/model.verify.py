@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from math import isclose, pi, sqrt
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import Body, NativeModelProbe
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 # Preserve the previous native cumulative edit order.
 CHANGES = (

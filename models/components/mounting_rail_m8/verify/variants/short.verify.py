@@ -7,7 +7,7 @@ from pathlib import Path
 from runpy import run_path
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import Body, NativeModelProbe
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 exercise = run_path(str(Path(__file__).resolve().parents[1] / "length_driven_checks.py"))["exercise"]
 

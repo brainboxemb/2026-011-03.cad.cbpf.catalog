@@ -13,7 +13,7 @@ from cad_model_build.reference_verification import reference_bytes, verify_compa
 from cad_model_build.snapshot_batch import query
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import NativeModelProbe
+    from cad_model_build.model_probe import NativeModelProbe
 
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2

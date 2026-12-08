@@ -15,7 +15,7 @@ from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import NativeModelProbe
+    from cad_model_build.model_probe import NativeModelProbe
 
 REFERENCE = {
     "file": "reference/production-reference.step",

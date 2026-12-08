@@ -12,7 +12,7 @@ from math import isclose, pi, sqrt
 from cad_model_build.snapshot_batch import query
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import Body, NativeModelProbe
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 DEFAULTS = {
     "arm_width_mm": 24,

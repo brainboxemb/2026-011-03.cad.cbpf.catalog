@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from cad_model_build.snapshot_batch import query, reset_document
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import Body, NativeModelProbe
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 SECTION = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 FLAT_WIDTH = 55 + 4 * pi / 2 * (1.25 + 0.4 * 1.25)

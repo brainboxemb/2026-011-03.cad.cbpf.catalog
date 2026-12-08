@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from math import isclose, pi
 
 if TYPE_CHECKING:
-    from cad_model_build.verification import NativeModelProbe
+    from cad_model_build.model_probe import NativeModelProbe
 
 
 REUSE_ASSEMBLY_EDITS = {
