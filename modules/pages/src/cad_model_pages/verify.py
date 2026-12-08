@@ -237,6 +237,8 @@ def verify(
     site: Path,
     build_scope: Path,
     source_repository: str | None = None,
+    build_ref: str = "build",
+    source_commit: str | None = None,
 ) -> None:
     repo = repo.resolve()
     site = site.resolve()
@@ -246,8 +248,12 @@ def verify(
     rows = plan["models"]
     namespace = plan["namespace"]
     repository = source_repository or _repository_name(repo)
-    blob_base = f"https://github.com/{repository}/blob/build/{namespace}/"
-    raw_base = f"https://raw.githubusercontent.com/{repository}/build/{namespace}/"
+    if build_ref != "build" and not re.fullmatch(r"[0-9a-f]{40}", build_ref):
+        raise PagesVerificationError("invalid build revision")
+    if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise PagesVerificationError("invalid source revision")
+    blob_base = f"https://github.com/{repository}/blob/{build_ref}/{namespace}/"
+    raw_base = f"https://raw.githubusercontent.com/{repository}/{build_ref}/{namespace}/"
 
     solidcraft = plan.get("solidcraft")
     if not isinstance(solidcraft, dict) or not isinstance(
@@ -395,6 +401,13 @@ def verify(
                 raise PagesVerificationError(
                     f"{page_path}: expected rendered text {expected!r}"
                 )
+
+        if source_commit is not None:
+            prefix = f"https://github.com/{repository}/blob/{source_commit}/{model_path.parent.relative_to(repo).as_posix()}/"
+            if prefix not in html or f"<code>{source_commit}</code>" not in html:
+                raise PagesVerificationError(f"{variant_id}: page does not identify the displayed source checkout")
+        if build_ref != "build" and f"<code>{build_ref}</code>" not in html:
+            raise PagesVerificationError(f"{variant_id}: page does not identify the generated build revision")
 
         for source_name in ("cbpf-source.py", "model.yml", "ci.yml"):
             _require_file(page_root / source_name)
@@ -588,6 +601,8 @@ def main(argv=None) -> int:
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--build-scope", type=Path, required=True)
     parser.add_argument("--source-repository")
+    parser.add_argument("--build-ref", default="build")
+    parser.add_argument("--source-commit")
     args = parser.parse_args(argv)
 
     verify(
@@ -595,6 +610,8 @@ def main(argv=None) -> int:
         site=args.site,
         build_scope=args.build_scope,
         source_repository=args.source_repository,
+        build_ref=args.build_ref,
+        source_commit=args.source_commit,
     )
     print("Generated Pages link durable build artifacts without copying them")
     return 0

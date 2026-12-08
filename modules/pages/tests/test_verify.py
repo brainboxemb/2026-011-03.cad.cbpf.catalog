@@ -347,8 +347,8 @@ groups:
             with self.assertRaisesRegex(PagesVerificationError, "must be a list"):
                 _extra_source_files(model, {"source_files": "cbpf/geometry.py"}, {}, "sharp")
 
-    def test_accepts_main_and_test_build_namespaces(self):
-        for namespace in ("main", "test"):
+    def test_accepts_public_namespaces_and_pinned_build_links(self):
+        for namespace in ("main", "dev", "exp", "test"):
             with self.subTest(namespace=namespace), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
                 repo = root / "repo"
@@ -454,11 +454,14 @@ groups:
                 for name in ("cbpf-source.py", "model.yml", "ci.yml"):
                     (page / name).write_text("source", encoding="utf-8")
 
-                blob = f"https://github.com/example/cad/blob/build/{namespace}/"
-                raw = f"https://raw.githubusercontent.com/example/cad/build/{namespace}/"
+                build_ref = "b" * 40
+                source_commit = "c" * 40
+                blob = f"https://github.com/example/cad/blob/{build_ref}/{namespace}/"
+                raw = f"https://raw.githubusercontent.com/example/cad/{build_ref}/{namespace}/"
                 (page / "index.html").write_text(
                     "Variant A · 10 mm · Built in SolidCraft 0.50.0 · "
-                    f"<code>{namespace}</code> · "
+                    f"<code>{namespace}</code> · <code>{build_ref}</code> · <code>{source_commit}</code> · "
+                    f"https://github.com/example/cad/blob/{source_commit}/models/component-a/model.yml · "
                     f"{blob}{commands} · "
                     f"{raw}{native['png']} · "
                     f"{blob}{native['sc']} · "
@@ -466,7 +469,14 @@ groups:
                     encoding="utf-8",
                 )
 
-                verify(repo=repo, site=site, build_scope=build)
+                verify(repo=repo, site=site, build_scope=build,
+                       build_ref=build_ref, source_commit=source_commit)
+                with self.assertRaisesRegex(PagesVerificationError, "displayed source"):
+                    verify(repo=repo, site=site, build_scope=build,
+                           build_ref=build_ref, source_commit="d" * 40)
+                with self.assertRaisesRegex(PagesVerificationError, "build revision"):
+                    verify(repo=repo, site=site, build_scope=build,
+                           build_ref="d" * 40, source_commit=source_commit)
 
 
 if __name__ == "__main__":

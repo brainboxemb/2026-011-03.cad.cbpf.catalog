@@ -5,7 +5,7 @@
 {{ $build := $page.Params.build }}
 {{ $native := index $build "native" }}
 {{ $pngPath := index $native "png" }}
-{{ $rawBase := printf "https://raw.githubusercontent.com/%s/build/%s/" site.Params.cadSourceRepository site.Params.buildScope }}
+{{ $rawBase := printf "https://raw.githubusercontent.com/%s/%s/%s/" site.Params.cadSourceRepository site.Params.buildRef site.Params.buildScope }}
 {{ $isOwner := eq $page.Params.cadOwnerIndex true }}
 
 {{ $catalog := hugo.Data.cad.catalog }}

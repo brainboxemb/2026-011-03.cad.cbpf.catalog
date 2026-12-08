@@ -242,3 +242,30 @@ input list before replacing the stage, and reject external/duplicate command
 paths. Record staged byte and file counts. This saves an unnecessary copy,
 not native execution or verification. Test that STEP/STL/SC/PNG files remain
 in the source scope and do not enter the mount.
+
+Checkpoint B [48146750282](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48146750282),
+source `476522dbc9cd41889abe7830e1f7fdfe6684e898`: 115 CI, 267 build, 31 executed Pages tests (five skipped);
+full Bolted Flange native 4.32 s, host pipeline 19.36 s. Hugo staged two
+JSON files, 6,923 bytes, and generated HTML in 209 ms. The native files
+remained in the original build directory. No controlled full-catalog
+performance claim.
+
+## Iteration 10 — Identify the exact site inputs
+
+The actual generated branch currently has 49 MAIN and 49 DEV model
+variants; the DEV build plan points to an earlier source revision than
+current DEV, and TEST contains inherited variants from different source
+SHAs. The old Pages assembler reads moving source branches and emits
+moving build links. A site may then link geometry that has changed since
+verification. Keep the existing renderer and model pages, but link source
+files to the actual checkout and link native artifacts to the generated
+checkout commit when a separate clean Git checkout exists. For local EXP
+output the intended build branch links are not live; display that limitation.
+Record the rendered scope, source commit, generated commit (null for local
+output), original plan source and SHA-256 of that plan in pages-build.json
+only after successful verification. Keep each variant's existing
+built_source_sha; do not claim that inherited geometry was rebuilt. A
+preview may use a newer presentation checkout than the build plan, and
+that difference must remain visible. Add local Git and verifier tests.
+The next checkpoint will test how the publisher consumes this record.
+No actual publication.

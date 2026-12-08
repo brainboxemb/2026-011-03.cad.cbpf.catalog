@@ -3,16 +3,34 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
+from time import perf_counter
 
 from .history import build_manifest, git_head, write_manifest
 from .verify import PagesVerificationError, read_build_plan, verify
 
 
 _HEXTRA = "github.com/imfing/hextra@v0.13.0"
+
+
+def build_checkout_commit(build_scope: Path) -> str | None:
+    """Identify a separate generated Git checkout, not uncommitted local output."""
+    root = build_scope.parent
+    if not (root / ".git").exists():
+        return None
+    status = subprocess.run(
+        ["git", "status", "--porcelain", "--untracked-files=all", "--", build_scope.name],
+        cwd=root, check=True, capture_output=True, text=True,
+    )
+    if status.stdout.strip():
+        raise PagesVerificationError("generated build checkout is not clean")
+    return git_head(root)
 
 
 def _stage_build_scope(source_root: Path, build_scope: Path, plan: dict) -> Path:
@@ -64,25 +82,36 @@ def build(
     source_ref: str,
     source_repository: str | None = None,
 ) -> None:
+    started = perf_counter()
     source_root = source_root.resolve()
     build_scope = build_scope.resolve()
     plan = read_build_plan(build_scope)
     build_namespace = plan["namespace"]
     if build_scope.name != build_namespace:
         raise PagesVerificationError("build scope directory does not match its plan")
+    source_commit = git_head(source_root)
+    if re.fullmatch(r"[0-9a-f]{40}", source_ref) and source_ref != source_commit:
+        raise PagesVerificationError("Pages source ref does not match the checkout")
     if build_namespace == "exp":
-        if plan.get("source_ref") != "exp" or plan.get("source_sha") != git_head(source_root):
+        if plan.get("source_ref") != "exp" or plan.get("source_sha") != source_commit:
             raise PagesVerificationError("EXP Pages require the exact experimental build source")
         if source_ref not in ("exp", plan["source_sha"]):
             raise PagesVerificationError("EXP Pages source link does not match the experimental build")
+    build_commit = (build_checkout_commit(build_scope)
+                    if build_scope.parent != source_root else None)
     destination = destination.resolve()
 
     site_root = source_root / "site"
     if not site_root.is_dir():
         raise PagesVerificationError(f"missing site root: {site_root}")
+    if (source_root.is_relative_to(destination)
+            or any(path.is_relative_to(destination) or destination.is_relative_to(path)
+                   for path in (site_root, source_root / "models",
+                                source_root / "prepared-build", build_scope))):
+        raise PagesVerificationError("Pages destination overlaps an input directory")
 
     _stage_build_scope(source_root, build_scope, plan)
-    write_manifest(source_root, build_manifest(source_root))
+    write_manifest(source_root, build_manifest(source_root, source_commit=source_commit))
 
     if destination.exists():
         shutil.rmtree(destination)
@@ -90,8 +119,9 @@ def build(
 
     env = dict(os.environ)
     env["HUGO_BASEURL"] = base_url
-    env["HUGO_PARAMS_SOURCEREF"] = source_ref
+    env["HUGO_PARAMS_SOURCEREF"] = source_commit
     env["HUGO_PARAMS_BUILDSCOPE"] = build_namespace
+    env["HUGO_PARAMS_BUILDREF"] = build_commit or "build"
     if source_repository:
         env["HUGO_PARAMS_CADSOURCEREPOSITORY"] = source_repository
 
@@ -126,7 +156,21 @@ def build(
         site=destination,
         build_scope=build_scope,
         source_repository=source_repository,
+        build_ref=build_commit or "build",
+        source_commit=source_commit,
     )
+    if build_commit is not None and build_checkout_commit(build_scope) != build_commit:
+        raise PagesVerificationError("generated build checkout moved during rendering")
+    evidence = {
+        "schema": 1,
+        "namespace": build_namespace,
+        "source_commit": source_commit,
+        "build_commit": build_commit,
+        "plan_source_sha": plan.get("source_sha"),
+        "plan_sha256": hashlib.sha256((build_scope / "build-plan.json").read_bytes()).hexdigest(),
+    }
+    (destination / "pages-build.json").write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
+    print(f"Pages total: {perf_counter() - started:.2f} s", flush=True)
 
 
 def main(argv=None) -> int:

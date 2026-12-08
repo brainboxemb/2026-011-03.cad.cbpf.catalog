@@ -93,13 +93,14 @@
 {{ $repo := site.Params.cadSourceRepository }}
 {{ $ref := site.Params.sourceRef }}
 {{ $scope := site.Params.buildScope }}
+{{ $buildRef := site.Params.buildRef }}
 {{ $root := printf "models/%s" .Params.cadRoot }}
 {{ $build := .Params.build }}
 {{ $native := index $build "native" }}
 {{ $commandsPath := index $build "commands" }}
 {{ $drawings := default (slice) (index $build "drawings") }}
-{{ $blobBase := printf "https://github.com/%s/blob/build/%s/" $repo $scope }}
-{{ $rawBase := printf "https://raw.githubusercontent.com/%s/build/%s/" $repo $scope }}
+{{ $blobBase := printf "https://github.com/%s/blob/%s/%s/" $repo $buildRef $scope }}
+{{ $rawBase := printf "https://raw.githubusercontent.com/%s/%s/%s/" $repo $buildRef $scope }}
 {{ $toolchain := .Params.toolchain }}
 {{ $sourceEvidence := index $toolchain "source" }}
 {{ $forge := index $toolchain "forge" }}
@@ -122,6 +123,10 @@
     {{ if gt $commandCount 0 }}<span class="cad-status">{{ $commandCount }} commands</span>{{ end }}
     {{ with .Params.cadOwnerPath }}<a class="cad-status cad-owner-link" href="{{ printf "models/%s/" . | relURL }}">{{ $.Params.cadOwnerTitle }} · all variants</a>{{ end }}
   </div>
+
+  {{ if and (eq $scope "exp") (eq $buildRef "build") }}
+    <aside class="cad-warning"><strong>Local EXP verification</strong><p>The CAD files have not been published. The build links show their intended location.</p></aside>
+  {{ end }}
 
   {{ with index $m "warning" }}
     <aside class="cad-warning"><strong>{{ index . "title" }}</strong><p>{{ index . "body" }}</p></aside>
@@ -261,7 +266,7 @@
   <section class="cad-code-section cad-source-section">
     <p class="cad-section-label">Source</p>
     <h2 class="cad-section-title">CBPF source</h2>
-    <p class="cad-section-help">The exact CBPF Python entry point declared by this build variant.{{ with .Params.sourceFiles }} Additional model-owned source files are shown below.{{ end }}</p>
+    <p class="cad-section-help">The CBPF Python entry point from the displayed source checkout.{{ with .Params.sourceFiles }} Additional model-owned source files are shown below.{{ end }}</p>
     {{ with .Resources.Get "cbpf-source.py" }}
       {{ partial "cad/codeblock.html" (dict "lang" "python" "content" .Content "label" $.Params.sourcePath) }}
     {{ end }}
@@ -307,6 +312,8 @@
     <h2 class="cad-section-title">Build information</h2>
     <dl class="cad-verification-grid">
       <dt>Build scope</dt><dd><code>{{ $scope }}</code></dd>
+      <dt>Build revision</dt><dd><code>{{ $buildRef }}</code></dd>
+      <dt>Displayed source</dt><dd><code>{{ $ref }}</code></dd>
       <dt>Source branch</dt><dd><code>{{ index $sourceEvidence "ref" }}</code></dd>
       <dt>Source SHA</dt><dd><code>{{ index $sourceEvidence "sha" }}</code></dd>
       <dt>Build variant</dt><dd><code>{{ index $build "id" }}</code></dd>
