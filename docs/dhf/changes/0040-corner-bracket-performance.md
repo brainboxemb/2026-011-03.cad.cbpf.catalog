@@ -59,3 +59,7 @@ Maintainer approved the revolve/pattern construction at 09:46 UTC. The experimen
 The grouped-test negative witness and same-host paired benchmark are retained in issue #234 and PRs #237/#239. Supplementary diagnostic 48271738875 passed 41 edits, three edited reopens, all checks and STEP (13.58 s CAD, 27.98 s pipeline). No claim of full edit-domain equivalence or output equivalence for automatic hole annotations.
 
 Acceptance regression [48274724336](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48274724336) passed at `84960c1fa4c02c4a3e44b7787aea128e7e4ba688`: 3 variants, 6 Python tests, 41 edits, 3 edited reopens, Fillet STEP and all command checks. CAD 16.80 s, pipeline 30.15 s, CI job 42 s, EPYC 9V74. All 20 relative links in the current verification specification resolve. All three expected YAML files differ from DEV only in the approved command counts; reference and consumer trees unchanged. Select full for the bracket and both direct assembly consumers at the next acceptance head.
+
+## Acceptance result
+
+Approved implementation merged through PR #240 at 81182fb0660cab4a15ec3de39dbcc522937d5f5c. Exact-head full 48274984974 and regression 48274724336 passed; permanent DEV build 48275379222, qualification 48275395729 and cleanup 48275383483 passed. Qualification selected no affected active CAD owner. See [step0014 follow-up review](../history/reviews/step0014-corner-bracket.md#follow-up--change-0040-approved-seat-construction) for evidence, timings and limitations. All diagnostics closed unmerged. No new milestone.
