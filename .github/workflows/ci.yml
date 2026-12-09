@@ -44,31 +44,6 @@ jobs:
           --root build --summary "$GITHUB_STEP_SUMMARY"
           --github-output "$GITHUB_OUTPUT"
 
-      - name: Check out current DEV verification inputs
-        uses: actions/checkout@v7
-        with:
-          ref: 9d732dc18ef41a4458b87b2752346d783ada909c
-          path: build/compatibility/dev-source
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Replay current DEV configuration and verification inputs
-        working-directory: build/compatibility/dev-source
-        env:
-          PYTHONPATH: ${{ github.workspace }}/modules/ci/src:${{ github.workspace }}/modules/build/src
-          PYTHONDONTWRITEBYTECODE: "1"
-          CAD_CI_SOURCE_CHECKOUT: ${{ github.workspace }}/build/compatibility/dev-source
-          CAD_REPLAY_EVIDENCE: ${{ github.workspace }}/build/compatibility/replay-evidence
-        run: python -m unittest discover -s "$GITHUB_WORKSPACE/modules/ci/tests/integration" -p test_dev_replay.py -v
-
-      - name: Retain current DEV input replay
-        if: always() && hashFiles('build/compatibility/replay-evidence/verification-inputs.json') != ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: exp-input-replay-${{ github.sha }}-${{ github.run_id }}
-          path: build/compatibility/replay-evidence/
-          if-no-files-found: error
-
       - name: Set up Hugo for local Pages verification
         if: success() && hashFiles('build/exp/build-plan.json') != ''
         uses: peaceiris/actions-hugo@v3

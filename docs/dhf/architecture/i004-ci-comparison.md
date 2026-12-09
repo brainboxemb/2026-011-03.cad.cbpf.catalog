@@ -446,3 +446,22 @@ Do not enable publication from a one-model DEV inventory. Resolve the MAIN-only
 publisher/renderer deployment order and author authorization before enabling
 TEST and Pages. The connected tools could not globally disable the existing
 MAIN workflow (#178); no global freeze is claimed.
+
+## Current catalog input compatibility — iterations 54–55
+
+On independent DEV 9d732dc1, the software-only replay read all 33 model
+owners and 52 configured cases (49 public, three internal), without changing
+any parked flag. All 52 cases have a readable independent expected YAML;
+28 cases provide 92 discovered Python test functions, two shared assembly
+edit mappings match their declared parameter edits, and 26 STEP reference
+blob checks passed. The ten explicitly configured model/regression groups
+match their actual functions. The current Corner Bracket work selection
+resolves all three variants; its accepted verification-only changes do not
+activate a parked owner on permanent DEV. The initial replay assertion used
+the wrong variant order; the planner's existing alphabetical ID order was
+retained and the corrected replay passed. See run 48263085363 and Change 0020.
+
+This checks compatibility of the reviewed infrastructure with the complete
+configured input inventory, including parked owners, not the measured CAD
+results. It does not replace full qualification. No additional production
+code, configuration schema or authorization decision was introduced.

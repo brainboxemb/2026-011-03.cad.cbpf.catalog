@@ -701,3 +701,9 @@ Iteration 54 [48262796404](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 55 — Correct the replay assertion
 
 Preserve the established deterministic variant ordering rather than changing the planner for a test. Assert the exact observed input counts for this immutable fixture only. Repeat the software-only replay; no SolidCraft build or changes to model data.
+
+Iteration 55 [48263085363](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48263085363) passed: 119 CI software tests and five opt-in replay tests. All 52 configured YAML contracts, 92 Python functions across 28 cases, ten explicit test groups, two shared assembly edit mappings and 26 reference blob checks passed. The complete configured inventory is 33 owners, 52 cases, 49 public and three qualification-only. Corner Bracket selects its three sorted variants on its explicit work branch; Bolted Flange remains the sole active permanent DEV owner. Input replay took 0.962 s after discovery; no CAD ran. [Evidence](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48263085363/artifacts/16263517048).
+
+## Iteration 56 — Restore normal EXP and retain input replay evidence
+
+Remove the temporary read-only replay job steps and restore ordinary full Bolted Flange selection. Document the opt-in input replay with its exact source, and retain the distinction between input checks and executed CAD design checks. No change to production source, pins, model files or workflow proposals. The next step is still separately authorized DEV-based integration, not repeated redesign on EXP.

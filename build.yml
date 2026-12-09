@@ -1,5 +1,6 @@
 schema: 1
 branch: exp
-modules: [ci]
-models: []
-tasks: [test]
+modules: [ci, build, pages]
+models: [bolted-flange]
+tasks: [test, build]
+verification: full

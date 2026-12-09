@@ -326,6 +326,7 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
 | Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
 | Independent DEV source for actual model test discovery | `f41929111bd62beff149a3921c74a78173b0cb40` |
+| Independent DEV source for all configured verification inputs | `9d732dc18ef41a4458b87b2752346d783ada909c` |
 | Independent DEV source for combined production transfer | `41d850f0a32b5fb0a3006fbd186673ed7c092c8e` |
 | Independent DEV source for paired build measurement | `cf7fd7694074147c6ec4749c6289e6832bd66332` |
 
@@ -405,3 +406,22 @@ not publish, set a speed threshold or qualify the complete catalog. Its
 test-only cleanup of old root-owned files is confined to disposable output
 and excluded from the timed build. Select one integration test explicitly
 to avoid running unrelated CAD builds.
+
+For the read-only replay of the current catalog's complete verification inputs,
+use the exact current fixture above. Start in its checkout so owner-local
+verification helpers resolve from that source. Point PYTHONPATH and test
+discovery at the EXP checkout, not at the DEV implementation:
+
+```bash
+PYTHONPATH=/path/to/exp/modules/ci/src:/path/to/exp/modules/build/src \
+PYTHONDONTWRITEBYTECODE=1 \
+CAD_CI_SOURCE_CHECKOUT=/path/to/dev-source \
+CAD_REPLAY_EVIDENCE=/path/to/exp/build/compatibility/replay-evidence \
+python -m unittest discover -s /path/to/exp/modules/ci/tests/integration -p test_dev_replay.py -v
+```
+
+This reads the configured model plans, expected YAML, Python test functions,
+shared assembly edit declarations and exact pinned STEP files. It does not
+execute the model tests or compare CAD geometry. The fixture has 52 configured
+cases; the expected counts belong only to that immutable checkout. The result
+is an input compatibility check, not qualification or a maintained model inventory.
