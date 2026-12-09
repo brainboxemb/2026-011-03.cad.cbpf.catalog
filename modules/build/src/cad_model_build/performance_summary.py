@@ -33,6 +33,15 @@ def render(root: Path) -> str:
             for name, row in host["phases"].items():
                 lines.append(f"| {name} | {row['elapsed_seconds']:.2f} |")
             lines.append("")
+            if "prepare_runtime" in host["phases"]:
+                lines.extend(["Runtime preparation is wall time; wheel, image pull and inspection "
+                              "are included and may overlap.", ""])
+            image = host.get("runtime_image")
+            if image is not None:
+                lines.extend([f"Local runtime image: `{image['id']}`.", ""])
+                if image["repo_digests"]:
+                    lines.extend(["Repository digests: " + ", ".join(
+                        f"`{digest}`" for digest in image["repo_digests"]), ""])
         if native is None:
             continue
         models = native["models"]

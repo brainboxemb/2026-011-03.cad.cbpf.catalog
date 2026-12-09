@@ -81,6 +81,7 @@ def execute(
     profile = ModelProfile()
     started = perf_counter()
     passed = False
+    runtime_image = None
     try:
         with profile.activate(), tempfile.TemporaryDirectory(prefix="cad-model-forge-") as tmp:
             # Image acquisition and wheel creation have independent inputs.
@@ -90,13 +91,13 @@ def execute(
                     copy_context().run, pull_runtime, repo, project.solidcraft.image)
                 with phase("forge_wheel"):
                     wheel = build_wheel(project.forge, Path(tmp))
-                image_ready.result()
+                runtime_image = image_ready.result()
             run_native_batch(
                 repo=repo,
                 output_root=output_root,
                 plan_path=plan_path,
                 forge_wheel=wheel,
-                image=project.solidcraft.image,
+                image_id=runtime_image["id"],
                 solidcraft_version=project.solidcraft.version,
                 allowed_paths=project.solidcraft.allowed_paths,
             )
@@ -109,6 +110,7 @@ def execute(
             "source_sha": plan.get("source_sha"),
             "plan_sha256": plan_digest(plan),
             "forge": plan.get("forge"), "solidcraft": plan.get("solidcraft"),
+            "runtime_image": runtime_image,
             "verification": verification,
             "variant_count": len(plan["models"]),
             "elapsed_seconds": perf_counter() - started,

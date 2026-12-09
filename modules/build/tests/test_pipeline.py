@@ -109,12 +109,15 @@ class PipelineTests(unittest.TestCase):
                     raise AssertionError("image preparation did not overlap wheel creation")
                 return wheel
 
+            identity = {"id": "sha256:" + "a" * 64, "repo_digests": []}
+
             def make_image(*args):
                 from cad_model_build.performance import phase
                 with phase("docker_pull"):
                     image_started.set()
                     if not wheel_started.wait(5):
                         raise AssertionError("wheel creation did not overlap image preparation")
+                return identity
 
             build_wheel.side_effect = make_wheel
             pull.side_effect = make_image
@@ -133,10 +136,12 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(build_wheel.call_args.args[0], project.forge)
             pull.assert_called_once_with(repo, project.solidcraft.image)
             run_native.assert_called_once()
+            self.assertEqual(run_native.call_args.kwargs["image_id"], identity["id"])
             attach.assert_called_once_with(repo / "build/dev", resolve_plan.return_value)
             profile = json.loads((repo / "build/dev/host-performance.json").read_text())
             self.assertEqual(profile["status"], "passed")
             self.assertEqual(profile["variant_count"], 1)
+            self.assertEqual(profile["runtime_image"], identity)
             self.assertEqual(profile["plan_sha256"], plan_digest(resolve_plan.return_value))
             self.assertIn("forge_wheel", profile["phases"])
             self.assertIn("docker_pull", profile["phases"])

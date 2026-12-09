@@ -515,3 +515,21 @@ edit list and top-level last-edit fields, add the requested change values and
 explicit failure status. These changes do not alter any geometry assertion or
 CAD command. Test each early failure and two distinct edit contracts with and
 without a failure in the second edit. No new report framework or model changes.
+
+Iteration 30 [48246154663](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48246154663) passed 115 CI, 274 build and 54 executed Pages tests; full Bolted Flange nine functions/16 edits. Host pipeline 17.34 s; preparation wall time 8.13 s (wheel 7.95 s, pull 8.13 s), native batch 6.46 s. The overlapping operations occupy approximately 7.95 fewer seconds than their measured sum; the total host comparison is not a controlled benchmark.
+
+Iteration 31 [48246443606](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48246443606) passed 115 CI, 277 build and 54 executed Pages tests; nine functions/16 edits. Host pipeline 16.94 s; preparation wall time 7.51 s (wheel 7.45 s, pull 7.51 s), native batch 6.60 s. Early-failure and stale-evidence regression tests passed.
+
+## Iteration 32 — Record the runtime actually launched and expose timing in CI
+
+Keep the configured Docker tag and exact CBPF pin unchanged. Resolve the
+local image ID and repository digests after the pull; use the full immutable
+local ID for docker run so a subsequent retag cannot change the image launched.
+Record that identity separately from the configured runtime in the existing
+host report. This does not pin the remote tag for future builds or make the
+pull/inspect pair atomic. Fail before launch if inspection is invalid. No
+cache or additional runtime configuration. Reuse the existing performance
+summary module in the EXP workflow; show measured runtime identity and clarify
+that preparation phase and its child times overlap. Test a malformed image
+inspection and a mutable image reference, and retain exact-version checks in
+the container. Qualify only the single Bolted Flange, with publication disabled.

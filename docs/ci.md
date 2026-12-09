@@ -264,7 +264,12 @@ Runtime preparation creates the wheel from the exact CBPF pin and pulls the
 configured Docker image concurrently. The native container starts once, only
 after both operations succeed. `prepare_runtime` records their combined elapsed
 wall time; `forge_wheel` and `docker_pull` overlap and must not be added to it.
-No cached wheel or skipped pull is used by this experiment.
+No cached wheel or skipped pull is used by this experiment. After the pull,
+the local image ID and repository digests are recorded in the host report.
+Docker runs that local ID rather than resolving the tag again. The configured
+tag is unchanged; the recorded identity is evidence for the actual launch,
+not a new remote digest pin. The EXP job uses the existing performance summary
+command to display these timings and identity in the Actions job summary.
 
 Local CAD output is disposable. Each invocation replaces only its selected
 scope below `build/` after resolving the new plan. It does not reuse native

@@ -85,6 +85,25 @@ class PerformanceSummaryTests(unittest.TestCase):
             self.assertIn("| 1 | 1 | 3.50 | 4.25 | passed |", text)
             self.assertIn("| 2 | 1 | 1.00 | — | failed |", text)
 
+    def test_runtime_identity_and_overlapping_preparation_are_visible(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = root / "exp"
+            scope.mkdir()
+            image_id = "sha256:" + "a" * 64
+            digest = "example/runtime@sha256:" + "b" * 64
+            (scope / "host-performance.json").write_text(json.dumps({
+                "status": "passed", "elapsed_seconds": 10,
+                "runtime_image": {"id": image_id, "repo_digests": [digest]},
+                "phases": {"prepare_runtime": {"elapsed_seconds": 4},
+                           "forge_wheel": {"elapsed_seconds": 3},
+                           "docker_pull": {"elapsed_seconds": 4}}}))
+            summary = render(root)
+            self.assertIn(image_id, summary)
+            self.assertIn(digest, summary)
+            self.assertIn("may overlap", summary)
+            self.assertIn("| prepare_runtime | 4.00 |", summary)
+
     def test_host_failure_without_native_report_is_visible(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

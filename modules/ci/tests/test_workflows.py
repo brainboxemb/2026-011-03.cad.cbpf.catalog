@@ -71,6 +71,14 @@ class WorkflowBoundaryTests(unittest.TestCase):
                      "build/exp/models/*/model-checks.json"):
             self.assertIn(path, step["with"]["path"])
 
+    def test_exp_uses_existing_performance_summary(self):
+        steps = self.workflow["jobs"]["verify"]["steps"]
+        step = next(s for s in steps if s.get("name") == "Summarize native performance")
+        self.assertEqual(step["if"], "always() && hashFiles('build/exp/build-plan.json') != ''")
+        self.assertEqual(step["env"]["PYTHONPATH"], "modules/build/src")
+        self.assertIn("python -m cad_model_build.performance_summary", step["run"])
+        self.assertIn("$GITHUB_STEP_SUMMARY", step["run"])
+
     def test_workflow_actions_use_readable_release_tags(self):
         for path in Path(".github/workflows").glob("*.yml"):
             text = path.read_text(encoding="utf-8")
