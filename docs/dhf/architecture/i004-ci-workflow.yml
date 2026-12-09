@@ -1,0 +1,392 @@
+name: CI
+# Orchestration only. Selection and qualification policy live in modules/ci.
+# See docs/ci.md for the job boundaries, outputs and local commands.
+run-name: ${{ inputs.mode == 'qualification' && format('Catalog qualification {0}', inputs.source_sha) || format('CI {0}', github.ref_name) }}
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Independent catalog qualification or ordinary CI
+        type: choice
+        options: [build, qualification]
+        default: build
+      source_sha:
+        description: Exact promoted SHA for qualification
+        type: string
+        required: false
+      qualification_scope:
+        description: Full catalog or changed/impacted owners since qualified ancestor
+        type: choice
+        options: [full, impacted]
+        default: full
+
+jobs:
+  # Read-only PR gate; exact head, never publishes.
+  verify:
+    name: ci
+    if: github.event_name == 'pull_request'
+    concurrency:
+      group: ci-${{ github.ref }}-build
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+      test_output: ${{ steps.test-output.outputs.enabled }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve exact source
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install CI runtime dependencies
+        run: python -m pip install PyYAML==6.0.2
+
+      - name: Refuse stable promotion during reduced catalog experiment
+        if: github.base_ref == 'main' && github.head_ref == 'dev'
+        run: |
+          echo 'Restore the full catalog and publication policy before promotion.'
+          exit 1
+
+      - name: Run selected project items
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci
+
+      - name: Retain complete full development candidate evidence
+        if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-candidate-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-candidate-evidence/
+          if-no-files-found: error
+
+      - name: Retain successful stable promotion receipt
+        if: github.base_ref == 'main' && github.head_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/upload-artifact@v7
+        with:
+          name: stable-promotion-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/promotion-evidence/
+          if-no-files-found: error
+
+      - name: Summarize native performance
+        id: native-performance
+        if: always() && steps.source.outcome == 'success'
+        env:
+          PYTHONPATH: modules/build/src
+        run: >-
+          python -m cad_model_build.performance_summary
+          --root build --summary "$GITHUB_STEP_SUMMARY"
+          --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload current performance evidence
+        if: always() && steps.native-performance.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cad-performance-${{ github.run_id }}
+          path: |
+            build/*/performance.json
+            build/*/host-performance.json
+            build/*/native-batch-sessions.json
+          if-no-files-found: error
+
+      - name: Retain current PR verification evidence
+        if: always() && steps.source.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}
+          path: |
+            build/*/build-plan.json
+            build/*/models/*/*verification*.json
+            build/*/models/*/model-checks.json
+            build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
+            build/*/models/*/drawing-artifacts.json
+            build/*/models/*/drawings/**
+          if-no-files-found: warn
+
+      - name: Detect rolling test output
+        id: test-output
+        env:
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci.workflow test-output >> "$GITHUB_OUTPUT"
+
+      - name: Upload rolling test candidate
+        if: steps.test-output.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cad-test-output-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/test/
+          if-no-files-found: error
+
+  # Frozen: separate stable publisher is proposed, not authorized.
+  # A reviewed authorization/event boundary and restored public inventory
+  # are required before enabling this job. A PR-authored workflow is not trusted.
+  publish-test:
+    name: test-output
+    needs: verify
+    if: >-
+      false &&
+      github.event_name == 'pull_request' &&
+      needs.verify.result == 'success' &&
+      needs.verify.outputs.test_output == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cad-test-output
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - name: Check out stable publisher
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: source-main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Check out exact candidate source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.verify.outputs.source_sha }}
+          path: source-pr
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install publication dependency
+        run: python -m pip install PyYAML==6.0.2
+
+      - name: Download rolling test candidate
+        uses: actions/download-artifact@v7
+        with:
+          name: cad-test-output-${{ github.run_id }}-${{ github.run_attempt }}
+          path: source-pr/build/test
+
+      - name: Publish rolling test scope
+        working-directory: source-main
+        env:
+          PYTHONPATH: modules/build/src
+          SOURCE_REF: ${{ github.event.pull_request.head.ref }}
+        run: >-
+          python -m cad_model_build.publish
+          --repo ../source-pr
+          --publisher-repo .
+          --namespace test
+          --source-ref "$SOURCE_REF"
+          --source-sha "${{ needs.verify.outputs.source_sha }}"
+          --review-run-id "${{ github.run_id }}"
+          --review-run-number "${{ github.run_number }}"
+          --review-run-attempt "${{ github.run_attempt }}"
+          --full
+
+      - name: Dispatch Pages
+        if: ${{ false }}
+        working-directory: source-main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+  # Permanent dev/main build and publication only.
+  build:
+    name: build
+    if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')
+    concurrency:
+      group: ci-${{ github.ref }}-build
+      cancel-in-progress: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+      pull-requests: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Resolve exact source
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install CI runtime dependencies
+        run: python -m pip install PyYAML==6.0.2
+
+      - name: Run selected project items
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci
+
+      - name: Summarize native performance
+        id: native-performance
+        if: always() && steps.source.outcome == 'success'
+        env:
+          PYTHONPATH: modules/build/src
+        run: >-
+          python -m cad_model_build.performance_summary
+          --root build --summary "$GITHUB_STEP_SUMMARY"
+          --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload current performance evidence
+        if: always() && steps.native-performance.outputs.available == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cad-performance-${{ github.run_id }}
+          path: |
+            build/*/performance.json
+            build/*/host-performance.json
+            build/*/native-batch-sessions.json
+          if-no-files-found: error
+
+      - name: Retain stable publication verification decision
+        if: always() && github.ref_name == 'main' && steps.source.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: stable-publication-${{ steps.source.outputs.sha }}-${{ github.run_id }}
+          path: build/stable-publication-verification.json
+          if-no-files-found: warn
+
+      - name: Publish build scope
+        if: ${{ false }}
+        env:
+          PYTHONPATH: modules/build/src
+          SOURCE_REF: ${{ github.ref_name }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: >-
+          python -m cad_model_build.publish
+          --repo . --namespace "$SOURCE_REF"
+          --source-ref "$SOURCE_REF" --source-sha "$SOURCE_SHA"
+          --permanent
+
+      - name: Dispatch Pages
+        if: ${{ false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pages.yml --ref main
+
+  # Dispatch independently of publication; do not wait for the build job.
+  schedule-qualification:
+    if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && github.ref_name == 'dev'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Dispatch independent impacted catalog regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: >-
+          gh workflow run ci.yml --repo "${{ github.repository }}" --ref dev
+          -f mode=qualification -f source_sha="$SOURCE_SHA" -f qualification_scope=impacted
+
+  # Independent full CAD verification or impacted regression. No publication.
+  qualification:
+    if: inputs.mode == 'qualification'
+    name: catalog-qualification
+    concurrency:
+      group: ci-dev-qualification-${{ inputs.source_sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Validate requested revision
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "$GITHUB_REF_NAME" = dev
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Check out qualified source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require exact promoted source
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" "$GITHUB_SHA"
+          printf 'Qualified source: `%s`\nDispatch ref head: `%s`\n' "$SOURCE_SHA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Qualify selected active catalog owners
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUALIFICATION_SCOPE: ${{ inputs.qualification_scope }}
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci --qualification --qualification-scope "$QUALIFICATION_SCOPE"
+      - name: Retain complete independent qualification for promotion
+        if: success() && hashFiles('build/dev-qualification-evidence/promotion-qualification.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-full-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/dev-qualification-evidence/
+          if-no-files-found: error
+      - name: Summarize qualification scope
+        if: always()
+        env:
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci.workflow qualification-summary >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Summarize native performance
+        if: always()
+        env:
+          PYTHONPATH: modules/build/src
+        run: >-
+          python -m cad_model_build.performance_summary
+          --root build --summary "$GITHUB_STEP_SUMMARY"
+          --github-output "$GITHUB_OUTPUT"
+      - name: Retain immutable qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}
+          path: |
+            build/qualification-selection.json
+            build/*/build-plan.json
+            build/*/performance.json
+            build/*/host-performance.json
+            build/*/native-batch-sessions.json
+            build/*/models/*/*verification*.json
+            build/*/models/*/model-checks.json
+            build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
+          if-no-files-found: warn
