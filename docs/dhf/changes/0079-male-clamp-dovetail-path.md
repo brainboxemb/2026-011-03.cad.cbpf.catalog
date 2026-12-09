@@ -18,4 +18,4 @@ Read the mandatory Forge skill, pinned S128 model-authoring guide, Path2D, move2
 
 ## Status
 
-Reserved; implementation pending.
+Implemented a local 14-vertex dimension-driven Path2D and one symbolic sketch move. The two flank corrections use one four-vertex profile and public independent reflection across local Axis.X. Independent arithmetic at the nominal and four edited states agrees with the original vertices within 1.78e-15 mm. The straight tip bevels and original two-cut sequence are unchanged. Full qualification pending.
