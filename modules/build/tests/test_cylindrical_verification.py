@@ -23,6 +23,29 @@ class CylindricalVerificationTests(unittest.TestCase):
             actual = verify_cylindrical_walls(faces, [self.wall], 0.0001)
             self.assertAlmostEqual(actual[0]["axial_center_mm"], 13)
 
+    def test_observed_wall_retains_actual_split_faces_and_limits(self):
+        first = self.face(0, 10, x=0.00004)
+        second = self.face(10, 26, x=-0.00002, axis=(0, 0, -1))
+        first["cylinder"]["radius"] = 12.00003
+        second["cylinder"]["radius"] = 12.00001
+        wall = {**self.wall, "axial_centroid_tolerance_mm": 0.01}
+        actual, = verify_cylindrical_walls([first, second], [wall], 0.0001)
+        self.assertAlmostEqual(actual["radius_mm"], (10 * 12.00003 + 16 * 12.00001) / 26)
+        self.assertAlmostEqual(actual["center_mm"][0], (10 * 0.00004 - 16 * 0.00002) / 26)
+        self.assertNotEqual(actual["radius_mm"], wall["radius_mm"])
+        self.assertNotEqual(actual["center_mm"], wall["center_mm"])
+        self.assertEqual([face["radius_mm"] for face in actual["faces"]],
+                         [12.00003, 12.00001])
+        self.assertEqual([face["center_mm"] for face in actual["faces"]],
+                         [[0.00004, 0], [-0.00002, 0]])
+        self.assertEqual(actual["faces"][1]["axis_vector"], [0, 0, -1])
+        self.assertEqual(actual["expected"], wall)
+        self.assertAlmostEqual(actual["expected_area_mm2"], 2 * pi * 12 * 26)
+        self.assertEqual(actual["limits"]["radius_mm"], 0.0001)
+        self.assertEqual(actual["limits"]["area_absolute_mm2"], 0.01)
+        self.assertEqual(actual["limits"]["area_relative"], 1e-7)
+        self.assertEqual(actual["limits"]["axial_centroid_mm"], 0.01)
+
     def test_partial_depth_wrong_position_or_axis_rejected(self):
         for faces in ([self.face(0, 10)], [self.face(1, 27)],
                       [self.face(x=1)], [self.face(axis=(1, 0, 0))]):
@@ -34,7 +57,11 @@ class CylindricalVerificationTests(unittest.TestCase):
         body = [{"name": "Flange"}]
         query.side_effect = [{"faces": [self.face()]},
                              {"frame": "rays", "hits": [None, None]}]
-        _verify_cylindrical_walls(None, body, [self.wall], 0.0001)
+        report = _verify_cylindrical_walls(None, body, [self.wall], 0.0001)
+        self.assertEqual(report[0]["bore_rays"], [
+            {"origin": [0, 0, 27], "dir": [0, 0, -1], "hit": None},
+            {"origin": [0, 0, -1], "dir": [0, 0, 1], "hit": None},
+        ])
         self.assertEqual(query.call_args.args[2]["rays"], [
             {"origin": [0, 0, 27], "dir": [0, 0, -1]},
             {"origin": [0, 0, -1], "dir": [0, 0, 1]},
@@ -167,6 +194,10 @@ class CylindricalVerificationTests(unittest.TestCase):
                              {"frame": "rays", "hits": [{"point": [0, 0, 0]}]}]
         report = _verify_cylindrical_walls(None, body, [wall], 0.0001)
         self.assertEqual(report[0]["floor_hit_mm"], [0, 0, 0])
+        self.assertEqual(report[0]["bore_rays"], [
+            {"origin": [0, 0, 27], "dir": [0, 0, -1], "hit": {"point": [0, 0, 0]}},
+        ])
+        self.assertEqual(report[0]["limits"]["bore_floor_mm"], 0.0001)
         self.assertEqual(query.call_args.args[2]["rays"],
                          [{"origin": [0, 0, 27], "dir": [0, 0, -1]}])
         for hit in (None, {"point": [0, 0, 1]}, {"point": [0, 0, -1]},

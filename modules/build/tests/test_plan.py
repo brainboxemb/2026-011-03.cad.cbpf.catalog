@@ -22,7 +22,7 @@ class BuildPlanTests(unittest.TestCase):
             stable_branch="main",
             development_branch="dev",
             build_branch="build",
-            forge=ForgePin("brainboxemb/lib.py.solidcraft.forge", "v0.14.0"),
+            forge=ForgePin("brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"),
             solidcraft=SolidCraftPin(
                 "ghcr.io/brainboxemb/cad-solidcraft:v0.3.5",
                 "0.48.1",
@@ -30,6 +30,40 @@ class BuildPlanTests(unittest.TestCase):
             models_root=Path("models"),
             output_root=Path("build"),
         )
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_experiment_output_is_isolated(self, _source_sha):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            model = ModelConfig(
+                id="box", root=repo / "models/box",
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
+                artifacts=(), snapshots=(),
+            )
+            kwargs = dict(repo=repo, project=self.project(), models=(model,),
+                          selected_ids=("box",))
+            plan = resolve_plan(**kwargs, namespace="exp", source_ref="exp")
+            self.assertEqual((plan["namespace"], plan["source_ref"]), ("exp", "exp"))
+            with self.assertRaisesRegex(BuildConfigError, "only active models"):
+                resolve_plan(**{**kwargs, "models": (replace(model, process=False),)},
+                             namespace="exp", source_ref="exp")
+            for namespace, source in (("dev", "exp"), ("main", "exp"),
+                                      ("exp", "dev"), ("exp", None)):
+                with self.subTest(namespace=namespace, source=source):
+                    with self.assertRaisesRegex(BuildConfigError, "experiment"):
+                        resolve_plan(**kwargs, namespace=namespace, source_ref=source)
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_exp_regression_uses_same_isolated_namespace(self, _source_sha):
+        project = replace(self.project(), forge=ForgePin(
+            "brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"))
+        kwargs = dict(repo=Path("."), project=project, models=(), selected_ids=(),
+                      namespace="exp", source_ref="exp", verification="regression")
+        result = resolve_plan(**kwargs)
+        self.assertEqual(result["verification"], "regression")
+        for namespace, source in (("main", "main"), ("test", "issue/review"), ("dev", "exp")):
+            with self.subTest(namespace=namespace), self.assertRaises(BuildConfigError):
+                resolve_plan(**{**kwargs, "namespace": namespace, "source_ref": source})
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_model_test_groups_are_retained_in_plan(self, _source_sha):
@@ -52,7 +86,7 @@ class BuildPlanTests(unittest.TestCase):
             model = ModelConfig(
                 id="box",
                 root=root,
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",),
                 snapshots=(
                     SnapshotSpec(
@@ -110,7 +144,8 @@ class BuildPlanTests(unittest.TestCase):
                 "snapshots": [expected["snapshots"][1]]})
             self.assertEqual(actual["verification"], "full")
             for changes in ({"namespace": "main"}, {"verification": "baseline"},
-                            {"project": self.project()}, {"source_ref": "feature/test"}):
+                            {"project": replace(self.project(), forge=ForgePin(
+                                "brainboxemb/lib.py.solidcraft.forge", "v0.14.0"))}, {"source_ref": "feature/test"}):
                 with self.subTest(changes=changes), self.assertRaisesRegex(
                         BuildConfigError, "full CBPF DEV verification"):
                     resolve_plan(**{**kwargs, **changes}, qualification=True)
@@ -169,7 +204,7 @@ class BuildPlanTests(unittest.TestCase):
             model = ModelConfig(
                 id="box",
                 root=root,
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",),
                 snapshots=(),
                 stl_quality="fine",
@@ -193,7 +228,7 @@ class BuildPlanTests(unittest.TestCase):
             repo = Path(tmp)
             model = ModelConfig(
                 id="box", root=repo / "models" / "box",
-                variants=(ModelVariant("box", Path("scpf/model.py")),),
+                variants=(ModelVariant("box", Path("cbpf/model.py")),),
                 artifacts=("stl",), snapshots=(), stl_chord_mm=0.04,
             )
             plan = resolve_plan(repo=repo, project=self.project(), models=(model,),
@@ -210,8 +245,8 @@ class BuildPlanTests(unittest.TestCase):
                 id="guide-rail",
                 root=root,
                 variants=(
-                    ModelVariant("guide-rail-makita", Path("scpf/makita.py")),
-                    ModelVariant("guide-rail", Path("scpf/model.py")),
+                    ModelVariant("guide-rail-makita", Path("cbpf/makita.py")),
+                    ModelVariant("guide-rail", Path("cbpf/model.py")),
                 ),
                 artifacts=(),
                 snapshots=(),
@@ -230,7 +265,7 @@ class BuildPlanTests(unittest.TestCase):
             self.assertTrue(all(row["owner"] == "guide-rail" for row in plan["models"]))
             self.assertEqual(
                 plan["models"][1]["source"],
-                "models/guide-rail/scpf/makita.py",
+                "models/guide-rail/cbpf/makita.py",
             )
 
 
@@ -280,7 +315,7 @@ class BuildPlanTests(unittest.TestCase):
             first = ModelConfig(
                 id="advanced",
                 root=models_root / "advanced",
-                variants=(ModelVariant("advanced", Path("scpf/model.py")),),
+                variants=(ModelVariant("advanced", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=30,
@@ -288,7 +323,7 @@ class BuildPlanTests(unittest.TestCase):
             second = ModelConfig(
                 id="component-b",
                 root=models_root / "component-b",
-                variants=(ModelVariant("component-b", Path("scpf/model.py")),),
+                variants=(ModelVariant("component-b", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=20,
@@ -296,7 +331,7 @@ class BuildPlanTests(unittest.TestCase):
             third = ModelConfig(
                 id="component-a",
                 root=models_root / "component-a",
-                variants=(ModelVariant("component-a", Path("scpf/model.py")),),
+                variants=(ModelVariant("component-a", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=20,
@@ -326,7 +361,7 @@ class BuildPlanTests(unittest.TestCase):
             dependency = ModelConfig(
                 id="component",
                 root=root / "component",
-                variants=(ModelVariant("component", Path("scpf/model.py")),),
+                variants=(ModelVariant("component", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=50,
@@ -334,7 +369,7 @@ class BuildPlanTests(unittest.TestCase):
             consumer = ModelConfig(
                 id="assembly",
                 root=root / "assembly",
-                variants=(ModelVariant("assembly", Path("scpf/model.py")),),
+                variants=(ModelVariant("assembly", Path("cbpf/model.py")),),
                 artifacts=(),
                 snapshots=(),
                 priority=10,
@@ -359,23 +394,20 @@ class BuildPlanTests(unittest.TestCase):
             self.assertEqual(plan["models"][1]["execution_dependencies"], [])
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
-    def test_qualification_ref_is_additive_forge_evidence(self, _source_sha):
+    def test_current_plan_records_only_root_cbpf_pin(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
-            ref = "e" * 40
             plan = resolve_plan(
-                repo=Path(tmp),
-                project=self.project(),
-                models=(),
-                selected_ids=(),
-                namespace="dev",
-                forge_ref=ref,
+                repo=Path(tmp), project=self.project(), models=(),
+                selected_ids=(), namespace="dev",
             )
-
-            self.assertEqual(plan["forge"]["version"], "v0.14.0")
-            self.assertEqual(plan["forge"]["qualification_ref"], ref)
+            self.assertEqual(plan["forge"], {
+                "repository": "brainboxemb/lib.py.cad.cbpf",
+                "version": "a" * 40,
+                "snapshot": "step0121",
+            })
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
-    def test_exp_is_rejected_and_test_is_a_valid_output_namespace(self, _source_sha):
+    def test_unknown_namespace_is_rejected_and_test_is_valid(self, _source_sha):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             with self.assertRaisesRegex(BuildConfigError, "output namespace"):
@@ -384,8 +416,8 @@ class BuildPlanTests(unittest.TestCase):
                     project=self.project(),
                     models=(),
                     selected_ids=(),
-                    namespace="exp",
-                    source_ref="exp",
+                    namespace="unknown",
+                    source_ref="unknown",
                 )
             test = resolve_plan(
                 repo=repo,

@@ -24,4 +24,4 @@ Integrate the reviewed i004 build, CI and website improvements into DEV. Keep th
 
 ## Status
 
-Reserved; implementation not yet transferred. Previous experiment evidence: [Change 0020](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/dhf/changes/0020-i004-isolated-ci.md), [review](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/dhf/architecture/i004-ci-comparison.md).
+Implementation transferred from the exact reviewed EXP tree. Ten overlapping blob pairs match the recorded review. Awaiting exact-head PR qualification and permanent DEV checks. Previous experiment evidence: [Change 0020](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/dhf/changes/0020-i004-isolated-ci.md), [review](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/dhf/architecture/i004-ci-comparison.md).

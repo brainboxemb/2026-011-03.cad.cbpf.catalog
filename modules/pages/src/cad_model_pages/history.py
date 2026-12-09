@@ -7,7 +7,6 @@ build participation or build success.
 from __future__ import annotations
 
 from datetime import datetime
-import json
 from pathlib import Path
 import subprocess
 
@@ -82,12 +81,3 @@ def build_manifest(
         "roots": roots,
     }
 
-
-def write_manifest(repo: Path, manifest: dict) -> Path:
-    target = repo / "site/data/cad/model_history.json"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    return target

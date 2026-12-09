@@ -7,10 +7,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 import json
 import re
+import subprocess
 import tomllib
 from urllib.parse import urlsplit
 
 import yaml
+
+
+PUBLIC_SCOPES = ("main", "dev", "exp", "test")
 
 
 class PagesVerificationError(RuntimeError):
@@ -215,37 +219,110 @@ def _source_metadata_by_id(repo: Path) -> dict[str, tuple[Path, dict]]:
     return found
 
 
+def read_build_plan(build_scope: Path) -> dict:
+    """Read public model output; independent qualification is not website input."""
+    plan = _load_json(build_scope / "build-plan.json")
+    rows = plan.get("models")
+    if plan.get("schema") != 1 or plan.get("namespace") not in PUBLIC_SCOPES:
+        raise PagesVerificationError("build plan has invalid schema or namespace")
+    if plan.get("publication_previews", True) is not True:
+        raise PagesVerificationError("independent qualification cannot be used for Pages")
+    if not isinstance(rows, list) or not rows:
+        raise PagesVerificationError("build plan contains no models")
+    if any(not isinstance(row, dict) or row.get("qualification_only", False) is not False
+           for row in rows):
+        raise PagesVerificationError("Pages require public model rows only")
+    return plan
+
+
+def read_durable_scopes(build_root: Path) -> dict[str, dict]:
+    """Read the required MAIN/DEV plans and any optional EXP/TEST plans."""
+    # The committed tree, not the visible worktree, defines the complete
+    # inventory. A deleted or sparse-omitted optional scope is not absent.
+    result = subprocess.run(
+        ["git", "-C", str(build_root), "ls-tree", "-z", "--name-only",
+         "HEAD", "--", *PUBLIC_SCOPES],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode:
+        raise PagesVerificationError(f"cannot read generated Git tree: {result.stderr.strip()}")
+    committed = set(result.stdout.split("\0")) - {""}
+    scopes = {}
+    for scope in PUBLIC_SCOPES:
+        path = build_root / scope
+        if scope not in committed:
+            if scope in ("main", "dev"):
+                raise PagesVerificationError(f"required generated scope is not committed: {scope}")
+            if path.exists() or path.is_symlink():
+                raise PagesVerificationError(f"uncommitted generated scope: {scope}")
+            continue
+        if not path.exists() and not path.is_symlink():
+            raise PagesVerificationError(f"committed generated scope is not materialized: {scope}")
+        if path.is_symlink():
+            raise PagesVerificationError(f"generated scope must be a real directory: {scope}")
+        plan = read_build_plan(path)
+        sha, ref = plan.get("source_sha"), plan.get("source_ref")
+        if (plan["namespace"] != scope or not isinstance(sha, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", sha)):
+            raise PagesVerificationError(f"invalid generated source identity: {scope}")
+        if scope == "test":
+            if (not isinstance(ref, str) or not ref or "\n" in ref or "\r" in ref
+                    or ref in PUBLIC_SCOPES):
+                raise PagesVerificationError("rolling test plan needs a temporary source ref")
+        elif ref != scope:
+            raise PagesVerificationError(f"generated scope source ref does not match: {scope}")
+        scopes[scope] = plan
+    return scopes
+
+
+def _model_runtime_version(row: dict, plan: dict) -> str | None:
+    """Use per-model evidence, not the most recent batch's pins for old output."""
+    if "built_toolchain" in row:
+        pins = row["built_toolchain"]
+    elif row.get("built_source_sha") and row["built_source_sha"] == plan.get("source_sha"):
+        pins = plan
+    else:
+        pins = None
+    if pins is None:
+        return None
+    if (not isinstance(pins, dict) or not isinstance(pins.get("solidcraft"), dict)
+            or not isinstance(pins["solidcraft"].get("version"), str)):
+        raise PagesVerificationError("invalid model build toolchain")
+    return pins["solidcraft"]["version"]
+
+
 def verify(
     *,
     repo: Path,
     site: Path,
     build_scope: Path,
     source_repository: str | None = None,
+    build_ref: str = "build",
+    source_commit: str | None = None,
+    renderer_root: Path | None = None,
 ) -> None:
     repo = repo.resolve()
+    renderer_root = renderer_root.resolve() if renderer_root is not None else repo
     site = site.resolve()
     build_scope = build_scope.resolve()
 
-    plan = _load_json(build_scope / "build-plan.json")
-    rows = plan.get("models")
-    if not isinstance(rows, list) or not rows:
-        raise PagesVerificationError("build plan contains no models")
-
-    namespace = plan.get("namespace")
-    if namespace not in {"main", "dev", "test"}:
-        raise PagesVerificationError("build plan has invalid namespace")
-    repository = source_repository or _repository_name(repo)
-    blob_base = f"https://github.com/{repository}/blob/build/{namespace}/"
-    raw_base = f"https://raw.githubusercontent.com/{repository}/build/{namespace}/"
+    plan = read_build_plan(build_scope)
+    rows = plan["models"]
+    namespace = plan["namespace"]
+    repository = source_repository or _repository_name(renderer_root)
+    if build_ref != "build" and not re.fullmatch(r"[0-9a-f]{40}", build_ref):
+        raise PagesVerificationError("invalid build revision")
+    if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise PagesVerificationError("invalid source revision")
+    blob_base = f"https://github.com/{repository}/blob/{build_ref}/{namespace}/"
+    raw_base = f"https://raw.githubusercontent.com/{repository}/{build_ref}/{namespace}/"
 
     solidcraft = plan.get("solidcraft")
     if not isinstance(solidcraft, dict) or not isinstance(
         solidcraft.get("version"), str
     ):
         raise PagesVerificationError("build plan lacks SolidCraft version")
-    solidcraft_version = solidcraft["version"]
-
-    sections, groups = _catalog(repo)
+    sections, groups = _catalog(renderer_root)
     section_by_id = {row["id"]: row for row in sections}
     group_by_id = {row["id"]: row for row in groups}
     source_by_id = _source_metadata_by_id(repo)
@@ -374,16 +451,26 @@ def verify(
                     f"{page_path}: missing physical-owner back link"
                 )
 
+        runtime_version = _model_runtime_version(row, plan)
+        runtime_text = (f"Built in SolidCraft {runtime_version}" if runtime_version
+                        else "Build runtime not recorded")
         for expected in (
             title,
             parameters,
-            f"Built in SolidCraft {solidcraft_version}",
+            runtime_text,
             f"<code>{namespace}</code>",
         ):
             if expected not in html:
                 raise PagesVerificationError(
                     f"{page_path}: expected rendered text {expected!r}"
                 )
+
+        if source_commit is not None:
+            prefix = f"https://github.com/{repository}/blob/{source_commit}/{model_path.parent.relative_to(repo).as_posix()}/"
+            if prefix not in html or f"<code>{source_commit}</code>" not in html:
+                raise PagesVerificationError(f"{variant_id}: page does not identify the displayed source checkout")
+        if build_ref != "build" and f"<code>{build_ref}</code>" not in html:
+            raise PagesVerificationError(f"{variant_id}: page does not identify the generated build revision")
 
         for source_name in ("cbpf-source.py", "model.yml", "ci.yml"):
             _require_file(page_root / source_name)
@@ -577,6 +664,9 @@ def main(argv=None) -> int:
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--build-scope", type=Path, required=True)
     parser.add_argument("--source-repository")
+    parser.add_argument("--build-ref", default="build")
+    parser.add_argument("--source-commit")
+    parser.add_argument("--renderer-root", type=Path)
     args = parser.parse_args(argv)
 
     verify(
@@ -584,6 +674,9 @@ def main(argv=None) -> int:
         site=args.site,
         build_scope=args.build_scope,
         source_repository=args.source_repository,
+        build_ref=args.build_ref,
+        source_commit=args.source_commit,
+        renderer_root=args.renderer_root,
     )
     print("Generated Pages link durable build artifacts without copying them")
     return 0

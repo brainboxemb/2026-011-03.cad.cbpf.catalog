@@ -5,8 +5,8 @@ Generic model page adapter.
   optional physical-owner variant grouping and supplementary source files;
 - site/data/cad/catalog.yml owns taxonomy labels/order;
 - ci.yml owns build/source identity;
-- prepared-build/main is mounted read-only so Pages can inspect the accepted
-  build-plan and command JSON during rendering;
+- the selected build plan and command JSON are mounted directly by Hugo;
+  native files stay in the original build scope;
 - generated CAD artifacts remain owned by the build branch and are never copied
   into gh-pages;
 - model_history.json owns derived Git last-modified presentation data;
@@ -16,7 +16,7 @@ Generic model page adapter.
 
 {{ $planResource := resources.Get "build/build-plan.json" }}
 {{ if not $planResource }}
-  {{ errorf "missing durable build/main/build-plan.json" }}
+  {{ errorf "missing staged build plan" }}
 {{ end }}
 {{ $plan := $planResource | transform.Unmarshal }}
 {{ $rows := index $plan "models" }}
@@ -242,6 +242,14 @@ Generic model page adapter.
       {{ errorf "%s: expected exactly one durable build row, found %d" $slug (len $matches) }}
     {{ end }}
     {{ $build := index $matches 0 }}
+    {{/* Inherited models keep their own build pins. Old mixed plans may not
+         contain enough information to identify a model's runtime. */}}
+    {{ $builtToolchain := dict }}
+    {{ if isset $build "built_toolchain" }}
+      {{ with index $build "built_toolchain" }}{{ $builtToolchain = . }}{{ end }}
+    {{ else if and (index $build "built_source_sha") (eq (index $build "built_source_sha") (index $plan "source_sha")) }}
+      {{ $builtToolchain = dict "forge" (index $plan "forge") "solidcraft" (index $plan "solidcraft") }}
+    {{ end }}
 
     {{ $.AddPage (dict
       "content" (dict
@@ -272,8 +280,8 @@ Generic model page adapter.
             "ref" (default (index $plan "namespace") (index $plan "source_ref"))
             "sha" (index $plan "source_sha")
           )
-          "forge" (index $plan "forge")
-          "solidcraft" (index $plan "solidcraft")
+          "forge" (default (dict) (index $builtToolchain "forge"))
+          "solidcraft" (default (dict) (index $builtToolchain "solidcraft"))
         )
       )
     ) }}

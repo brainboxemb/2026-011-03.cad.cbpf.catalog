@@ -5,14 +5,15 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_ci.config import BuildSelection
 from cad_model_ci.promotion import RECEIPT, receipt, reusable_promotion, write_receipt
 from test_selection import MODULES, MODELS
 
 
 class PromotionEvidenceTests(unittest.TestCase):
-    project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
-                            Path("modules"), Path("models"), Path("build"))
+    project = ProjectConfig("main", "dev", "build", ForgePin("owner/repo", "pin", "step0107"),
+                            SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
     context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo"}
     pr = {"number": 17, "merged_at": "date", "merge_commit_sha": "target",
           "head": {"ref": "dev", "sha": "source", "repo": {"full_name": "owner/repo"}},

@@ -70,7 +70,21 @@ def _selection(repo, project, branch, modules, models):
             models=models,
         )
 
-    return load_build(repo, branch) or full_selection(branch)
+    selection = load_build(repo, branch)
+    if branch == project.experimental_branch:
+        if (selection is None or selection.modules is None or selection.models is None
+                or selection.output_scope is not None):
+            raise ValueError("EXP requires explicit module/model selection without publication")
+        if ("test" in selection.tasks) != bool(selection.modules):
+            raise ValueError("EXP requires selected modules exactly when the test task is enabled")
+        if ("build" in selection.tasks) != bool(selection.models):
+            raise ValueError("EXP requires selected models exactly when the build task is enabled")
+        if "build" in selection.tasks and selection.verification not in ("full", "regression"):
+            raise ValueError("EXP model builds require full or regression verification")
+        active = {model.id for model in models if model.process}
+        if not set(selection.models) <= active:
+            raise ValueError("EXP selection must contain only active models")
+    return selection or full_selection(branch)
 
 
 def qualification_selection(repo, project, branch, modules, models, *, scope, source_sha):
@@ -104,6 +118,9 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
 
 
 def _output_namespace(project, branch: str, selection) -> str:
+    if branch == project.experimental_branch:
+        return project.experimental_branch
+
     if selection.output_scope == "test":
         return "test"
 
@@ -165,6 +182,8 @@ def main(argv=None) -> None:
     repo = Path.cwd()
     project = load_project(repo)
     branch = current_branch(repo)
+    if branch == project.experimental_branch and args.qualification:
+        parser.error("EXP uses build.yml; independent DEV qualification is not available")
 
     modules = discover_modules(repo, project)
     models = discover_models(repo, project)
@@ -180,8 +199,9 @@ def main(argv=None) -> None:
         project, branch, initial, models, qualification=args.qualification,
     )
 
-    selection = replace(selection, verification=verification_mode(
-        project, branch, selection, qualification=args.qualification))
+    if "build" in selection.tasks:
+        selection = replace(selection, verification=verification_mode(
+            project, branch, selection, qualification=args.qualification))
 
     selected_modules = select(modules, selection.modules)
     selected_models = select(models, selection.models)
@@ -224,15 +244,26 @@ def main(argv=None) -> None:
         path.write_text(json.dumps(evidence, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(evidence, indent=2), flush=True)
 
+    namespace = _output_namespace(project, branch, selection)
+    output = project.output_root / namespace if "build" in selection.tasks and selected_models else "none"
+    print(f"Tasks: {', '.join(selection.tasks)}; output: {output}", flush=True)
+    print("Software tests: " + (", ".join(item.id for item in selected_modules)
+                                if "test" in selection.tasks and selected_modules else "none"), flush=True)
+    print("Model owners: " + (", ".join(item.id for item in selected_models)
+                              if "build" in selection.tasks and selected_models else "none"), flush=True)
+    print("Model verification: " + (selection.verification
+                                    if "build" in selection.tasks and selected_models else "not run"), flush=True)
     execute(
         repo=repo,
         project=project,
         selection=selection,
-        namespace=_output_namespace(project, branch, selection),
+        namespace=namespace,
         modules=selected_modules,
         models=selected_models,
         qualification=args.qualification,
     )
+    if branch == project.experimental_branch:
+        return
     if args.qualification:
         retain_dev_qualification(repo, project, branch, selection, selected_modules, selected_models)
     else:
@@ -240,7 +271,7 @@ def main(argv=None) -> None:
                       reused_dev=reused_dev)
         retain_full_publication(repo, project, branch, selection, selected_modules, selected_models)
         retain_full_dev_candidate(repo, project, branch, selection, selected_modules,
-                                  selected_models, _output_namespace(project, branch, selection))
+                                  selected_models, namespace)
 
 
 if __name__ == "__main__":

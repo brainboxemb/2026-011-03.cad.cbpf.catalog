@@ -27,20 +27,33 @@ def render(root: Path) -> str:
         if host is not None:
             if "verification" in host:
                 lines.extend([f"Verification profile: **{host['verification']}**.", ""])
-            lines.extend([f"Host status: **{host['status']}**; wheel/runtime pipeline: "
-                          f"**{host['elapsed_seconds']:.2f} s**.", "",
-                          "| Host phase | Seconds |", "|---|---:|"])
+            lines.extend([f"Total build pipeline time: **{host['elapsed_seconds']:.2f} s**; "
+                          f"status: **{host['status']}**.", "",
+                          "| Build pipeline phase | Seconds |", "|---|---:|"])
             for name, row in host["phases"].items():
                 lines.append(f"| {name} | {row['elapsed_seconds']:.2f} |")
             lines.append("")
+            failure = host.get("failure")
+            if failure is not None:
+                lines.extend([f"Failed build pipeline stage: `{failure['stage']}` "
+                              f"(`{failure['type']}`).", ""])
+            if "prepare_runtime" in host["phases"]:
+                lines.extend(["Runtime preparation is wall time; wheel, image pull and inspection "
+                              "are included and may overlap.", ""])
+            image = host.get("runtime_image")
+            if image is not None:
+                lines.extend([f"Local runtime image: `{image['id']}`.", ""])
+                if image["repo_digests"]:
+                    lines.extend(["Repository digests: " + ", ".join(
+                        f"`{digest}`" for digest in image["repo_digests"]), ""])
         if native is None:
             continue
         models = native["models"]
         workers = native.get("actual_workers", len(native.get("workers", [])) or 1)
         process_count = len(sessions["process_starts"]) if sessions else "unknown"
-        lines.extend([f"Native status: **{native['status']}**; wall time: "
-                      f"**{native['elapsed_seconds']:.2f} s**; workers: **{workers}**; "
-                      f"native sessions: **{process_count}**; variants: **{len(models)}**.", "",
+        lines.extend([f"CAD build and verification time: **{native['elapsed_seconds']:.2f} s**; "
+                      f"status: **{native['status']}**; workers: **{workers}**; "
+                      f"SolidCraft process starts: **{process_count}**; variants: **{len(models)}**.", "",
                       f"Source: `{native['source_sha']}`", ""])
         weights = native.get("scheduling_weights")
         if weights is not None:
@@ -88,7 +101,7 @@ def render(root: Path) -> str:
             for name, row in sorted(phases.items(), key=lambda item: (-item[1]["elapsed_seconds"], item[0])):
                 lines.append(f"| {name} | {row['count']} | {row['failures']} | "
                              f"{row['elapsed_seconds']:.2f} |")
-        lines.extend(["", "| Direct native RPC | Calls | Total seconds |",
+        lines.extend(["", "| SolidCraft RPC | Calls | Total seconds |",
                       "|---|---:|---:|"])
         for name, row in sorted(totals.items(), key=lambda item: -item[1]["elapsed_seconds"]):
             lines.append(f"| {name} | {row['count']} | {row['elapsed_seconds']:.2f} |")

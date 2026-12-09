@@ -18,8 +18,9 @@ generated:
   build_branch: build
 dependencies:
   forge:
-    repository: brainboxemb/lib.py.solidcraft.forge
-    version: v0.14.0
+    repository: brainboxemb/lib.py.cad.cbpf
+    version: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    snapshot: step0109
   solidcraft:
     image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.5
     version: 0.48.1
@@ -41,6 +42,40 @@ def write_source(model: Path, relative: str) -> None:
 
 
 class BuildConfigTests(unittest.TestCase):
+    def test_generated_branch_must_not_alias_a_source_or_review_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for name in ("main", "dev", "exp", "test"):
+                (repo / "ci.yml").write_text(PROJECT.replace("build_branch: build", f"build_branch: {name}"))
+                with self.subTest(name=name), self.assertRaisesRegex(BuildConfigError, "distinct generated branch"):
+                    load_project(repo)
+
+    def test_inventory_reads_each_owner_and_group_once(self):
+        from unittest.mock import patch
+        from cad_model_build import config
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            write_project(repo)
+            group = repo / "models/basic"
+            group.mkdir(parents=True, exist_ok=True)
+            group_file = group / "ci.yml"
+            group_file.write_text("schema: 1\nkind: group\npriority: 10\n")
+            for name in ("active", "parked"):
+                model = group / name
+                write_source(model, "cbpf/model.py")
+                (model / "ci.yml").write_text(
+                    f"schema: 1\nid: {name}\nbuilder: forge\nsource: cbpf/model.py\n"
+                    f"process: {'true' if name == 'active' else 'false'}\n")
+            project = load_project(repo)
+            with patch.object(config, "_mapping", wraps=config._mapping) as read:
+                inventory = config.read_models(repo, project.models_root)
+            self.assertCountEqual([call.args[0] for call in read.call_args_list],
+                                  [group_file, group / "active/ci.yml", group / "parked/ci.yml"])
+            self.assertEqual([(model.id, model.priority, model.process) for model in inventory],
+                             [("active", 10, True), ("parked", 10, False)])
+            self.assertIn("models/basic/ci.yml", inventory[0].watch)
+            self.assertEqual([m.id for m in discover_models(repo, project)], ["active"])
+
     def test_explicit_model_test_groups(self):
         import yaml
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,23 +100,30 @@ class BuildConfigTests(unittest.TestCase):
                 with self.subTest(invalid=invalid), self.assertRaises(BuildConfigError):
                     discover_models(repo, load_project(repo))
 
-    def test_native_workers_are_opt_in_and_dev_only(self):
+    def test_released_scpf_and_mutable_cbpf_pins_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            config = repo / "ci.yml"
+            legacy = PROJECT.replace("brainboxemb/lib.py.cad.cbpf",
+                                     "brainboxemb/lib.py.solidcraft.forge").replace(
+                "version: " + "a" * 40 + "\n    snapshot: step0109", "version: v0.14.0")
+            for bad in (legacy, PROJECT.replace("a" * 40, "dev"),
+                        PROJECT.replace("    snapshot: step0109\n", "")):
+                config.write_text(bad, encoding="utf-8")
+                with self.assertRaisesRegex(BuildConfigError, "exact snapshot and commit SHA"):
+                    load_project(repo)
+
+    def test_native_workers_are_explicit_and_bounded(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             config = repo / "ci.yml"
             config.write_text(PROJECT, encoding="utf-8")
             self.assertEqual(load_project(repo).native_workers, 1)
-            config.write_text(PROJECT + "\nexecution:\n  native_workers: 3\n", encoding="utf-8")
-            with self.assertRaisesRegex(BuildConfigError, "requires Forge DEV"):
-                load_project(repo)
-            dev = PROJECT.replace("brainboxemb/lib.py.solidcraft.forge",
-                                  "brainboxemb/lib.py.cad.cbpf").replace(
-                "version: v0.14.0", "version: " + "a" * 40 + "\n    snapshot: step0085")
             for workers in (1, 2, 3, 4):
-                config.write_text(dev + f"\nexecution:\n  native_workers: {workers}\n", encoding="utf-8")
+                config.write_text(PROJECT + f"\nexecution:\n  native_workers: {workers}\n", encoding="utf-8")
                 self.assertEqual(load_project(repo).native_workers, workers)
             for value in ("0", "5", "true", "'3'", "2.5"):
-                config.write_text(dev + f"\nexecution:\n  native_workers: {value}\n", encoding="utf-8")
+                config.write_text(PROJECT + f"\nexecution:\n  native_workers: {value}\n", encoding="utf-8")
                 with self.assertRaisesRegex(BuildConfigError, "native_workers"):
                     load_project(repo)
 
@@ -89,9 +131,7 @@ class BuildConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             config = repo / "ci.yml"
-            accepted = PROJECT.replace("brainboxemb/lib.py.solidcraft.forge",
-                                       "brainboxemb/lib.py.cad.cbpf").replace(
-                "version: v0.14.0", "version: " + "a" * 40 + "\n    snapshot: step0110")
+            accepted = PROJECT.replace("step0109", "step0110")
             config.write_text(accepted, encoding="utf-8")
             self.assertEqual(load_project(repo).import_paths, ())
             suffix = "\nexecution:\n  import_paths: ['models/components/*/cbpf', 'models/**/cbpf']\n"
@@ -114,12 +154,12 @@ class BuildConfigTests(unittest.TestCase):
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "components" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: box
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 artifacts: [stl]
 snapshot:
   camera:
@@ -136,11 +176,11 @@ snapshots:
             models = discover_models(repo, project)
             self.assertEqual(project.build_branch, "build")
             self.assertEqual(project.development_branch, "dev")
-            self.assertEqual(project.forge.version, "v0.14.0")
+            self.assertEqual(project.forge.version, "a" * 40)
             self.assertEqual(len(models), 1)
             self.assertEqual(models[0].id, "box")
             self.assertEqual(models[0].variants[0].id, "box")
-            self.assertEqual(models[0].variants[0].source, Path("scpf/model.py"))
+            self.assertEqual(models[0].variants[0].source, Path("cbpf/model.py"))
             self.assertEqual(models[0].artifacts, ("stl",))
             self.assertIsNone(models[0].stl_quality)
             self.assertEqual(models[0].snapshot_camera, {"yaw": -0.4})
@@ -152,12 +192,12 @@ snapshots:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: box
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 artifacts:
   stl:
     quality: fine
@@ -175,12 +215,12 @@ artifacts:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: box
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 artifacts:
   stl:
     quality: ""
@@ -199,8 +239,8 @@ artifacts:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
-            prefix = "schema: 1\nid: box\nbuilder: forge\nsource: scpf/model.py\nartifacts:\n  stl:\n"
+            write_source(model, "cbpf/model.py")
+            prefix = "schema: 1\nid: box\nbuilder: forge\nsource: cbpf/model.py\nartifacts:\n  stl:\n"
             path = model / "ci.yml"
             path.write_text(prefix + "    chord_mm: 0.04\n", encoding="utf-8")
             (result,) = discover_models(repo, load_project(repo))
@@ -220,17 +260,17 @@ artifacts:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "components" / "rail"
-            write_source(model, "scpf/model.py")
-            write_source(model, "scpf/makita.py")
+            write_source(model, "cbpf/model.py")
+            write_source(model, "cbpf/makita.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: guide-rail
 builder: forge
 variants:
   - id: guide-rail
-    source: scpf/model.py
+    source: cbpf/model.py
   - id: guide-rail-makita
-    source: scpf/makita.py
+    source: cbpf/makita.py
 """,
                 encoding="utf-8",
             )
@@ -239,8 +279,8 @@ variants:
             self.assertEqual(
                 [(item.id, item.source) for item in models[0].variants],
                 [
-                    ("guide-rail", Path("scpf/model.py")),
-                    ("guide-rail-makita", Path("scpf/makita.py")),
+                    ("guide-rail", Path("cbpf/model.py")),
+                    ("guide-rail-makita", Path("cbpf/makita.py")),
                 ],
             )
             self.assertEqual(
@@ -311,15 +351,15 @@ snapshot:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: box
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 variants:
   - id: box-alt
-    source: scpf/model.py
+    source: cbpf/model.py
 """,
                 encoding="utf-8",
             )
@@ -335,15 +375,15 @@ variants:
             write_project(repo)
             first = repo / "models" / "first"
             second = repo / "models" / "second"
-            write_source(first, "scpf/a.py")
-            write_source(second, "scpf/b.py")
+            write_source(first, "cbpf/a.py")
+            write_source(second, "cbpf/b.py")
             (first / "ci.yml").write_text(
                 """schema: 1
 id: first
 builder: forge
 variants:
   - id: shared
-    source: scpf/a.py
+    source: cbpf/a.py
 """,
                 encoding="utf-8",
             )
@@ -353,7 +393,7 @@ id: second
 builder: forge
 variants:
   - id: shared
-    source: scpf/b.py
+    source: cbpf/b.py
 """,
                 encoding="utf-8",
             )
@@ -377,9 +417,9 @@ variants:
                 encoding="utf-8",
             )
             model = components / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
-                "schema: 1\nid: box\nbuilder: forge\nsource: scpf/model.py\n",
+                "schema: 1\nid: box\nbuilder: forge\nsource: cbpf/model.py\n",
                 encoding="utf-8",
             )
 
@@ -399,9 +439,9 @@ variants:
                 encoding="utf-8",
             )
             model = group / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
-                "schema: 1\nid: box\nbuilder: forge\nsource: scpf/model.py\n",
+                "schema: 1\nid: box\nbuilder: forge\nsource: cbpf/model.py\n",
                 encoding="utf-8",
             )
 
@@ -432,14 +472,14 @@ variants:
             write_project(repo)
             component = repo / "models" / "panel"
             assembly = repo / "models" / "screen"
-            write_source(component, "scpf/model.py")
-            write_source(assembly, "scpf/model.py")
+            write_source(component, "cbpf/model.py")
+            write_source(assembly, "cbpf/model.py")
             (component / "ci.yml").write_text(
-                "schema: 1\nid: panel\nbuilder: forge\nsource: scpf/model.py\n",
+                "schema: 1\nid: panel\nbuilder: forge\nsource: cbpf/model.py\n",
                 encoding="utf-8",
             )
             (assembly / "ci.yml").write_text(
-                "schema: 1\nid: screen\nbuilder: forge\nsource: scpf/model.py\n"
+                "schema: 1\nid: screen\nbuilder: forge\nsource: cbpf/model.py\n"
                 "dependencies: [panel]\n"
                 "execution_dependencies: []\n",
                 encoding="utf-8",
@@ -460,9 +500,9 @@ variants:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "screen"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
-                "schema: 1\nid: screen\nbuilder: forge\nsource: scpf/model.py\n"
+                "schema: 1\nid: screen\nbuilder: forge\nsource: cbpf/model.py\n"
                 "dependencies: [missing]\n",
                 encoding="utf-8",
             )
@@ -475,10 +515,10 @@ variants:
             write_project(repo)
             for model_id, dependency in (("a", "b"), ("b", "a")):
                 model = repo / "models" / model_id
-                write_source(model, "scpf/model.py")
+                write_source(model, "cbpf/model.py")
                 (model / "ci.yml").write_text(
                     f"schema: 1\nid: {model_id}\nbuilder: forge\n"
-                    "source: scpf/model.py\n"
+                    "source: cbpf/model.py\n"
                     f"dependencies: [{dependency}]\n",
                     encoding="utf-8",
                 )
@@ -490,9 +530,9 @@ variants:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
-                "schema: 1\nid: box\nbuilder: forge\nsource: scpf/model.py\n",
+                "schema: 1\nid: box\nbuilder: forge\nsource: cbpf/model.py\n",
                 encoding="utf-8",
             )
             models = discover_models(repo, load_project(repo))
@@ -504,12 +544,12 @@ variants:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "assembly"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: assembly
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 snapshots:
   - name: exploded.png
     exploded_view: Assembly review
@@ -535,12 +575,12 @@ snapshots:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "assembly"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 """schema: 1
 id: assembly
 builder: forge
-source: scpf/model.py
+source: cbpf/model.py
 snapshots:
   - name: exploded.png
     exploded_view: "   "
@@ -559,10 +599,10 @@ snapshots:
             repo = Path(tmp)
             write_project(repo)
             model = repo / "models" / "box"
-            write_source(model, "scpf/model.py")
+            write_source(model, "cbpf/model.py")
             (model / "ci.yml").write_text(
                 "schema: 1\nid: box\nbuilder: forge\n"
-                "source: scpf/model.py\nprocess: false\n",
+                "source: cbpf/model.py\nprocess: false\n",
                 encoding="utf-8",
             )
             self.assertEqual(discover_models(repo, load_project(repo)), ())
@@ -576,9 +616,7 @@ class SolidCraftPathPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             config = repo / "ci.yml"
-            base = PROJECT.replace("brainboxemb/lib.py.solidcraft.forge",
-                                   "brainboxemb/lib.py.cad.cbpf").replace(
-                "version: v0.14.0", "version: " + "a" * 40 + "\n    snapshot: step0115")
+            base = PROJECT.replace("step0109", "step0115")
             for paths in ("[]", "[/usr/share/fonts]"):
                 config.write_text(base.replace("version: 0.48.1",
                     "version: 0.57.0\n    allowed_paths: " + paths), encoding="utf-8")

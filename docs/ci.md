@@ -1,17 +1,15 @@
 # CI and GitHub Actions
 
-The YAML is orchestration; the existing Python modules implement policy.
-There is one CAD runner, not one runner per workflow. Model configuration
-belongs in the owner-local `ci.yml`; branch work selection belongs in root
-`build.yml`. No model names, Python programs or publication policy in
-workflow steps. Generated output belongs on `build` and `gh-pages`, not source.
+Root `ci.yml` defines branch roles, toolchain pins and execution settings. Root `build.yml` selects work for a matching branch; model-local `ci.yml` defines the model sources, variants, dependencies and verification groups. The same build pipeline serves CI and local use.
+
+During i004 integration, DEV has only Bolted Flange active. Publication, Pages jobs and stable promotion remain disabled under Change 0021. The TEST publication policy below is implemented but not enabled. MAIN still has its existing workflow; the administrative freeze limitation remains open in #178.
 
 ## Workflow responsibilities
 
 | Workflow | Trigger | Responsibility | Writes |
 | --- | --- | --- | --- |
 | ci.yml / ci | PR to dev or main | Verify exact PR head using selected scope | Artifacts only |
-| ci.yml / test-output | Successful same-repo PR explicitly requesting test output | Publish rolling review candidate | build/test, dispatch Pages |
+| ci.yml / test-output (proposed) | Explicit MAIN dispatch for a successful same-repository DEV PR | Check and publish the selected review candidate | build/test, dispatch Pages |
 | ci.yml / build | Permanent dev/main push or explicit ordinary dispatch | Build selected models and publish | build/dev or build/main, dispatch Pages |
 | ci.yml / schedule-qualification | Permanent DEV build event | Dispatch independent impacted qualification, without waiting for publication | Actions dispatch only |
 | ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full or impacted regression verification at exact immutable source SHA | Artifacts only |
@@ -24,18 +22,19 @@ on publication and never runs Pages. DEV builds can be superseded, but
 qualifications of different immutable SHAs remain independent. MAIN promotion
 can reuse only the exact complete independent qualification evidence; this is
 implemented and tested in `cad_model_ci.promotion`, not guessed from a
-successful build. Existing job IDs, dispatch inputs, artifact names,
-permissions and concurrency semantics are preserved.
+successful build. The existing PR, build and qualification gates remain. The TEST authorization and Pages assembly jobs remain frozen until separate activation approval.
 
 ## Read the code by responsibility
 
 | Module | Responsibility |
 | --- | --- |
 | modules/ci | Read config, choose items, history, qualification and promotion evidence |
-| modules/build | Native CAD execution, model verification, generated build publication |
+| modules/build | Model configuration and inventory, CAD build and export, model verification, generated build publication |
 | modules/pages | Website generation, validation and publication |
 | modules/merge-policy | Source integration policy |
 | modules/branch-cleanup | Temporary branch cleanup |
+
+The build module owns project and model configuration. CI loads the project and inventory, selects the requested owners, runs software tests and passes the same configuration and selected models to the build pipeline. SolidCraft runs in its managed container. Standalone build CLI calls use the same pipeline and load configuration when it is not supplied. CI depends on build; build does not depend on CI.
 
 `cad_model_ci.workflow` provides small CLI adapters for workflow outputs:
 test output detection, Pages route, exact rolling source and readable
@@ -54,7 +53,7 @@ PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
 PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 ```
 
-For native CAD checks see [Model verification](verification.md).
+For CAD checks see [Model verification](verification.md).
 CI prints readable scope and performance summaries, model assertion names,
 status and edit counts. The model-phase table summarizes existing timed
 operations (including reference import, comparison and parameter edits)
@@ -63,7 +62,7 @@ seconds, not elapsed pipeline time; phases can nest and workers overlap.
 Absent phase data is not a measured zero. Detailed machine evidence
 is retained as downloadable artifacts, not dumped into authored YAML.
 Full qualification evidence for a model with a `joint_motion` contract
-includes both the nominal native joint baseline and the complete saved-motion
+includes both the nominal SolidCraft joint baseline and the complete saved-motion
 report, including every declared drive state, the selected edited reopen,
 initial reopen and stable identity. Missing or incomplete joint reports
 invalidate the promotion bundle; older incomplete bundles fall back to full
@@ -72,10 +71,10 @@ Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD
 qualification failure. Integrations use the normal `/merge` rule.
 
-Independent DEV qualification uses the existing full native verification
+Independent DEV qualification uses the existing full CAD verification
 runner without duplicating ordinary publication-only model PNG previews.
 The resolved plan records `publication_previews: false`; publication rejects
-such a plan. STEP/STL exports, native drawings, explicit exploded-view
+such a plan. STEP/STL exports, SolidCraft drawings, explicit exploded-view
 snapshots and previews for generated-artifact dependencies remain enabled.
 Ordinary PR, DEV and MAIN builds still create the complete publication
 previews; promotion may reuse only full independent design evidence,
@@ -96,7 +95,7 @@ mode and unchanged downstream consumers in regression mode. A pure change
 to the pinned CBPF/SolidCraft versions also runs catalog regression.
 Changes to any other project settings, model or test files cannot use this
 pin-only shortcut. Both groups
-use the same native batch. The build plan records the actual mode for each
+use the same SolidCraft build batch. The build plan records the actual mode for each
 model. A mixed regression run cannot create a full promotion receipt.
 Assembly, joint, reference and existing YAML edit/reopen checks are unchanged.
 
@@ -113,3 +112,152 @@ shell heredocs or copied scripts. Do not introduce a second runner, generated
 workflow files or a new job merely to reorganize code. Any further removal
 of workflow jobs or qualification gates requires a demonstrated equivalent
 policy, including exact-source evidence and independent qualification.
+
+On the current EXP CBPF runner, `ci.yml` is the only dependency-pin source.
+A matching `build.yml` must not contain legacy `qualification.forge.ref` overrides,
+and the current build CLI does not offer `--forge-ref`. For historical SCPF
+replay, use the historical checkout and its own runner instead.
+
+Qualification reuse requires a completed full verification scope and the
+complete selected Python test inventory. The model check report must contain
+a passed result and at least one SolidCraft parameter edit for each selected test. Explicit
+test groups must match the checked-out owner configuration and build plan.
+A missing or inconsistent report falls back to fresh full verification.
+A shared assembly report may list results in SolidCraft parameter-edit order.
+This checks the completeness of the recorded CAD verification evidence; it does not
+rerun the model's design assertions on the host.
+
+## Publication boundaries
+
+DEV publication is frozen during reduced catalog operation. Direct publication of EXP output is disabled. The offline scope tests check that full replacements of
+main, dev or exp preserve all sibling scopes. A rolling test review candidate
+requires an explicit matching temporary-branch build selection and a build
+plan at the exact checked-out SHA. It never uses EXP as a temporary source.
+A rolling scope combines the active public models from the durable dev
+baseline and the candidate; it retains each model's actual build source.
+Run-level reports describe only the latest candidate run, not the entire
+mixed durable inventory. Qualification-only models and unrelated baseline
+qualification reports do not become public review models.
+
+The publisher also checks the completed host build report against the exact
+candidate plan (SHA-256, source, pins, mode and variant count). A new build
+invalidates the previous completion report before writing its plan. Missing,
+failed or mismatched evidence cannot publish. This is a build-completion
+check, not a substitute for the independent full qualification receipt.
+The same completion check is used for qualification reuse, in addition to
+all full model evidence checks. An older archive without a matching final-plan
+digest is historical evidence only; it cannot satisfy the proposed reuse
+contract. The normal fallback is a new full qualification, not acceptance of
+an incomplete archive.
+
+### Local website verification and durable assembly
+
+Hugo mounts the build plan, command JSON and model
+source files directly. The builder creates temporary configuration and
+model history inputs only. It does not copy CAD files or write into
+model source. Both source and renderer input paths must be clean at their
+recorded Git revisions before and after rendering. Hugo runs without its
+persistent source-directory lock file. The pinned Hextra module's
+checksums are committed in `site/go.sum`. The Pages destination must not
+overlap a source checkout, CAD scope or separate generated Git checkout.
+
+To render an existing generated checkout without running CAD, use:
+
+```bash
+PYTHONPATH=modules/pages/src python -m cad_model_pages.assemble \
+  --repo . --build-root /path/to/generated-checkout \
+  --destination build/pages/assembly \
+  --base-url https://example.test/catalog/
+```
+
+The assembler reads the MAIN and DEV plans and any committed EXP or TEST
+plans. All committed public scopes must be materialized in the generated
+checkout; a deleted or sparse-omitted scope is not treated as absent.
+The assembler uses temporary Git worktrees at each plan's exact model
+source and the current source checkout as the renderer. It never publishes.
+No separate source clone is needed per scope.
+
+For read-only PR presentation verification, use the same command with
+`--scope dev` or `--scope main` to render only the relevant durable scope
+into the requested destination. A rolling `--scope test` preview requires
+`--expected-source-sha` matching the actual test plan; it rejects a stale
+or unrelated review before rendering. The complete stable assembly does
+not need an expected test SHA because it consumes the selected immutable
+generated tree. Neither preview nor assembly performs publication.
+
+Each site slice records the model source commit, renderer commit, generated
+build commit and exact plan digest in `pages-build.json`. Durable artifact
+links use the generated commit instead of a moving branch. The Pages publication preflight requires the renderer of every slice to equal
+the exact current stable source. The accepted MAIN model
+source must be an ancestor of that stable commit, but does not have to
+equal it. Historical CAD remains identified by its own source and generated
+build revision. This permits a website-only update without CAD rebuilding.
+The preflight was tested using local Git remotes; actual publication stays disabled until production activation. The stable workflow
+must render from trusted source, not a PR checkout.
+
+### Rolling review order (proposed)
+
+A rolling test publication records the originating CI workflow run ID,
+run number and attempt, plus the original candidate plan digest. A newer
+run number wins even if an older run finishes later; attempts are ordered
+within the same run. An identical attempt is a no-op. The first ordered
+publication may replace legacy output without run metadata. A stale
+candidate is rejected, including after a non-fast-forward push and retry.
+This rule assumes the same CI workflow lineage; a workflow replacement
+that resets run numbering requires an explicit migration. The future
+authorized publication job must pass the trusted workflow's run metadata
+using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
+It must invoke the publisher from the separate exact stable checkout using
+`--repo <candidate-checkout> --publisher-repo .`. The current frozen proposal uses
+an explicit MAIN-only dispatch selecting the PR number, CI run ID, attempt and
+source SHA. It verifies the open same-repository DEV PR, successful CI job and
+build/output steps, resolves exactly one PR-number/run/attempt artifact ID, and
+stages the downloaded files from a separate directory after checking the matching
+committed build.yml. It resolves the expected model plan from the committed
+configuration and compares it with the final artifact plan, including verified
+drawing records. This is a read-only check, not a second CAD build.
+The publisher checks both
+origins, routing configuration, clean relevant inputs, current source refs
+and regular artifact trees. This protects the Git write implementation from
+candidate Python imports; the rolling review also refuses to remove any existing
+DEV public model. Intentional removal requires an accepted DEV inventory change.
+The proposal does not authorize PR-controlled workflows or
+establish the trustworthiness of a candidate build. Publication remains frozen.
+
+The proposed use is: request TEST output in a same-repository DEV PR's matching build.yml,
+run ordinary PR CI, then let an authorized maintainer choose that PR number,
+successful run ID, attempt and exact source SHA in the MAIN CI dispatch.
+The publisher uses those existing artifacts; it does not build CAD again.
+The Pages workflow is dispatched on MAIN only after successful publication.
+The maintainer must approve the authorization policy before activation.
+It must not cancel newer publication work when an older job finishes.
+This does not make GitHub's pending-job queue an ordered delivery queue.
+
+Runtime preparation creates the wheel from the exact CBPF pin and pulls the
+configured Docker image concurrently. The SolidCraft container starts once, only
+after both operations succeed. `prepare_runtime` records their combined elapsed
+wall time; `forge_wheel` and `docker_pull` overlap and must not be added to it.
+No cached wheel or skipped pull is used by the build pipeline. After the pull,
+the local image ID and repository digests are recorded in the host report.
+Docker runs that local ID rather than resolving the tag again. The configured
+tag is unchanged; the recorded identity is evidence for the actual launch,
+not a new remote digest pin. The host report also records final drawing
+attachment and plan writing as `finalize_plan`; a failed host attempt identifies
+its failed stage and exception type. The CI job uses the existing performance summary command to display these
+timings and identity in the Actions job summary. The CAD build and verification
+time covers the timed batch inside the container. Total build pipeline time
+also includes dependency and image preparation and final plan writing. Neither
+is the complete CI job time; use the Actions job timestamps for that measurement.
+Machine-readable field names and historical logs remain unchanged.
+
+Local CAD output is disposable. Each invocation replaces only its selected
+scope below `build/` after resolving the new plan. It does not reuse CAD
+files or reports left by an earlier invocation. Other local scopes, source
+files and separate generated Git checkouts are not touched. On POSIX the
+SolidCraft container runs with the invoking user's UID/GID, so a later build
+can replace its output without privileged cleanup. Old root-owned output
+from earlier versions may need one-time cleanup by its owner. Durable model
+reuse remains the responsibility of publication, not the CAD build.
+
+
+Historical experiment fixtures and replay commands remain in [EXP CI documentation](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/ci.md). No EXP-only test harness is installed on DEV.
