@@ -12,3 +12,5 @@ First qualify the geometry-preserving part of the maintainer's proposed slot red
 - Existing independent nominal Free STEP, 10 individual dimension edit/restore states and Installed enable/save/reopen/disable with independent volume and logo checks. Include every actual consumer if present; owner dependencies must be reviewed.
 - No relaxation of tolerances or changes to configuration, pin, process or publication. If the reentrant sketch geometry does not pass, retain the accepted model and identify the specific gap rather than hiding numeric picks or changing the design.
 - Full exact qualification, permanent gates, separate retrospective. A later rounded root candidate must derive its own independent geometry; no claim that equivalent cross rounding proves rounded root geometry or strength.
+
+Declared downstream consumer: Simple MFT Assembly, whose Installed dog uses this reusable definition. Explicitly include it in full work-branch qualification; no changed assembly expectations.
