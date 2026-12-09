@@ -26,3 +26,5 @@ specification convention. Retain all established sheet-metal checks.
 ## Status
 
 In progress.
+
+Regression candidate 70f0033d79addcb3f2b4fe0db673bf2f4aca50fd passed [48251543487](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48251543487): all ten tests, 20 parameter edits, edited thickness reopen, bend radii and flat-pattern allowance checks, and nominal STEP comparison passed. CAD build and verification 6.56 s, total build pipeline 23.63 s. All 21 relative links resolve. Full verification retains identical CAD, reference and test files.
