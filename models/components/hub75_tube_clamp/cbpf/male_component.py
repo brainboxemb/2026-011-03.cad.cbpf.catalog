@@ -10,9 +10,17 @@ DOVE_NECK_MM = DOVE_HEAD_MM-2*(DOVE_DEPTH_MM-DOVE_LAND_ROOT_MM-DOVE_LAND_HEAD_MM
 
 @component
 class Hub75TubeClampMaleFree(FreeClampGeometry):
+    """Free clamp with the protruding male dovetail."""
+
     def build(self):
+        """Form the ring and finish the two dovetail flanks."""
         body = self.ring()
         datum = self.dovetail_datum()
+        body = self._add_dovetail(body, datum)
+        return self._cut_flank_corrections(body, datum)
+
+    def _add_dovetail(self, body, datum):
+        """Add the full-width dovetail with its flat groove bottoms."""
         root = -datum-DOVE_LAND_ROOT_MM
         groove = root+DOVE_GROOVE_FLAT_MM
         transition = root+(DOVE_HEAD_MM-DOVE_NECK_MM)/2
@@ -28,7 +36,13 @@ class Hub75TubeClampMaleFree(FreeClampGeometry):
                 (outer+DOVE_LAND_HEAD_MM,-h), (outer+DOVE_ROUND_MM,-h),
                 (outer,-h+DOVE_ROUND_MM), (outer,h-DOVE_ROUND_MM),
             ])
-        body = body + dovetail.extrude(DOVE_RUN_MM, dir=Direction.NEGATIVE)
+        return body + dovetail.extrude(DOVE_RUN_MM, dir=Direction.NEGATIVE)
+
+    def _cut_flank_corrections(self, body, datum):
+        """Cut the lower and upper 45-degree flank corrections."""
+        root = -datum-DOVE_LAND_ROOT_MM
+        groove = root+DOVE_GROOVE_FLAT_MM
+        h, n = DOVE_HEAD_MM/2, DOVE_NECK_MM/2
         middle = root+DOVE_GROOVE_FLAT_MM/2
         limit = groove+(h-n+0.1)
         for sign, side in ((-1, "Lower"), (1, "Upper")):
