@@ -4,8 +4,8 @@ from models.components.hub75_frame_coupler.cbpf.center.component import CenterCo
 from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
 from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeCoupler
 from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerCoupler
-from models.components.hub75_frame_coupler.cbpf.edge.tube_components import EdgeTubeRail, EdgeTubeReceiver
-from models.components.hub75_frame_coupler.cbpf.corner.tube_components import CornerTubeRail, CornerTubeReceiver
+from models.components.hub75_frame_coupler.cbpf.edge.tube_components import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
+from models.components.hub75_frame_coupler.cbpf.corner.tube_components import CornerCouplerTubeRail, CornerCouplerTubeReceiver
 from models.components.hub75_frame_tube.cbpf.component import Hub75FrameTube10mm
 from models.components.hub75_frame_tube.cbpf.materials import ALUMINIUM
 from models.components.hub75_tube_clamp.cbpf.female_component import Hub75TubeClampFree
@@ -37,11 +37,11 @@ class MechanicalFrame:
             RedEdge = EdgeCoupler.with_appearance(SOURCE_RED)
             RedCorner = CornerCoupler.with_appearance(SOURCE_RED)
         elif self.receiver:
-            RedEdge = EdgeTubeReceiver.with_appearance(SOURCE_RED)
-            RedCorner = CornerTubeReceiver.with_appearance(SOURCE_RED)
+            RedEdge = EdgeCouplerTubeReceiver.with_appearance(SOURCE_RED)
+            RedCorner = CornerCouplerTubeReceiver.with_appearance(SOURCE_RED)
         else:
-            RedEdge = EdgeTubeRail.with_appearance(SOURCE_RED)
-            RedCorner = CornerTubeRail.with_appearance(SOURCE_RED)
+            RedEdge = EdgeCouplerTubeRail.with_appearance(SOURCE_RED)
+            RedCorner = CornerCouplerTubeRail.with_appearance(SOURCE_RED)
 
         RedCenter.instance(reference_pattern=self._reference_pattern,
                            name="Coupler-Center-Top").at(
