@@ -63,6 +63,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("${{ github.sha }}", step["with"]["name"])
         for path in ("build/exp/build-plan.json",
                      "build/exp/models/*/measurements.json",
+                     "build/exp/models/*/solidcraft.json",
                      "build/exp/models/*/parameter-baseline.json",
                      "build/exp/models/*/joint-baseline.json",
                      "build/exp/models/*/reference-comparison.json",

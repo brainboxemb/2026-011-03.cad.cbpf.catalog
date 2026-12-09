@@ -30,6 +30,13 @@ Keep test results and development history separate. Follow the shared
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
 explicit types where available and useful failure diagnostics. See the
 [Bolted Flange pilot](../models/basic/bolted_flange/verify/verification.md).
+Cylindrical wall evidence records the actual radius, transverse centre, axis
+vector, area and centroid of every matched face. Wall-level radius and centre
+are area-weighted observations. The independent expected wall and applied
+limits are stored separately. For accessible bores the recorded rays and hits
+show the actual clearance or floor measurement. No extra CAD query is needed
+for these records.
+
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 

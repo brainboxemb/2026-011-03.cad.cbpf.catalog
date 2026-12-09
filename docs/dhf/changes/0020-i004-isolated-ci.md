@@ -464,3 +464,24 @@ Iteration 27 [48161966151](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 28 — Restore the normal isolated qualification checkpoint
 
 Remove all temporary historical checkout and local publication steps from the EXP workflow. Restore root build.yml to CI/build/Pages software tests and exactly one full native Bolted Flange. Retain the opt-in integration tests and their pinned reproduction instructions, current architecture comparison and production transfer map. No new native CAD model, root runtime pin change, production workflow activation or actual publication. Record the final qualified SHA, CI evidence and elapsed work-block report on #177 rather than retriggering CI solely to add historical results.
+
+## Iteration 29 — Retain actual cylindrical observations and acceptance limits
+
+Follow the generic evidence gap reported in #177 from the Bolted Flange review
+(#189). Keep the existing shared verifier and existing test functions. Each
+successful wall check must retain the actual face radius, transverse centre,
+axis, area and centroid for every matching face, with the independent expected
+wall and applicable tolerances. The wall-level radius and centre are area-weighted
+observations, not copies of the expected values. Retain the requested bore rays
+and their actual hits without issuing additional SolidCraft commands. Keep the
+existing acceptance checks, including the area and axial centroid limits,
+unchanged. Add a software test using deliberately different in-tolerance values
+and split faces, and extend the bore batch tests to verify the retained results.
+Include the selected model's solidcraft.json command record in the existing
+compact EXP verification artifact; retain no additional native CAD files.
+
+Acceptance: the existing CI/build/Pages software suites and exactly one full
+Bolted Flange build pass; existing nine model test functions and 16 edits remain.
+No change to geometry, reference, tolerances, toolchain, activation or publication.
+Structured cross-model requirement IDs remain a separate design question; do not
+invent a second specification or reporting framework.
