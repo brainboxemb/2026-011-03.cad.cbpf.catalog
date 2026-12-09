@@ -1,11 +1,13 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+from copy import deepcopy
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from cad_model_ci.workflow import pages_route, rolling_source, test_output, qualification_summary
+from cad_model_ci.workflow import (pages_route, rolling_source, test_output, qualification_summary,
+                                   review_request, stage_review_candidate)
 
 
 class WorkflowAdapterTests(unittest.TestCase):
@@ -62,6 +64,95 @@ class WorkflowAdapterTests(unittest.TestCase):
                 path.write_text(json.dumps({**good, **bad}))
                 with self.assertRaises(ValueError):
                     rolling_source(path, self.project)
+
+    def test_review_request_matches_exact_open_pr_run_and_artifact(self):
+        repository = "owner/repo"
+        sha = "a" * 40
+        identity = {"full_name": repository, "id": 20}
+        workflow = {"id": 10, "path": ".github/workflows/ci.yml"}
+        run = {"id": 11, "workflow_id": 10, "path": workflow["path"],
+               "run_attempt": 2, "run_number": 5, "event": "pull_request",
+               "status": "completed", "conclusion": "success",
+               "head_branch": "issue/review", "head_sha": sha,
+               "repository": identity, "head_repository": identity, "pull_requests": []}
+        pr = {"number": 12, "state": "open",
+              "head": {"repo": identity, "ref": "issue/review", "sha": sha},
+              "base": {"repo": identity, "ref": "dev"}}
+        artifacts = {"total_count": 1, "artifacts": [
+            {"id": 13, "name": "cad-test-output-11-2", "expired": False, "size_in_bytes": 100,
+             "workflow_run": {"id": 11, "head_branch": "issue/review", "head_sha": sha,
+                              "repository_id": 20, "head_repository_id": 20}}]}
+        args = dict(project=self.project, repository=repository, token="test-token",
+                    pr_number=12, run_id=11, attempt=2, sha=sha)
+        with patch("cad_model_ci.workflow._json", side_effect=[workflow, run, pr, artifacts]) as api:
+            self.assertEqual(review_request(**args), {
+                "source_ref": "issue/review", "source_sha": sha,
+                "run_id": "11", "run_number": "5", "run_attempt": "2", "artifact_id": "13"})
+            self.assertEqual(api.call_count, 4)
+            self.assertTrue(api.call_args_list[-1].args[0].endswith(
+                "/actions/runs/11/artifacts?name=cad-test-output-11-2&per_page=100"))
+        cases = [
+            (0, {"id": 99}), (1, {"run_attempt": 1}), (1, {"conclusion": "failure"}),
+            (1, {"status": "in_progress"}), (1, {"event": "workflow_dispatch"}),
+            (1, {"head_sha": "b" * 40}), (1, {"head_repository": {"full_name": "fork/repo"}}),
+            (1, {"pull_requests": [{"number": 999}]}), (2, {"state": "closed"}),
+            (2, {"head": {**pr["head"], "sha": "b" * 40}}),
+            (2, {"base": {**pr["base"], "ref": "main"}}),
+            (2, {"head": {**pr["head"], "ref": "exp"}}),
+            (3, {"total_count": 2}), (3, {"artifacts": []}),
+        ]
+        for index, changes in cases:
+            responses = deepcopy([workflow, run, pr, artifacts])
+            responses[index].update(changes)
+            with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
+                     side_effect=responses), self.assertRaises(ValueError):
+                review_request(**args)
+        for changes in ({"expired": True}, {"name": "cad-test-output-11-1"},
+                        {"workflow_run": {**artifacts["artifacts"][0]["workflow_run"], "id": 99}},
+                        {"size_in_bytes": 0}):
+            responses = deepcopy([workflow, run, pr, artifacts])
+            responses[3]["artifacts"][0].update(changes)
+            with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
+                     side_effect=responses), self.assertRaises(ValueError):
+                review_request(**args)
+        with patch("cad_model_ci.workflow._json") as api, self.assertRaises(ValueError):
+            review_request(**{**args, "attempt": 0})
+        api.assert_not_called()
+
+    def test_stage_review_requires_explicit_request_and_separate_output(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            publisher, repo, artifact = (root / name for name in ("stable", "candidate", "download"))
+            for path in (publisher, repo, artifact):
+                path.mkdir()
+            (repo / "ci.yml").write_text("schema: 1")
+            config = repo / "build.yml"
+            raw = ("schema: 1\nbranch: issue/review\nmodules: []\n"
+                   "models: all\ntasks: [build]\n")
+            config.write_text(raw)
+            sha = "a" * 40
+            plan = {"schema": 1, "namespace": "test", "source_sha": sha,
+                    "source_ref": "issue/review"}
+            (artifact / "build-plan.json").write_text(json.dumps(plan))
+            args = dict(publisher=publisher, repo=repo, artifact=artifact,
+                        branch="issue/review", sha=sha)
+            with (patch("cad_model_ci.workflow.subprocess.check_output", return_value=""),
+                  patch("cad_model_ci.workflow.source_sha", return_value=sha)):
+                with self.assertRaisesRegex(ValueError, "explicit output.scope"):
+                    stage_review_candidate(**args)
+                self.assertTrue(artifact.exists())
+                config.write_text(raw + "output: {scope: test}\n")
+                (repo / "build").symlink_to(publisher, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "must not exist"):
+                    stage_review_candidate(**args)
+                (repo / "build").unlink()
+                (artifact / "build-plan.json").write_text(json.dumps({**plan, "source_sha": "b"*40}))
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    stage_review_candidate(**args)
+                (artifact / "build-plan.json").write_text(json.dumps(plan))
+                stage_review_candidate(**args)
+                self.assertFalse(artifact.exists())
+                self.assertEqual(json.loads((repo / "build/test/build-plan.json").read_text()), plan)
 
     def test_summary_is_readable(self):
         with TemporaryDirectory() as tmp:

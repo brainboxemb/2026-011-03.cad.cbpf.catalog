@@ -152,7 +152,6 @@ class PublishScopeTests(unittest.TestCase):
             for model_id, content in (
                 ("a", "old-a"),
                 ("b", "old-b"),
-                ("stale", "stale"),
             ):
                 model_dir = worktree / "dev/models" / model_id
                 model_dir.mkdir(parents=True)
@@ -165,7 +164,6 @@ class PublishScopeTests(unittest.TestCase):
                 [
                     {"id": "a", "built_source_sha": "1" * 40},
                     {"id": "b", "built_source_sha": "1" * 40},
-                    {"id": "stale", "built_source_sha": "1" * 40},
                 ],
             )
             baseline_plan["source_ref"] = "dev"
@@ -177,6 +175,8 @@ class PublishScopeTests(unittest.TestCase):
             for name in ("main", "exp", "test"):
                 (worktree / name).mkdir()
                 (worktree / name / "sentinel").write_text(name)
+            (worktree / "test/models/stale").mkdir(parents=True)
+            (worktree / "test/models/stale/model.sc").write_text("old-test")
             (worktree / "dev/host-performance.json").write_text("old-run")
             (worktree / "dev/performance.json").write_text("old-run")
             (worktree / "dev/qualification").mkdir()
@@ -235,6 +235,23 @@ class PublishScopeTests(unittest.TestCase):
             self.assertEqual(plan["models"][1]["built_source_sha"], "1" * 40)
             self.assertEqual(plan["models"][1]["built_toolchain"]["solidcraft"],
                              baseline_plan["solidcraft"])
+
+    def test_rolling_test_cannot_shrink_existing_dev_inventory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            worktree, candidate = root / "worktree", root / "candidate"
+            for name in ("a", "b"):
+                (worktree / "dev/models" / name).mkdir(parents=True)
+            write_plan(worktree / "dev/build-plan.json", "dev", "1" * 40,
+                       [{"id": "a"}, {"id": "b"}])
+            (worktree / "test").mkdir()
+            (worktree / "test/sentinel").write_text("keep")
+            (candidate / "models/a").mkdir(parents=True)
+            plan = write_plan(candidate / "build-plan.json", "test", "2" * 40, [{"id": "a"}])
+            with self.assertRaisesRegex(PublishError, "cannot remove"):
+                _update_test_scope(worktree=worktree, candidate_scope=candidate,
+                                   candidate_plan=plan, active_ids={"a"}, baseline_namespace="dev")
+            self.assertEqual((worktree / "test/sentinel").read_text(), "keep")
 
     def test_scope_replacement_preserves_every_sibling(self):
         for namespace in ("main", "dev", "exp"):

@@ -316,6 +316,10 @@ def _update_test_scope(
     if baseline_plan.get("namespace") != baseline_namespace:
         raise PublishError("rolling test baseline namespace is invalid")
 
+    baseline_ids = {row["id"] for row in baseline_plan["models"]
+                    if isinstance(row, dict) and isinstance(row.get("id"), str)}
+    if not baseline_ids <= active_ids:
+        raise PublishError("rolling TEST cannot remove existing DEV public models")
     rows = {
         row["id"]: _with_built_toolchain(row, baseline_plan)
         for row in baseline_plan["models"]

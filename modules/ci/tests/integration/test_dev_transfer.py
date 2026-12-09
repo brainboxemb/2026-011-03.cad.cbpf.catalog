@@ -18,7 +18,7 @@ from cad_model_ci.items import discover_models, discover_modules, select
 from cad_model_ci.promotion import receipt, validate_bundle
 
 BASE = "fb2324e27af00de5ee7b84dfe3324ea4589514b3"
-DEV = "765dea70ef0e53df4c77facd7d922fa33090ca0a"
+DEV = "db3dc6726522b08d9df5195ce3d6b2eac71906a9"
 GENERATED = "5f554ef8d68e93474c6663d71ea52815833115d1"
 REPOSITORY = "brainboxemb/2026-011-04.cad.cbpf.catalog"
 EXCLUDED = {"modules/ci/tests/test_workflows.py"}
@@ -37,8 +37,12 @@ class DevTransferIntegration(unittest.TestCase):
         ci = yaml.safe_load((repo / ".github/workflows/ci.yml").read_text())["jobs"]
         pages = yaml.safe_load((repo / ".github/workflows/pages.yml").read_text())["jobs"]
         self.assertIn("false &&", ci["publish-test"]["if"])
-        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository",
-                      ci["publish-test"]["if"])
+        self.assertIn("github.event_name == 'workflow_dispatch'", ci["publish-test"]["if"])
+        self.assertIn("github.ref == 'refs/heads/main'", ci["publish-test"]["if"])
+        self.assertIn("inputs.mode == 'publish-test'", ci["publish-test"]["if"])
+        self.assertNotIn("needs", ci["publish-test"])
+        for job in ("build", "schedule-qualification"):
+            self.assertIn("inputs.mode != 'publish-test'", ci[job]["if"])
         self.assertFalse(ci["publish-test"]["concurrency"]["cancel-in-progress"])
         self.assertIn("&& false", pages["verify"]["if"])
         self.assertIn("&& false", pages["assemble"]["if"])
@@ -46,25 +50,32 @@ class DevTransferIntegration(unittest.TestCase):
         steps = ci["publish-test"]["steps"]
         checkouts = [s["with"] for s in steps if s.get("uses") == "actions/checkout@v7"]
         self.assertEqual(len(checkouts), 2)
-        self.assertEqual(checkouts[0]["ref"], "main")
+        self.assertEqual(checkouts[0]["ref"], "${{ github.sha }}")
         self.assertEqual(checkouts[0]["path"], "source-main")
         self.assertTrue(checkouts[0]["persist-credentials"])
-        self.assertEqual(checkouts[1]["ref"], "${{ needs.verify.outputs.source_sha }}")
+        self.assertEqual(checkouts[1]["ref"], "${{ steps.review.outputs.source_sha }}")
         self.assertEqual(checkouts[1]["path"], "source-pr")
         self.assertFalse(checkouts[1]["persist-credentials"])
         upload = next(s for s in ci["verify"]["steps"]
                       if s.get("name") == "Upload rolling test candidate")
         download = next(s for s in steps if s.get("uses") == "actions/download-artifact@v7")
-        self.assertEqual(upload["with"]["name"], download["with"]["name"])
-        self.assertIn("${{ github.run_attempt }}", upload["with"]["name"])
-        self.assertEqual(download["with"]["path"], "source-pr/build/test")
+        self.assertEqual(upload["with"]["name"], "cad-test-output-${{ github.run_id }}-${{ github.run_attempt }}")
+        self.assertEqual(download["with"]["artifact-ids"], "${{ steps.review.outputs.artifact_id }}")
+        self.assertEqual(download["with"]["run-id"], "${{ steps.review.outputs.run_id }}")
+        self.assertEqual(download["with"]["path"], "review-artifact")
+        request = next(s for s in steps if s.get("id") == "review")
+        self.assertEqual(request["working-directory"], "source-main")
+        self.assertIn("cad_model_ci.workflow review-request", request["run"])
+        stage = next(s for s in steps if s.get("name") == "Validate and stage the candidate")
+        self.assertEqual(stage["working-directory"], "source-main")
+        self.assertIn("cad_model_ci.workflow stage-review-candidate", stage["run"])
         publish = next(s for s in steps if s.get("name") == "Publish rolling test scope")
         self.assertEqual(publish["working-directory"], "source-main")
         self.assertEqual(publish["env"]["PYTHONPATH"], "modules/build/src")
         for flag, value in (("--repo", "../source-pr"), ("--publisher-repo", "."),
-                            ("--review-run-id", '"${{ github.run_id }}"'),
-                            ("--review-run-number", '"${{ github.run_number }}"'),
-                            ("--review-run-attempt", '"${{ github.run_attempt }}"')):
+                            ("--review-run-id", '"${{ steps.review.outputs.run_id }}"'),
+                            ("--review-run-number", '"${{ steps.review.outputs.run_number }}"'),
+                            ("--review-run-attempt", '"${{ steps.review.outputs.run_attempt }}"')):
             self.assertIn(f"{flag} {value}", publish["run"])
         dispatch = next(s for s in steps if s.get("name") == "Dispatch Pages")
         self.assertEqual(dispatch["if"], "${{ false }}")
