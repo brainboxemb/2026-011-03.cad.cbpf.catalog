@@ -17,3 +17,7 @@ Full S128 run 48261375358: 43.12 s CAD build and verification, 65.82 s total bui
 ## Status
 
 Control pending. Draft experiment only.
+
+## Paired benchmark on one hosted runner — never merge
+
+Use existing qualification-only variant mechanism to run the original three hole-based variants and three corresponding revolve/pattern diagnostic variants in the same CI job, same CPU, same exact toolchain, one serial worker and one persistent pair of SolidCraft processes. Each of six variants runs the original full 35-state suite across its own three-variant family, with identical geometric acceptance and matching command contracts. Two Fillet STEP comparisons. Profile all 70 edit states with the existing temporary observation helper. Compare per-family cumulative CAD/model time and recomputation counters; this is a serial, same-host comparison, not the production three-worker wall time. Alternating original/diagnostic variants limits, but does not eliminate, order/warm-cache effects. Extra variants are diagnostic, not products. No publication or merge.

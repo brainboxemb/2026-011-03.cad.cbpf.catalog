@@ -8,6 +8,13 @@ variants:
     source: cbpf/variants/sharp.py
   - id: corner-bracket-chamfer
     source: cbpf/variants/chamfer.py
+qualifications:
+  - id: corner-bracket-01-revolve
+    source: cbpf/variants/diagnostic_fillet.py
+  - id: corner-bracket-chamfer-revolve
+    source: cbpf/variants/diagnostic_chamfer.py
+  - id: corner-bracket-sharp-revolve
+    source: cbpf/variants/diagnostic_sharp.py
 process: false
 
 snapshot:
