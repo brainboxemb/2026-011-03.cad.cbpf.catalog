@@ -391,3 +391,33 @@ are 427/131 lines versus 375/188 (net five fewer YAML lines). The improvement
 is a single CBPF path and shared plan/verification/publication boundaries, not
 an overall reduction in source size. The added Pages code implements previously
 missing exact-source assembly and checks. No full-catalog speedup is established.
+
+## Paired performance measurement — iterations 50–51
+
+Four ordinary full S128 Bolted Flange builds ran on one Actions runner with
+identical model tree, configuration and warmed Docker image. The order was
+DEV, replacement, replacement, DEV. All nine tests and 16 parameter edits
+passed in each build. The replacement fixture changed only the reviewed
+build module source files; no CI or Pages timing is included in the build
+pipeline measurements.
+
+| Metric | DEV median (s) | Replacement median (s) |
+| --- | ---: | ---: |
+| Total build pipeline | 14.30 | 12.61 |
+| CAD build and verification | 6.26 | 6.45 |
+| Runtime preparation | 6.35 | 5.63 |
+| Full build CLI | 14.51 | 12.77 |
+
+DEV individual pipeline samples were 16.09 and 12.50 s; replacement samples
+12.51 and 12.70 s. The observed median reduction of 11.8% is indicative only:
+two samples per implementation, warmed image, variation in wheel preparation,
+and no faster CAD batch. Image pull overlap in the replacement was about
+0.31 and 0.78 s in these warm samples. Earlier cold-run overlap is recorded
+separately; this is not a controlled cold-cache or full-catalog comparison.
+
+The first benchmark attempt exposed a concrete repeatability fault: old DEV
+container output prevented normal user cleanup. The corrected test recorded
+17 foreign-owned entries after each old build and zero after each replacement
+build. The old output alone was normalized in its disposable directory outside
+the timings. The replacement needs no such cleanup workaround. See Change 0020
+and run 48260381691 for complete evidence. No new cache or performance gate.

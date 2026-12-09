@@ -19,7 +19,8 @@ from cad_model_ci.items import discover_models, discover_modules, select
 from cad_model_ci.promotion import receipt, validate_bundle
 
 BASE = "fb2324e27af00de5ee7b84dfe3324ea4589514b3"
-DEV = "cf7fd7694074147c6ec4749c6289e6832bd66332"
+DEV = "41d850f0a32b5fb0a3006fbd186673ed7c092c8e"
+BENCHMARK_DEV = "cf7fd7694074147c6ec4749c6289e6832bd66332"
 GENERATED = "5f554ef8d68e93474c6663d71ea52815833115d1"
 REPOSITORY = "brainboxemb/2026-011-04.cad.cbpf.catalog"
 EXCLUDED = {"modules/ci/tests/test_workflows.py"}
@@ -111,9 +112,9 @@ class DevTransferIntegration(unittest.TestCase):
         self.assertEqual(dispatch["if"], "${{ false }}")
         self.assertEqual(dispatch["run"], "gh workflow run pages.yml --ref main")
 
-    def reviewed_paths(self, exp, source):
+    def reviewed_paths(self, exp, source, dev):
         """Return the reviewed transfer paths at the exact source revisions."""
-        self.assertEqual(self.git(source, "rev-parse", "HEAD"), DEV)
+        self.assertEqual(self.git(source, "rev-parse", "HEAD"), dev)
         self.assertEqual(self.git(source, "status", "--porcelain"), "")
         sha = self.git(exp, "rev-parse", "HEAD")
         changed = self.git(exp, "diff", "--no-renames", "--name-only", BASE, sha, "--",
@@ -121,11 +122,11 @@ class DevTransferIntegration(unittest.TestCase):
         transfer = [path for path in changed if path not in EXCLUDED
                     and "/tests/integration/" not in path]
         dev_changed = set(self.git(source, "diff", "--no-renames", "--name-only",
-                                   BASE, DEV).splitlines())
+                                   BASE, dev).splitlines())
         self.assertEqual(set(transfer) & dev_changed, set(REVIEWED_OVERLAP),
                          "Review new or removed overlapping changes before transfer")
         for path, (dev_blob, exp_blob) in REVIEWED_OVERLAP.items():
-            self.assertEqual(self.git(source, "rev-parse", f"{DEV}:{path}"), dev_blob, path)
+            self.assertEqual(self.git(source, "rev-parse", f"{dev}:{path}"), dev_blob, path)
             self.assertEqual(self.git(exp, "rev-parse", f"{sha}:{path}"), exp_blob, path)
         return transfer
 
@@ -142,7 +143,7 @@ class DevTransferIntegration(unittest.TestCase):
         """Measure two paired full builds on the same runner, not a release gate."""
         exp = Path.cwd().resolve()
         source = Path(os.environ["CAD_CI_SOURCE_CHECKOUT"]).resolve()
-        transfer = self.reviewed_paths(exp, source)
+        transfer = self.reviewed_paths(exp, source, BENCHMARK_DEV)
         build_paths = [path for path in transfer if path.startswith("modules/build/src/")]
         evidence = exp / "build/compatibility/benchmark-evidence"
         evidence.mkdir(parents=True, exist_ok=True)
@@ -151,7 +152,7 @@ class DevTransferIntegration(unittest.TestCase):
         groups = yaml.safe_load(
             (source / "models/basic/bolted_flange/ci.yml").read_text())["verification"]
         self.assertEqual(len(groups["model"]), 9)
-        result = {"status": "failed", "dev": DEV, "exp": self.git(exp, "rev-parse", "HEAD"),
+        result = {"status": "failed", "dev": BENCHMARK_DEV, "exp": self.git(exp, "rev-parse", "HEAD"),
                   "mode": "full", "variant": "bolted-flange", "order": ["dev", "exp", "exp", "dev"],
                   "transferred_build_source_paths": build_paths, "runs": []}
 
@@ -167,7 +168,7 @@ class DevTransferIntegration(unittest.TestCase):
                 for label in ("dev", "exp"):
                     repo = root / label
                     self.git(source, "clone", "--shared", "--no-checkout", str(source), str(repo))
-                    self.git(repo, "checkout", "--detach", DEV)
+                    self.git(repo, "checkout", "--detach", BENCHMARK_DEV)
                     self.git(repo, "config", "user.name", "Local Timing Test")
                     self.git(repo, "config", "user.email", "test@example.invalid")
                     if label == "exp":
@@ -175,11 +176,11 @@ class DevTransferIntegration(unittest.TestCase):
                         self.git(repo, "add", "-A")
                         self.git(repo, "commit", "-m", "Local reviewed build source")
                         changed = self.git(repo, "diff", "--no-renames", "--name-only",
-                                           DEV, "HEAD").splitlines()
+                                           BENCHMARK_DEV, "HEAD").splitlines()
                         self.assertEqual(set(changed), set(build_paths))
                     for path in ("models", "ci.yml", "build.yml"):
                         self.assertEqual(self.git(repo, "rev-parse", f"HEAD:{path}"),
-                                         self.git(source, "rev-parse", f"{DEV}:{path}"))
+                                         self.git(source, "rev-parse", f"{BENCHMARK_DEV}:{path}"))
                     repos[label] = repo
                 # Both implementations still pull the image in each timed build.
                 # Start with its layers available so the first sample does not
@@ -284,7 +285,7 @@ class DevTransferIntegration(unittest.TestCase):
         self.assertEqual(self.git(durable, "rev-parse", "HEAD"), GENERATED)
         self.assertEqual(self.git(source, "status", "--porcelain"), "")
         sha = self.git(exp, "rev-parse", "HEAD")
-        transfer = self.reviewed_paths(exp, source)
+        transfer = self.reviewed_paths(exp, source, DEV)
         evidence = exp / "build/compatibility/transfer-evidence"
         evidence.mkdir(parents=True, exist_ok=True)
         started = perf_counter()

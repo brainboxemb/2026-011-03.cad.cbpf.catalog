@@ -44,26 +44,41 @@ jobs:
           --root build --summary "$GITHUB_STEP_SUMMARY"
           --github-output "$GITHUB_OUTPUT"
 
-      - name: Check out DEV for paired build comparison
+      - name: Check out current DEV for model-contract transfer
         uses: actions/checkout@v7
         with:
-          ref: cf7fd7694074147c6ec4749c6289e6832bd66332
+          ref: 41d850f0a32b5fb0a3006fbd186673ed7c092c8e
           path: build/compatibility/dev-source
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Compare one-model build pipelines on the same runner
+      - name: Check out historical generated catalog
+        uses: actions/checkout@v7
+        with:
+          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
+          path: build/compatibility/generated
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Hugo for combined transfer
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.169.0"
+          extended: true
+
+      - name: Rehearse transfer with current model contracts
         env:
           PYTHONPATH: modules/ci/src:modules/build/src:modules/pages/src
           CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
-        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -k test_compare_build_pipeline -v
+          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/generated
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -k test_combined_transfer -v
 
-      - name: Retain paired build evidence
-        if: always() && hashFiles('build/compatibility/benchmark-evidence/benchmark.json') != ''
+      - name: Retain combined transfer evidence
+        if: always() && hashFiles('build/compatibility/transfer-evidence/transfer.json') != ''
         uses: actions/upload-artifact@v7
         with:
-          name: exp-benchmark-${{ github.sha }}-${{ github.run_id }}
-          path: build/compatibility/benchmark-evidence/
+          name: exp-transfer-${{ github.sha }}-${{ github.run_id }}
+          path: build/compatibility/transfer-evidence/
           if-no-files-found: error
 
       - name: Set up Hugo for local Pages verification
