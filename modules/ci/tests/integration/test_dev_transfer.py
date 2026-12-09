@@ -196,11 +196,31 @@ class DevTransferIntegration(unittest.TestCase):
                     self.assertEqual(image_id(), runtime)
                     env = {**os.environ, "PYTHONPATH": str(repo / "modules/build/src")}
                     started = perf_counter()
-                    self.run_module(repo, "cad_model_build",
-                                    ["--namespace", "dev", "--source-ref", "dev",
-                                     "--model", "bolted-flange", "--verification", "full"],
-                                    env=env)
-                    cli_seconds = perf_counter() - started
+                    try:
+                        self.run_module(repo, "cad_model_build",
+                                        ["--namespace", "dev", "--source-ref", "dev",
+                                         "--model", "bolted-flange", "--verification", "full"],
+                                        env=env)
+                    finally:
+                        cli_seconds = perf_counter() - started
+                        # Old DEV writes root-owned files from its container.
+                        # Record the observed ownership before normalizing this
+                        # disposable output only, outside the timed interval.
+                        uid, gid = os.getuid(), os.getgid()
+                        foreign = ([path for path in (output, *output.rglob("*"))
+                                    if (path.stat().st_uid, path.stat().st_gid) != (uid, gid)]
+                                   if output.exists() else [])
+                        if foreign:
+                            subprocess.run(
+                                ["docker", "run", "--rm", "--network", "none", "--pull=never",
+                                 "--user", "0:0", "--mount",
+                                 f"type=bind,source={output},target=/output",
+                                 "--entrypoint", "/bin/chown", runtime,
+                                 "-R", f"{uid}:{gid}", "/output"], check=True)
+                        print(f"Output ownership: {label}, {len(foreign)} foreign-owned entries",
+                              flush=True)
+                    if label == "exp":
+                        self.assertFalse(foreign, "New build must leave host-owned output")
                     self.assertEqual(image_id(), runtime)
                     plan = json.loads((output / "build-plan.json").read_text())
                     host = json.loads((output / "host-performance.json").read_text())
@@ -240,7 +260,8 @@ class DevTransferIntegration(unittest.TestCase):
                               "cli_seconds": cli_seconds, "pipeline_seconds": host["elapsed_seconds"],
                               "cad_seconds": cad["elapsed_seconds"], "prepare_seconds": prepare,
                               "wheel_seconds": wheel, "pull_seconds": pull,
-                              "edits": edits, "test_count": len(checks["tests"])}
+                              "edits": edits, "test_count": len(checks["tests"]),
+                              "foreign_owned_entries": len(foreign)}
                     result["runs"].append(sample)
                     print("Paired build: " + json.dumps(sample), flush=True)
                 result["medians"] = {
