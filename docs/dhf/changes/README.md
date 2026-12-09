@@ -51,3 +51,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | HUB75 Panel mounting-bore investigation | [0045-hub75-panel-bore-study.md](0045-hub75-panel-bore-study.md) |
 | HUB75 Frame Coupler verification specification | [0046-step0019-hub75-frame-coupler.md](0046-step0019-hub75-frame-coupler.md) |
 | HUB75 Tube Clamp verification specification | [0047-step0020-hub75-tube-clamp.md](0047-step0020-hub75-tube-clamp.md) |
+| Latch verification specification | [0048-step0021-latch.md](0048-step0021-latch.md) |
