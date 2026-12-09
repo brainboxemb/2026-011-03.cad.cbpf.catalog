@@ -53,7 +53,7 @@ class CenterCoupler:
         (
             half_size_mm, arm_half_width_x_mm, arm_half_width_z_mm,
             outer_radius_mm, inner_radius_mm,
-        ) = self._rounded_stock_dimensions()
+        ) = self._rounded_base_dimensions()
         with Sketch("Rounded cross base", plane=Plane.XZ) as sketch:
             quadrant = Path2D(_rounded_cross_quadrant(
                 half_size_mm=half_size_mm,
@@ -79,7 +79,7 @@ class CenterCoupler:
         #       |  wall    /
         #       +---------)  rounded inner clearance
         half_size_mm, _, _, outer_radius_mm, inner_radius_mm = (
-            self._rounded_stock_dimensions()
+            self._rounded_base_dimensions()
         )
         with Sketch("Guides", plane=base.back) as sketch:
             guide = Path2D(_guide_wall_path(
@@ -101,7 +101,7 @@ class CenterCoupler:
 
         return sketch.extrude(self.guide_depth_mm)
 
-    def _rounded_stock_dimensions(self):
+    def _rounded_base_dimensions(self):
         """Return half-size, arm half-widths and the two limited radii."""
         half_size_mm = self.size_mm / 2
         arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm
@@ -110,9 +110,14 @@ class CenterCoupler:
             dims.OUTER_RADIUS_MM,
             cadmath.min(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
         )
+        # A convex and a concave round share each straight arm segment.
+        # Reserve space for BOTH radii, not just the concave one.
+        shortest_arm_span_mm = half_size_mm - cadmath.max(
+            arm_half_width_x_mm, arm_half_width_z_mm,
+        )
         inner_radius_mm = cadmath.min(
             dims.INNER_RADIUS_MM,
-            half_size_mm - cadmath.max(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
+            shortest_arm_span_mm - outer_radius_mm - dims.MIN_STRAIGHT_MM,
         )
         return (
             half_size_mm, arm_half_width_x_mm, arm_half_width_z_mm,
@@ -309,58 +314,23 @@ def _rounded_cross_quadrant(
     outer_radius_mm,
     inner_radius_mm,
 ):
-    """Return one rounded quarter of the cross base as Path2D elements.
+    """Describe one rounded quadrant; mirror it into the other three.
 
-    Sketch-local X points right and Z points up. Start at the center O,
-    follow the sharp theoretical outline O-A-B-C-D-E-O, and round B,
-    C and D. The other three quadrants are created by sketch mirroring
-    in the caller, not by this function.
-
-          Z
-          ^
-       A----------B   outer radius
-       |          |
-       |          |
-       |          C-----------D   outer radius
-       |          ^           |
-       |     inner radius     |
-       O----------------------E --> X
-
-    Args:
-        half_size_mm: Distance from O to either arm end, A or E.
-        arm_half_width_x_mm: X coordinate of B and C.
-        arm_half_width_z_mm: Z coordinate of C and D.
-        outer_radius_mm: Convex quarter-circle radius at B and D.
-        inner_radius_mm: Concave quarter-circle radius at C.
-
-    Returns:
-        Ordered Start, LineTo, ArcBy and Close elements for one closed
-        contour, retaining all symbolic dimensions.
-
-    Each corner is trimmed by its radius on both neighboring straight
-    segments. For a 90-degree circle the midpoint is at 45 degrees:
-    its projection from the circle center is r/sqrt(2). Relative to the
-    arc start, the convex midpoint is (r/sqrt(2), -r*(1-1/sqrt(2)));
-    the concave midpoint exchanges those two factors. Both arcs end at
-    displacement (r, -r). Thus all three arcs are exact circles and no
-    additional model parameters are required.
-
-    This radius-driven expansion uses public ArcBy until native corner
-    radius plus mirror supports saved size edits (Forge DEV #369).
+    Sketch-local +Z is up, +X is right:
+          A---------B  convex
+          |         |
+          |         C---------D  convex
+          |         concave   |
+          O-------------------E
+    Radius on an outgoing path element rounds its starting vertex.
     """
-    outer = outer_radius_mm
-    inner = inner_radius_mm
-    inset = 1 - DIAGONAL
     return [
         Start(0, 0),
         LineTo(0, half_size_mm),
-        LineTo(arm_half_width_x_mm - outer, half_size_mm),
-        ArcBy(through=(DIAGONAL * outer, -inset * outer), end=(outer, -outer)),
-        LineTo(arm_half_width_x_mm, arm_half_width_z_mm + inner),
-        ArcBy(through=(inset * inner, -DIAGONAL * inner), end=(inner, -inner)),
-        LineTo(half_size_mm - outer, arm_half_width_z_mm),
-        ArcBy(through=(DIAGONAL * outer, -inset * outer), end=(outer, -outer)),
-        LineTo(half_size_mm, 0),
+        LineTo(arm_half_width_x_mm, half_size_mm),
+        LineTo(arm_half_width_x_mm, arm_half_width_z_mm, radius=outer_radius_mm),
+        LineTo(half_size_mm, arm_half_width_z_mm, radius=inner_radius_mm),
+        LineTo(half_size_mm, 0, radius=outer_radius_mm),
         Close(),
     ]
 

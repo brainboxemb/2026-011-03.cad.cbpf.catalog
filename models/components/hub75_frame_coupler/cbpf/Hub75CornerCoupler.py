@@ -78,11 +78,28 @@ class CornerGeometry:
 
     def _build_rounded_blank(self, half, outside_x, arm_x, top, bottom):
         """Extrude the rounded XZ outline through the base and guide depth."""
-        outer_radius_mm = cadmath.min(dims.OUTER_RADIUS_MM,
-                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
-        inner_radius_mm = cadmath.min(dims.INNER_RADIUS_MM,
-                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
-                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))-0.01)
+        # Two convex corners share each arm-end span. Keep the existing
+        # outer-radius limit; the concave radius must then fit the space
+        # left by its adjacent convex radius on each of the four spans.
+        #
+        #    outer arc          straight          inner arc
+        #        )-------------------------------(
+        #    |<-- r -->|<-- dims.MIN_STRAIGHT_MM -->|<-- R -->|
+        #    |<----------- corner-to-corner span ------>|
+        #
+        # R <= span - r - dims.MIN_STRAIGHT_MM
+        outer_radius_mm = cadmath.min(
+            dims.OUTER_RADIUS_MM,
+            cadmath.min((arm_x - outside_x) / 2, (top - bottom) / 2) - 0.01,
+        )
+        shortest_arm_span_mm = cadmath.min(
+            cadmath.min(half - arm_x, CORNER_OUT_MM + outside_x),
+            cadmath.min(CORNER_OUT_MM - top, half + bottom),
+        )
+        inner_radius_mm = cadmath.min(
+            dims.INNER_RADIUS_MM,
+            shortest_arm_span_mm - outer_radius_mm - dims.MIN_STRAIGHT_MM,
+        )
         with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
             Path2D(_rounded_corner_profile(
                 half_size_mm=half,
@@ -140,44 +157,23 @@ def _rounded_corner_profile(
     *, half_size_mm, outside_x_mm, arm_x_mm, top_mm, bottom_mm,
     outer_radius_mm, inner_radius_mm,
 ):
-    """Twelve orthogonal corners with exact tangent quarter-circle arcs.
-
-    Use the fixed edge directions, never numeric evaluation of symbolic
-    coordinates. Each corner arc starts/ends at the tangent points and
-    its through point is the 45-degree point on the circle.
-    """
-    # Retained explicit arcs: the original Small/Large radius domain
-    # contains overlapping tangent trims (#12). Do not silently clamp
-    # radii or replace the independent reference in a source cleanup.
-    out = CORNER_OUT_MM
-    vertices = (
-        (outside_x_mm, out, outer_radius_mm),
-        (arm_x_mm, out, outer_radius_mm),
-        (arm_x_mm, top_mm, inner_radius_mm),
-        (half_size_mm, top_mm, outer_radius_mm),
-        (half_size_mm, bottom_mm, outer_radius_mm),
-        (arm_x_mm, bottom_mm, inner_radius_mm),
-        (arm_x_mm, -half_size_mm, outer_radius_mm),
-        (outside_x_mm, -half_size_mm, outer_radius_mm),
-        (outside_x_mm, bottom_mm, inner_radius_mm),
-        (-out, bottom_mm, outer_radius_mm),
-        (-out, top_mm, outer_radius_mm),
-        (outside_x_mm, top_mm, inner_radius_mm),
-    )
-    east, west, up, down = (1, 0), (-1, 0), (0, 1), (0, -1)
-    directions = (east, down, east, down, west, down,
-                  west, up, west, up, east, up)
-    q = 1-DIAGONAL
-    elements = []
-    for index, (x, z, radius) in enumerate(vertices):
-        dx, dz = directions[index-1]
-        ex, ez = directions[index]
-        start = (x-dx*radius, z-dz*radius)
-        through = (x+(ex-dx)*q*radius, z+(ez-dz)*q*radius)
-        end = (x+ex*radius, z+ez*radius)
-        elements.append(Start(*start) if index == 0 else LineTo(*start))
-        elements.append(ArcTo(through=through, end=end))
-    return [*elements, Close()]
+    """Describe the twelve rounded corners of the theoretical XZ outline."""
+    # The radius belongs to the start of each outgoing line.
+    return [
+        Start(outside_x_mm, CORNER_OUT_MM, radius=outer_radius_mm),
+        LineTo(arm_x_mm, CORNER_OUT_MM),
+        LineTo(arm_x_mm, top_mm, radius=outer_radius_mm),
+        LineTo(half_size_mm, top_mm, radius=inner_radius_mm),
+        LineTo(half_size_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(arm_x_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(arm_x_mm, -half_size_mm, radius=inner_radius_mm),
+        LineTo(outside_x_mm, -half_size_mm, radius=outer_radius_mm),
+        LineTo(outside_x_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(-CORNER_OUT_MM, bottom_mm, radius=inner_radius_mm),
+        LineTo(-CORNER_OUT_MM, top_mm, radius=outer_radius_mm),
+        LineTo(outside_x_mm, top_mm, radius=outer_radius_mm),
+        Close(radius=inner_radius_mm),
+    ]
 
 
 def _panel_rib_clearance_profile(seam, inside_x, top, bottom, r):

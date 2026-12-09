@@ -60,11 +60,16 @@ class EdgeGeometry:
             (dims.EDGE_END_INNER_MM - dims.EDGE_END_REAR_MM) / 2
             + self.fit_mm + self.wall_mm - 0.01,
         )
+        # A straight segment lies between every convex and concave round.
+        shortest_arm_span_mm = cadmath.min(
+            half - arm_x,
+            half - cadmath.max(cadmath.abs(top), cadmath.abs(bottom)),
+        )
         inner = cadmath.min(
             dims.INNER_RADIUS_MM,
-            cadmath.min(half-arm_x, half-cadmath.max(cadmath.abs(top), cadmath.abs(bottom)))-0.01,
+            shortest_arm_span_mm - outer - dims.MIN_STRAIGHT_MM,
         )
-        stock_body = self._build_stock(half, arm_x, top, bottom, outer, inner)
+        stock_body = self._build_rounded_blank(half, arm_x, top, bottom, outer, inner)
         # Trim the outward arm above top+1, retaining the source edge land.
         clip = Box(self.size_mm+2, self.base_depth_mm+self.guide_depth_mm+2,
                    half-top, anchor=Anchor.BOTTOM).at(
@@ -88,11 +93,13 @@ class EdgeGeometry:
         body = self._tube_interface(body)
         return body
 
-    def _build_stock(self, half, arm_x, top, bottom, outer, inner):
-        """Mirror the rounded half outline and extrude the full-depth blank."""
+    def _build_rounded_blank(self, half, arm_x, top, bottom, outer, inner):
+        """Extrude the complete rounded outline through the base and guide depth."""
         with Sketch("Rounded stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            right = Path2D(_stock_half(half, arm_x, top, bottom, outer, inner))
-            stock.mirror(right, Axis.Y)
+            Path2D(_rounded_edge_profile(
+                half_size_mm=half, arm_x_mm=arm_x, top_mm=top, bottom_mm=bottom,
+                outer_radius_mm=outer, inner_radius_mm=inner,
+            ))
         return stock.extrude(
             self.base_depth_mm + self.guide_depth_mm,
             dir=Direction.NEGATIVE, name="Edge",
@@ -183,24 +190,29 @@ class EdgeGeometry:
         return Loft([foot, tip])
 
 
-def _stock_half(half, arm, top, bottom, outer, inner):
-    """Right half of the source's asymmetric rounded cross."""
-    d, q = DIAGONAL, 1-DIAGONAL
-    r, i = outer, inner
+def _rounded_edge_profile(
+    *, half_size_mm, arm_x_mm, top_mm, bottom_mm,
+    outer_radius_mm, inner_radius_mm,
+):
+    """Describe the twelve physical corners of the blank before clipping to a T.
+
+    A single closed contour avoids a sketch seam at X=0. Both sides use
+    the same symbolic arm widths and radii, so symmetry is retained.
+    """
     return [
-        Start(0, half), LineTo(arm-r, half),
-        ArcBy(through=(d*r, -q*r), end=(r, -r)),
-        LineTo(arm, top+i),
-        ArcBy(through=(q*i, -d*i), end=(i, -i)),
-        LineTo(half-r, top),
-        ArcBy(through=(d*r, -q*r), end=(r, -r)),
-        LineTo(half, bottom+r),
-        ArcBy(through=(-q*r, -d*r), end=(-r, -r)),
-        LineTo(arm+i, bottom),
-        ArcBy(through=(-d*i, -q*i), end=(-i, -i)),
-        LineTo(arm, -half+r),
-        ArcBy(through=(-q*r, -d*r), end=(-r, -r)),
-        LineTo(0, -half), Close(),
+        Start(-arm_x_mm, half_size_mm, radius=outer_radius_mm),
+        LineTo(arm_x_mm, half_size_mm),
+        LineTo(arm_x_mm, top_mm, radius=outer_radius_mm),
+        LineTo(half_size_mm, top_mm, radius=inner_radius_mm),
+        LineTo(half_size_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(arm_x_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(arm_x_mm, -half_size_mm, radius=inner_radius_mm),
+        LineTo(-arm_x_mm, -half_size_mm, radius=outer_radius_mm),
+        LineTo(-arm_x_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(-half_size_mm, bottom_mm, radius=inner_radius_mm),
+        LineTo(-half_size_mm, top_mm, radius=outer_radius_mm),
+        LineTo(-arm_x_mm, top_mm, radius=outer_radius_mm),
+        Close(radius=inner_radius_mm),
     ]
 
 
