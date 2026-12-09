@@ -32,3 +32,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0024 — MFT corner component quality](step0024-mft-corner-quality.md)
 - [step0025 — Mounting Rail M8 source quality](step0025-m8-rail-quality.md)
 - [step0026 — Simple MFT worktop source quality](step0026-simple-mft-quality.md)
+- [step0027 — Simple MFT assembly source quality](step0027-simple-mft-assembly-quality.md)
