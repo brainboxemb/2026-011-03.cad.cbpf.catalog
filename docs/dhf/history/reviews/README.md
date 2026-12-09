@@ -12,3 +12,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0004 — Wall Hook structure and verification](step0004-wall-hook.md)
 - [step0005 — Bracket verification specification and coverage](step0005-bracket.md)
 - [step0006 — CSG Cube verification specification](step0006-csg-cube.md)
+- [step0007 — Plate verification specification and corner checks](step0007-plate.md)
