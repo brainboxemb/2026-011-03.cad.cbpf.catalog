@@ -1,0 +1,24 @@
+# Change 0074 — HUB75 clamp physical names
+
+Issue #330; source review #133; follow-up to accepted step0033 / Change 0060. No new functional step for this naming correction.
+
+## Design intent
+
+Two physical clamps attach a round tube to the display frame: a female receiving slot and a male protruding dovetail. They share the same 270-degree open ring. Free is the unstressed manufactured shape, not a physical part identity. Installed deformation remains unqualified and out of scope.
+
+## Scope
+
+Rename the three geometry classes and their reusable module files to Hub75TubeClampFemale, Hub75TubeClampMale and Hub75TubeClampGeometry. Update entrypoints, catalog source links, actual assembly imports and definition-name expectations. Preserve existing variant IDs, occurrence labels, parameters, geometry, material, independent references, tolerances, activation and the exact S128 pin.
+
+Read the mandatory Forge model-authoring skill, pinned model-authoring.md and relevant component, sketch, slot and feature contracts. Retain the accepted four-arc ring because CBPF #791 documents an edit defect in the more direct curved-slot operation. Do not mix that correction or the open semantic edge gap into this naming change.
+
+## Acceptance
+
+- Source review: no old active names or module imports in affected owner/consumer files; source links resolve. Historical records remain immutable.
+- Both Free variants: full TC-01–TC-05 including four parameter edits each and both independent STEP comparisons.
+- Full two-panel display frame owner, including rail, receiver, patterned qualification cases and standard representation; keep body/occurrence counts, placement and independent geometry checks. Only expected definition names may change.
+- Exact-head CI before governed merge; permanent DEV checks afterward. Do not activate parked owners or publish.
+
+## Status
+
+Reserved; implementation pending.
