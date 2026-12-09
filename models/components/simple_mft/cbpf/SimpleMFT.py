@@ -14,8 +14,7 @@ from cbpf import (
 
 @component
 class SimpleMFT:
-    material = None
-    appearance = None
+    """Photo-derived worktop geometry, without consumer presentation."""
 
     width_mm = 805
     depth_mm = 555
@@ -37,6 +36,12 @@ class SimpleMFT:
             anchor=BOTTOM,
         )
 
+        board = self._dog_holes(board)
+        board = self._clamp_slots(board)
+        return board.chamfer(self.corner_chamfer_mm, edges=Edges.VERTICAL)
+
+    def _dog_holes(self, board):
+        """Cut 59 of the 63 grid circles before the slots are machined."""
         pitch_mm = self.hole_pitch_mm
 
         # Keep all 63 sketch circles; cut only the 59 dog-hole profiles.
@@ -50,11 +55,14 @@ class SimpleMFT:
                 alignment="center",
             )
 
-        board = board - holes.extrude(
+        return board - holes.extrude(
             through_all=True,
             profiles=grid.exclude([(2, 1), (2, 5), (6, 1), (6, 5)]),
         )
 
+    def _clamp_slots(self, board):
+        """Cut eight slots; eight initial circles disappear into their ends."""
+        pitch_mm = self.hole_pitch_mm
         # Inner slot begins at grid ring 1. Outer slot ends at ring 3.
         # One native seed, one diagonal linear pattern, three mirrors.
         along_axis = self.SLOT_CENTER_DISTANCE_MM / sqrt(2)
@@ -77,12 +85,4 @@ class SimpleMFT:
             slots.mirror(upper_right, Axis.X)
             slots.mirror(upper_left, Axis.X)
 
-        board = board - slots.extrude(through_all=True)
-
-        board = board.chamfer(self.corner_chamfer_mm, edges=Edges.VERTICAL)
-
-        if self.material is not None:
-            board = board.with_material(**self.material)
-        if self.appearance is not None:
-            board = board.with_appearance(self.appearance)
-        return board
+        return board - slots.extrude(through_all=True)
