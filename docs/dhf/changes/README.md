@@ -37,3 +37,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Sample Plate verification specification and corner checks | [0031-step0009-sample-plate.md](0031-step0009-sample-plate.md) |
 | Plastic Enclosure verification specification and selection | [0032-step0010-plastic-enclosure.md](0032-step0010-plastic-enclosure.md) |
 | Plastic Enclosure Pi verification specification | [0033-step0011-plastic-enclosure-pi.md](0033-step0011-plastic-enclosure-pi.md) |
+| Hinge verification specification | [0034-step0012-hinge.md](0034-step0012-hinge.md) |
