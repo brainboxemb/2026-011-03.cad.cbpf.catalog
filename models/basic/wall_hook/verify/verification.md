@@ -45,7 +45,7 @@ have overall dimensions 32 × 15 × 57 mm in X, Y and Z.
 | CI | Selects model and mode | [CI description](../../../../docs/ci.md) |
 | Test selection | Full and regression Python tests | [Model ci.yml](../ci.yml) |
 | Nominal expectations | Dimensions, parameters, STEP reference | [model.expected.yml](model.expected.yml) |
-| Parameter change tests | TC-02 and TC-03 | [model.verify.py](model.verify.py) |
+| Parameter change tests | TC-02 to TC-04 | [model.verify.py](model.verify.py) |
 
 The geometry is measured in SolidCraft. The nominal shape is also
 compared with an independent STEP reference in full and regression mode.
@@ -61,7 +61,7 @@ WH stands for Wall Hook.
 | WH-02 | Mounting bores | Two cylindrical walls along X, at (Y,Z) = (0,47) and (0,17) nominally. Radius 2.1 mm, straight interval X=0.3 to 5 mm. After an edit, use the requested diameter, offsets and entry depths. Both axes must be clear. |
 | WH-03 | Nominal shape | Compare with the pinned production STEP, including profile, window, access bore and chamfers. Comparator must report identical; maximum sampled deviation ≤0.05 mm and absolute volume difference ≤0.05 mm³, spacing 0.25 mm. |
 | WH-04 | Parameters and appearance | Exactly sixteen user inputs with specified values and units, no parameter errors or cycles. Edits must recompute or restore successfully. Display colour #FFD21A. |
-| WH-05 | Modeling operations | Nominal trace has two `solid.fillet`, one `solid.chamfer` and four `solid.hole` commands. This is an implementation check. |
+| WH-05 | Modeling operations | Nominal trace has one `solid.fillet`, three `sketch.fillet`, one `solid.chamfer` and four `solid.hole` commands. This is an implementation check. |
 | WH-06 | Drawing output | The declared drawing builds and exports PDF and PNG; inspection JSON contains sheets. The runner checks file formats and nonempty output, not every drawing dimension. |
 
 The expected straight cylindrical length is rib thickness minus the front
@@ -100,6 +100,7 @@ These are numerical CAD comparison limits, not manufacturing tolerances.
 | TC-01 Nominal | New document | 0 | YAML expectations and drawing export |
 | TC-02 Edit and restore | Saved nominal model | 8 | `test_parameter_sequence` |
 | TC-03 Combined edit | Saved nominal model | 1 | `test_combined_parameters` |
+| TC-04 Window radius | Saved nominal model | 2 | `test_window_radius` |
 
 ### TC-01 — Nominal geometry
 
@@ -140,16 +141,29 @@ volume 10,130.320247766707 mm³ within ±0.05 mm³.
 This is the regression edit test. It does not replace the individual
 edit/restore checks. Edited states are checked in memory, not saved.
 
+### TC-04 — Window radius edit and restore
+
+Change the radius from 2 to 1.8 mm and restore it to 2 mm in the saved
+model. Both states must contain one closed solid. In the XZ triangle the
+upper left interior angle is 90° and upper right is 45°. With window top
+Z = H − opening depth − rib and upper-right X = Z − rib × √2 + rib,
+the cylinder centers are (rib + r, Z − r) and (upper-right X −
+r × (1 + √2), Z − r). The corresponding arc sweeps are 90° and 135°,
+with straight axial interval Y = −6 to +6 mm after the 1.5 mm face chamfer.
+Use the same cylindrical geometry limits as WH-02. Exclude the lower arc
+from this area check because the tool-access bore crosses its region.
+The restored state also passes WH-01 and WH-02 with nominal volume.
+
 ## 5. Test execution
 
 | Mode | Cases | Parameter changes | Nominal reopen and STEP comparison |
 | --- | --- | ---: | --- |
 | baseline | TC-01 | 0 | No |
-| focused | TC-01 to TC-03 | 9 | No |
-| full | TC-01 to TC-03 | 9 | Yes |
+| focused | TC-01 to TC-04 | 11 | No |
+| full | TC-01 to TC-04 | 11 | Yes |
 | regression | TC-01, TC-03 | 1 | Yes |
 
-The model's ci.yml lists both Python tests in the model group and the
+The model's ci.yml lists three Python tests in the model group and the
 combined edit in the regression group. Wall Hook is parked for ordinary
 DEV builds but can be selected explicitly.
 
@@ -179,10 +193,10 @@ CI retains selected verification evidence, not every local file.
 
 - The STEP comparison samples nominal geometry; it is not mathematical
   proof of identical boundaries.
-- The edited-state checks cover the mounting bores, bounds, volume and
-  colour. They do not directly measure the tool-access diameter or
+- The edited-state checks cover the mounting bores, bounds, volume, colour
+  and the two upper window arcs. They do not directly measure the tool-access diameter or
   countersink cone shape, or compare the entire edited profile with STEP.
-- Twelve inputs are checked only at nominal values. Parameter ranges and
+- Eleven inputs are checked only at nominal values. Parameter ranges and
   edited-state save/reopen are not qualified.
 - A ray checks only the bore centreline. Drawing output validation does
   not establish drawing dimension correctness or parity with the historical

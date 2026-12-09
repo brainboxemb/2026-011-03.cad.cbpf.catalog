@@ -6,7 +6,7 @@ See verification.md for the design and test cases.
 
 from __future__ import annotations
 
-from math import isclose, pi
+from math import isclose, pi, sqrt
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -50,6 +50,30 @@ def test_combined_parameters(model: NativeModelProbe) -> None:
     body = next(model.edit_sequence((changes,)))
     volume = model.contract["bodies"][0]["volume_mm3"] - 2 * (_hole_volume(p) - _hole_volume(nominal))
     _check_design(model, body, p, volume)
+
+
+def test_window_radius(model: NativeModelProbe) -> None:
+    """Check the two uninterrupted upper window arcs after a radius edit and restore."""
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    top = nominal["overall_height_mm"] - nominal["opening_depth_mm"] - nominal["rib_mm"]
+    rib = nominal["rib_mm"]
+    right = top - rib * sqrt(2) + rib
+    half_straight = nominal["thickness_mm"] / 2 - nominal["face_chamfer_mm"]
+    changes = (("window_fillet_mm", 1.8), ("window_fillet_mm", nominal["window_fillet_mm"]))
+    for (name, radius), body in zip(changes, model.edit_sequence(changes), strict=True):
+        # The right triangle has a 90° upper-left and a 45° upper-right
+        # interior angle; arc sweeps are 90° and 135°. The 45° tangent
+        # distance is radius * cot(22.5°) = radius * (1 + sqrt(2)).
+        body.require_cylindrical_walls([
+            {"axis": "y", "center_mm": [rib + radius, top - radius],
+             "radius_mm": radius, "axial_interval_mm": [-half_straight, half_straight],
+             "sweep_deg": 90, "through": False},
+            {"axis": "y", "center_mm": [right - radius * (1 + sqrt(2)), top - radius],
+             "radius_mm": radius, "axial_interval_mm": [-half_straight, half_straight],
+             "sweep_deg": 135, "through": False},
+        ])
+        if radius == nominal[name]:
+            _check_design(model, body, nominal, model.contract["bodies"][0]["volume_mm3"])
 
 
 def _hole_volume(p: dict[str, float]) -> float:
