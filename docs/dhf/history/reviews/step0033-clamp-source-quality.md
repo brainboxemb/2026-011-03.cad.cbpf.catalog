@@ -42,3 +42,15 @@ would otherwise conflict.
 No activation, publication, reference or tolerance change. Physical elastic
 preload and alternate clamp geometry remain outside this acceptance.
 Continue actual M8 consumer qualification and the remaining #133 audit.
+
+## Physical part names — follow-up on 2026-12-09
+
+Change 0074 / PR #334 separates part identity from the installation state.
+The female and male geometry classes and shared geometry module have physical
+names. Free remains the only qualified state. Both clamps and all five
+display-frame cases passed full run 48386452506, including eight saved edits.
+DEV revision 8997848dc978d40c8cd4377e20cfdaf40c7e1b7e passed CI 48387081365,
+qualification 48387101614 and cleanup 48387084827. The full PR run took
+96.62 s for CAD build and verification and 108.89 s for the total build
+pipeline. Only the expected definition names changed; all geometry and
+independent reference bytes remain unchanged. No activation or new step.
