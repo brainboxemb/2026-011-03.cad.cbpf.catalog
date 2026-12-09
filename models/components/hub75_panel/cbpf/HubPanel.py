@@ -6,7 +6,7 @@ The Basic and Detailed representations use the same local datum.
 from enum import Enum
 from math import sqrt
 from cbpf import (
-    Anchor, ArcTo, Box, Close, Cylinder, Direction, Hole, LineTo,
+    Anchor, ArcTo, Box, Circle2D, Close, Cylinder, Direction, Hole, LineTo,
     Path2D, Plane, Polygon2D, Sketch, Start, TaperedBox, Vector,
     component,
 )
@@ -137,9 +137,15 @@ class Hub75Panel:
         for x,y in ((75,110),(-75,-110)):
             body = body + Cylinder(d=PIN_DIAMETER_MM,h=PIN_HEIGHT_MM,anchor=Anchor.BOTTOM).at(
                 x=x,y=y,z=self.depth_mm)
-        for x,y in mounts:
-            body = body + self._hole(self.hole_diameter_mm,
-                self.depth_mm+MOUNT_PROUD_MM-self.front_depth_mm,x,y,self.depth_mm+MOUNT_PROUD_MM)
+        # All six bores have the same entry level and finite depth. One
+        # associative sketch expresses the entire independent cut profile.
+        with Sketch("Six mounting bores", plane=Plane.XY,
+                    offset=self.depth_mm+MOUNT_PROUD_MM) as bores:
+            for x,y in mounts:
+                Circle2D(d=self.hole_diameter_mm).move(x=x,y=y)
+        body = body - bores.extrude(
+            self.depth_mm+MOUNT_PROUD_MM-self.front_depth_mm,
+            dir=Direction.NEGATIVE)
         # Exact two side wedges, preserving the original trim after the bosses.
         half=self.width_mm/2
         for sign,label in ((-1,"Left"),(1,"Right")):
