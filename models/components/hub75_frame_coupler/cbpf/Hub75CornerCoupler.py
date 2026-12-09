@@ -27,20 +27,22 @@ class CornerGeometry:
 
     def build(self):
         """Form the stock, clear the panel ribs, fit fasteners and add the interface."""
-        # XZ outline, before rounding and the optional right-side reflection:
+        # XZ outline of the left blank before rounding (not to scale):
         #
         #                 +Z
-        #           a +---+ b     CORNER_OUT_MM
-        #             |   |
-        #     +-------+   +---------+  top
-        #     |                     |
-        #     +-------+   +---------+  bottom
-        #             |   |
-        #             +---+        -size_mm/2
-        #   -out      a   b       +size_mm/2  -> +X
+        #                 ^
+        #      outside_x  |  arm_x
+        #             +------+         Z=CORNER_OUT_MM
+        #             |      |
+        #     +-------+      +-------+ Z=top
+        #     |                      |
+        #     +-------+      +-------+ Z=bottom
+        #             |      |
+        #             +------+         Z=-half
+        # -CORNER_OUT_MM             +half  -> +X
         #
-        # a = outside_x, b = arm_x. Round outer and re-entrant
-        # corners separately; the fitted panel rib defines the inner limits.
+        # Round convex and concave corners separately. The fitted
+        # panel rib establishes the inner limits of the guide walls.
         half = self.size_mm / 2
         inside_x = dims.RIB_X_MM + self.fit_mm
         inside_top = self.fit_mm - dims.EDGE_END_REAR_MM
@@ -49,23 +51,7 @@ class CornerGeometry:
         outside_x = dims.SEAM_WIDTH_MM/2 - self.fit_mm - self.wall_mm
         top = inside_top + self.wall_mm
         bottom = inside_bottom - self.wall_mm
-        r = cadmath.min(dims.OUTER_RADIUS_MM,
-                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
-        i = cadmath.min(dims.INNER_RADIUS_MM,
-                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
-                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))-0.01)
-        with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            Path2D(_rounded_corner_profile(
-                half_size_mm=half,
-                outside_x_mm=outside_x,
-                arm_x_mm=arm_x,
-                top_mm=top,
-                bottom_mm=bottom,
-                outer_radius_mm=r,
-                inner_radius_mm=i,
-            ))
-        stock_body = stock.extrude(self.base_depth_mm+self.guide_depth_mm,
-                             dir=Direction.NEGATIVE, name="Corner")
+        stock_body = self._build_rounded_blank(half, outside_x, arm_x, top, bottom)
         body = stock_body
         # Reinforce the screw/bushing station before cutting the fitted recess.
         support_z = -dims.EDGE_SCREW_IN_MM-dims.BUSHING_Z_MM
@@ -89,6 +75,26 @@ class CornerGeometry:
         if self.right:
             body = body.mirror(Plane.YZ)
         return body
+
+    def _build_rounded_blank(self, half, outside_x, arm_x, top, bottom):
+        """Extrude the rounded XZ outline through the base and guide depth."""
+        outer_radius_mm = cadmath.min(dims.OUTER_RADIUS_MM,
+                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
+        inner_radius_mm = cadmath.min(dims.INNER_RADIUS_MM,
+                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
+                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))-0.01)
+        with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
+            Path2D(_rounded_corner_profile(
+                half_size_mm=half,
+                outside_x_mm=outside_x,
+                arm_x_mm=arm_x,
+                top_mm=top,
+                bottom_mm=bottom,
+                outer_radius_mm=outer_radius_mm,
+                inner_radius_mm=inner_radius_mm,
+            ))
+        return stock.extrude(self.base_depth_mm+self.guide_depth_mm,
+                             dir=Direction.NEGATIVE, name="Corner")
 
     def _tube_interface(self, body):
         """Leave the standard coupler without tube hardware."""
