@@ -15,3 +15,5 @@ Source review, full exact-head qualification of worktop and assembly, policy mer
 Reserved on DEV b3a9e79248265ebf7735140c37b8d25f8fe53fbf, accepted S128.
 
 Candidate separates the two cutting methods; retains the actual native operation order and selects typed MDF in the standalone consumer, as the assembly already does. Legacy material/appearance constructor fields removed; callers use public presentation interface. Illustrative SVG corrected from 59 to 51 circles; independent STEP and YAML and edit checks unchanged. Full qualification pending.
+
+Accepted on DEV through PR #282. Exact full head 618c646a6070b535703764776508f2218f3ccd4a passed 48311180989; merged DEV 631267fdff9088356113b7b964041877ad74a020 has identical tree. Permanent primary 48311597123, qualification 48311615283 and cleanup 48311601484 passed. See [final review](../history/reviews/step0026-simple-mft-quality.md).
