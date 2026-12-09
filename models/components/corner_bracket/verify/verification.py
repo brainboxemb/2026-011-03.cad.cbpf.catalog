@@ -53,6 +53,32 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
             check_inner_profile(body, values, variant)
 
 
+def check_grouped_sequence(model: NativeModelProbe, variant: str) -> None:
+    """Experimental checkpoints; not equivalent to every accepted edit state."""
+    groups = (
+        {"material_thickness_mm": 13, "bolt_spacing_mm": 19, "bolt_y_offset_mm": 1},
+        {"bolt_offset_mm": 13, "bolt_clearance_mm": 0.5,
+         "head_clearance_mm": 0.5, "head_recess_mm": 1.2,
+         "bolt_hole_edge_relief_mm": 0.25},
+        {"inner_corner_size_mm": 5},
+        {"horizontal_arm_length_mm": 62, "vertical_arm_length_mm": 63, "arm_width_mm": 26},
+    )
+    changes = tuple(group for group in groups
+                    if variant != "sharp" or "inner_corner_size_mm" not in group)
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    values = nominal.copy()
+    nominal_volume = model.contract["bodies"][0]["volume_mm3"]
+    nominal_walls = model.contract["cylindrical_walls"]
+    for index, (group, body) in enumerate(
+            zip(changes, model.edit_sequence(changes), strict=True)):
+        values.update(group)
+        volume = expected_volume(values, nominal, nominal_volume, variant)
+        check_bracket(body, values, volume, model.contract["tolerance_mm3"],
+                      nominal_walls, state=f"{variant}: {group}")
+        if index == 0 or "inner_corner_size_mm" in group or "arm_width_mm" in group:
+            check_inner_profile(body, values, variant)
+
+
 def check_bracket(body: Body, p: dict[str, float], volume: float,
                   volume_tolerance: float, nominal_walls: list[dict], *, state: str) -> None:
     """Verify changed-state bounds, volume and all screw seats."""

@@ -16,4 +16,8 @@ Full S128 run 48261375358: 43.12 s CAD build and verification, 65.82 s total bui
 
 ## Status
 
-Control pending. Draft experiment only.
+Control [48265920374](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48265920374) passed at `03d725dabc8b3e93d914f68cc4a18445f39a9a67`: 35 edits, 49.27 s CAD build and verification, 60.56 s total build pipeline, 70 s CI job; AMD EPYC 7763, three workers, six SolidCraft process starts. Runtime preparation is now parallel: 8.33 s elapsed, including 8.24 s wheel and 8.27 s image retrieval. Parameter changes consumed 93.06 of 110.23 cumulative edited-state worker seconds. Prior S128 full-catalog run 48137218892 already recorded Fillet 44.66 s on EPYC 7763, before Step0014.
+
+An arithmetic witness experiment checked the independent observables for each grouped state: all 35 per-variant single-input stuck-at-nominal faults are detectable, and a doubled stock-thickness contribution with ignored bolt offset is detectable because the changes occur separately. A deliberately conditional spacing error (spacing ignored only when stock thickness remains nominal) is detected by the original sequence but not the grouped sequence. These are analytical witnesses, not injected CAD faults or proof of equivalent coverage.
+
+Grouped candidate pending. Draft experiment only.
