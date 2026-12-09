@@ -12,8 +12,10 @@ Bolted Flange is active. DEV remains available for CAD model development.
 Do not merge the temporary experiment configuration into DEV or MAIN.
 The isolated single-model runner, repeated native output replacement,
 actual historical three-scope Pages assembly/local publication and one-model
-rolling TEST overlay are qualified. DEV S128 configuration and plan replay
-is green; native S128 catalog acceptance remains open. Remaining work is the
+rolling TEST overlay are qualified. The combined disposable DEV S128 transfer
+passed the production software tests, actual one-model full qualification and
+146-page historical assembly. Full S128 catalog acceptance remains open.
+Remaining work is the
 authorized DEV-based integration change, production workflow and trust-policy
 acceptance, and the required native qualification before publication.
 See [i004 comparison](../dhf/architecture/i004-ci-comparison.md).

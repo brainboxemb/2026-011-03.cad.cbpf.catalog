@@ -262,6 +262,12 @@ This rule assumes the same CI workflow lineage; a workflow replacement
 that resets run numbering requires an explicit migration. The future
 authorized publication job must pass the trusted workflow's run metadata
 using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
+It must invoke the publisher from the separate exact stable checkout using
+`--repo <candidate-checkout> --publisher-repo .`. The publisher checks both
+origins, routing configuration, clean relevant inputs, current source refs
+and regular artifact trees. This protects the Git write implementation from
+candidate Python imports; it does not authorize PR-controlled workflows or
+establish the trustworthiness of a candidate build. Publication remains frozen.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
 
@@ -299,6 +305,7 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
 | Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
 | Independent DEV source for actual model test discovery | `f41929111bd62beff149a3921c74a78173b0cb40` |
+| Independent DEV source for combined production transfer | `765dea70ef0e53df4c77facd7d922fa33090ca0a` |
 
 With those separate checkouts at the paths below, run from EXP:
 
@@ -338,3 +345,22 @@ python -m unittest discover -s modules/ci/tests/integration -p test_exp_evidence
 The test stages only a temporary EXP receipt, verifies the real build plan
 and complete model evidence, and rejects a deliberately mismatched completion
 digest. It does not create a release qualification or publish anything.
+
+The combined transfer rehearsal uses both the pinned DEV source and historical
+generated checkouts above. It preserves DEV model files and pins, overlays the
+reviewed infrastructure, and installs the two frozen workflow proposals in a
+disposable checkout only:
+
+```bash
+PYTHONPATH=modules/ci/src:modules/build/src:modules/pages/src \\
+CAD_CI_SOURCE_CHECKOUT=/path/to/dev-source \\
+CAD_PAGES_DURABLE_CHECKOUT=/path/to/generated-checkout \\
+python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -v
+````
+
+This requires Docker and the pinned Hugo extended executable. It runs the actual
+full qualification CLI with the fixture's single active S128 Bolted Flange,
+validates the resulting independent bundle and assembles all three historical
+website scopes. It retains evidence in `build/compatibility/transfer-evidence`.
+It neither changes DEV nor qualifies its entire catalog. Workflow proposals
+are review inputs, not active workflows.

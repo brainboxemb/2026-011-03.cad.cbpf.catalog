@@ -289,3 +289,27 @@ records, docs and build.yml; no new shared Python infrastructure conflict
 was found in that range. The production transfer still starts from the actual
 current DEV, not from either fixture. These follow-ups are isolated EXP work,
 not authorization to activate production publication or qualify all CAD owners.
+
+
+## Combined production transfer evidence — iterations 38–42
+
+The frozen [CI proposal](i004-ci-workflow.yml) and [Pages proposal](i004-pages-workflow.yml)
+are separate review inputs. They are not active workflows. Run 48252225467
+rehearsed both together on disposable DEV 765dea70, transferring 65 module/site
+files while retaining DEV models, pins and production CI tests. All 488 executed
+software tests passed (one EXP-only test skipped). Actual S128 Bolted Flange full
+qualification and independent bundle validation passed, with 5.50 s SolidCraft
+and 21.29 s host pipeline. Historical MAIN/DEV/TEST assembly rendered 146 model
+pages in 5.32 s without rebuilding their CAD. See Change 0020 for exact evidence.
+The ordinary EXP selection remains one S121 Bolted Flange; this is not a full
+S128 catalog result.
+
+The TEST proposal uses a separate exact stable publisher checkout and rejects
+stale refs, differing routing, symlinks and unsafe artifact entries. This does
+not itself solve authorization of PR-authored workflow definitions or validate
+untrusted build evidence. Keep write jobs frozen until the maintainer explicitly
+accepts the author/event trust boundary and activation policy. Integration must
+start from then-current DEV, preserve newer model work, reconcile reviewed
+infrastructure only, and use the normal PR gate. Remove proposal YAML copies
+after adoption; never merge EXP configuration wholesale. Qualify the intended
+public model inventory before enabling actual publication.

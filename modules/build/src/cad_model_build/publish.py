@@ -84,8 +84,6 @@ def _trusted_test_publisher(repo: Path, project, publisher_repo: Path | None):
                        "--", *inputs], cwd=path).stdout.strip()
         if status:
             raise PublishError(f"publication input checkout is dirty: {path}")
-    if (repo / "ci.yml").is_symlink():
-        raise PublishError("unsafe candidate configuration")
     _require_regular_tree(repo / project.models_root)
     stable_sha = checked_out_sha(publisher)
     _require_fresh_source(publisher, trusted.stable_branch, stable_sha)
@@ -401,6 +399,8 @@ def publish(
     publisher_repo: Path | None = None,
 ) -> str | None:
     repo = repo.resolve()
+    if namespace == "test" and (repo / "ci.yml").is_symlink():
+        raise PublishError("unsafe candidate configuration")
     project = load_project(repo)
     permanent = {
         project.stable_branch,

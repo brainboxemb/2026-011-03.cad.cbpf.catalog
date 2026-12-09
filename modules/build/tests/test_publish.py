@@ -1,4 +1,6 @@
 import json
+import os
+import sys
 from pathlib import Path
 import tempfile
 import subprocess
@@ -481,6 +483,61 @@ class LocalGitPublicationTests(unittest.TestCase):
                                      plan_digest(json.loads((self.repo / "build/test/build-plan.json").read_text())))
         for branch in ("main", "dev", "exp", "topic"):
             self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_rolling_publication_cli_imports_only_stable_publisher(self):
+        stable_package = self.publisher / "modules/build/src/cad_model_build"
+        shutil.copytree(Path(__file__).resolve().parents[1] / "src/cad_model_build",
+                        stable_package, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        self.git(self.publisher, "config", "user.name", "Local Test")
+        self.git(self.publisher, "config", "user.email", "test@example.invalid")
+        self.git(self.publisher, "add", "modules")
+        self.git(self.publisher, "commit", "-m", "stable publication implementation")
+        self.git(self.publisher, "push", "origin", "HEAD:refs/heads/main")
+        stable_sha = self.git(self.publisher, "rev-parse", "HEAD")
+
+        candidate_package = self.repo / "cad_model_build"
+        candidate_package.mkdir()
+        (candidate_package / "__init__.py").write_text(
+            'raise AssertionError("candidate code was imported")\n')
+        self.git(self.repo, "add", "cad_model_build")
+        self.git(self.repo, "commit", "-m", "candidate package sentinel")
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        self.git(self.repo, "push", "origin", "HEAD:refs/heads/topic")
+        self.materialize(self.repo / "build/test", "test", "topic", ("a",), "candidate")
+        before = self.trees()
+
+        result = subprocess.run(
+            [sys.executable, "-m", "cad_model_build.publish",
+             "--repo", str(self.repo), "--publisher-repo", ".",
+             "--namespace", "test", "--source-ref", "topic",
+             "--source-sha", self.sha, "--review-run-id", "101",
+             "--review-run-number", "1", "--review-run-attempt", "1", "--full"],
+            cwd=self.publisher, check=True, capture_output=True, text=True,
+            env={**os.environ, "PYTHONPATH": "modules/build/src",
+                 "PYTHONDONTWRITEBYTECODE": "1"})
+        commit = self.git(self.remote, "rev-parse", "refs/heads/build")
+        self.assertIn(f"Build commit: {commit}", result.stdout)
+        after = self.trees()
+        self.assertNotEqual(before["test"], after["test"])
+        for sibling in ("main", "dev", "exp"):
+            self.assertEqual(before[sibling], after[sibling])
+        self.assertEqual(self.show("test/models/a/model.sc"), "candidate-a")
+        self.assertEqual(self.show("test/models/b/model.sc"), "old-b")
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/main"), stable_sha)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/topic"), self.sha)
+
+    def test_rolling_publication_rejects_candidate_config_symlink_before_reading(self):
+        config = self.repo / "ci.yml"
+        config.unlink()
+        config.symlink_to(self.publisher / "ci.yml")
+        before = self.trees()
+        with patch("cad_model_build.publish.load_project") as load:
+            with self.assertRaisesRegex(PublishError, "unsafe candidate configuration"):
+                publish(repo=self.repo, namespace="test", source_ref="topic",
+                        source_sha=self.sha, full=True, publisher_repo=self.publisher,
+                        review_run={"id": 101, "number": 1, "attempt": 1})
+            load.assert_not_called()
+        self.assertEqual(before, self.trees())
 
     def test_review_requires_identity_and_never_replaces_newer_different_source(self):
         scope = self.repo / "build/test"
