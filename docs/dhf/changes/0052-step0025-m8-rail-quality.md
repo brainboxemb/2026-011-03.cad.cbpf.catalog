@@ -39,3 +39,5 @@ Reserved on DEV 1b64829ce7b7f29d4df161ba58d5032742d421a9, S128
 18dfc7c33ce0191dc572619cb4c41fbc374efb17.
 
 Source candidate: fixed section and perforation constants name the physical pattern and derive all end thresholds; build delegates to blank, two cuts and fold methods. Rectangular primitive replaces the four-point rectangular polygon; its symbolic Y center keeps the fixed end at zero. Retain the proven fixed-direction public fold datum rather than add four dependent native sketch features solely for endpoint length. Existing native checks independently require all four actual bend lengths to follow stock length. Bracket imports the existing rail section interface; independent model contracts remain unchanged. Full qualification pending.
+
+Accepted on DEV through PR #279. Exact full head 8c77ac4722e5a0a39b2ca3e55090c8e44d194088 passed 48309631689; merged DEV 87a2a1f6987f036d55c589cf29df0a31ac7ba29f has identical tree. Permanent primary 48310047176, independent qualification 48310065653 and cleanup 48310052037 passed (parked models excluded from automatic CAD). See [final review](../history/reviews/step0025-m8-rail-quality.md).
