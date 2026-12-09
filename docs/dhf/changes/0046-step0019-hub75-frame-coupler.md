@@ -24,4 +24,4 @@ Catalog step0019, [issue #258](https://github.com/brainboxemb/2026-011-04.cad.cb
 
 ## Status
 
-Reserved.
+Reserved; specification and presentation text updated. All 19 inventory STEP blobs and nine selected reference pins match. The three broken verification links are corrected and actual assets linked. Existing ten selected expected YAML files remain unchanged; no synthetic reference or new test. Full qualification pending.
