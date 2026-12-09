@@ -46,3 +46,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Corner Bracket performance investigation | [0040-corner-bracket-performance.md](0040-corner-bracket-performance.md) |
 | Flex Bench Dog verification specification | [0041-step0015-flex-bench-dog.md](0041-step0015-flex-bench-dog.md) |
 | Guide Rail verification specification | [0042-step0016-guide-rail.md](0042-step0016-guide-rail.md) |
+| HUB75 Frame Tube verification specification | [0043-step0017-hub75-frame-tube.md](0043-step0017-hub75-frame-tube.md) |
