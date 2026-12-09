@@ -48,3 +48,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0040 — Coupler model source](step0040-coupler-model-source.md)
 - [step0041 — HUB75 Panel source quality](step0041-hub75-panel-source-quality.md)
 - [step0042 — Wall Hook rounded window](step0042-wall-hook-rounded-window.md)
+- [step0043 — Hinge axis source](step0043-hinge-axis-source.md)
