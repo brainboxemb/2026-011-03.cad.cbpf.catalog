@@ -6,6 +6,8 @@ formulas, not measured candidate output.
 """
 from __future__ import annotations
 
+import json
+from time import perf_counter
 from typing import TYPE_CHECKING
 from math import isclose, pi, sqrt
 
@@ -33,6 +35,25 @@ CHANGES = (
 SHARP_PROFILE_DATUM_MM = 4
 
 
+def profile_edit_states(model: NativeModelProbe, changes, variant: str):
+    """Diagnostic only: time each yielded state, including first document open."""
+    states = iter(model.edit_sequence(changes))
+    for index, change in enumerate(changes):
+        started = perf_counter()
+        body = next(states)
+        elapsed = perf_counter() - started
+        response = model.edits[-1]["native_response"]
+        print("CBPF_EDIT_PROFILE " + json.dumps({
+            "variant": variant, "index": index + 1, "change": change,
+            "state_seconds": elapsed, "includes_open": index == 0,
+            "recomputed": response["recomputed"], "restored": response.get("restored", 0),
+        }, sort_keys=True), flush=True)
+        yield body
+    sentinel = object()
+    if next(states, sentinel) is not sentinel:
+        raise RuntimeError("Unexpected additional edited state")
+
+
 def check_sequence(model: NativeModelProbe, variant: str) -> None:
     """Run all qualified cumulative edits for one variant."""
     nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
@@ -42,7 +63,7 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
     changes = tuple((name, value) for name, value in CHANGES
                     if variant != "sharp" or name != "inner_corner_size_mm")
     for index, ((name, value), body) in enumerate(
-            zip(changes, model.edit_sequence(changes), strict=True)):
+            zip(changes, profile_edit_states(model, changes, variant), strict=True)):
         values[name] = value
         volume = expected_volume(values, nominal, nominal_volume, variant)
         check_bracket(body, values, volume, model.contract["tolerance_mm3"],
