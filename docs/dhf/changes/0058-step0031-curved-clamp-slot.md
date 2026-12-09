@@ -30,3 +30,5 @@ the accepted S128 pin resolves the actual consumer failure.
 Reserve change; review source and historical failure; focused actual
 component full qualification; investigate and verify any public alternative;
 qualify consumers if accepted; integration and retrospective.
+
+Candidate A reproduces the historical slot plus +45 degree solid rotation on S128. Preserve all original assertions, add actual/expected diagnostic text only. Full component-owner gate before assembly expansion.
