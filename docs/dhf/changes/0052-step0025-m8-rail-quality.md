@@ -1,0 +1,39 @@
+# Change 0052 — Mounting Rail M8 source quality
+
+Step0025, #278; related #5 and #133.
+
+## Objective
+
+Make the single length-driven sheet rail understandable as an example
+of fabrication-first CBPF. Name its section and perforation dimensions,
+derive complete-profile thresholds, separate blank, openings and folds,
+and use the public rectangular sketch primitive. Reuse rail-owned
+fixed section dimensions in its bracket consumer. Explain the native
+conditional cut instead of introducing a zero-count workaround.
+
+## Scope and acceptance
+
+- Preserve the one public length input, 250 mm default, 50 mm internal
+  qualification, fixed 27 × 18 × 1.25 section, 15 mm opening, R1.25/K0.40,
+  four 90-degree folds, opening station/radius/count and suppression
+  identity. No physical design or material change.
+- Keep all independent YAML, STEP reference bytes, verification tolerances,
+  28 primary and two short-stock edits and selected edited reopens.
+  Preserve the independent historical two-opening delta.
+- Select actual rail, bracket, two-rail corner and Simple MFT owner in full
+  (five model cases including internal short); all existing checks pass.
+  Reuse rail section constants only in authoring, not independent tests.
+- Consider a symbolic fold sketch if it simplifies the actual native
+  history; prefer the accepted fixed-direction line when a length-dependent
+  sketch adds risk or unnecessary dependencies. Record the disposition.
+- No upstream pin, model activation, process flag or publication change.
+
+## Checkpoints
+
+Inspect source and independent contracts; refactor; full exact-head
+qualification and review; policy merge, permanent checks and retrospective.
+
+## Status
+
+Reserved on DEV 1b64829ce7b7f29d4df161ba58d5032742d421a9, S128
+18dfc7c33ce0191dc572619cb4c41fbc374efb17.
