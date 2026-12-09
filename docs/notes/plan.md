@@ -12,7 +12,7 @@ DEV remains restricted to Bolted Flange (#178, Change 0021). The previously acti
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-The basic-model verification review is complete (all eleven owners, step0003–step0013). Next component owner: Flex Bench Dog (step0015), using the expectation reuse pattern from Change 0038. The Corner Bracket construction follow-up is accepted; see Change 0040 and the step0014 review. See the accepted reviews for evidence. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
+The basic-model verification review is complete (all eleven owners, step0003–step0013). Current component owner: Flex Bench Dog (step0015, #242, Change 0041), using the expectation reuse pattern from Change 0038. The Corner Bracket construction follow-up is accepted; see Change 0040 and the step0014 review. See the accepted reviews for evidence. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
