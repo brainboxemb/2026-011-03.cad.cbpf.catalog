@@ -1,8 +1,13 @@
-"""Native M8 sheet rail: all complete physical openings follow one length."""
+"""Native M8 sheet rail; length includes only complete physical openings."""
+
 from math import pi
 
-from cbpf import Axis, Circle2D, Plane, Polygon2D, Sketch, SlotCenterToCenter2D, cadmath, component, num
+from cbpf import (
+    Axis, Circle2D, Plane, Rectangle2D, Sketch, SlotCenterToCenter2D,
+    cadmath, component, half, num,
+)
 
+# Fixed section interface, in the rail's local X (width) and Z (height).
 PROFILE_WIDTH_MM = 27.0
 PROFILE_HEIGHT_MM = 18.0
 THICKNESS_MM = 1.25
@@ -10,72 +15,134 @@ OPENING_MM = 15.0
 BEND_RADIUS_MM = 1.25
 K_FACTOR = 0.40
 
+# Product repeat: round, longitudinal slot, round, transverse slot.
+_REPEAT_PITCH_MM = 100
+_ROUND_PITCH_MM = _REPEAT_PITCH_MM / 2
+_ROUND_FIRST_MM = 12.5
+_ROUND_DIAMETER_MM = 12.5
+_LONGITUDINAL_FIRST_MM = 37.5
+_LONGITUDINAL_LENGTH_MM = 10
+_LONGITUDINAL_WIDTH_MM = 6.4
+_TRANSVERSE_FIRST_MM = 87.5
+_TRANSVERSE_LENGTH_MM = 15
+_TRANSVERSE_WIDTH_MM = 8.4
+
+# The complete profile, not its center, must fit in the stock.
+_ROUND_END_MM = _ROUND_FIRST_MM + _ROUND_DIAMETER_MM / 2
+_LONGITUDINAL_END_MM = _LONGITUDINAL_FIRST_MM + _LONGITUDINAL_LENGTH_MM / 2
+_TRANSVERSE_END_MM = _TRANSVERSE_FIRST_MM + _TRANSVERSE_WIDTH_MM / 2
+
+# The fixed-point fold API takes a line datum; its direction, not the
+# reference segment length, controls the full native bend through the stock.
+_FOLD_REFERENCE_SPAN_MM = 250
+
 
 @component
 class MountingRailLengthDriven:
-    """Reusable length-driven rail, with a fixed start and fabrication-first geometry."""
+    """Reusable rail with fixed start at Y=0 and formed C-opening toward +Z."""
 
     length_mm = 250
 
     def build(self):
-        # Develop the neutral axis for the four 90-degree folds.
+        """Cut the developed blank, fold the profile, then bind cut suppression."""
+        flat_width_mm, inner_fold_mm, outer_fold_mm = self._developed_section()
+        rail = self._blank(flat_width_mm)
+        rail = self._round_and_longitudinal_openings(rail)
+        rail, transverse_cut = self._transverse_openings(rail)
+        rail = self._fold_profile(rail, inner_fold_mm, outer_fold_mm)
+        return rail.feature_suppress_when(
+            transverse_cut, self.length_mm, below=_TRANSVERSE_END_MM,
+        )
+
+    def _developed_section(self):
+        """Return flat width and the two positive fold datums across the sheet."""
+        # Neutral-axis allowance for each of the four 90-degree bends.
         bend_allowance_mm = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
         projection_mm = BEND_RADIUS_MM + THICKNESS_MM - bend_allowance_mm / 2
         back_span_mm = PROFILE_WIDTH_MM - 2 * projection_mm
         side_span_mm = PROFILE_HEIGHT_MM - 2 * projection_mm
         lip_span_mm = (PROFILE_WIDTH_MM - OPENING_MM) / 2 - projection_mm
-        flat_half_mm = (back_span_mm + 2 * side_span_mm + 2 * lip_span_mm) / 2
+
+        flat_width_mm = back_span_mm + 2 * side_span_mm + 2 * lip_span_mm
         inner_fold_mm = back_span_mm / 2
         outer_fold_mm = inner_fold_mm + side_span_mm
+        return flat_width_mm, inner_fold_mm, outer_fold_mm
 
-        # Flat XY blank; +Y is the product-pattern direction.
+    def _blank(self, flat_width_mm):
+        """Create the developed rectangular sheet with its start at Y=0."""
         with Sketch("Flat rail blank", plane=Plane.XY) as blank:
-            Polygon2D([
-                (-flat_half_mm, 0), (flat_half_mm, 0),
-                (flat_half_mm, self.length_mm), (-flat_half_mm, self.length_mm),
-            ])
-        rail = blank.sheet_metal(
+            Rectangle2D(flat_width_mm, self.length_mm).move(y=half(self.length_mm))
+
+        return blank.sheet_metal(
             thickness=THICKNESS_MM,
             bend_radius=BEND_RADIUS_MM,
             k_factor=K_FACTOR,
             rule_name="Mounting Rail M8 Rule",
         )
 
-        # Complete profiles: the far end of each original opening is the
-        # inclusion threshold. Round openings repeat every 50 mm; the
-        # longitudinal and transverse slots each repeat every 100 mm.
-        round_count = cadmath.floor((self.length_mm - 18.75) / 50) + 1
-        longitudinal_count = cadmath.floor((self.length_mm - 42.5) / 100) + 1
-        transverse_count = cadmath.max(
-            1, cadmath.floor((self.length_mm - 91.7) / 100) + 1,
+    def _round_and_longitudinal_openings(self, rail):
+        """Cut the two mandatory independent patterns in the unfolded sheet."""
+        round_count = cadmath.floor(
+            (self.length_mm - _ROUND_END_MM) / _ROUND_PITCH_MM,
+        ) + 1
+        longitudinal_count = cadmath.floor(
+            (self.length_mm - _LONGITUDINAL_END_MM) / _REPEAT_PITCH_MM,
+        ) + 1
+        # SlotCenterToCenter2D takes the centers of the semicircular ends.
+        half_straight_mm = (_LONGITUDINAL_LENGTH_MM - _LONGITUDINAL_WIDTH_MM) / 2
+        with Sketch(
+            "Round and longitudinal openings", plane=Plane.XY, offset=THICKNESS_MM,
+        ) as openings:
+            round_seed = Circle2D(d=_ROUND_DIAMETER_MM).move(y=_ROUND_FIRST_MM)
+            openings.linear_pattern(
+                round_seed, count=round_count, spacing=_ROUND_PITCH_MM,
+                direction=Axis.Y, alignment="start",
+            )
+            longitudinal_seed = SlotCenterToCenter2D(
+                (0, _LONGITUDINAL_FIRST_MM - half_straight_mm),
+                (0, _LONGITUDINAL_FIRST_MM + half_straight_mm),
+                _LONGITUDINAL_WIDTH_MM,
+            )
+            openings.linear_pattern(
+                longitudinal_seed, count=longitudinal_count,
+                spacing=_REPEAT_PITCH_MM, direction=Axis.Y, alignment="start",
+            )
+
+        return rail - openings.extrude(-2 * THICKNESS_MM)
+
+    def _transverse_openings(self, rail):
+        """Create the optional cut; the final build binds its native switch."""
+        # The native pattern count stays positive even when no slot fits.
+        # Suppression of the applied cut, not count zero, removes the opening.
+        count = cadmath.max(
+            1, cadmath.floor((self.length_mm - _TRANSVERSE_END_MM) / _REPEAT_PITCH_MM) + 1,
         )
-        with Sketch("Round and longitudinal openings", plane=Plane.XY,
-                    offset=THICKNESS_MM) as openings:
-            round_seed = Circle2D(d=12.5).move(y=12.5)
-            openings.linear_pattern(round_seed, count=round_count, spacing=50,
-                                    direction=Axis.Y, alignment="start")
-            longitudinal_seed = SlotCenterToCenter2D((0, 35.7), (0, 39.3), 6.4)
-            openings.linear_pattern(longitudinal_seed, count=longitudinal_count,
-                                    spacing=100, direction=Axis.Y, alignment="start")
-        rail = rail - openings.extrude(-2 * THICKNESS_MM)
+        half_straight_mm = (_TRANSVERSE_LENGTH_MM - _TRANSVERSE_WIDTH_MM) / 2
+        with Sketch(
+            "Optional transverse openings", plane=Plane.XY, offset=THICKNESS_MM,
+        ) as transverse:
+            seed = SlotCenterToCenter2D(
+                (-half_straight_mm, _TRANSVERSE_FIRST_MM),
+                (half_straight_mm, _TRANSVERSE_FIRST_MM),
+                _TRANSVERSE_WIDTH_MM,
+            )
+            transverse.linear_pattern(
+                seed, count=count, spacing=_REPEAT_PITCH_MM,
+                direction=Axis.Y, alignment="start",
+            )
 
-        # The third original opening can be absent, rather than count=0.
-        # Its underlying native pattern stays positive; the exact applied
-        # cut is explicitly suppressed below the transverse end threshold.
-        with Sketch("Optional transverse openings", plane=Plane.XY,
-                    offset=THICKNESS_MM) as transverse:
-            seed = SlotCenterToCenter2D((-3.3, 87.5), (3.3, 87.5), 8.4)
-            transverse.linear_pattern(seed, count=transverse_count, spacing=100,
-                                      direction=Axis.Y, alignment="start")
         cutter = transverse.extrude(-2 * THICKNESS_MM)
-        rail = rail - cutter
+        return rail - cutter, cutter
 
-        # Lip folds first; then the sides. Use a fixed material pick between
-        # the first round opening and slot, inside even the 50 mm blank.
-        # The numeric line is a fold datum, not a length parameter.
+    def _fold_profile(self, rail, inner_fold_mm, outer_fold_mm):
+        """Form both lips before both sides, keeping the back web fixed."""
+        # Y=25 is inside even the 50 mm stock and between physical openings.
+        # The section is fixed, so the public fold datum needs numeric X;
+        # only the actual sheet length remains an editable native parameter.
         for x_mm in (-outer_fold_mm, outer_fold_mm, -inner_fold_mm, inner_fold_mm):
+            x = num(x_mm)
             rail = rail.fold(
-                line=((num(x_mm), 0, 0), (num(x_mm), 250, 0)),
+                line=((x, 0, 0), (x, _FOLD_REFERENCE_SPAN_MM, 0)),
                 angle=90, fixed=(0, 25, 0), flip=False,
             )
-        return rail.feature_suppress_when(cutter, self.length_mm, below=91.7)
+        return rail

@@ -55,3 +55,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Latch Hook verification specification | [0049-step0022-latch-hook.md](0049-step0022-latch-hook.md) |
 | Latch model source quality | [0050-step0023-latch-source-quality.md](0050-step0023-latch-source-quality.md) |
 | MFT corner component quality | [0051-step0024-mft-corner-quality.md](0051-step0024-mft-corner-quality.md) |
+| Mounting Rail M8 source quality | [0052-step0025-m8-rail-quality.md](0052-step0025-m8-rail-quality.md) |

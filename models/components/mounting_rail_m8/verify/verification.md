@@ -1,18 +1,75 @@
-# Mounting Rail M8 — verification requirements
+# Mounting Rail M8 — verification specification
 
-The folded rail is length-driven; the historic explicit-repeat STEP is retained as independent evidence of the original design, not as the exact output of the new length-driven model.
+The rail is a native folded steel C-profile with a perforated back web
+and two inward lips. Local +Y follows the stock length from its fixed
+start, local X spans the 27 mm width and the C-opening faces +Z.
+Only stock length is an editable dimension.
 
-| ID | Requirement and acceptance | Evidence |
+## Design dimensions and opening pattern
+
+| Dimension | Nominal |
+| --- | ---: |
+| Standard length / internal short qualification | 250 / 50 mm |
+| Formed width / height / opening | 27 / 18 / 15 mm |
+| Sheet thickness / inside bend radius / K-factor | 1.25 / 1.25 mm / 0.40 |
+| Round hole | Ø12.5 mm |
+| Longitudinal slot | 10 × 6.4 mm |
+| Transverse slot | 15 × 8.4 mm |
+
+A 100 mm product repeat contains a round hole, a longitudinal slot,
+a round hole and a transverse slot. Include only complete profiles:
+the far edge must lie at or before the selected stock end.
+
+| Profile | Center stations along Y | First complete length |
+| --- | --- | ---: |
+| Round | 12.5 + 50i mm | 18.75 mm |
+| Longitudinal | 37.5 + 100i mm | 42.5 mm |
+| Transverse | 87.5 + 100i mm | 91.7 mm |
+
+The model is qualified at discrete lengths from 50 to 2000 mm, not
+below 50 mm. The first transverse cut is suppressed below 91.7 mm;
+its native feature identity must remain stable. An opening tangent
+to the stock edge has no manufacturing ligament.
+
+## Requirements and inspection
+
+| ID | Expected result | Inspection and acceptance |
 | --- | --- | --- |
-| MR-01 | Closed body, X ±13.5 mm, Y 0 to length, Z 0 to 18 mm; 0.0001 mm dimensional and 0.05 mm³ volume tolerances. Nominal 250 mm volume 19617.882103061558 mm³; 50 mm volume 3951.400313430594 mm³. | Both nominal YAML contracts and analytical changed-state checks. |
-| MR-02 | 1.25 mm sheet, K-factor 0.4, four 90° bends of radius 1.25 mm; each bend follows the rail length. Flat width is 55 + 2π(1.25 + 0.4 × 1.25) mm. | Native flat-pattern evidence at each checked length. |
-| MR-03 | Openings are included only when their physical boundary fits: round centers 12.5 + 50i, longitudinal centers 37.5 + 100i, transverse centers 87.5 + 100i mm, with respective end extents 6.25, 5 and 4.2 mm. Volume is section area × length minus cut area × thickness. | Independent station enumeration, cylindrical face locations and analytical volume. |
-| MR-04 | Transverse cut suppression follows the absence of transverse openings; the same native feature identity persists. | Configuration and timeline inspection at each state and selected reopen. |
-| MR-05 | At 250 mm the original eight-opening STEP and current ten-opening rail share the envelope and folded profile; only the round station at 212.5 mm and longitudinal station at 237.5 mm are added. | Pinned historical STEP, full independent profile observation and analytical volume delta. |
-| MR-06 | Only length is editable; no repeat-count or pitch parameters exposed. Nominal material and appearance match the YAML. | Nominal native parameter and presentation contracts. |
+| MR-01 | One closed body, X ±13.5 mm, Y 0 to length, Z 0 to 18 mm. At 250 mm volume 19617.882103061558 mm³; at 50 mm 3951.400313430594 mm³. | Measure bounds and independent volume in both nominal cases and all edited states; ≤0.0001 mm and ≤0.05 mm³. |
+| MR-02 | 1.25 mm sheet; K=0.4; four 90° bends R1.25, each following the actual rail length. Flat width 55 + 2π(1.25 + 0.4 × 1.25) mm. | Inspect native flat pattern, rule, bend count, radius, angle, length, sheet thickness, K-factor and flat size at each checked length; absolute numeric limit 0.0001 in the respective units. |
+| MR-03 | Complete opening centers and radii at the stated stations. Slot semicircle centers are ±1.8 mm along Y (longitudinal) or ±3.3 mm along X (transverse). | Enumerate required stations independently, compare the cylindrical face-origin/radius sets and volume. Face station observations are rounded to 0.00001 mm for set comparison; radius matching uses ≤0.0001 mm. |
+| MR-04 | Transverse cut present iff at least one complete transverse slot fits, with stable native switch identity. | Inspect the configuration table and timeline at each state and selected save/reopen. No feature error. |
+| MR-05 | Historical 250 mm reference has eight openings; current model has ten. Only a round hole at 212.5 mm and longitudinal slot at 237.5 mm are added. | Match the pinned original STEP envelope, independently observed folded profiles and opening stations; volume delta equals the two additional cut areas × thickness within 0.05 mm³. No exact full STEP identity claim. |
+| MR-06 | One editable length, no repeat count or pitch; galvanized steel, 7.85 g/cm³, #9EA6AA. | Native parameter table and physical presentation according to the nominal contracts. |
 
-The primary test preserves 28 cumulative length transactions, including both sides of the fit thresholds, 50 to 2000 mm and restoration to 250 mm. Selected 50 and 2000 mm states are saved and reopened. The short case independently transitions 50 → 100 → 50 mm and reopens both edited states. These discrete samples do not establish continuous qualification of every possible length.
+The independent volume is formed section area × length, minus total
+complete opening area × 1.25 mm. The formed section area is
+55 × 1.25 + π(2.5² − 1.25²) mm². A round cut area is πr²;
+slot area is straight-center distance × width + πr².
 
-## Executable evidence
+## Edited states and persistence
 
-`model.expected.yml`, `variants/short.expected.yml`, both native test entrypoints, `length_driven_checks.py` and `folded_rail_profile.py` contain the numerical contracts. The [historical qualification](../../../../docs/dhf/history/design/models/components/mounting_rail_m8/qualification.md) is retained unchanged.
+The 250 mm case executes the original 28 cumulative changes. It
+checks both sides of the second-round threshold (68.75 mm), the first
+transverse threshold (91.7 mm) and second longitudinal threshold
+(142.5 mm), increasing and decreasing length. It also checks 50,
+100, 150, 350, 1000 and 2000 mm and restores 250 mm. Selected 50 and
+2000 mm states are saved and reopened. The independent 50 mm case
+starts with the transverse opening absent, changes 50 → 100 → 50 mm
+and reopens both edited states.
+
+Both actual consumer assemblies retain their independent rail profile,
+placement, fit and linked-definition checks. The structural bracket
+shares the rail's authoring dimensions but the independent verification
+continues to use its own design contract.
+
+## References and limits
+
+- [Nominal contract](model.expected.yml) and [short-stock contract](variants/short.expected.yml).
+- [Independent production reference](../reference/README.md).
+- [Historical qualification](../../../../docs/dhf/history/design/models/components/mounting_rail_m8/qualification.md).
+
+The retained original STEP is evidence of the original explicit-repeat
+design, not exact output of the length-driven model. Discrete geometric
+checks do not establish continuous qualification, physical load capacity
+or manufacturer fabrication tolerances.

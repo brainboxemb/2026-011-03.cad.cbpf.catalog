@@ -5,9 +5,12 @@ from cbpf import (
     Path2D, Plane, Right, Sketch, Start, Up, Vector, component, half,
 )
 
-# MountingRailM8 profile dimensions; keep aligned with the rail contract.
-RAIL_HEIGHT_MM = 27
-RAIL_DEPTH_MM = 18
+# The rail's local X becomes vertical in the installed corner; its local
+# Z becomes the horizontal depth. Reuse its fixed section interface.
+from MountingRailLengthDriven import (
+    PROFILE_WIDTH_MM as RAIL_HEIGHT_MM,
+    PROFILE_HEIGHT_MM as RAIL_DEPTH_MM,
+)
 
 
 @component
