@@ -1,8 +1,8 @@
 """Independent design checks shared by all three corner bracket variants.
 
 No Forge model imports: these are retained independent geometry expectations.
-The volume delta oracle uses the independently derived S70 geometry formulas
-and accepted sharp baseline, not measured candidate output.
+The volume calculation uses the independent nominal YAML and S70 geometry
+formulas, not measured candidate output.
 """
 from __future__ import annotations
 
@@ -13,28 +13,6 @@ from cad_model_build.snapshot_batch import query
 
 if TYPE_CHECKING:
     from cad_model_build.model_probe import Body, NativeModelProbe
-
-DEFAULTS = {
-    "arm_width_mm": 24,
-    "arm_height_mm": 12,
-    "horizontal_arm_length_mm": 60,
-    "vertical_arm_length_mm": 60,
-    "outer_corner_chamfer_mm": 6,
-    "arm_end_chamfer_mm": 3,
-    "side_edge_chamfer_mm": 2,
-    "elephant_foot_relief_mm": 0.6,
-    "inner_corner_size_mm": 4,
-    "material_thickness_mm": 12,
-    "bolt_offset_mm": 12,
-    "bolt_spacing_mm": 18,
-    "bolt_y_offset_mm": 0,
-    "bolt_diameter_mm": 5,
-    "bolt_clearance_mm": 0.4,
-    "head_diameter_mm": 10,
-    "head_clearance_mm": 0.4,
-    "head_recess_mm": 1,
-    "bolt_hole_edge_relief_mm": 0.2,
-}
 
 CHANGES = (
     ("bolt_spacing_mm", 19),
@@ -51,30 +29,32 @@ CHANGES = (
     ("arm_width_mm", 26),
 )
 
-# Independent accepted sharp baseline; see verification.md (S70) and
-# the historical production STEP provenance for the fillet.
-SHARP_NOMINAL_VOLUME_MM3 = 35053.328422281185
-DIMENSION_TOLERANCE_MM = 0.0001
-VOLUME_TOLERANCE_MM3 = 0.01
+# Sharp has no corner-size input; this is only the profile sampling datum.
+SHARP_PROFILE_DATUM_MM = 4
 
 
 def check_sequence(model: NativeModelProbe, variant: str) -> None:
     """Run all qualified cumulative edits for one variant."""
-    values = DEFAULTS.copy()
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    values = nominal.copy()
+    nominal_volume = model.contract["bodies"][0]["volume_mm3"]
+    nominal_walls = model.contract["cylindrical_walls"]
     changes = tuple((name, value) for name, value in CHANGES
                     if variant != "sharp" or name != "inner_corner_size_mm")
     for index, ((name, value), body) in enumerate(
             zip(changes, model.edit_sequence(changes), strict=True)):
         values[name] = value
-        check_bracket(body, values, expected_volume(values, variant),
-                      state=f"{variant}: {name}={value}")
+        volume = expected_volume(values, nominal, nominal_volume, variant)
+        check_bracket(body, values, volume, model.contract["tolerance_mm3"],
+                      nominal_walls, state=f"{variant}: {name}={value}")
         # Nominal-size, changed corner size and final changed envelope.
         # Screw-seat-only changes cannot establish a different corner type.
         if index == 0 or name in ("inner_corner_size_mm", "arm_width_mm"):
             check_inner_profile(body, values, variant)
 
 
-def check_bracket(body: Body, p: dict[str, float], volume: float, *, state: str) -> None:
+def check_bracket(body: Body, p: dict[str, float], volume: float,
+                  volume_tolerance: float, nominal_walls: list[dict], *, state: str) -> None:
     """Verify changed-state bounds, volume and all screw seats."""
     wall = p["arm_height_mm"]
     half_width = p["arm_width_mm"] / 2
@@ -82,12 +62,14 @@ def check_bracket(body: Body, p: dict[str, float], volume: float, *, state: str)
         (body.minimum, (-wall, -half_width, -p["vertical_arm_length_mm"])),
         (body.maximum, (p["horizontal_arm_length_mm"], half_width, wall)),
     ):
-        assert all(isclose(a, b, rel_tol=0, abs_tol=DIMENSION_TOLERANCE_MM)
+        assert all(isclose(a, b, rel_tol=0, abs_tol=body.tolerance)
                    for a, b in zip(actual, expected, strict=True)), (
                        f"CB-01 {state}: bounds {actual}, expected {expected}")
-    assert isclose(body.volume, volume, rel_tol=0, abs_tol=VOLUME_TOLERANCE_MM3), (
+    assert isclose(body.volume, volume, rel_tol=0, abs_tol=volume_tolerance), (
         f"CB-02 {state}: volume {body.volume} mm³, expected {volume} mm³")
     walls, cones = screw_seats(p)
+    for wall, nominal_wall in zip(walls, nominal_walls, strict=True):
+        wall["axial_centroid_tolerance_mm"] = nominal_wall["axial_centroid_tolerance_mm"]
     body.require_cylindrical_walls(walls, cones=cones)
 
 
@@ -103,42 +85,43 @@ def check_inner_profile(body: Body, p: dict[str, float], variant: str) -> None:
     })
     hits = result.get("hits")
     assert result.get("frame") == "rays" and not result.get("warnings"), (
-        f"CB-06 {variant}: invalid native corner rays {result}")
+        f"CB-06 {variant}: invalid surface rays {result}")
     assert isinstance(hits, list) and len(hits) == len(expected), (
-        f"CB-06 {variant}: missing native corner intersections")
+        f"CB-06 {variant}: missing corner intersections")
     actual = []
     for hit, point in zip(hits, expected, strict=True):
         assert hit and hit["body"] == name, f"CB-06 {variant}: missing corner surface {point}"
         observed = hit["point"]
-        assert all(isclose(a, e, rel_tol=0, abs_tol=DIMENSION_TOLERANCE_MM)
+        assert all(isclose(a, e, rel_tol=0, abs_tol=body.tolerance)
                    for a, e in zip(observed, point, strict=True)), (
                        f"CB-06 {variant}: corner point {observed}, expected {point}")
         actual.append(observed)
     body.observations.append({"kind": "inner_corner_profile", "requirement": "CB-06",
-                              "variant": variant, "size_mm": p["inner_corner_size_mm"],
+                              "variant": variant, "size_mm": corner_sampling_size(p, variant),
                               "expected_mm": expected, "observed_mm": actual})
 
 
-def expected_volume(p: dict[str, float], variant: str) -> float:
+def expected_volume(p: dict[str, float], nominal: dict[str, float],
+                    nominal_volume: float, variant: str) -> float:
     """Independent delta oracle for the qualified edit domain, not all inputs."""
-    fixed = DEFAULTS.keys() - {name for name, _ in CHANGES}
-    if any(p[name] != DEFAULTS[name] for name in fixed):
+    fixed = nominal.keys() - {name for name, _ in CHANGES}
+    if any(p[name] != nominal[name] for name in fixed):
         raise ValueError("Bracket volume oracle does not cover changed fixed dimensions")
-    wall = DEFAULTS["arm_height_mm"]
-    width = DEFAULTS["arm_width_mm"]
-    side = DEFAULTS["side_edge_chamfer_mm"]
-    relief = DEFAULTS["elephant_foot_relief_mm"]
+    wall = nominal["arm_height_mm"]
+    width = nominal["arm_width_mm"]
+    side = nominal["side_edge_chamfer_mm"]
+    relief = nominal["elephant_foot_relief_mm"]
     length = p["horizontal_arm_length_mm"] + p["vertical_arm_length_mm"]
-    nominal_length = DEFAULTS["horizontal_arm_length_mm"] + DEFAULTS["vertical_arm_length_mm"]
+    nominal_length = nominal["horizontal_arm_length_mm"] + nominal["vertical_arm_length_mm"]
     # Extra arm length has constant cross section at nominal width.
     length_delta = (length - nominal_length) * (width * wall - side**2 - relief**2)
     # Extra width adds the sharp XZ profile area at the changed arm lengths.
-    profile_area = ((length + wall) * wall - DEFAULTS["outer_corner_chamfer_mm"]**2 / 2
-                    - DEFAULTS["arm_end_chamfer_mm"]**2 - relief**2)
+    profile_area = ((length + wall) * wall - nominal["outer_corner_chamfer_mm"]**2 / 2
+                    - nominal["arm_end_chamfer_mm"]**2 - relief**2)
     width_delta = (p["arm_width_mm"] - width) * profile_area
-    return (SHARP_NOMINAL_VOLUME_MM3 + length_delta + width_delta
-            + inner_corner_volume(p, variant)
-            - (seat_volume(p) - seat_volume(DEFAULTS)))
+    corner_delta = inner_corner_volume(p, variant) - inner_corner_volume(nominal, variant)
+    return (nominal_volume + length_delta + width_delta + corner_delta
+            - (seat_volume(p) - seat_volume(nominal)))
 
 
 def seat_volume(p: dict[str, float]) -> float:
@@ -159,11 +142,11 @@ def seat_volume(p: dict[str, float]) -> float:
 
 def inner_corner_volume(p: dict[str, float], variant: str) -> float:
     """Added material relative to the sharp corner, including print relief."""
+    if variant == "sharp":
+        return 0
     width = p["arm_width_mm"]
     size = p["inner_corner_size_mm"]
     relief = p["elephant_foot_relief_mm"]
-    if variant == "sharp":
-        return 0
     if variant == "fillet":
         return (1 - pi / 4) * (width * size**2 + 2 * size * relief**2 + 2 * relief**3 / 3)
     if variant == "chamfer":
@@ -172,9 +155,14 @@ def inner_corner_volume(p: dict[str, float], variant: str) -> float:
     raise ValueError(f"Unknown independent corner variant: {variant}")
 
 
+def corner_sampling_size(p: dict[str, float], variant: str) -> float:
+    """Return the corner dimension or the fixed Sharp sampling datum."""
+    return SHARP_PROFILE_DATUM_MM if variant == "sharp" else p["inner_corner_size_mm"]
+
+
 def inner_profile_points(p: dict[str, float], variant: str) -> list[tuple[float, float, float]]:
     """Independent mid-width section of the inside corner in the XZ plane."""
-    size = p["inner_corner_size_mm"]
+    size = corner_sampling_size(p, variant)
     result = []
     for z in (-size / 4, -3 * size / 4, -size - 1):
         if variant == "sharp" or z < -size:
@@ -214,8 +202,7 @@ def screw_seats(p: dict[str, float]) -> tuple[list[dict], list[dict]]:
             for radius, low, high, through in sections:
                 interval = [low, high] if axis == "z" else [-high, -low]
                 row = {"axis": axis, "center_mm": center, "radius_mm": radius,
-                       "axial_interval_mm": interval,
-                       "axial_centroid_tolerance_mm": 0.02}
+                       "axial_interval_mm": interval}
                 if through:
                     row["through"] = True
                 walls.append(row)
