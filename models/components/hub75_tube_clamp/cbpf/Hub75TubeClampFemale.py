@@ -36,15 +36,31 @@ class Hub75TubeClampFemale(clamp.Hub75TubeClampGeometry):
 
     def _cut_slide_slot(self, body, slot_back):
         """Cut the rounded dovetail slot, leaving its closed stop."""
-        mouth, floor = SLOT_MOUTH_MM/2, SLOT_FLOOR_MM/2
-        a, b = SLOT_LAND_MM, SLOT_DEPTH_MM-SLOT_LAND_MM
-        # The retained eight theoretical vertices all carry the same R0.15.
+        mouth_half = SLOT_MOUTH_MM / 2
+        flank_run = SLOT_DEPTH_MM - 2 * SLOT_LAND_MM
+        mouth_land = SLOT_ENTRY_EXTENSION_MM + SLOT_LAND_MM
+        # Local XZ section; X=0 is the mouth datum, +X enters the slot.
+        # +Z                 +-----+  floor land
+        #                   /      |
+        # mouth  +---------+       |
+        #        |                 |  SLOT_FLOOR_MM
+        #        +---------+       |
+        #                   \\      |
+        # -Z                 +-----+  -> +X
+        # The opposed 45-degree flanks widen the mouth to the floor.
+        # All eight theoretical corners have SLOT_ROUND_MM.
         with Sketch("Rounded slide slot", plane=Plane.XZ, offset=clamp.DOVE_RUN_MM/2+0.05) as slot:
-            Polygon2D([(x-slot_back, z, SLOT_ROUND_MM) for x,z in (
-                (-SLOT_ENTRY_EXTENSION_MM,-mouth), (a,-mouth), (b,-floor),
-                (SLOT_DEPTH_MM,-floor), (SLOT_DEPTH_MM,floor), (b,floor),
-                (a,mouth), (-SLOT_ENTRY_EXTENSION_MM,mouth),
-            )])
+            Path2D([
+                Start(-SLOT_ENTRY_EXTENSION_MM, -mouth_half, radius=SLOT_ROUND_MM),
+                Right(mouth_land),
+                LineBy(flank_run, -flank_run, radius=SLOT_ROUND_MM),
+                Right(SLOT_LAND_MM, radius=SLOT_ROUND_MM),
+                Up(SLOT_FLOOR_MM, radius=SLOT_ROUND_MM),
+                Left(SLOT_LAND_MM, radius=SLOT_ROUND_MM),
+                LineBy(-flank_run, -flank_run, radius=SLOT_ROUND_MM),
+                Left(mouth_land, radius=SLOT_ROUND_MM),
+                Close(radius=SLOT_ROUND_MM),
+            ]).move(x=-slot_back)
         return body - slot.extrude(clamp.DOVE_RUN_MM-SLOT_STOP_MM+0.05, dir=Direction.NEGATIVE)
 
     def _chamfer_slot_entry(self, body, slot_back):
