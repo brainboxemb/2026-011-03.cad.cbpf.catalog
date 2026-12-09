@@ -113,7 +113,7 @@ workflow files or a new job merely to reorganize code. Any further removal
 of workflow jobs or qualification gates requires a demonstrated equivalent
 policy, including exact-source evidence and independent qualification.
 
-On the current EXP CBPF runner, `ci.yml` is the only dependency-pin source.
+In the CBPF build pipeline, `ci.yml` is the only dependency-pin source.
 A matching `build.yml` must not contain legacy `qualification.forge.ref` overrides,
 and the current build CLI does not offer `--forge-ref`. For historical SCPF
 replay, use the historical checkout and its own runner instead.

@@ -7,7 +7,7 @@ and exact CI/PR records remain the source of acceptance evidence.
 ## Delivery boundary
 
 
-Infrastructure redesign i004 (#177, Change 0020) has completed its EXP checks. DEV acceptance is authorized and tracked by [Change 0039](../dhf/changes/0039-i004-dev-acceptance.md).
+Infrastructure redesign i004 (#177) is accepted on DEV ([review](../dhf/history/reviews/i004-ci-build-pages.md)). Restore and fully qualify the intended catalog inventory in a separately authorized change before publication activation.
 DEV remains restricted to Bolted Flange (#178, Change 0021). The previously active catalog passed temporary full S128 qualification (#186, Change 0024); all temporary flags were restored before integration.
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
