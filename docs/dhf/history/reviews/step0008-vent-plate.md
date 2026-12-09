@@ -48,3 +48,8 @@ all opening walls. There is no separate rectangular opening clear-ray
 or wall-depth assertion. Input ranges, count boundaries and edited-state
 persistence remain unqualified. No independent STEP comparison is
 specified. No infrastructure or publication changes. Sample Plate is next.
+
+
+## Source authoring follow-up — 2026-12-09
+
+Change 0082 / #344 names the actual source cut for the rectangular pattern. All 16 edits and nominal reopen passed in 48394683576.
