@@ -17,15 +17,27 @@ SLOT_ENTRY_CHAMFER_MM = 0.14
 
 @component
 class Hub75TubeClampFree(FreeClampGeometry):
+    """Free clamp with a stopped receiving slot."""
+
     def build(self):
+        """Form the ring, add the slide back and finish the receiving slot."""
         body = self.ring()
         slot_back = self.dovetail_datum()+DOVE_DEPTH_MM
+        body = self._add_slide_back(body, slot_back)
+        body = self._cut_slide_slot(body, slot_back)
+        return self._chamfer_slot_entry(body, slot_back)
+
+    def _add_slide_back(self, body, slot_back):
+        """Add the rounded web that supports the female slide."""
         web_front = self.web_front()
         # Forge XZ normal is -Y; reverse extrusion from Y=-8 to +8.
         with Sketch("Rounded slide back", plane=Plane.XZ, offset=DOVE_RUN_MM/2) as back:
             RoundedRectangle2D(slot_back-web_front, CLAMP_WIDTH_MM,
                                radius=SLOT_BACK_ROUND_MM).move(x=-(slot_back+web_front)/2)
-        body = body + back.extrude(DOVE_RUN_MM, dir=Direction.NEGATIVE)
+        return body + back.extrude(DOVE_RUN_MM, dir=Direction.NEGATIVE)
+
+    def _cut_slide_slot(self, body, slot_back):
+        """Cut the rounded dovetail slot, leaving its closed stop."""
         mouth, floor = SLOT_MOUTH_MM/2, SLOT_FLOOR_MM/2
         a, b = SLOT_LAND_MM, SLOT_DEPTH_MM-SLOT_LAND_MM
         # The retained eight theoretical vertices all carry the same R0.15.
@@ -35,7 +47,12 @@ class Hub75TubeClampFree(FreeClampGeometry):
                 (SLOT_DEPTH_MM,-floor), (SLOT_DEPTH_MM,floor), (b,floor),
                 (a,mouth), (-SLOT_ENTRY_EXTENSION_MM,mouth),
             )])
-        body = body - slot.extrude(DOVE_RUN_MM-SLOT_STOP_MM+0.05, dir=Direction.NEGATIVE)
+        return body - slot.extrude(DOVE_RUN_MM-SLOT_STOP_MM+0.05, dir=Direction.NEGATIVE)
+
+    def _chamfer_slot_entry(self, body, slot_back):
+        """Bevel the three straight entry edges and their tangent chain."""
+        mouth, floor = SLOT_MOUTH_MM/2, SLOT_FLOOR_MM/2
+        a, b = SLOT_LAND_MM, SLOT_DEPTH_MM-SLOT_LAND_MM
         # The source amendment picks the three straight slot-entry edges.
         # Resolve at authoring; saved native topology must survive parameter edits.
         flank_x = num(-slot_back+(a+b)/2)
