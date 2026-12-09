@@ -30,3 +30,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0022 — Latch Hook verification specification](step0022-latch-hook.md)
 - [step0023 — Latch model source quality](step0023-latch-source-quality.md)
 - [step0024 — MFT corner component quality](step0024-mft-corner-quality.md)
+- [step0025 — Mounting Rail M8 source quality](step0025-m8-rail-quality.md)
