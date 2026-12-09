@@ -20,4 +20,4 @@ Read the mandatory Forge authoring skill and the pinned S128 model-authoring gui
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the dimension-driven flat blank and three explicit folds per side. Analytic station calculation reproduces both original fold stations exactly and the end station within 1.5e-14 mm. The six fold operations retain the original fixed web witness, order, angles and flip flags. Full PR qualification pending.
