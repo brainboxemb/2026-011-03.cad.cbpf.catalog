@@ -1,19 +1,5 @@
-from cbpf import (
-    Anchor,
-    Axis,
-    CountersinkHole,
-    Component,
-    Cylinder,
-    Direction,
-    Edges,
-    Faces,
-    Plane,
-    Polygon2D,
-    Sketch,
-    Vector,
-    cadmath,
-    num,
-)
+"""Reinforced wall hook with a rounded triangular tool-access window."""
+from cbpf import *
 
 from wall_hook_drawing import add_wall_hook_drawing
 
@@ -48,7 +34,21 @@ window_left_bottom_z_mm = diagonal_offset_mm
 window_right_top_x_mm = window_top_z_mm - diagonal_offset_mm + rib_mm
 
 with Component("WallHook") as model:
-    # Sketch XZ coordinates are (X, Z).
+    # XZ side view, extruded symmetrically across Y:
+    # +Z
+    #  ^  wall face (X=0)
+    #  |  +--+ overall_height_mm
+    #  |  | o|          mounting bore along X
+    #  |  |  |        +--+ short tip
+    #  |  |  +--------+  | crossbar_z_mm
+    #  |  |  |\          |
+    #  |  |  | \ window /
+    #  |  | o|  \      /  lower screw, tool access along X
+    #  |  |  |___\____/
+    #  |  +--+
+    #  +----------------------> +X
+    # The window leaves a constant diagonal rib and is rounded in XZ
+    # before the cut through the full thickness_mm.
     with Sketch("Outline", plane=Plane.XZ) as sketch:
         Polygon2D(
             [
@@ -70,21 +70,13 @@ with Component("WallHook") as model:
     with Sketch("Window", plane=Plane.XZ) as sketch:
         Polygon2D(
             [
-                (rib_mm, window_left_bottom_z_mm),
-                (window_right_top_x_mm, window_top_z_mm),
-                (rib_mm, window_top_z_mm),
+                (rib_mm, window_left_bottom_z_mm, window_fillet_mm),
+                (window_right_top_x_mm, window_top_z_mm, window_fillet_mm),
+                (rib_mm, window_top_z_mm, window_fillet_mm),
             ]
         )
 
     body = body - sketch.extrude(thickness_mm, dir=Direction.BOTH)
-    body = body.fillet(
-        window_fillet_mm,
-        edges=[
-            (num(rib_mm), 0, num(window_left_bottom_z_mm)),
-            (num(window_right_top_x_mm), 0, num(window_top_z_mm)),
-            (num(rib_mm), 0, num(window_top_z_mm)),
-        ],
-    )
 
     body = body - Cylinder(
         d=tool_access_diameter_mm,
