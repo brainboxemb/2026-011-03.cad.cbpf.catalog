@@ -70,7 +70,7 @@ handle all use connected straight segments plus circular arcs. Those arcs are
 part of the intended native design and must not be replaced by faceted
 approximations.
 
-## Forge capability baseline
+## Historical SCPF capability baseline
 
 This model uses only released generic Forge capabilities and carries no
 product-specific Forge workaround.
@@ -89,18 +89,21 @@ contour operations and native profile-driven revolve used by this model. The
 SCPF implementation therefore follows the preserved source history directly
 instead of substituting fused-solid approximations.
 
-The owner is decomposed into separate physical components (mounting foot,
+The historical SCPF owner was decomposed into separate physical components (mounting foot,
 handle, pull bail, locking lip, pins and rivets). The original cross-body
 locking-rivet cut is represented as matching cuts in the two owning physical
 parts; geometry and location remain source-derived.
 
-See the repository-wide `docs/plan.md` for execution order.
+See the [repository plan](../../../docs/notes/plan.md) for execution order.
 
 ## Current CBPF model layout
 
-`cbpf/Latch.py` is the single reusable modeling module. It defines the public
-Latch assembly, Base, Handle and Bail, and all eight physical body constructors.
-`cbpf/model.py` is only the standalone presentation entrypoint.
-`cbpf/LatchQualification.py` contains test-only root adapters; the independent
-native test entrypoints live in `cbpf/qualification/` with their mirrored
-contracts in `verify/qualification/`. They are not additional product variants.
+[Latch.py](cbpf/Latch.py) defines the reusable Latch and its three rigid
+functional groups, Base, Handle and Bail, with eight physical bodies.
+[model.py](cbpf/model.py) is the standalone presentation entry point.
+The product is fixed geometry; earlier artificial edit and linked-instance
+diagnostic roots were retired in S121. They remain in Git history, not in
+the current owner.
+
+See the [verification specification](verify/verification.md) and
+[reference inventory](reference/README.md). No moving joint is implied.
