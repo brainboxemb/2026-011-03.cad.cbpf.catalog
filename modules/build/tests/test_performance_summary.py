@@ -110,5 +110,7 @@ class PerformanceSummaryTests(unittest.TestCase):
             scope = root / "exp"
             scope.mkdir()
             (scope / "host-performance.json").write_text(json.dumps({
-                "status": "failed", "elapsed_seconds": 1, "phases": {}}))
+                "status": "failed", "elapsed_seconds": 1, "phases": {},
+                "failure": {"stage": "finalize_plan", "type": "RuntimeError"}}))
             self.assertIn("Host status: **failed**", render(root))
+            self.assertIn("Failed host stage: `finalize_plan` (`RuntimeError`)", render(root))

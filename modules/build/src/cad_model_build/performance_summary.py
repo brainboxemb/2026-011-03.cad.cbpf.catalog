@@ -33,6 +33,10 @@ def render(root: Path) -> str:
             for name, row in host["phases"].items():
                 lines.append(f"| {name} | {row['elapsed_seconds']:.2f} |")
             lines.append("")
+            failure = host.get("failure")
+            if failure is not None:
+                lines.extend([f"Failed host stage: `{failure['stage']}` "
+                              f"(`{failure['type']}`).", ""])
             if "prepare_runtime" in host["phases"]:
                 lines.extend(["Runtime preparation is wall time; wheel, image pull and inspection "
                               "are included and may overlap.", ""])

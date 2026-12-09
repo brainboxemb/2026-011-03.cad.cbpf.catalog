@@ -146,6 +146,8 @@ class PipelineTests(unittest.TestCase):
             self.assertIn("forge_wheel", profile["phases"])
             self.assertIn("docker_pull", profile["phases"])
             self.assertIn("prepare_runtime", profile["phases"])
+            self.assertIn("finalize_plan", profile["phases"])
+            self.assertNotIn("failure", profile)
             self.assertNotIn("forge_compile", profile["phases"])
 
 
@@ -228,8 +230,37 @@ class PipelineTests(unittest.TestCase):
             report = json.loads((repo / "build/dev/host-performance.json").read_text())
             self.assertEqual(report["status"], "failed")
             self.assertEqual(report["phases"]["prepare_runtime"]["failures"], 1)
+            self.assertEqual(report["failure"], {"stage": "prepare_runtime", "type": "RuntimeError"})
             build_wheel.assert_called_once()
             run_native.assert_not_called()
+
+    @patch("cad_model_build.pipeline.attach_drawing_artifacts")
+    @patch("cad_model_build.pipeline.run_native_batch")
+    @patch("cad_model_build.pipeline.pull_runtime",
+           return_value={"id": "sha256:" + "a" * 64, "repo_digests": []})
+    @patch("cad_model_build.pipeline.build_wheel")
+    @patch("cad_model_build.pipeline.resolve_plan", return_value={"models": [{"id": "box"}]})
+    def test_native_or_finalization_failure_never_qualifies(
+            self, resolve_plan, build_wheel, pull, run_native, attach):
+        for stage, failing in (("docker_run", run_native), ("finalize_plan", attach)):
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                run_native.reset_mock()
+                attach.reset_mock()
+                failing.side_effect = RuntimeError("stage failed")
+                try:
+                    with self.assertRaisesRegex(RuntimeError, "stage failed"):
+                        execute(repo=Path(tmp), namespace="dev", selected_ids=("box",),
+                                project=self.project(), models=())
+                    report = json.loads((Path(tmp) / "build/dev/host-performance.json").read_text())
+                    self.assertEqual(report["status"], "failed")
+                    self.assertEqual(report["failure"], {"stage": stage, "type": "RuntimeError"})
+                    self.assertIsNotNone(report["runtime_image"])
+                    if stage == "docker_run":
+                        attach.assert_not_called()
+                    else:
+                        self.assertEqual(report["phases"]["finalize_plan"]["failures"], 1)
+                finally:
+                    failing.side_effect = None
 
 
 if __name__ == "__main__":

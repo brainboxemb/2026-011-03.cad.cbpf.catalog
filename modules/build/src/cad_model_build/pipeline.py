@@ -82,6 +82,8 @@ def execute(
     started = perf_counter()
     passed = False
     runtime_image = None
+    stage = "prepare_runtime"
+    failure = None
     try:
         with profile.activate(), tempfile.TemporaryDirectory(prefix="cad-model-forge-") as tmp:
             # Image acquisition and wheel creation have independent inputs.
@@ -92,6 +94,7 @@ def execute(
                 with phase("forge_wheel"):
                     wheel = build_wheel(project.forge, Path(tmp))
                 runtime_image = image_ready.result()
+            stage = "docker_run"
             run_native_batch(
                 repo=repo,
                 output_root=output_root,
@@ -101,9 +104,14 @@ def execute(
                 solidcraft_version=project.solidcraft.version,
                 allowed_paths=project.solidcraft.allowed_paths,
             )
-        attach_drawing_artifacts(output_root, plan)
-        write_plan(output_root, plan)
+        stage = "finalize_plan"
+        with profile.activate(), phase(stage):
+            attach_drawing_artifacts(output_root, plan)
+            write_plan(output_root, plan)
         passed = True
+    except Exception as exc:
+        failure = {"stage": stage, "type": type(exc).__name__}
+        raise
     finally:
         report = {
             "schema": 1, "status": "passed" if passed else "failed",
@@ -116,6 +124,7 @@ def execute(
             "elapsed_seconds": perf_counter() - started,
             "environment": runtime_environment(),
             "phases": profile.phases,
+            **({"failure": failure} if failure is not None else {}),
         }
         output_root.mkdir(parents=True, exist_ok=True)
         report_path.write_text(
