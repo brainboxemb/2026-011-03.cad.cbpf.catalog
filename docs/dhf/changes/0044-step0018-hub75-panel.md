@@ -1,0 +1,16 @@
+# Change 0044 — HUB75 Panel verification specification
+
+Catalog step0018, [issue #251](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/251).
+
+## Objective and acceptance
+
+- Preserve both panel representations, eleven Detailed inputs, eight closed Detailed bodies, six blind mount bores, ten edit/restore states and four edited reopens. Keep every independent expected value, tolerance, contact and appearance check.
+- Reuse identical authored body and frame data with ordinary YAML anchors and aliases. Prove that expanding the aliases restores the original values and order before qualification. Do not introduce a new schema or test helper.
+- Document nominal dimensions, all edit values and independent housing volumes, position and floor checks, reference provenance and absent source assets.
+- Keep CAD source, model CI configuration, pin, process flags, shared infrastructure and publication unchanged.
+- Select both variants in isolated full verification. Existing legacy YAML edits and edited reopens are full-only; a separate regression run would not establish these checks. Review measured CAD cost and prior rejected grouped-bore experiment before proposing any construction change.
+- Integrate only after exact-head full acceptance and merge-policy checks; record permanent gates and retrospective.
+
+## Status
+
+Reserved.
