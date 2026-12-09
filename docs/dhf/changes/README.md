@@ -56,3 +56,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Latch model source quality | [0050-step0023-latch-source-quality.md](0050-step0023-latch-source-quality.md) |
 | MFT corner component quality | [0051-step0024-mft-corner-quality.md](0051-step0024-mft-corner-quality.md) |
 | Mounting Rail M8 source quality | [0052-step0025-m8-rail-quality.md](0052-step0025-m8-rail-quality.md) |
+| Simple MFT worktop source quality | [0053-step0026-simple-mft-quality.md](0053-step0026-simple-mft-quality.md) |
