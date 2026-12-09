@@ -59,3 +59,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Simple MFT worktop source quality | [0053-step0026-simple-mft-quality.md](0053-step0026-simple-mft-quality.md) |
 | Simple MFT assembly source quality | [0054-step0027-simple-mft-assembly-quality.md](0054-step0027-simple-mft-assembly-quality.md) |
 | MFT corner subassembly quality | [0055-step0028-mft-corner-assembly-quality.md](0055-step0028-mft-corner-assembly-quality.md) |
+| Guide Rail profile quality | [0056-step0029-guide-rail-quality.md](0056-step0029-guide-rail-quality.md) |

@@ -11,6 +11,7 @@ from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
 from models.components.guide_rail.cbpf.component import GuideRail, GuideRailProfile
 from models.components.guide_rail.cbpf.materials import ALUMINIUM
+from models.components.guide_rail.cbpf.profiles import FESTOOL_WIDTH_MM
 
 MDF = Material("MDF", density_g_cm3=0.70, color="#C8A46A")
 STEEL = Material("Galvanized steel", density_g_cm3=7.85, color="#9EA6AA")
@@ -37,7 +38,6 @@ INSERT_Z_MM = -PROFILE_WIDTH_MM + INSERT_END_CLEARANCE_MM
 
 # The guide section starts at its local X=0, not its center.
 GUIDE_CENTER_X_MM = 414
-GUIDE_WIDTH_MM = 184.2
 
 # Cross-rail opening stations measured from its lower end, selected for
 # the upper bracket's two fixings. Its X arm faces back along world -Y.
@@ -96,7 +96,7 @@ class SimpleMFTAssembly:
             name="Guide rail",
             profile=GuideRailProfile.FESTOOL,
             length_mm=self.guide_rail_length_mm,
-        ).at(x=GUIDE_CENTER_X_MM - GUIDE_WIDTH_MM / 2, z=self.worktop_thickness_mm)
+        ).at(x=GUIDE_CENTER_X_MM - FESTOOL_WIDTH_MM / 2, z=self.worktop_thickness_mm)
 
     def _support_rails(self):
         """Install linked long rails and the separate left cross rail."""

@@ -5,11 +5,14 @@ from __future__ import annotations
 from math import isclose
 from typing import TYPE_CHECKING
 
+from cad_model_build.profile_verification import observe_profile
+from models.components.guide_rail.verify.profile import guide_expectation
+
 if TYPE_CHECKING:
     from cad_model_build.model_probe import NativeModelProbe
 
 
-def verify_length(model: NativeModelProbe) -> None:
+def verify_length(model: NativeModelProbe, profile: str) -> None:
     """Check length changes against the independent nominal YAML geometry."""
     nominal = model.contract["parameters"]["length_mm"]["value"]
     reference = model.contract["bodies"][0]
@@ -24,3 +27,12 @@ def verify_length(model: NativeModelProbe) -> None:
         assert isclose(body.volume, area * length,
                        abs_tol=model.contract["tolerance_mm3"], rel_tol=0)
         body.require_presentation(model.contract["presentation"])
+        expected = guide_expectation(profile, length)
+        observed = observe_profile(
+            model.backend, body.body, expected,
+            volume_tolerance=model.contract["tolerance_mm3"],
+        )
+        body.observations.append({
+            "kind": "independent_profile_boundary", "profile": profile,
+            "length_mm": length, **observed,
+        })
