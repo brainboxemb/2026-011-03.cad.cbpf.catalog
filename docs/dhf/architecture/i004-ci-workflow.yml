@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Independent catalog qualification or ordinary CI
+        description: Ordinary CI, independent qualification or TEST publication
         type: choice
         options: [build, qualification, publish-test]
         default: build
@@ -49,9 +49,6 @@ jobs:
     permissions:
       contents: read
       actions: read
-    outputs:
-      source_sha: ${{ steps.source.outputs.sha }}
-      test_output: ${{ steps.test-output.outputs.enabled }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -138,12 +135,13 @@ jobs:
 
       - name: Detect rolling test output
         id: test-output
+        if: github.base_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci.workflow test-output >> "$GITHUB_OUTPUT"
 
       - name: Upload rolling test candidate
-        if: steps.test-output.outputs.enabled == 'true'
+        if: success() && steps.test-output.outputs.enabled == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: cad-test-output-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}

@@ -361,3 +361,22 @@ and the restored artifact passed the local rolling rehearsal. This final
 incremental transport guard was tested on EXP and the rolling fixture, not a
 second combined DEV transfer. Completeness checks cannot prove arbitrary CAD
 measurements or all file contents. See Change 0020 for exact evidence.
+
+## Exact transfer review — iteration 49
+
+The ten overlapping files in DEV cf7fd769 and EXP 21462978 were reviewed before the final rehearsal. The existing DEV model-test groups and historical dependency replay must not disappear during transfer. The fixed integration test records the reviewed DEV and EXP blob IDs and rejects unreviewed overlap; it also checks the entire actual changed-path set and exact protected tree IDs. It is not a permanent merge tool.
+
+| Shared file | Reconciliation |
+| --- | --- |
+| build/config.py | Keep DEV explicit model/regression groups, validated during one inventory read. |
+| build/model_probe.py | Keep configured group semantics and all-test fallback; use already resolved tests and retain actual selection. |
+| build/plan.py | Retain model_tests in each planned row; add completion digest and EXP isolation. |
+| build/runtime.py | Keep passing model_tests to the single CBPF runner; remove the historical SCPF execution branch only. |
+| build/snapshot.py | Keep group validation and full/regression checks; resolve model functions once and preserve shared assembly edit checks. |
+| build/test_config.py | Keep explicit group validation test; replace old DEV-only worker and backend assumptions with reviewed CBPF-only rules. |
+| build/test_model_probe.py | Keep explicit group, fallback and negative cases; verify actual selected-test evidence. |
+| build/test_plan.py | Keep test group propagation; replace historical pin override and EXP rejection with isolated EXP/root-pin tests. |
+| build/test_snapshot.py | Keep full/regression group propagation and missing-sidecar tests; add early failure and shared assembly evidence checks. |
+| ci/test_selection.py | Keep historical real catalog dependency replay, independent of temporary process flags. |
+
+Only same-repository DEV PRs may produce the proposed rolling TEST artifact; MAIN-targeted or fork PRs use normal read-only Pages verification. The existing exact-source check remains. The PR verification job no longer exports unused inter-job outputs. Both production write proposals remain frozen.

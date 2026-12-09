@@ -22,6 +22,30 @@ DEV = "cf7fd7694074147c6ec4749c6289e6832bd66332"
 GENERATED = "5f554ef8d68e93474c6663d71ea52815833115d1"
 REPOSITORY = "brainboxemb/2026-011-04.cad.cbpf.catalog"
 EXCLUDED = {"modules/ci/tests/test_workflows.py"}
+# Reviewed DEV and EXP blobs for the files changed on both branches.
+# This is a fixed experiment record, not an automatic merge policy.
+REVIEWED_OVERLAP = {
+    "modules/build/src/cad_model_build/config.py":
+        ("c20563fba87697a30ccda7f57981728f5f437e25", "c06146981982cbe31e8950429e87ad019ffdadb6"),
+    "modules/build/src/cad_model_build/model_probe.py":
+        ("5db0190e3ee767bd09f5e8809ebb2a63b1aba783", "45a91b1023c01b435906226229533d6155ce5e58"),
+    "modules/build/src/cad_model_build/plan.py":
+        ("cb6df4444ca2bb174783375eed53c7ebf17e5204", "5433961ab15fa4035cf8ccd2a00a65ad37df216f"),
+    "modules/build/src/cad_model_build/runtime.py":
+        ("8b5480ab59ec92e512886180abf129c07aaa3a51", "387c36c643f64407da4408d5058a252a51c260c7"),
+    "modules/build/src/cad_model_build/snapshot.py":
+        ("e631f1713bc1072a739ab94e23afd59dae8aebd1", "febb34d9a0fee09f0719424cd0959b6b8bad96ce"),
+    "modules/build/tests/test_config.py":
+        ("639123f9af572ab6821b335ad4ad581f31c70ecb", "700c2f4616041841e2a19833ab3eb7da5257d8d2"),
+    "modules/build/tests/test_model_probe.py":
+        ("8d4962737aec737fedbf30ed14022e24448f4813", "17deb84f84a910705dfccf9ef048cdc023dfedc1"),
+    "modules/build/tests/test_plan.py":
+        ("c72bf77110730d93411c702fc0019bf71833f434", "a608caeeb9824c5f6cb76404ba36acfab8112005"),
+    "modules/build/tests/test_snapshot.py":
+        ("83df78668d12814be1b9bae1d9bcb7ebdf0eaf44", "f75336558de5435d8cabfce3339389ed21765cb3"),
+    "modules/ci/tests/test_selection.py":
+        ("8273965ef3d6a8a10b551ae864398bf91968391e", "1c315d4b21c7221b411d953cda1e7a4de120b369"),
+}
 
 
 class DevTransferIntegration(unittest.TestCase):
@@ -41,6 +65,11 @@ class DevTransferIntegration(unittest.TestCase):
         self.assertIn("github.ref == 'refs/heads/main'", ci["publish-test"]["if"])
         self.assertIn("inputs.mode == 'publish-test'", ci["publish-test"]["if"])
         self.assertNotIn("needs", ci["publish-test"])
+        self.assertNotIn("outputs", ci["verify"])
+        detect = next(s for s in ci["verify"]["steps"]
+                      if s.get("name") == "Detect rolling test output")
+        self.assertEqual(detect["if"],
+                         "github.base_ref == 'dev' && github.event.pull_request.head.repo.full_name == github.repository")
         for job in ("build", "schedule-qualification"):
             self.assertIn("inputs.mode != 'publish-test'", ci[job]["if"])
         self.assertFalse(ci["publish-test"]["concurrency"]["cancel-in-progress"])
@@ -89,15 +118,25 @@ class DevTransferIntegration(unittest.TestCase):
         self.assertEqual(self.git(durable, "rev-parse", "HEAD"), GENERATED)
         self.assertEqual(self.git(source, "status", "--porcelain"), "")
         sha = self.git(exp, "rev-parse", "HEAD")
-        changed = self.git(exp, "diff", "--name-only", BASE, sha, "--",
+        changed = self.git(exp, "diff", "--no-renames", "--name-only", BASE, sha, "--",
                            "modules/build", "modules/ci", "modules/pages", "site").splitlines()
         transfer = [path for path in changed if path not in EXCLUDED
                     and "/tests/integration/" not in path]
+        dev_changed = set(self.git(source, "diff", "--no-renames", "--name-only",
+                                   BASE, DEV).splitlines())
+        overlap = set(transfer) & dev_changed
+        self.assertEqual(overlap, set(REVIEWED_OVERLAP),
+                         "Review new or removed overlapping changes before transfer")
+        for path, (dev_blob, exp_blob) in REVIEWED_OVERLAP.items():
+            self.assertEqual(self.git(source, "rev-parse", f"{DEV}:{path}"), dev_blob, path)
+            self.assertEqual(self.git(exp, "rev-parse", f"{sha}:{path}"), exp_blob, path)
         evidence = exp / "build/compatibility/transfer-evidence"
         evidence.mkdir(parents=True, exist_ok=True)
         started = perf_counter()
         result = {"status": "failed", "exp": sha, "dev": DEV, "generated": GENERATED,
                   "base": BASE, "transferred": transfer, "excluded": sorted(EXCLUDED),
+                  "reviewed_overlap": {path: {"dev_blob": pair[0], "exp_blob": pair[1]}
+                                       for path, pair in REVIEWED_OVERLAP.items()},
                   "stages": {}}
         try:
             with tempfile.TemporaryDirectory(prefix="cad-dev-transfer-") as tmp:
@@ -123,8 +162,14 @@ class DevTransferIntegration(unittest.TestCase):
                 self.git(repo, "commit", "-m", "Local combined frozen production transfer")
                 fixture = self.git(repo, "rev-parse", "HEAD")
                 result["fixture"] = fixture
-                self.assertEqual(self.git(repo, "diff", "--name-only", DEV, fixture, "--",
-                                         "models", "ci.yml", "build.yml", "docs"), "")
+                changed = set(self.git(repo, "diff", "--no-renames", "--name-only",
+                                       DEV, fixture).splitlines())
+                self.assertEqual(changed, set(transfer) |
+                                 {".github/workflows/ci.yml", ".github/workflows/pages.yml"})
+                for path in ("models", "ci.yml", "build.yml", "docs"):
+                    self.assertEqual(self.git(repo, "rev-parse", f"{DEV}:{path}"),
+                                     self.git(repo, "rev-parse", f"{fixture}:{path}"), path)
+                result["actual_changed_paths"] = sorted(changed)
                 self.assertEqual(self.git(repo, "diff", "--name-only", DEV, fixture, "--",
                                          "modules/ci/tests/test_workflows.py"), "")
                 env = {**os.environ, "PYTHONPATH": os.pathsep.join(
@@ -135,7 +180,17 @@ class DevTransferIntegration(unittest.TestCase):
                 project = load_project(repo)
                 self.assertEqual(project.forge.snapshot, "step0128")
                 modules = discover_modules(repo, project)
-                models = select(discover_models(repo, project), None)
+                inventory = discover_models(repo, project)
+                declared = {}
+                for model in inventory:
+                    groups = yaml.safe_load((model.root / "ci.yml").read_text()).get("verification")
+                    expected_groups = ({key: tuple(value) for key, value in groups.items()}
+                                       if groups is not None else None)
+                    self.assertEqual(model.verification, expected_groups, model.id)
+                    if groups is not None:
+                        declared[model.id] = groups
+                result["declared_model_test_groups"] = declared
+                models = select(inventory, None)
                 self.assertEqual([m.id for m in models], ["bolted-flange"])
                 # Use the actual permanent qualification CLI. It runs the
                 # selected software suites and the one active S128 model.
@@ -149,6 +204,12 @@ class DevTransferIntegration(unittest.TestCase):
                 self.assertEqual(plan["forge"]["version"], project.forge.version)
                 self.assertEqual([row["id"] for row in plan["models"]], ["bolted-flange"])
                 self.assertFalse(plan["publication_previews"])
+                self.assertEqual(plan["models"][0]["model_tests"], declared["bolted-flange"])
+                checks = json.loads((scope / "models/bolted-flange/model-checks.json").read_text())
+                self.assertEqual(checks["selected_tests"], declared["bolted-flange"]["model"])
+                self.assertEqual({row["name"] for row in checks["tests"]},
+                                 set(declared["bolted-flange"]["model"]))
+                self.assertTrue(all(row["status"] == "passed" for row in checks["tests"]))
                 require_completed_build(scope, plan)
                 expected = receipt(project, fixture, self.git(repo, "rev-parse", "HEAD^{tree}"),
                                    None, modules, models)

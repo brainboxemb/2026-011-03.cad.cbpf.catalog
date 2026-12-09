@@ -279,7 +279,7 @@ DEV public model. Intentional removal requires an accepted DEV inventory change.
 The proposal does not authorize PR-controlled workflows or
 establish the trustworthiness of a candidate build. Publication remains frozen.
 
-The proposed use is: request TEST output in the PR's matching build.yml,
+The proposed use is: request TEST output in a same-repository DEV PR's matching build.yml,
 run ordinary PR CI, then let an authorized maintainer choose that PR number,
 successful run ID, attempt and exact source SHA in the MAIN CI dispatch.
 The publisher uses those existing artifacts; it does not build CAD again.

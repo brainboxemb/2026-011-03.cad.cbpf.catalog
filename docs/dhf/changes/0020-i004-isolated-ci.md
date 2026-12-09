@@ -659,3 +659,9 @@ Iteration 47 [48257108469](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 48 — Restore the ordinary EXP checkpoint
 
 Remove the temporary rolling rehearsal steps, retain the integration tests for explicit use, and restore the ordinary full single-model EXP selection. Keep the two proposed production workflows frozen. End this experiment work block at an ordinary EXP qualification; actual production integration requires the explicit reviewed DEV-based configuration and authorization decision in #177. Full S128 catalog acceptance and live TEST publication remain unproven.
+
+Iteration 48 [48257457835](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257457835) passed: 460 software tests, full S121 Bolted Flange and local website verification. CAD build and verification 4.99 s, total build pipeline 19.22 s. Normal read-only EXP workflow and original build.yml restored.
+
+## Iteration 49 — Review the exact transfer boundary
+
+The proposed TEST artifact upload and Pages preview route must agree with the same-repository DEV PR eligibility rule. A PR to MAIN must not skip Pages verification in anticipation of a review that cannot be published. Remove the unused PR job outputs left over from the previous automatic write job. Inspect the ten files changed on both DEV and EXP; record the exact reviewed blob pairs in the disposable transfer test. Fail if that overlap changes or if the resulting tree differs outside the reviewed module/site paths and two workflow proposals. Check all declared model test groups against the current DEV inventory, and the actual complete Bolted Flange group against the build plan and test report. Rehearse the combined final proposal at DEV cf7fd7694074147c6ec4749c6289e6832bd66332 with one S128 model, not the complete catalog. No production authorization or source integration.

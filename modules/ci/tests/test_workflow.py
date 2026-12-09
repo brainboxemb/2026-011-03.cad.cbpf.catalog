@@ -34,6 +34,9 @@ class WorkflowAdapterTests(unittest.TestCase):
                 "schema: 1\nbranch: topic\nmodules: []\nmodels: all\ntasks: [build]\noutput: {scope: test}\n")
             self.assertEqual(pages_route(repo, "topic", "dev", True)["rolling"], "true")
             self.assertEqual(pages_route(repo, "topic", "dev", False)["rolling"], "false")
+            self.assertEqual(pages_route(repo, "topic", "main", True),
+                             {"scope": "main", "rolling": "false"})
+            self.assertEqual(pages_route(repo, "topic", "", True)["rolling"], "false")
             with self.assertRaisesRegex(ValueError, "was not built"):
                 test_output(repo, "topic")
             plan = repo / "build/test/build-plan.json"
