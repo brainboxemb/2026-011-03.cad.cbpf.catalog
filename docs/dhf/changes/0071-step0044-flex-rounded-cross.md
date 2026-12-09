@@ -14,3 +14,5 @@ First qualify the geometry-preserving part of the maintainer's proposed slot red
 - Full exact qualification, permanent gates, separate retrospective. A later rounded root candidate must derive its own independent geometry; no claim that equivalent cross rounding proves rounded root geometry or strength.
 
 Declared downstream consumer: Simple MFT Assembly, whose Installed dog uses this reusable definition. Explicitly include it in full work-branch qualification; no changed assembly expectations.
+
+Exact full run 48377301400 rejected the separate TOP selector in both owners: INVALID_EDGE_SELECTION, Expected one exact top face. Restore the accepted head chamfer selection for the isolated cross-rounding test. Do not infer concave sketch failure from this separate selector error.

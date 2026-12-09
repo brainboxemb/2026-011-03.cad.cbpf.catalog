@@ -103,7 +103,8 @@ class FlexBenchDog:
         # The four concave corners are rounded in the cut profile itself.
         # The roof remains flat at Z=-4 in this equivalent construction.
         dog = dog.chamfer(self.TOP_CHAMFER_MM,
-                          edges=Edges.from_faces(Faces.TOP))
+                          edges=[(num(self.hole_diameter_mm / 2), 0,
+                                  self.ABOVE_WORKTOP_MM)])
 
         # BrainBox isometric cube: one hexagonal outline, three uncut
         # rhombus faces. The 90 degree frame matches the supplied logo
