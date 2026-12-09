@@ -7,7 +7,7 @@ from cbpf import (
 
 # The rail's local X becomes vertical in the installed corner; its local
 # Z becomes the horizontal depth. Reuse its fixed section interface.
-from MountingRailLengthDriven import (
+from MountingRailM8 import (
     PROFILE_WIDTH_MM as RAIL_HEIGHT_MM,
     PROFILE_HEIGHT_MM as RAIL_DEPTH_MM,
 )

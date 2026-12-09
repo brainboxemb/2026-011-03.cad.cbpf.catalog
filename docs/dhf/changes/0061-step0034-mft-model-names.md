@@ -26,3 +26,5 @@ MountingRailLengthDriven class/module to MountingRailM8.
 
 Reserve change; rename and review live references; exact full qualification;
 policy integration and review.
+
+Candidate renames both classes, the reusable rail module, all identified active imports, source metadata and current README. Only definition and parent_definition strings change in the two assembly expectation YAML files. No aliases, geometry or physical expectation changes. Full qualification pending.

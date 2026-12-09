@@ -23,7 +23,7 @@ edits. The bracket imports the rail's fixed section dimensions.
 
 ## Length-only authoring
 
-`MountingRailLengthDriven(length_mm=250)` is the canonical standalone
+`MountingRailM8(length_mm=250)` is the canonical standalone
 source. Only length is editable; qualify 50–2000 mm. Independent positive
 original-inclusive native sketch patterns count complete profiles. Mandatory
 round and longitudinal profiles share a cut; the transverse cut has an

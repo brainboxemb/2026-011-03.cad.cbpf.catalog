@@ -3,8 +3,8 @@
 from cbpf import BOTTOM, Box, Material, assembly, component
 
 from FlexBenchDog import FlexBenchDog
-from MountingRailLengthDriven import (
-    MountingRailLengthDriven, PROFILE_HEIGHT_MM, PROFILE_WIDTH_MM,
+from MountingRailM8 import (
+    MountingRailM8, PROFILE_HEIGHT_MM, PROFILE_WIDTH_MM,
 )
 from SimpleMFT import SimpleMFT
 from mft_rail_corner_bracket import MFTRailCornerBracket
@@ -101,7 +101,7 @@ class SimpleMFTAssembly:
     def _support_rails(self):
         """Install linked long rails and the separate left cross rail."""
         # Both long rails run along +X, with their C-openings facing out.
-        rail = MountingRailLengthDriven.with_material(STEEL)
+        rail = MountingRailM8.with_material(STEEL)
         rail.instance(
             name="Upper rail", length_mm=SUPPORT_LENGTH_MM,
         ).at(x=RAIL_START_X_MM, y=RAIL_SIDE_Y_MM, z=RAIL_CENTER_Z_MM,
