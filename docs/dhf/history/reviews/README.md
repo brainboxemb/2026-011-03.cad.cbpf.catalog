@@ -25,3 +25,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0017 — HUB75 Frame Tube verification specification](step0017-hub75-frame-tube.md)
 - [step0018 — HUB75 Panel verification specification](step0018-hub75-panel.md)
 - [step0019 — HUB75 Frame Coupler verification specification](step0019-hub75-frame-coupler.md)
+- [step0020 — HUB75 Tube Clamp verification specification](step0020-hub75-tube-clamp.md)
