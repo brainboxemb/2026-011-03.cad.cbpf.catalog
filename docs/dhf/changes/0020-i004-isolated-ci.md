@@ -689,3 +689,9 @@ Iteration 52 [48260960068](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 53 — Restore the normal experiment and prepare handover
 
 Remove the temporary transfer workflow steps and restore full one-model EXP selection. Clarify the experiment-only branch guidance, replace stale duplicated DEV planning with a link to the current DEV plan, and document distinct opt-in transfer/benchmark commands with their exact fixture revisions. Use plain engineering timing and model terminology in the CI manual. Keep the proposed production workflows frozen, and record the next authorization and inventory restoration steps. End with the ordinary EXP full qualification, not a production merge. No model or root pin changes.
+
+Iteration 53 [48261457427](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261457427) passed: 460 software tests, full S121 Bolted Flange and local website. CAD build and verification 5.56 s, total build pipeline 21.23 s. Ordinary EXP checkpoint restored.
+
+## Iteration 54 — Current catalog verification-input replay
+
+DEV advanced independently to 9d732dc18ef41a4458b87b2752346d783ada909c after the Corner Bracket review. No reviewed infrastructure files changed. Extend the existing read-only DEV replay to load the configured expected YAML, discover all configured Python test functions, validate declared shared assembly edit mappings and read pinned STEP references. Use the actual DEV repository root for owner-local verification imports. Preserve parked flags, exact model source, references, test code and project pins. Check the real parked verification-only diff and exact Corner Bracket temporary selection. Record configured cases without an expected YAML separately. This does not execute CAD, design assertions or edited geometry; it is an input compatibility check before a separately authorized integration, not catalog qualification.

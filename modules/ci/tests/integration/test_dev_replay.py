@@ -1,6 +1,8 @@
 """Read-only replay of EXP planning against a real, independent DEV catalog."""
 
 import os
+import json
+import sys
 from pathlib import Path
 import subprocess
 import runpy
@@ -11,7 +13,8 @@ from unittest.mock import patch
 import yaml
 
 from cad_model_build.plan import resolve_plan, source_sha
-from cad_model_build.model_probe import select_model_tests
+from cad_model_build.model_probe import SharedAssemblyEditChecks, select_model_tests
+from cad_model_build.reference_verification import reference_bytes, reference_translation
 from cad_model_build.verification_paths import load_expectations, verification_path
 from cad_model_ci.__main__ import (
     _output_namespace, _selection, model_selection, qualification_selection,
@@ -115,6 +118,86 @@ class DevReplayTests(unittest.TestCase):
                              "plastic-enclosure"} <= set(checked))
         print("DEV real test discovery: " + ", ".join(sorted(checked)), flush=True)
 
+    def test_configured_verification_inputs_without_cad(self):
+        """Check all configured inputs, including parked owners, without CAD."""
+        if self.sha != "9d732dc18ef41a4458b87b2752346d783ada909c":
+            self.skipTest("Use the documented current DEV verification-input fixture")
+        plan = self.plan(self.raw)
+        evidence = []
+        # The real verifier imports owner-local helpers using the repository
+        # root. Use this checkout, never the older EXP model tree.
+        with patch.object(sys, "path", [str(self.repo), *sys.path]):
+            for row in plan["models"]:
+                with self.subTest(variant=row["id"]):
+                    source = self.repo / row["source"]
+                    expected = verification_path(source, ".expected.yml")
+                    sidecar = verification_path(source, ".verify.py")
+                    item = {"id": row["id"], "owner": row["owner"],
+                            "active": row["owner"] in self.active,
+                            "qualification_only": row.get("qualification_only", False),
+                            "expected_yaml": expected.is_file(),
+                            "test_functions": [], "reference_blobs": [],
+                            "shared_edit_mapping": False}
+                    evidence.append(item)
+                    if not expected.is_file():
+                        self.assertFalse(sidecar.is_file())
+                        self.assertNotIn("model_tests", row)
+                        continue
+                    contract = load_expectations(expected)
+                    if contract.get("model_checks"):
+                        self.assertTrue(sidecar.is_file())
+                    if sidecar.is_file():
+                        self.assertIn("parameters", contract)
+                        namespace = runpy.run_path(str(sidecar))
+                        groups = row.get("model_tests")
+                        tests = select_model_tests(namespace, model_tests=groups)
+                        regression = select_model_tests(namespace, regression=True,
+                                                        model_tests=groups)
+                        item["test_functions"] = [name for name, _ in tests]
+                        item["regression_functions"] = [name for name, _ in regression]
+                        if groups is None:
+                            self.assertEqual(item["test_functions"], item["regression_functions"])
+                        else:
+                            self.assertEqual(item["test_functions"], groups["model"])
+                            self.assertEqual(item["regression_functions"], groups["regression"])
+                        if "REUSE_ASSEMBLY_EDITS" in namespace:
+                            self.assertIn("assembly", contract)
+                            # Constructor validates one-to-one mapping to declared
+                            # edits. No edit, measurement or SolidCraft session.
+                            shared = SharedAssemblyEditChecks(
+                                tests, namespace["REUSE_ASSEMBLY_EDITS"], contract,
+                                {}, Path("unused.json"), verification="full")
+                            self.assertEqual(len(shared.by_edit), len(tests))
+                            item["shared_edit_mapping"] = True
+                    elif "model_tests" in row:
+                        self.fail("Configured test group has no Python file")
+                    if "reference_step" in contract:
+                        reference = contract["reference_step"]
+                        reference_translation(reference)
+                        self.assertTrue(reference_bytes(source, reference))
+                        item["reference_blobs"].append(reference["git_blob"])
+                        if "source_correction" in reference:
+                            correction = reference["source_correction"]
+                            self.assertTrue(reference_bytes(source, correction))
+                            item["reference_blobs"].append(correction["git_blob"])
+        summary = {
+            "source": self.sha, "configured_cases": len(evidence),
+            "expected_yaml": sum(item["expected_yaml"] for item in evidence),
+            "cases_with_tests": sum(bool(item["test_functions"]) for item in evidence),
+            "test_functions": sum(len(item["test_functions"]) for item in evidence),
+            "shared_edit_mappings": sum(item["shared_edit_mapping"] for item in evidence),
+            "reference_blobs_checked": sum(len(item["reference_blobs"]) for item in evidence),
+            "cases_without_expected_yaml": [item["id"] for item in evidence
+                                            if not item["expected_yaml"]],
+            "cases": evidence,
+        }
+        print("DEV verification inputs: " + json.dumps(
+            {key: value for key, value in summary.items() if key != "cases"}), flush=True)
+        output = Path(os.environ["CAD_REPLAY_EVIDENCE"]).resolve()
+        self.assertFalse(output.is_relative_to(self.repo))
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "verification-inputs.json").write_text(json.dumps(summary, indent=2) + "\n")
+
     def test_actual_temporary_selection_and_permanent_activation(self):
         data = yaml.safe_load((self.repo / "build.yml").read_text())
         branch = data["branch"]
@@ -137,6 +220,9 @@ class DevReplayTests(unittest.TestCase):
             self.assertIsNone(permanent.models)
             self.assertEqual({m.id for m in select(self.models, permanent.models)}, self.active)
             self.assertEqual(verification_mode(self.project, "main", permanent), "full")
+        if self.sha == "9d732dc18ef41a4458b87b2752346d783ada909c":
+            self.assertEqual([row["id"] for row in plan["models"]],
+                             ["corner-bracket", "corner-bracket-sharp", "corner-bracket-chamfer"])
         print(f"DEV temporary replay: {branch}, selected {', '.join(data['models'])}, "
               f"{mode}; permanent active {', '.join(sorted(self.active))}", flush=True)
 
@@ -148,6 +234,8 @@ class DevReplayTests(unittest.TestCase):
                 "9856b5a3c880cb039850f149281fb6d3caf9dbe1", "parked-owner changes"),
             "f41929111bd62beff149a3921c74a78173b0cb40": (
                 "2ddee79b05091d2bb91461cc24d6fbbff0084794", "parked-owner changes"),
+            "9d732dc18ef41a4458b87b2752346d783ada909c": (
+                "41d850f0a32b5fb0a3006fbd186673ed7c092c8e", "parked verification only"),
         }
         self.assertIn(self.sha, fixtures, "Use a documented immutable DEV replay fixture")
         baseline, description = fixtures[self.sha]
