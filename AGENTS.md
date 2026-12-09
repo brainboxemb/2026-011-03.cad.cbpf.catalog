@@ -43,6 +43,19 @@ design contract and test purpose, and keep historical evidence separate from
 current model requirements. See [verification](docs/verification.md).
 Do not introduce a second specification or test framework just for cleanup.
 
+## Model source readability
+
+Review actual model code, not just its verification. Use physical product
+names, clear dependency ownership and the Stepdown Rule. Write concise
+English docstrings and inline comments that explain construction intent.
+Include compact ASCII diagrams in model sources where the coordinate frame,
+profile section, pattern stations, clearances or assembly layout are otherwise
+hard to understand. Label the real dimensions or parameter names, and keep
+the drawing consistent with the code. Straightforward operations do not need
+redundant comments. External verification documents cannot substitute for
+readable model source. Record concrete source improvements or justified
+retention separately from verification results.
+
 ## Documentation for users
 
 Write user-facing documentation in plain, accessible engineering English.
