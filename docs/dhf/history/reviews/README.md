@@ -37,3 +37,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0029 — Guide Rail profile quality](step0029-guide-rail-quality.md)
 - [step0030 — Retained replay source ownership](step0030-replay-ownership.md)
 - [step0031 — Curved slot investigation and clamp lip verification](step0031-curved-clamp-slot.md)
+- [step0032 — Frame tube primitive review](step0032-frame-tube-primitive.md)
