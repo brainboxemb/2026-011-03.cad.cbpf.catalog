@@ -4,14 +4,14 @@ import unittest
 from unittest.mock import patch
 
 from cad_model_ci.__main__ import qualification_selection, model_selection, verification_mode
-from cad_model_ci.config import ForgeDependency, ProjectConfig
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_ci.history import successful_qualification_shas
 from test_selection import MODULES, MODELS
 
 
 class QualificationSelectionTests(unittest.TestCase):
-    project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
-                            Path("modules"), Path("models"), Path("build"))
+    project = ProjectConfig("main", "dev", "build", ForgePin("owner/repo", "pin", "step0107"),
+                            SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
     context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "9"}
 
     def choose(self, scope="impacted"):

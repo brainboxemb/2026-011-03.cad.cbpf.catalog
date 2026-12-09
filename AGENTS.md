@@ -200,7 +200,7 @@ record the retrospective under the numbered delivery in
 `docs/dhf/history/reviews/`. Keep the model-local `verify/verification.md`
 as the current design contract; link historical model evidence rather than
 maintaining a second active qualification document. Record exact PR,
-commit, upstream pin and CI evidence, actual native and host time per run,
+commit, upstream pin and CI evidence, CAD build and verification time and total build pipeline time per run,
 elapsed timestamps where available, changes required, errors and avoidable
 work, unresolved limitations, and concrete improvements for the next model.
 Never infer active labor from elapsed time or count overlapping tasks twice.
@@ -375,7 +375,7 @@ main/
   models/
 ```
 
-PR/work-branch output is verification-only and is never published. Incremental
+PR/work-branch output is verification-only. A same-repository DEV PR may request rolling TEST output; publication requires a separate authorized MAIN dispatch, currently disabled. Incremental
 `dev` publication replaces only rebuilt model directories and preserves other
 active model output. `main` is full and replaces its complete scope.
 
@@ -397,8 +397,7 @@ model-owned metadata/resources. Pages never runs Forge or SolidCraft.
 
 Pages runs separately from CAD CI. After successful permanent build
 publication, CI dispatches `pages.yml` and finishes without waiting. That
-workflow rebuilds both the stable root and `/dev/`, then publishes the
-complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
+workflow assembles the stable root, `/dev/` and any committed TEST or EXP scopes from exact recorded source and generated revisions, then publishes the complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
 
 ## Item impact
 
@@ -484,3 +483,7 @@ other internal implementation modules, even for typing or temporary fixes.
 A missing public capability is an upstream issue, not permission to bypass
 it. Keep the affected model or variant unqualified or defer it; never merge
 an internal API workaround just to obtain green CI.
+
+## i004 acceptance and temporary publication freeze
+
+The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. DEV remains restricted to Bolted Flange and all publication and promotion gates remain frozen under Change 0021 until separate activation approval. No model reactivation is implied by i004 acceptance. See [CI](docs/ci.md).

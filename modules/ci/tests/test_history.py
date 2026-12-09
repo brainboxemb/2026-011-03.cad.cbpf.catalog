@@ -15,6 +15,14 @@ class HistoryTests(unittest.TestCase):
         get.return_value = {
             "workflow_runs": [
                 {
+                    "id": 22,
+                    "event": "workflow_dispatch",
+                    "display_title": "Publish TEST 12",
+                    "status": "completed",
+                    "conclusion": "success",
+                    "head_sha": "not-a-build",
+                },
+                {
                     "id": 20,
                     "event": "pull_request",
                     "status": "completed",

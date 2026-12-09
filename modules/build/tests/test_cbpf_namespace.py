@@ -30,6 +30,20 @@ class CbpfNamespaceTests(unittest.TestCase):
                         legacy.append((str(source.relative_to(self.root)), node.lineno, name))
         self.assertEqual(legacy, [])
 
+    def test_all_configured_model_sources_are_cbpf(self):
+        owners = 0
+        for config in sorted(self.root.rglob("ci.yml")):
+            data = yaml.safe_load(config.read_text(encoding="utf-8"))
+            if data.get("kind") == "group":
+                continue
+            owners += 1
+            sources = [data["source"]] if "source" in data else [
+                row["source"] for row in data["variants"]]
+            sources += [row["source"] for row in data.get("qualifications", [])]
+            for source in sources:
+                self.assertEqual(Path(source).parts[0], "cbpf", (config, source))
+        self.assertGreater(owners, 0)
+
     def test_model_directories_and_declared_source_paths(self):
         old_dirs = [str(path.relative_to(self.root)) for path in self.root.rglob("forge")
                     if path.is_dir()]

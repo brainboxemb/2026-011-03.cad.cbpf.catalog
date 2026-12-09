@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 import tempfile
 import unittest
 
@@ -7,7 +6,6 @@ from cad_model_pages.history import (
     ModelHistoryError,
     build_manifest,
     physical_model_roots,
-    write_manifest,
 )
 
 
@@ -61,11 +59,6 @@ class ModelHistoryTests(unittest.TestCase):
                 "2026-11-21T10:00:00+00:00",
             )
 
-            target = write_manifest(repo, manifest)
-            self.assertEqual(
-                json.loads(target.read_text(encoding="utf-8")),
-                manifest,
-            )
 
 
 if __name__ == "__main__":

@@ -51,6 +51,35 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("actions-hugo", text)
         self.assertNotIn("deploy-pages", text)
 
+    def test_test_publication_is_separate_from_pr_execution(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        job = jobs["publish-test"]
+        self.assertIn("false &&", job["if"])
+        self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
+        self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        self.assertIn("inputs.mode == 'publish-test'", job["if"])
+        self.assertNotIn("needs", job)
+        self.assertEqual(jobs["verify"]["permissions"], {"contents": "read", "actions": "read"})
+        for name in ("build", "schedule-qualification"):
+            self.assertIn("inputs.mode != 'publish-test'", jobs[name]["if"])
+        steps = job["steps"]
+        checkouts = [s["with"] for s in steps if s.get("uses") == "actions/checkout@v7"]
+        self.assertEqual(checkouts[0]["ref"], "${{ github.sha }}")
+        self.assertEqual(checkouts[1]["ref"], "${{ steps.review.outputs.source_sha }}")
+        self.assertFalse(checkouts[1]["persist-credentials"])
+        for name in ("Resolve approved TEST request", "Validate and stage the candidate",
+                     "Publish rolling test scope"):
+            self.assertEqual(next(s for s in steps if s.get("name") == name)["working-directory"],
+                             "source-main")
+        upload = next(s for s in jobs["verify"]["steps"]
+                      if s.get("name") == "Upload rolling test candidate")
+        self.assertEqual(upload["with"]["name"],
+                         "cad-test-output-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}")
+        download = next(s for s in steps if s.get("uses") == "actions/download-artifact@v7")
+        self.assertEqual(download["with"]["artifact-ids"], "${{ steps.review.outputs.artifact_id }}")
+        self.assertEqual(download["with"]["path"], "review-artifact")
+
     def test_pr_exact_head_checkout_does_not_fetch_unused_history(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         verify, remainder = text.split("  publish-test:", 1)

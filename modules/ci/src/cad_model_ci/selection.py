@@ -6,14 +6,16 @@ from dataclasses import replace
 from fnmatch import fnmatchcase
 
 from .config import BuildSelection, ConfigError, full_selection
-from .items import CadModel, PythonModule
+from cad_model_build.config import ModelConfig
+
+from .items import PythonModule
 
 
 def _matches(path: str, patterns: tuple[str, ...]) -> bool:
     return any(fnmatchcase(path, pattern) for pattern in patterns)
 
 
-def _local_verification_change(path: str, model: CadModel) -> bool:
+def _local_verification_change(path: str, model: ModelConfig) -> bool:
     """Only owner-local test contracts and their documentation are non-exported.
 
     The first watch pattern is always the discovered owner's directory.
@@ -35,7 +37,7 @@ def changed_selection(
     branch: str,
     paths: tuple[str, ...],
     modules: tuple[PythonModule, ...],
-    models: tuple[CadModel, ...],
+    models: tuple[ModelConfig, ...],
 ) -> BuildSelection:
     if "ci.yml" in paths:
         return full_selection(branch)
@@ -76,7 +78,7 @@ def changed_selection(
 
 def expand_model_dependents(
     selection: BuildSelection,
-    models: tuple[CadModel, ...],
+    models: tuple[ModelConfig, ...],
 ) -> BuildSelection:
     """Close an explicit model selection over downstream dependents."""
     if selection.models is None:

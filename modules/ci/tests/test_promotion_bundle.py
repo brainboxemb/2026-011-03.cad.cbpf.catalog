@@ -8,7 +8,9 @@ import unittest
 import yaml
 from unittest.mock import patch
 
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_build.plan import plan_digest
+from cad_model_ci.config import BuildSelection
 from cad_model_ci.items import PythonModule, discover_models
 from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
                                     receipt, retain_dev_qualification, retain_full_dev_candidate,
@@ -22,12 +24,22 @@ class PromotionBundleTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(value), encoding="utf-8")
 
+    def completed_plan(self, path, plan):
+        """Fixture for the same final-plan completion record the host writes."""
+        self.write(path, plan)
+        self.write(path.with_name("host-performance.json"), {
+            "schema": 1, "status": "passed",
+            **{key: plan[key] for key in ("source_sha", "verification", "forge", "solidcraft")},
+            "variant_count": len(plan["models"]), "plan_sha256": plan_digest(plan),
+        })
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
-                                     Path("modules"), Path("models"), Path("build"))
+        self.project = ProjectConfig("main", "dev", "build", ForgePin("owner/repo", "pin", "step0107"),
+                                     SolidCraftPin("example/runtime:v1", "0.57.0", ("/usr/share/fonts",)),
+                                     Path("models"), Path("build"))
         self.output = self.root / "build"
         self.scope = self.output / "main"
         self.expected = {"source_sha": "source", "cbpf_pin": "pin",
@@ -39,16 +51,16 @@ class PromotionBundleTests(unittest.TestCase):
         self.verify_source.parent.mkdir(parents=True)
         self.runtime = {"image": "example/runtime:v1", "version": "0.57.0",
                         "allowed_paths": ["/usr/share/fonts"]}
-        self.write(self.root / "ci.yml", {"dependencies": {"solidcraft": self.runtime}})
         self.source.write_text("# geometry")
         self.write(self.owner / "ci.yml", {"schema": 1, "id": "box",
                                                    "builder": "forge", "source": "cbpf/model.py"})
         self.verify_source.with_suffix(".expected.yml").write_text(yaml.safe_dump(
             {"tolerance_mm": 0.001, "tolerance_mm3": 0.001, "bodies": [{}],
              "parameters": {}, "reference_step": {}, "assembly": {}}))
-        self.verify_source.with_suffix(".verify.py").write_text("# tests")
+        self.verify_source.with_suffix(".verify.py").write_text(
+            "def test_first(model): pass\ndef test_second(model): pass\n")
         self.write(self.output / RECEIPT, self.expected)
-        self.write(self.scope / "build-plan.json", {
+        self.completed_plan(self.scope / "build-plan.json", {
             "namespace": "main", "source_sha": "source", "verification": "full",
             "forge": {"repository": "owner/repo", "version": "pin", "snapshot": "step0107"},
             "solidcraft": self.runtime,
@@ -57,10 +69,20 @@ class PromotionBundleTests(unittest.TestCase):
                         "root": "models/box"}],
         })
         self.model = self.scope / "models/box"
-        self.write(self.model / "verification-scope.json", {
+        self.names = ["test_first", "test_second"]
+        self.verification_scope = {
             "profile": "full", "model_contract": True, "qualification": "performed",
-            "model_checks": True,
-        })
+            "status": "passed", "model_checks": True, "model_test_selection": "all",
+            "selected_model_tests": self.names, "model_checks_execution": "independent",
+        }
+        self.model_report = {
+            "profile": "full", "status": "passed", "test_selection": "all",
+            "model_checks_execution": "independent",
+            "selected_tests": self.names,
+            "tests": [{"name": name, "status": "passed", "edits": [{"parameter": "width"}]}
+                      for name in self.names],
+        }
+        self.write(self.model / "verification-scope.json", self.verification_scope)
         self.measurements = [{"name": "Body", "closed": True, "volume_mm3": 1.0,
                               "minimum": [0, 0, 0], "maximum": [1, 1, 1]}]
         self.assembly = {"identities": [], "components": [], "mass": {"occurrences": []},
@@ -68,14 +90,42 @@ class PromotionBundleTests(unittest.TestCase):
                          "cylinder_axes": [], "body_geometry": self.measurements}
         self.write(self.model / "measurements.json", self.measurements)
         self.write(self.model / "assembly-verification.json", self.assembly)
-        for name in ("parameter-verification.json", "reference-comparison.json", "model-checks.json"):
+        for name in ("parameter-verification.json", "reference-comparison.json"):
             self.write(self.model / name, {"status": "passed"})
+        self.write(self.model / "model-checks.json", self.model_report)
 
     def test_stage_and_validate_full_evidence(self):
         stage_bundle(self.root, self.project, self.expected)
         bundle = self.output / BUNDLE
         validate_bundle(self.root, bundle, self.expected, self.project)
         self.assertTrue((bundle / "models/box/reference-comparison.json").is_file())
+
+    def test_reuse_requires_exact_successful_host_completion(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        path = bundle / "host-performance.json"
+        report = json.loads(path.read_text())
+        for changes in ({"status": "failed"}, {"source_sha": "other"},
+                        {"verification": "regression"}, {"forge": {}},
+                        {"solidcraft": {}}, {"variant_count": 2},
+                        {"variant_count": True}, {"plan_sha256": "wrong"}):
+            self.write(path, {**report, **changes})
+            with self.subTest(changes=changes), self.assertRaisesRegex(
+                    ValueError, "completion report"):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(path, {key: value for key, value in report.items()
+                          if key != "plan_sha256"})
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(path, report)
+        plan_path = bundle / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        self.write(plan_path, {**plan, "source_ref": "another-ref"})
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
 
     def test_reduced_model_report_cannot_be_used_as_full_evidence(self):
         stage_bundle(self.root, self.project, self.expected)
@@ -85,6 +135,78 @@ class PromotionBundleTests(unittest.TestCase):
                        {"status": "passed", **report})
             with self.assertRaisesRegex(ValueError, "Reduced regression tests"):
                 validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_model_test_inventory_and_completion_must_match(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        model = bundle / "models/box"
+        scope_path, report_path = model / "verification-scope.json", model / "model-checks.json"
+        for scope in ({"status": "pending"}, {"status": "failed"},
+                      {"selected_model_tests": ["test_first"]}, {"model_test_selection": "model"}):
+            self.write(scope_path, {**self.verification_scope, **scope})
+            with self.subTest(scope=scope), self.assertRaises(ValueError):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(scope_path, self.verification_scope)
+        rows = self.model_report["tests"]
+        for report in (
+                {"tests": []},
+                {"tests": rows[:1]},
+                {"tests": [rows[0], rows[0]]},
+                {"tests": [rows[0], {**rows[1], "status": "failed"}]},
+                {"tests": [rows[0], {**rows[1], "edits": []}]},
+                {"tests": list(reversed(rows))},
+                {"selected_tests": ["test_first"]}, {"profile": "focused"},
+                {"model_checks_execution": "shared-assembly-edits"}):
+            self.write(report_path, {**self.model_report, **report})
+            with self.subTest(report=report), self.assertRaises(ValueError):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+        # Shared assembly assertions execute in the authored parameter-edit order.
+        self.write(scope_path, {**self.verification_scope,
+                                "model_checks_execution": "shared-assembly-edits"})
+        self.write(report_path, {**self.model_report, "model_checks_execution": "shared-assembly-edits",
+                                 "tests": list(reversed(rows))})
+        validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_explicit_groups_cannot_be_replaced_by_a_shorter_successful_report(self):
+        groups = {"model": self.names, "regression": ["test_second"]}
+        config = json.loads((self.owner / "ci.yml").read_text())
+        self.write(self.owner / "ci.yml", {**config, "verification": groups})
+        contract_path = self.verify_source.with_suffix(".expected.yml")
+        contract = yaml.safe_load(contract_path.read_text())
+        del contract["assembly"]
+        contract_path.write_text(yaml.safe_dump(contract))
+        (self.model / "assembly-verification.json").unlink()
+        plan_path = self.scope / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        plan["models"][0]["model_tests"] = groups
+        self.completed_plan(plan_path, plan)
+        scope = {**self.verification_scope, "model_test_selection": "model"}
+        report = {**self.model_report, "test_selection": "model"}
+        self.write(self.model / "verification-scope.json", scope)
+        self.write(self.model / "model-checks.json", report)
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        model = bundle / "models/box"
+        self.write(model / "verification-scope.json", {**scope, "selected_model_tests": ["test_second"]})
+        self.write(model / "model-checks.json", {**report, "selected_tests": ["test_second"],
+                                                "tests": report["tests"][1:]})
+        with self.assertRaisesRegex(ValueError, "test selection"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(model / "verification-scope.json", scope)
+        self.write(model / "model-checks.json", report)
+        del plan["models"][0]["model_tests"]
+        self.write(bundle / "build-plan.json", plan)
+        with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+
+    def test_required_sidecar_cannot_disappear(self):
+        stage_bundle(self.root, self.project, self.expected)
+        path = self.verify_source.with_suffix(".expected.yml")
+        contract = yaml.safe_load(path.read_text())
+        path.write_text(yaml.safe_dump({**contract, "model_checks": True}))
+        self.verify_source.with_suffix(".verify.py").unlink()
+        with self.assertRaisesRegex(ValueError, "requires its Python tests"):
+            validate_bundle(self.root, self.output / BUNDLE, self.expected, self.project)
 
     def test_derived_body_inventory_is_validated_by_promotion(self):
         path = self.verify_source.with_suffix(".expected.yml")
@@ -259,7 +381,7 @@ class PromotionBundleTests(unittest.TestCase):
         plan = json.loads(plan_path.read_text())
         plan["models"].append({**plan["models"][0], "id": "box-private",
                                "qualification_only": True})
-        self.write(plan_path, plan)
+        self.completed_plan(plan_path, plan)
         for file in self.model.iterdir():
             self.write(self.scope / "models/box-private" / file.name,
                        json.loads(file.read_text()))
@@ -281,7 +403,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "dev"})
+        self.completed_plan(path, {**plan, "namespace": "dev"})
         models = discover_models(self.root, self.project)
         selection = BuildSelection("dev", None, None, ("test", "build"), verification="full")
         with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
@@ -315,7 +437,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "dev"})
+        self.completed_plan(path, {**plan, "namespace": "dev"})
         models = discover_models(self.root, self.project)
         modules = (PythonModule("build", self.root / "modules/build"),)
         selection = BuildSelection("dev", ("build",), ("box",),
@@ -492,7 +614,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "test"})
+        self.completed_plan(path, {**plan, "namespace": "test"})
         models = discover_models(self.root, self.project)
         selection = BuildSelection("feature/test", ("ci",), ("box",),
                                    ("test", "build"), output_scope="test", verification="full")

@@ -11,32 +11,14 @@ from typing import Any
 
 import yaml
 
+from cad_model_build.config import ProjectConfig, load_project
+
 
 class ConfigError(ValueError):
     """Repository configuration is missing or invalid."""
 
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-_REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
-_COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
-
-
-@dataclass(frozen=True)
-class ForgeDependency:
-    repository: str
-    version: str
-    snapshot: str | None = None
-
-
-@dataclass(frozen=True)
-class ProjectConfig:
-    stable_branch: str
-    development_branch: str
-    forge: ForgeDependency
-    modules_root: Path
-    models_root: Path
-    output_root: Path
 
 
 @dataclass(frozen=True)
@@ -45,7 +27,6 @@ class BuildSelection:
     modules: tuple[str, ...] | None
     models: tuple[str, ...] | None
     tasks: tuple[str, ...]
-    forge_ref: str | None = None
     output_scope: str | None = None
     verification: str | None = None
     # Internal automatic impact seeds; None retains explicit selection semantics.
@@ -75,15 +56,6 @@ def _mapping(path: Path) -> dict[str, Any]:
     return value
 
 
-def _relative(value: object, field: str, path: Path) -> Path:
-    if not isinstance(value, str) or not value:
-        raise ConfigError(f"{field} must be a non-empty string: {path}")
-    result = Path(value)
-    if result.is_absolute() or ".." in result.parts:
-        raise ConfigError(f"{field} must remain inside the repository: {path}")
-    return result
-
-
 def _ids(value: object, field: str, path: Path) -> tuple[str, ...] | None:
     if value == "all":
         return None
@@ -91,57 +63,9 @@ def _ids(value: object, field: str, path: Path) -> tuple[str, ...] | None:
         raise ConfigError(f"{field} must be 'all' or a list: {path}")
     if not all(isinstance(item, str) and _ID.fullmatch(item) for item in value):
         raise ConfigError(f"{field} contains an invalid id: {path}")
+    if len(set(value)) != len(value):
+        raise ConfigError(f"{field} contains duplicate ids: {path}")
     return tuple(value)
-
-
-def load_project(repo: Path) -> ProjectConfig:
-    path = repo / "ci.yml"
-    data = _mapping(path)
-    if data.get("schema") != 1:
-        raise ConfigError(f"unsupported schema: {path}")
-
-    branches = data.get("branches")
-    dependencies = data.get("dependencies")
-    roots = data.get("roots")
-    if not all(isinstance(value, dict) for value in (branches, dependencies, roots)):
-        raise ConfigError(f"branches, dependencies and roots must be mappings: {path}")
-
-    stable = branches.get("stable")
-    development = branches.get("development")
-    if not all(
-        isinstance(value, str)
-        for value in (stable, development)
-    ):
-        raise ConfigError(f"branch names must be strings: {path}")
-
-    forge = dependencies.get("forge")
-    if not isinstance(forge, dict):
-        raise ConfigError(f"dependencies.forge must be a mapping: {path}")
-    repository = forge.get("repository")
-    version = forge.get("version")
-    if not isinstance(repository, str) or not _REPOSITORY.fullmatch(repository):
-        raise ConfigError(f"invalid Forge repository: {path}")
-    snapshot = forge.get("snapshot")
-    if snapshot is None:
-        if not isinstance(version, str) or not _VERSION.fullmatch(version):
-            raise ConfigError(f"Forge version must be a v-prefixed release tag: {path}")
-    elif (
-        repository != "brainboxemb/lib.py.cad.cbpf"
-        or not isinstance(snapshot, str)
-        or not re.fullmatch(r"step[0-9]{4}", snapshot)
-        or not isinstance(version, str)
-        or not re.fullmatch(r"[0-9a-f]{40}", version)
-    ):
-        raise ConfigError(f"Forge DEV requires an exact snapshot and commit SHA: {path}")
-
-    return ProjectConfig(
-        stable_branch=stable,
-        development_branch=development,
-        forge=ForgeDependency(repository, version, snapshot),
-        modules_root=_relative(roots.get("modules"), "roots.modules", path),
-        models_root=_relative(roots.get("models"), "roots.models", path),
-        output_root=_relative(roots.get("output"), "roots.output", path),
-    )
 
 
 def load_build(repo: Path, branch: str) -> BuildSelection | None:
@@ -164,6 +88,8 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         or not all(isinstance(task, str) for task in tasks)
     ):
         raise ConfigError(f"tasks must be a non-empty string list: {path}")
+    if len(set(tasks)) != len(tasks):
+        raise ConfigError(f"tasks contains duplicates: {path}")
     unsupported = sorted(set(tasks) - {"test", "build"})
     if unsupported:
         raise ConfigError(f"unsupported task(s): {', '.join(unsupported)}")
@@ -179,31 +105,8 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         if "build" not in tasks:
             raise ConfigError(f"output.scope test requires the build task: {path}")
 
-    forge_ref = None
-    qualification = data.get("qualification")
-    if qualification is not None:
-        if not isinstance(qualification, dict) or set(qualification) != {"forge"}:
-            raise ConfigError(
-                f"qualification may contain only forge: {path}"
-            )
-        forge = qualification.get("forge")
-        if not isinstance(forge, dict) or set(forge) != {"ref"}:
-            raise ConfigError(
-                f"qualification.forge must contain only ref: {path}"
-            )
-        forge_ref = forge.get("ref")
-        if (
-            not isinstance(forge_ref, str)
-            or not _COMMIT_SHA.fullmatch(forge_ref)
-        ):
-            raise ConfigError(
-                f"qualification.forge.ref must be an exact 40-character "
-                f"lowercase commit SHA: {path}"
-            )
-        if "build" not in tasks:
-            raise ConfigError(
-                f"qualification.forge.ref requires the build task: {path}"
-            )
+    if "qualification" in data:
+        raise ConfigError(f"qualification pin overrides are unsupported; pin CBPF in ci.yml: {path}")
 
     verification = data.get("verification")
     if verification not in (None, "baseline", "focused", "regression", "full"):
@@ -216,7 +119,6 @@ def load_build(repo: Path, branch: str) -> BuildSelection | None:
         modules=_ids(data.get("modules"), "modules", path),
         models=_ids(data.get("models"), "models", path),
         tasks=tuple(tasks),
-        forge_ref=forge_ref,
         output_scope=output_scope,
         verification=verification,
     )

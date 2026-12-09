@@ -13,18 +13,24 @@ class ConfigTests(unittest.TestCase):
             repo = Path(tmp)
             (repo / "ci.yml").write_text(
                 "schema: 1\n"
-                "branches: {stable: main, development: dev}\n"
+                "branches: {stable: main, development: dev, experimental: exp}\n"
+                "generated: {build_branch: build}\n"
                 "dependencies:\n"
+                "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
                 "  forge:\n"
-                "    repository: brainboxemb/lib.py.solidcraft.forge\n"
-                "    version: v0.13.2\n"
+                "    repository: brainboxemb/lib.py.cad.cbpf\n"
+                "    version: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n"
+                "    snapshot: step0121\n"
                 "roots: {modules: modules, models: models, output: build}\n",
                 encoding="utf-8",
             )
             config = load_project(repo)
             self.assertEqual(config.development_branch, "dev")
-            self.assertEqual(config.forge.version, "v0.13.2")
+            self.assertEqual(config.experimental_branch, "exp")
+            self.assertEqual(config.forge.version, "a" * 40)
             self.assertEqual(config.modules_root, Path("modules"))
+            self.assertEqual(config.solidcraft.version, "0.57.0")
+            self.assertEqual(config.build_branch, "build")
             self.assertEqual(config.output_root, Path("build"))
 
     def test_renamed_repository_accepts_only_immutable_snapshot_pin(self):
@@ -34,7 +40,9 @@ class ConfigTests(unittest.TestCase):
             raw = (
                 "schema: 1\n"
                 "branches: {stable: main, development: dev}\n"
+                "generated: {build_branch: build}\n"
                 "dependencies:\n"
+                "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
                 "  forge:\n"
                 "    repository: brainboxemb/lib.py.cad.cbpf\n"
                 "    version: " + "a" * 40 + "\n"
@@ -62,25 +70,32 @@ class ConfigTests(unittest.TestCase):
             self.assertEqual(selection.modules, ("ci",))
             self.assertEqual(selection.tasks, ("test",))
 
-    def test_matching_build_yml_can_pin_exact_forge_qualification_commit(self):
+    def test_duplicate_selections_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            ref = "a" * 40
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: all\n"
-                "tasks: [build]\n"
-                "qualification:\n"
-                "  forge:\n"
-                f"    ref: {ref}\n",
-                encoding="utf-8",
-            )
+            raw = ("schema: 1\nbranch: exp\nmodules: [ci]\nmodels: [box]\n"
+                   "tasks: [test, build]\nverification: full\n")
+            for bad in (raw.replace("[ci]", "[ci, ci]"),
+                        raw.replace("[box]", "[box, box]"),
+                        raw.replace("[test, build]", "[test, test, build]")):
+                (repo / "build.yml").write_text(bad)
+                with self.assertRaisesRegex(ValueError, "duplicate"):
+                    load_build(repo, "exp")
 
-            selection = load_build(repo, "chore/forge-candidate")
-
-            self.assertEqual(selection.forge_ref, ref)
+    def test_matching_build_yml_rejects_all_qualification_pin_overrides(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            for ref in ("a" * 40, "exp"):
+                for tasks in ("[build]", "[test]"):
+                    with self.subTest(ref=ref, tasks=tasks):
+                        (repo / "build.yml").write_text(
+                            "schema: 1\nbranch: chore/forge-candidate\n"
+                            "modules: [build]\nmodels: all\n"
+                            f"tasks: {tasks}\nqualification:\n  forge:\n    ref: {ref}\n",
+                            encoding="utf-8",
+                        )
+                        with self.assertRaisesRegex(ValueError, "pin CBPF in ci.yml"):
+                            load_build(repo, "chore/forge-candidate")
 
     def test_matching_build_yml_can_request_rolling_test_output(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -116,45 +131,6 @@ class ConfigTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ValueError, "requires the build task"):
                 load_build(repo, "chore/review-output")
-
-    def test_forge_qualification_ref_must_be_exact_commit_sha(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: all\n"
-                "tasks: [build]\n"
-                "qualification:\n"
-                "  forge:\n"
-                "    ref: exp\n",
-                encoding="utf-8",
-            )
-
-            with self.assertRaisesRegex(
-                ValueError,
-                "exact 40-character lowercase commit SHA",
-            ):
-                load_build(repo, "chore/forge-candidate")
-
-    def test_forge_qualification_ref_requires_build_task(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            repo = Path(tmp)
-            (repo / "build.yml").write_text(
-                "schema: 1\n"
-                "branch: chore/forge-candidate\n"
-                "modules: [build]\n"
-                "models: []\n"
-                "tasks: [test]\n"
-                "qualification:\n"
-                "  forge:\n"
-                f"    ref: {'b' * 40}\n",
-                encoding="utf-8",
-            )
-
-            with self.assertRaisesRegex(ValueError, "requires the build task"):
-                load_build(repo, "chore/forge-candidate")
 
     def test_mismatched_build_yml_is_ignored(self):
         with tempfile.TemporaryDirectory() as tmp:

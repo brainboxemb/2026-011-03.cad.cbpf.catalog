@@ -75,6 +75,8 @@ def _verify_cylindrical_walls(backend, bodies: list[dict], expected: list[dict],
                                    for a, b in zip(point, target, strict=True))):
                     raise RuntimeError(f"Expected blind bore floor at {target}, got {hit}")
                 observation["floor_hit_mm"] = point
+        for (_, observation, _), ray, hit in zip(ray_checks, rays, hits, strict=True):
+            observation.setdefault("bore_rays", []).append({**ray, "hit": hit})
     return observed
 
 
@@ -126,8 +128,36 @@ def verify_cylindrical_walls(faces: list[dict], expected: list[dict],
                 for a, b in zip(radial, wall["radial_direction"], strict=True)
             ):
                 raise RuntimeError(f"Incorrect cylindrical wall angular direction: {centroid}")
-        observed.append({"center_mm": center, "radius_mm": radius,
+        # Preserve every matched face: an aggregate alone can hide variation
+        # between split surfaces. All checks above use the original limits.
+        actual_faces = [
+            {"center_mm": [face["cylinder"]["origin"][i] for i in transverse],
+             "radius_mm": face["cylinder"]["radius"],
+             "axis_vector": face["cylinder"]["axis"],
+             "area_mm2": face["area"], "centroid_mm": face["centroid"]}
+            for face in matches
+        ]
+        actual_center = [
+            sum(face["area_mm2"] * face["center_mm"][i] for face in actual_faces) / area
+            for i in range(2)
+        ]
+        actual_radius = sum(face["area_mm2"] * face["radius_mm"]
+                            for face in actual_faces) / area
+        observed.append({"center_mm": actual_center, "radius_mm": actual_radius,
                          "axis": wall.get("axis", "z"), "area_mm2": area,
-                         "axial_center_mm": axial_center, "centroid_mm": centroid})
+                         "axial_center_mm": axial_center, "centroid_mm": centroid,
+                         "faces": actual_faces, "expected": dict(wall),
+                         "expected_area_mm2": wanted_area,
+                         "limits": {
+                             "radius_mm": tolerance, "center_mm": tolerance,
+                             "axis_component": tolerance,
+                             "area_absolute_mm2": 0.01, "area_relative": 1e-7,
+                             "axial_centroid_mm": wall.get(
+                                 "axial_centroid_tolerance_mm", tolerance),
+                             **({"radial_direction_component": tolerance}
+                                if "radial_direction" in wall else {}),
+                             **({"bore_floor_mm": tolerance}
+                                if wall.get("blind_from") is not None else {}),
+                         }})
     return observed
 
