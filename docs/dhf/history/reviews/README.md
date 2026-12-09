@@ -17,3 +17,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0009 — Sample Plate verification specification and corner checks](step0009-sample-plate.md)
 - [step0010 — Plastic Enclosure verification specification and selection](step0010-plastic-enclosure.md)
 - [step0011 — Plastic Enclosure Pi verification specification](step0011-plastic-enclosure-pi.md)
+- [step0012 — Hinge verification specification](step0012-hinge.md)
