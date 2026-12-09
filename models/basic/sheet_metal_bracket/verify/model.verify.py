@@ -159,7 +159,7 @@ def test_k_factor(model: NativeModelProbe) -> None:
             flat["bends"], ((long_angle, radius, "up"), (long_angle, radius, "up"),
                             (end_angle, radius, "up"), (180, 0.005, "down")), strict=True,
         ):
-            assert isclose(bend["angle_deg"], angle, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
+            assert isclose(bend["angle_deg"], angle, rel_tol=0, abs_tol=0.0001)  # degrees
             assert isclose(bend["radius"], bend_radius, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
             assert bend["direction"] == direction
             assert isclose(bend["allowance"], radians(angle) * (bend_radius + wanted * thickness),
