@@ -237,12 +237,15 @@ def generate(root):
 def verify_candidate_arc_points(root):
     """Check actual public candidate path elements against retained source arcs.
 
+    The rounded blank now uses native fillets; check only the remaining
+    explicit guide and clearance arcs here. The independent native body
+    and corrected-radius replay check the blank itself.
     This independent point check is supplemental to native geometry/STEP
     verification and does not establish associativity on its own.
     """
     from cbpf import ArcBy, ArcTo, LineTo, Start
     from Hub75EdgeCoupler import (
-        _stock_half, _tip_cut, _rib_path,
+        _tip_cut, _rib_path,
     )
 
     def arcs(elements):
@@ -305,8 +308,6 @@ def verify_candidate_arc_points(root):
         n = source.name
         # The independent oracle supplies the scalar inputs, not the
         # generated path coordinates or arc points.
-        stock = arcs(_stock_half(size / 2, n("mid_x"), -n("edge_outer_z"),
-                                -n("edge_inner_z"), n("edge_or"), n("edge_cr")))
         top = n("mid_fit") - n("edge_end_rear")
         bottom = -n("edge_end_inner") - n("mid_fit")
         inside = n("mid_ix")
@@ -319,7 +320,6 @@ def verify_candidate_arc_points(root):
         tip = arcs(_rib_path(inside, top + 0.1 * min(guide + 0.05, n("mid_taper")),
                              bottom, n("mid_ir")))
         records[label] = {
-            "stock_max_mm": compare(stock + mirror(stock), retained(source, 87)),
             "wedges_max_mm": compare(wedges + mirror(wedges), retained(source, 137)),
             "rib_foot_max_mm": compare(foot, retained(source, 100)),
             "rib_tip_max_mm": compare(tip, retained(source, 101)),

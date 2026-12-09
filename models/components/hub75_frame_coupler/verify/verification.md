@@ -50,8 +50,8 @@ The retained Center STEP is the patterned design, not the current plain
 variant. For plain Center, the source replay volume of 17601.706933330777
 mm³ plus 26.24 mm³ of marking material and 209.43951023931956 mm³ of
 blind-hole material gives 17837.3864435701 mm³ at Medium. The plain
-Small/Large expectations similarly restore the independently calculated
-removed material. Do not compare the plain body against the patterned STEP.
+Small/Large expectations come from the independent corrected-source replay
+of the plain and patterned bodies, not from candidate measurements. Do not compare the plain body against the patterned STEP.
 
 ## Requirements and inspection
 
@@ -76,15 +76,37 @@ the four coupled dimensions per state.
 
 | Member | Small volume (mm³) | Large volume (mm³) | Restored Medium (mm³) |
 | --- | ---: | ---: | ---: |
-| Center | 6803.942698 | 41058.948087 | 17837.386444 |
-| Edge | 4262.864504 | 28480.572408 | 11788.368618 |
-| Corner left/right | 5672.531924 | 27483.103411 | 12743.414494 |
+| Center | 6694.433406 | 41058.948087 | 17837.386444 |
+| Edge | 4219.675425 | 28480.572408 | 11788.368618 |
+| Corner left/right | 5577.961839 | 27170.473707 | 12743.414494 |
 
 The exact changed bounds are in each linked YAML. The base depth extends
 towards −Y; Small has a 4.4 mm positive Y extent including its locator.
 Edge's maximum Z changes from 1.855 (Small) to 5.855 (Large), then
 3.855 mm. Left/right corner cut boundaries remain at 19.5 mm in their
 respective handed directions.
+
+The model uses native rounded Path2D corners and symbolic radius bounds.
+The minimum available arm span must accommodate the neighboring convex
+radius, concave radius and 0.25 mm straight segment. For these size states:
+
+| Member | Small inner radius | Medium | Large |
+| --- | ---: | ---: | ---: |
+| Center / Edge | 8.8734375 | 10 | 10 |
+| Corner | 8.8734375 | 10 | 8.395 |
+
+All radii are in mm. Outer radii remain 6 mm. Medium independent source
+and nominal references are unchanged. The Small and Corner Large edit
+volumes intentionally supersede the defective legacy reversed-tangent
+geometry. See [independent corrected source replay](rounded-profile-reference.py).
+
+The four historical patterned standalone size contracts also passed their
+three native edits against the independent corrected source. Small
+volumes (Center, Edge, Corner L/R) are 6610.99371798616,
+4169.739115522141 and 5544.899815693839 mm³ respectively; Corner Large
+27064.958402647168 mm³. Full selected standalone and assembly
+qualification remains required. These one-time checks did not add
+catalog variants.
 
 ## Tube interface changes
 
@@ -107,13 +129,11 @@ full mode. They are checked in memory after opening the nominal saved
 model; no edited save/reopen checkpoint is declared.
 
 The numerical limits are CAD verification limits, not manufacturing
-tolerances. Small/Large volume and bounds do not prove tangent continuity,
-continuous parameter ranges or installed physical fit. Known radius
-proposals [#11](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/11) and
-[#12](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/12) are separate design decisions.
-No changed radii, independent reference replacement, configuration table,
-panel-pin suppression, elastic preload or other tube sizes are qualified
-by this specification.
+tolerances. Small/Large volume and bounds alone do not prove continuous parameter
+ranges or installed physical fit. The corrected rounded profiles address
+the known model defect in #11/#12 at the supported size states. No
+independent reference replacement, configuration table, panel-pin
+suppression, elastic preload or other tube sizes are qualified here.
 
 ## References
 
