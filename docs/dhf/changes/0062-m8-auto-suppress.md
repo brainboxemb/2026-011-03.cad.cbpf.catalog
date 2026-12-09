@@ -23,3 +23,5 @@ saved edits and independent placement, fit and geometry contracts. Check
 linked rail edits through the zero threshold in the corner assembly. Keep
 all independent references and tolerances unchanged. No pin, model-ID,
 physical geometry, activation or publication change.
+
+Accepted as step0035 via #306, DEV 619b93da. Final full 48339147302 passed all four cases and 37 edits; permanent gates 48340043984, 48340071108 and 48340054599 passed (no active model selection). See [review](../history/reviews/step0035-m8-auto-suppress.md).

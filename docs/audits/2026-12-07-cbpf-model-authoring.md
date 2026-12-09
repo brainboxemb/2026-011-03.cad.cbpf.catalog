@@ -164,3 +164,12 @@ Full 48337787988 passed both Free variants (eight edits) and all five Display
 Frame cases. No reference or verification changes. Retain the three numeric
 entry picks until CBPF #752 is qualified; no new generic dovetail primitive
 or alternative geometry claimed.
+
+A05/A10 — Step0036 / #311: renamed four complete tube-interface couplers,
+moved shared rail/receiver sections out of the Edge family, and separated
+Edge and Corner construction. Actual model source contains ASCII sections,
+station and frame views; MechanicalFrame separates couplers from tube/clamp
+placement. Exact full 48341120482 passed 15 cases and 21 edits. Four assembly
+expectation files changed only native definition names. Existing coordinate
+picks and tangent profiles remain pending focused source/API review. Source
+readability criteria now live in AGENTS.md as well as #133.

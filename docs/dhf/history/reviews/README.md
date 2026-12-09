@@ -40,3 +40,5 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0032 — Frame tube primitive review](step0032-frame-tube-primitive.md)
 - [step0033 — Free tube clamp source quality](step0033-clamp-source-quality.md)
 - [step0034 — MFT physical model names](step0034-mft-model-names.md)
+- [step0035 — M8 automatic suppression](step0035-m8-auto-suppress.md)
+- [step0036 — HUB75 coupler source quality](step0036-coupler-source-quality.md)
