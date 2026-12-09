@@ -14,7 +14,7 @@ import yaml
 
 from cad_model_build.config import active_variant_ids
 from cad_model_build.plan import plan_digest, source_sha
-from cad_model_build.publish import publish
+from cad_model_build.publish import PublishError, publish
 from cad_model_ci.__main__ import (
     _output_namespace, _selection, model_selection, verification_mode,
 )
@@ -98,6 +98,22 @@ class RollingReviewIntegration(unittest.TestCase):
             self.assertEqual(report["source_sha"], candidate_sha)
             self.assertEqual(report["plan_sha256"], plan_digest(candidate))
 
+            self.assertRegex(report["runtime_image"]["id"], r"^sha256:[0-9a-f]{64}$")
+            self.assertIn("prepare_runtime", report["phases"])
+
+            # A corrupted completion report must not change even the disposable
+            # build ref. Restore the exact report before the successful attempt.
+            report_path = candidate_dir / "host-performance.json"
+            original_report = report_path.read_bytes()
+            try:
+                report_path.write_text(json.dumps({**report, "plan_sha256": "0" * 64}))
+                with self.assertRaises(PublishError):
+                    publish(repo=source, namespace="test", source_ref=branch,
+                            source_sha=candidate_sha, full=True, review_run=review)
+                self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), original)
+            finally:
+                report_path.write_bytes(original_report)
+
             # Only the local disposable remote is writable in this test.
             commit = publish(repo=source, namespace="test", source_ref=branch,
                              source_sha=candidate_sha, full=True, review_run=review)
@@ -148,6 +164,7 @@ class RollingReviewIntegration(unittest.TestCase):
                 "local_generated": commit, "built_variants": 1,
                 "inherited_variants": len(rows) - 1, "public_variants": len(rows),
                 "unchanged_sibling_scopes": ["main", "dev"], "remote": "disposable local Git",
+                "corrupt_completion_rejected_without_ref_change": True,
             }, indent=2) + "\n")
             print(f"Rolling review: 1 native build, {len(rows) - 1} unchanged inherited "
                   f"variants, {len(rows)} verified pages; MAIN and DEV tree hashes unchanged",

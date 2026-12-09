@@ -44,25 +44,33 @@ jobs:
           --root build --summary "$GITHUB_STEP_SUMMARY"
           --github-output "$GITHUB_OUTPUT"
 
-      - name: Inspect actual EXP verification evidence
-        if: success() && hashFiles('build/exp/build-plan.json') != ''
-        env:
-          PYTHONPATH: modules/ci/src:modules/build/src
-        run: python -m unittest discover -s modules/ci/tests/integration -p test_exp_evidence.py -v
-
-      - name: Check out immutable independent DEV for read-only replay
+      - name: Check out historical generated catalog read-only
         uses: actions/checkout@v7
         with:
-          ref: 2ddee79b05091d2bb91461cc24d6fbbff0084794
-          path: build/compatibility/dev-source
-          fetch-depth: 0
+          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
+          path: build/compatibility/generated
+          fetch-depth: 1
           persist-credentials: false
 
-      - name: Replay latest DEV planning without CAD
+      - name: Set up Hugo for local rolling review
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.169.0"
+          extended: true
+
+      - name: Verify native rolling review against historical catalog
         env:
-          PYTHONPATH: modules/ci/src:modules/build/src
-          CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
-        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_replay.py -v
+          PYTHONPATH: modules/ci/src:modules/build/src:modules/pages/src
+          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/generated
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_review_pipeline.py -v
+
+      - name: Retain rolling review evidence
+        if: always() && hashFiles('build/compatibility/review-evidence/local-review.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: exp-review-${{ github.sha }}-${{ github.run_id }}
+          path: build/compatibility/review-evidence/
+          if-no-files-found: error
 
       - name: Set up Hugo for local Pages verification
         if: success() && hashFiles('build/exp/build-plan.json') != ''
