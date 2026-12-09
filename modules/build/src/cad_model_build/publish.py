@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 
 from .config import active_variant_ids, BuildConfigError, discover_models, load_project
-from .plan import plan_digest, source_sha as checked_out_sha
+from .plan import plan_digest, require_completed_build, source_sha as checked_out_sha
 
 
 class PublishError(RuntimeError):
@@ -298,21 +298,11 @@ def _update_test_scope(
 
 
 def _require_completed_build(candidate_scope: Path, plan: dict) -> None:
-    """Reject missing, failed or mismatched completion evidence before Git writes."""
-    path = candidate_scope / "host-performance.json"
+    """Apply the shared completion contract before any publication write."""
     try:
-        report = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        raise PublishError("candidate has no valid build completion report") from exc
-    if (not isinstance(report, dict) or report.get("schema") != 1
-            or report.get("status") != "passed"
-            or report.get("source_sha") != plan.get("source_sha")
-            or report.get("verification") != plan.get("verification")
-            or report.get("forge") != plan.get("forge")
-            or report.get("solidcraft") != plan.get("solidcraft")
-            or report.get("variant_count") != len(plan["models"])
-            or report.get("plan_sha256") != plan_digest(plan)):
-        raise PublishError("candidate build completion report is failed or does not match the plan")
+        require_completed_build(candidate_scope, plan)
+    except ValueError as exc:
+        raise PublishError(str(exc)) from exc
 
 
 def _review_identity(value: dict) -> tuple[int, int, int]:

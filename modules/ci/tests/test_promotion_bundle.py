@@ -9,6 +9,7 @@ import yaml
 from unittest.mock import patch
 
 from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_build.plan import plan_digest
 from cad_model_ci.config import BuildSelection
 from cad_model_ci.items import PythonModule, discover_models
 from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
@@ -22,6 +23,15 @@ class PromotionBundleTests(unittest.TestCase):
     def write(self, path, value):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(value), encoding="utf-8")
+
+    def completed_plan(self, path, plan):
+        """Fixture for the same final-plan completion record the host writes."""
+        self.write(path, plan)
+        self.write(path.with_name("host-performance.json"), {
+            "schema": 1, "status": "passed",
+            **{key: plan[key] for key in ("source_sha", "verification", "forge", "solidcraft")},
+            "variant_count": len(plan["models"]), "plan_sha256": plan_digest(plan),
+        })
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -50,7 +60,7 @@ class PromotionBundleTests(unittest.TestCase):
         self.verify_source.with_suffix(".verify.py").write_text(
             "def test_first(model): pass\ndef test_second(model): pass\n")
         self.write(self.output / RECEIPT, self.expected)
-        self.write(self.scope / "build-plan.json", {
+        self.completed_plan(self.scope / "build-plan.json", {
             "namespace": "main", "source_sha": "source", "verification": "full",
             "forge": {"repository": "owner/repo", "version": "pin", "snapshot": "step0107"},
             "solidcraft": self.runtime,
@@ -89,6 +99,33 @@ class PromotionBundleTests(unittest.TestCase):
         bundle = self.output / BUNDLE
         validate_bundle(self.root, bundle, self.expected, self.project)
         self.assertTrue((bundle / "models/box/reference-comparison.json").is_file())
+
+    def test_reuse_requires_exact_successful_host_completion(self):
+        stage_bundle(self.root, self.project, self.expected)
+        bundle = self.output / BUNDLE
+        path = bundle / "host-performance.json"
+        report = json.loads(path.read_text())
+        for changes in ({"status": "failed"}, {"source_sha": "other"},
+                        {"verification": "regression"}, {"forge": {}},
+                        {"solidcraft": {}}, {"variant_count": 2},
+                        {"variant_count": True}, {"plan_sha256": "wrong"}):
+            self.write(path, {**report, **changes})
+            with self.subTest(changes=changes), self.assertRaisesRegex(
+                    ValueError, "completion report"):
+                validate_bundle(self.root, bundle, self.expected, self.project)
+        path.unlink()
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(path, {key: value for key, value in report.items()
+                          if key != "plan_sha256"})
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
+        self.write(path, report)
+        plan_path = bundle / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        self.write(plan_path, {**plan, "source_ref": "another-ref"})
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            validate_bundle(self.root, bundle, self.expected, self.project)
 
     def test_reduced_model_report_cannot_be_used_as_full_evidence(self):
         stage_bundle(self.root, self.project, self.expected)
@@ -142,7 +179,7 @@ class PromotionBundleTests(unittest.TestCase):
         plan_path = self.scope / "build-plan.json"
         plan = json.loads(plan_path.read_text())
         plan["models"][0]["model_tests"] = groups
-        self.write(plan_path, plan)
+        self.completed_plan(plan_path, plan)
         scope = {**self.verification_scope, "model_test_selection": "model"}
         report = {**self.model_report, "test_selection": "model"}
         self.write(self.model / "verification-scope.json", scope)
@@ -344,7 +381,7 @@ class PromotionBundleTests(unittest.TestCase):
         plan = json.loads(plan_path.read_text())
         plan["models"].append({**plan["models"][0], "id": "box-private",
                                "qualification_only": True})
-        self.write(plan_path, plan)
+        self.completed_plan(plan_path, plan)
         for file in self.model.iterdir():
             self.write(self.scope / "models/box-private" / file.name,
                        json.loads(file.read_text()))
@@ -366,7 +403,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "dev"})
+        self.completed_plan(path, {**plan, "namespace": "dev"})
         models = discover_models(self.root, self.project)
         selection = BuildSelection("dev", None, None, ("test", "build"), verification="full")
         with patch("cad_model_ci.promotion.git", side_effect=["source", "tree"]):
@@ -400,7 +437,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "dev"})
+        self.completed_plan(path, {**plan, "namespace": "dev"})
         models = discover_models(self.root, self.project)
         modules = (PythonModule("build", self.root / "modules/build"),)
         selection = BuildSelection("dev", ("build",), ("box",),
@@ -577,7 +614,7 @@ class PromotionBundleTests(unittest.TestCase):
         shutil.copytree(self.scope, scope)
         path = scope / "build-plan.json"
         plan = json.loads(path.read_text())
-        self.write(path, {**plan, "namespace": "test"})
+        self.completed_plan(path, {**plan, "namespace": "test"})
         models = discover_models(self.root, self.project)
         selection = BuildSelection("feature/test", ("ci",), ("box",),
                                    ("test", "build"), output_scope="test", verification="full")

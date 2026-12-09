@@ -196,6 +196,11 @@ candidate plan (SHA-256, source, pins, mode and variant count). A new build
 invalidates the previous completion report before writing its plan. Missing,
 failed or mismatched evidence cannot publish. This is a build-completion
 check, not a substitute for the independent full qualification receipt.
+The same completion check is used for qualification reuse, in addition to
+all full model evidence checks. An older archive without a matching final-plan
+digest is historical evidence only; it cannot satisfy the proposed reuse
+contract. The normal fallback is a new full qualification, not acceptance of
+an incomplete archive.
 
 ### Local EXP website check and durable assembly
 

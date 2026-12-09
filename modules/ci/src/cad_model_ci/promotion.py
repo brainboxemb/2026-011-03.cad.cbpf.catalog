@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 
 
+from cad_model_build.plan import require_completed_build
 from cad_model_build.verification_paths import load_expectations, verification_path
 
 from .history import _json
@@ -246,6 +247,9 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         for filename in required:
             if _read_json(model_dir / filename).get("status") != "passed":
                 raise ValueError(f"Unsuccessful promotion evidence: {model_id}/{filename}")
+    # Reuse the same exact host completion check as the candidate publisher.
+    # This is additional to, not a replacement for, full model qualification.
+    require_completed_build(bundle, plan)
 
 
 def _validate_model_checks(scope, report, groups):

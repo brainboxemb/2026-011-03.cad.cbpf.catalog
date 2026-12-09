@@ -533,3 +533,17 @@ summary module in the EXP workflow; show measured runtime identity and clarify
 that preparation phase and its child times overlap. Test a malformed image
 inspection and a mutable image reference, and retain exact-version checks in
 the container. Qualify only the single Bolted Flange, with publication disabled.
+
+## Iteration 33 — One completion check for publication and qualification reuse
+
+The existing candidate publisher checks the host completion report against the
+exact final build plan; full qualification reuse currently only checks the
+plan and per-model evidence, and can accept a missing or unrelated completion
+report. Move the existing completion check to the build plan module and use it
+at both boundaries. Preserve the independent full qualification checks; the
+host report alone is not model qualification. A missing, failed or mismatched
+report must reject reuse so the existing production fallback can run full.
+Older reports without the exact plan digest remain historical evidence but do
+not satisfy the proposed reuse contract. No production workflow is changed.
+Test the actual staging and reuse roundtrip, missing/failed report, wrong
+source, runtime, variant count and changed plan, plus existing publisher tests.
