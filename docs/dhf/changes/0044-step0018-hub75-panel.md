@@ -14,3 +14,5 @@ Catalog step0018, [issue #251](https://github.com/brainboxemb/2026-011-04.cad.cb
 ## Status
 
 Reserved; implementation prepared. Reused 33 identical body mappings via seven named aliases; changed Detailed YAML from 497 to 387 lines. Expanding only the added aliases reconstructs the original YAML byte-for-byte, including all pre-existing anchors and edit order. No changed-state values altered. Full qualification pending.
+
+First CI [48280726906](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48280726906) failed before CAD started: build.yml incorrectly listed a variant ID as a separate model owner. Select the single owner hub75-panel, which contains both variants. All 14 relative links in the new/updated model documents resolve. No geometry, contract or test change to address the selection failure.
