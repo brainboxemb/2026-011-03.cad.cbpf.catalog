@@ -70,74 +70,117 @@ class _LatchBase:
         THICKNESS_MM = 2.0
         BEND_RADIUS_MM = 0.6
         K_FACTOR = 0.40
+        FOOT_START_X_MM = 15.5
+        FOOT_LENGTH_MM = 43
+        FOOT_WIDTH_MM = 16.5
+        FRONT_WEB_WIDTH_MM = 7.6
+        FRONT_FOLD_LENGTH_MM = 10
+        FRONT_TAB_LENGTH_MM = 11
+        FRONT_LOBE_RADIUS_MM = 3.5
+        REAR_TAB_LENGTH_MM = 11
+        REAR_LOBE_RADIUS_MM = 3.75
+        REAR_CORNER_RADIUS_MM = 3
+        NECK_RELIEF_DEPTH_MM = 1
+        NECK_RELIEF_LENGTH_MM = 2
+        FRONT_TIP_LEG_LENGTH_MM = 8.9
+        FRONT_TAPER_RUN_MM = 3
+        MOUNT_HOLE_OFFSET_MM = 23
+        MOUNT_HOLE_PITCH_MM = 14
+        MOUNT_HOLE_D_MM = 4.2
 
-        # The flat blank is symmetric about Y=0. Its central web stays fixed;
-        # front and rear hinge tabs rise on each side after the holes are cut.
-        # A 90-degree bend allowance locates each tab in the developed sheet.
+        # Flat XY blank, symmetric about Y=0 (not to scale):
+        #       front tab          rear tab
+        #           o                 o
+        #     ------fold----    ------fold------  +Y
+        #     ============= fixed web ==========  Y=0 -> X
+        #     ------fold----    ------fold------  -Y
+        #           o                 o
+        FRONT_WEB_HALF_WIDTH_MM = FRONT_WEB_WIDTH_MM / 2
+        REAR_WEB_HALF_WIDTH_MM = FOOT_WIDTH_MM / 2
+        FOOT_END_X_MM = FOOT_START_X_MM + FOOT_LENGTH_MM
+        FRONT_FOLD_END_X_MM = FOOT_START_X_MM + FRONT_FOLD_LENGTH_MM
+        FRONT_TAB_END_X_MM = FOOT_START_X_MM + FRONT_TAB_LENGTH_MM
+        NECK_END_X_MM = FRONT_FOLD_END_X_MM + NECK_RELIEF_LENGTH_MM
+        NECK_HALF_WIDTH_MM = FRONT_WEB_HALF_WIDTH_MM - NECK_RELIEF_DEPTH_MM
+        REAR_TAB_START_X_MM = _REAR_HINGE_X_MM - REAR_TAB_LENGTH_MM / 2
+        REAR_TAB_END_X_MM = _REAR_HINGE_X_MM + REAR_TAB_LENGTH_MM / 2
+        REAR_CORNER_X_MM = FOOT_END_X_MM - REAR_CORNER_RADIUS_MM
+        REAR_CORNER_Y_MM = REAR_WEB_HALF_WIDTH_MM - REAR_CORNER_RADIUS_MM
+
+        # Develop each 90-degree bend, then locate the pivot from its
+        # height in the formed tab and the outside bend radius.
         BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
-        FRONT_BEND_END_MM = 3.8 + BEND_ALLOWANCE_MM
-        REAR_BEND_END_MM = 8.25 + BEND_ALLOWANCE_MM
-        # The assembled pin height includes the outer bend radius. The
-        # remaining straight-leg distance is measured from the bend end.
         OUTER_BEND_RADIUS_MM = BEND_RADIUS_MM + THICKNESS_MM
-        FRONT_AXIS_MM = FRONT_BEND_END_MM + _FRONT_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
-        REAR_AXIS_MM = REAR_BEND_END_MM + _REAR_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
-        FRONT_TIP_MM = FRONT_BEND_END_MM + 8.9
-        # Exact taper intersection from the retained developed source outline.
-        FRONT_TAPER_END_MM = 25.90449438202247
-        CORNER_MID_MM = 3 / sqrt(2)
+        FRONT_BEND_END_MM = FRONT_WEB_HALF_WIDTH_MM + BEND_ALLOWANCE_MM
+        REAR_BEND_END_MM = REAR_WEB_HALF_WIDTH_MM + BEND_ALLOWANCE_MM
+        FRONT_PIN_Y_MM = FRONT_BEND_END_MM + _FRONT_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
+        REAR_PIN_Y_MM = REAR_BEND_END_MM + _REAR_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
+        FRONT_TIP_Y_MM = FRONT_BEND_END_MM + FRONT_TIP_LEG_LENGTH_MM
+        # Retain this measured intersection; no independent formed taper
+        # dimension is available from the source.
+        FRONT_TAPER_BEND_X_MM = 25.90449438202247
+        FRONT_TAPER_TIP_X_MM = FRONT_TAPER_BEND_X_MM + FRONT_TAPER_RUN_MM
+        CORNER_MID_MM = REAR_CORNER_RADIUS_MM / sqrt(2)
 
         with Sketch("Mounting foot developed outline", plane=Plane.XY) as blank:
             Path2D([
-                Start(15.5, FRONT_AXIS_MM),
-                LineTo(15.5, -FRONT_AXIS_MM),
-                LineTo(17, -FRONT_AXIS_MM),
+                Start(FOOT_START_X_MM, FRONT_PIN_Y_MM),
+                Down(2 * FRONT_PIN_Y_MM),
+                LineTo(_FRONT_HINGE_X_MM - FRONT_LOBE_RADIUS_MM, -FRONT_PIN_Y_MM),
                 ArcTo(
-                    through=(_FRONT_HINGE_X_MM, -FRONT_AXIS_MM - 3.5),
-                    end=(24, -FRONT_AXIS_MM),
+                    through=(_FRONT_HINGE_X_MM, -FRONT_PIN_Y_MM - FRONT_LOBE_RADIUS_MM),
+                    end=(_FRONT_HINGE_X_MM + FRONT_LOBE_RADIUS_MM, -FRONT_PIN_Y_MM),
                 ),
-                LineTo(26.5, -FRONT_AXIS_MM),
-                LineTo(26.5, -FRONT_TIP_MM),
-                LineTo(FRONT_TAPER_END_MM + 3, -FRONT_TIP_MM),
-                LineTo(FRONT_TAPER_END_MM, -FRONT_BEND_END_MM),
-                LineTo(25.5, -3.8),
-                LineTo(25.5, -2.8),
-                LineTo(27.5, -2.8),
-                LineTo(27.5, -8.25),
-                LineTo(40, -8.25),
-                LineTo(40, -REAR_BEND_END_MM),
-                LineTo(41.75, -REAR_AXIS_MM),
+                LineTo(FRONT_TAB_END_X_MM, -FRONT_PIN_Y_MM),
+                LineTo(FRONT_TAB_END_X_MM, -FRONT_TIP_Y_MM),
+                LineTo(FRONT_TAPER_TIP_X_MM, -FRONT_TIP_Y_MM),
+                LineTo(FRONT_TAPER_BEND_X_MM, -FRONT_BEND_END_MM),
+                LineTo(FRONT_FOLD_END_X_MM, -FRONT_WEB_HALF_WIDTH_MM),
+                LineTo(FRONT_FOLD_END_X_MM, -NECK_HALF_WIDTH_MM),
+                LineTo(NECK_END_X_MM, -NECK_HALF_WIDTH_MM),
+                LineTo(NECK_END_X_MM, -REAR_WEB_HALF_WIDTH_MM),
+                LineTo(REAR_TAB_START_X_MM, -REAR_WEB_HALF_WIDTH_MM),
+                LineTo(REAR_TAB_START_X_MM, -REAR_BEND_END_MM),
+                LineTo(_REAR_HINGE_X_MM - REAR_LOBE_RADIUS_MM, -REAR_PIN_Y_MM),
                 ArcTo(
-                    through=(_REAR_HINGE_X_MM, -REAR_AXIS_MM - 3.75),
-                    end=(49.25, -REAR_AXIS_MM),
+                    through=(_REAR_HINGE_X_MM, -REAR_PIN_Y_MM - REAR_LOBE_RADIUS_MM),
+                    end=(_REAR_HINGE_X_MM + REAR_LOBE_RADIUS_MM, -REAR_PIN_Y_MM),
                 ),
-                LineTo(51, -REAR_BEND_END_MM),
-                LineTo(51, -8.25),
-                LineTo(55.5, -8.25),
-                ArcTo(through=(55.5 + CORNER_MID_MM, -5.25 - CORNER_MID_MM), end=(58.5, -5.25)),
-                LineTo(58.5, 5.25),
-                ArcTo(through=(55.5 + CORNER_MID_MM, 5.25 + CORNER_MID_MM), end=(55.5, 8.25)),
-                LineTo(51, 8.25),
-                LineTo(51, REAR_BEND_END_MM),
-                LineTo(49.25, REAR_AXIS_MM),
+                LineTo(REAR_TAB_END_X_MM, -REAR_BEND_END_MM),
+                LineTo(REAR_TAB_END_X_MM, -REAR_WEB_HALF_WIDTH_MM),
+                LineTo(REAR_CORNER_X_MM, -REAR_WEB_HALF_WIDTH_MM),
                 ArcTo(
-                    through=(_REAR_HINGE_X_MM, REAR_AXIS_MM + 3.75),
-                    end=(41.75, REAR_AXIS_MM),
+                    through=(REAR_CORNER_X_MM + CORNER_MID_MM,
+                             -REAR_CORNER_Y_MM - CORNER_MID_MM),
+                    end=(FOOT_END_X_MM, -REAR_CORNER_Y_MM),
                 ),
-                LineTo(40, REAR_BEND_END_MM),
-                LineTo(40, 8.25),
-                LineTo(27.5, 8.25),
-                LineTo(27.5, 2.8),
-                LineTo(25.5, 2.8),
-                LineTo(25.5, 3.8),
-                LineTo(FRONT_TAPER_END_MM, FRONT_BEND_END_MM),
-                LineTo(FRONT_TAPER_END_MM + 3, FRONT_TIP_MM),
-                LineTo(26.5, FRONT_TIP_MM),
-                LineTo(26.5, FRONT_AXIS_MM),
-                LineTo(24, FRONT_AXIS_MM),
+                Up(2 * REAR_CORNER_Y_MM),
                 ArcTo(
-                    through=(_FRONT_HINGE_X_MM, FRONT_AXIS_MM + 3.5),
-                    end=(17, FRONT_AXIS_MM),
+                    through=(REAR_CORNER_X_MM + CORNER_MID_MM,
+                             REAR_CORNER_Y_MM + CORNER_MID_MM),
+                    end=(REAR_CORNER_X_MM, REAR_WEB_HALF_WIDTH_MM),
+                ),
+                LineTo(REAR_TAB_END_X_MM, REAR_WEB_HALF_WIDTH_MM),
+                LineTo(REAR_TAB_END_X_MM, REAR_BEND_END_MM),
+                LineTo(_REAR_HINGE_X_MM + REAR_LOBE_RADIUS_MM, REAR_PIN_Y_MM),
+                ArcTo(
+                    through=(_REAR_HINGE_X_MM, REAR_PIN_Y_MM + REAR_LOBE_RADIUS_MM),
+                    end=(_REAR_HINGE_X_MM - REAR_LOBE_RADIUS_MM, REAR_PIN_Y_MM),
+                ),
+                LineTo(REAR_TAB_START_X_MM, REAR_BEND_END_MM),
+                LineTo(REAR_TAB_START_X_MM, REAR_WEB_HALF_WIDTH_MM),
+                LineTo(NECK_END_X_MM, REAR_WEB_HALF_WIDTH_MM),
+                LineTo(NECK_END_X_MM, NECK_HALF_WIDTH_MM),
+                LineTo(FRONT_FOLD_END_X_MM, NECK_HALF_WIDTH_MM),
+                LineTo(FRONT_FOLD_END_X_MM, FRONT_WEB_HALF_WIDTH_MM),
+                LineTo(FRONT_TAPER_BEND_X_MM, FRONT_BEND_END_MM),
+                LineTo(FRONT_TAPER_TIP_X_MM, FRONT_TIP_Y_MM),
+                LineTo(FRONT_TAB_END_X_MM, FRONT_TIP_Y_MM),
+                LineTo(FRONT_TAB_END_X_MM, FRONT_PIN_Y_MM),
+                LineTo(_FRONT_HINGE_X_MM + FRONT_LOBE_RADIUS_MM, FRONT_PIN_Y_MM),
+                ArcTo(
+                    through=(_FRONT_HINGE_X_MM, FRONT_PIN_Y_MM + FRONT_LOBE_RADIUS_MM),
+                    end=(_FRONT_HINGE_X_MM - FRONT_LOBE_RADIUS_MM, FRONT_PIN_Y_MM),
                 ),
                 Close(),
             ])
@@ -147,32 +190,48 @@ class _LatchBase:
             k_factor=K_FACTOR, rule_name="Mounting foot 2 mm",
         )
 
+        first_mount_x = FOOT_START_X_MM + MOUNT_HOLE_OFFSET_MM
         with Sketch("Mounting foot through-holes", plane=Plane.XY, offset=THICKNESS_MM) as holes:
-            for x_mm in (38.5, 52.5):
-                Circle2D(d=4.2).move(x=x_mm)
+            Circle2D(d=MOUNT_HOLE_D_MM).move(x=first_mount_x)
+            Circle2D(d=MOUNT_HOLE_D_MM).move(x=first_mount_x + MOUNT_HOLE_PITCH_MM)
             for side in (-1, 1):
                 Circle2D(d=_BAIL_PIN_D_MM + _PIN_CLEARANCE_MM).move(
-                    x=_REAR_HINGE_X_MM, y=side * REAR_AXIS_MM,
+                    x=_REAR_HINGE_X_MM, y=side * REAR_PIN_Y_MM,
                 )
                 Circle2D(d=_FRONT_PIN_D_MM + _PIN_CLEARANCE_MM).move(
-                    x=_FRONT_HINGE_X_MM, y=side * FRONT_AXIS_MM,
+                    x=_FRONT_HINGE_X_MM, y=side * FRONT_PIN_Y_MM,
                 )
         foot = foot - holes.extrude(-2 * THICKNESS_MM)
 
         # Drill the locking rivet bore and its shallow underside seat in flat stock.
         foot = foot + CounterboreHole(
             d=_LOCKING_RIVET_BORE_D_MM, counterbore_d=4.0, counterbore_depth=0.4,
-            through_all=True, direction=Vector(0, 0, 1),
+            through_all=True, direction=Axis.Z,
         ).at(_LOCKING_RIVET_X_MM, 0, 0)
 
-        # Fold the rear pair first, then the front pair, holding the web fixed.
-        for line in (
-            ((40, 8.25), (51, 8.25)),
-            ((51, -8.25), (40, -8.25)),
-            ((15.5, 3.8), (25.5, 3.8)),
-            ((25.5, -3.8), (15.5, -3.8)),
-        ):
-            foot = foot.fold(line=line, angle=90, fixed=(29.5, 0, 0), position="start")
+        # Form the rear tabs first, then the front tabs. Reverse the line
+        # directions across the fixed web so the tabs rise together.
+        fixed_web = (29.5, 0, 0)
+        foot = foot.fold(
+            line=((REAR_TAB_START_X_MM, REAR_WEB_HALF_WIDTH_MM),
+                  (REAR_TAB_END_X_MM, REAR_WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
+        foot = foot.fold(
+            line=((REAR_TAB_END_X_MM, -REAR_WEB_HALF_WIDTH_MM),
+                  (REAR_TAB_START_X_MM, -REAR_WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
+        foot = foot.fold(
+            line=((FOOT_START_X_MM, FRONT_WEB_HALF_WIDTH_MM),
+                  (FRONT_FOLD_END_X_MM, FRONT_WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
+        foot = foot.fold(
+            line=((FRONT_FOLD_END_X_MM, -FRONT_WEB_HALF_WIDTH_MM),
+                  (FOOT_START_X_MM, -FRONT_WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
 
         return foot
 
@@ -267,16 +326,30 @@ class _LatchHandle:
         BEND_RADIUS_MM = 0.9
         K_FACTOR = 0.40
         WIDTH_MM = 16.5
+        WEB_FRONT_X_MM = 25.3
+        CHEEK_FRONT_X_MM = 26.3
+        CHEEK_REAR_X_MM = 57
+        CHEEK_STRAIGHT_LENGTH_MM = 9.6
+        LOCK_OPENING_LENGTH_MM = 3.8
+        LOCK_OPENING_WIDTH_MM = 9.0
+        LOCK_OPENING_X_MM = 58.45
 
         # The flat blank is symmetric about Y=0. The central 11.5 mm web
         # stays fixed while the side cheeks fold up in the local frame.
         # The assembly turns the handle over so the cheeks face the base.
         # Develop the bend and measure the pin centers down the cheeks.
+        # XY blank, looking from above:
+        #     front pivot    bail pivot   rear pivot
+        #          o             o             o
+        #      ----------- fold line -----------  +Y
+        #      =========== fixed web ===========  Y=0 -> X
+        #      ----------- fold line -----------  -Y
+        #          o             o             o
         OUTER_BEND_RADIUS_MM = BEND_RADIUS_MM + THICKNESS_MM
         BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
         WEB_HALF_WIDTH_MM = WIDTH_MM / 2 - OUTER_BEND_RADIUS_MM
         BEND_END_Y_MM = WEB_HALF_WIDTH_MM + BEND_ALLOWANCE_MM
-        CHEEK_HALF_WIDTH_MM = BEND_END_Y_MM + 9.6
+        CHEEK_HALF_WIDTH_MM = BEND_END_Y_MM + CHEEK_STRAIGHT_LENGTH_MM
         FRONT_HINGE_Y_MM = (
             BEND_END_Y_MM + _HEIGHT_MM - _FRONT_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
         )
@@ -293,24 +366,24 @@ class _LatchHandle:
         with Sketch("Operating handle blank", plane=Plane.XY) as blank:
             Path2D([
                 Start(_LENGTH_MM, -BEND_END_Y_MM),
-                LineTo(57, -CHEEK_HALF_WIDTH_MM),
-                LineTo(26.3, -CHEEK_HALF_WIDTH_MM),
+                LineTo(CHEEK_REAR_X_MM, -CHEEK_HALF_WIDTH_MM),
+                LineTo(CHEEK_FRONT_X_MM, -CHEEK_HALF_WIDTH_MM),
                 LineTo(_FRONT_HINGE_X_MM, -HINGE_OUTER_Y_MM),
                 ArcTo(
                     through=(_FRONT_HINGE_X_MM - HINGE_LOBE_RADIUS_MM, -FRONT_HINGE_Y_MM),
                     end=(_FRONT_HINGE_X_MM, -HINGE_INNER_Y_MM),
                 ),
-                LineTo(25.3, -HINGE_INNER_Y_MM),
-                LineTo(25.3, -WEB_HALF_WIDTH_MM),
-                LineTo(25.3, WEB_HALF_WIDTH_MM),
-                LineTo(25.3, HINGE_INNER_Y_MM),
+                LineTo(WEB_FRONT_X_MM, -HINGE_INNER_Y_MM),
+                LineTo(WEB_FRONT_X_MM, -WEB_HALF_WIDTH_MM),
+                LineTo(WEB_FRONT_X_MM, WEB_HALF_WIDTH_MM),
+                LineTo(WEB_FRONT_X_MM, HINGE_INNER_Y_MM),
                 LineTo(_FRONT_HINGE_X_MM, HINGE_INNER_Y_MM),
                 ArcTo(
                     through=(_FRONT_HINGE_X_MM - HINGE_LOBE_RADIUS_MM, FRONT_HINGE_Y_MM),
                     end=(_FRONT_HINGE_X_MM, HINGE_OUTER_Y_MM),
                 ),
-                LineTo(26.3, CHEEK_HALF_WIDTH_MM),
-                LineTo(57, CHEEK_HALF_WIDTH_MM),
+                LineTo(CHEEK_FRONT_X_MM, CHEEK_HALF_WIDTH_MM),
+                LineTo(CHEEK_REAR_X_MM, CHEEK_HALF_WIDTH_MM),
                 LineTo(_LENGTH_MM, BEND_END_Y_MM),
                 Close(),
             ])
@@ -323,25 +396,30 @@ class _LatchHandle:
         # Six physical pivot holes in the flat stock.
         with Sketch("Handle openings", offset=THICKNESS_MM) as holes:
             for side in (-1, 1):
-                for x_mm, y_mm, diameter_mm in (
-                    (_BAIL_PIN_X_MM, BAIL_PIN_Y_MM, _BAIL_PIN_D_MM + _PIN_CLEARANCE_MM),
-                    (_REAR_HINGE_X_MM, REAR_HINGE_Y_MM, _BAIL_PIN_D_MM + _PIN_CLEARANCE_MM),
-                    (_FRONT_HINGE_X_MM, FRONT_HINGE_Y_MM, _FRONT_PIN_D_MM + _PIN_CLEARANCE_MM),
-                ):
-                    Circle2D(d=diameter_mm).move(x=x_mm, y=side * y_mm)
+                Circle2D(d=_BAIL_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=_BAIL_PIN_X_MM, y=side * BAIL_PIN_Y_MM,
+                )
+                Circle2D(d=_BAIL_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=_REAR_HINGE_X_MM, y=side * REAR_HINGE_Y_MM,
+                )
+                Circle2D(d=_FRONT_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=_FRONT_HINGE_X_MM, y=side * FRONT_HINGE_Y_MM,
+                )
             # The locking opening is entirely within the fixed central web;
             # cut it in the flat stock, together with the six pivot holes.
-            Rectangle2D(3.8, 9.0).move(x=58.45)
+            Rectangle2D(LOCK_OPENING_LENGTH_MM, LOCK_OPENING_WIDTH_MM).move(x=LOCK_OPENING_X_MM)
         handle = handle - holes.extrude(-2 * THICKNESS_MM)
 
         # Opposite line directions fold both cheeks toward the same side.
-        for line in (
-            ((25.3, -WEB_HALF_WIDTH_MM), (_LENGTH_MM, -WEB_HALF_WIDTH_MM)),
-            ((_LENGTH_MM, WEB_HALF_WIDTH_MM), (25.3, WEB_HALF_WIDTH_MM)),
-        ):
-            handle = handle.fold(
-                line=line, angle=90, fixed=(_LENGTH_MM / 2, 0, 0), position="start",
-            )
+        fixed_web = (_LENGTH_MM / 2, 0, 0)
+        handle = handle.fold(
+            line=((WEB_FRONT_X_MM, -WEB_HALF_WIDTH_MM), (_LENGTH_MM, -WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
+        handle = handle.fold(
+            line=((_LENGTH_MM, WEB_HALF_WIDTH_MM), (WEB_FRONT_X_MM, WEB_HALF_WIDTH_MM)),
+            angle=90, fixed=fixed_web, position="start",
+        )
 
         return handle
 

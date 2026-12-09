@@ -79,3 +79,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | HUB75 clamp physical names | [0074-clamp-physical-names.md](0074-clamp-physical-names.md) |
 | Latch rivet construction | [0075-latch-rivet-construction.md](0075-latch-rivet-construction.md) |
 | Latch bail forming | [0076-latch-bail-forming.md](0076-latch-bail-forming.md) |
+| Latch mounting foot and handle | [0077-latch-foot-handle.md](0077-latch-foot-handle.md) |
