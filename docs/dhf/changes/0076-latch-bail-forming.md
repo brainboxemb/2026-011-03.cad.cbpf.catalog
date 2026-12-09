@@ -20,4 +20,6 @@ Read the mandatory Forge authoring skill and the pinned S128 model-authoring gui
 
 ## Status
 
-Implemented the dimension-driven flat blank and three explicit folds per side. Analytic station calculation reproduces both original fold stations exactly and the end station within 1.5e-14 mm. The six fold operations retain the original fixed web witness, order, angles and flip flags. Full PR qualification pending.
+Implemented the dimension-driven flat blank and three explicit folds per side. Analytic station calculation reproduces both original fold stations exactly and the end station within 1.5e-14 mm. The six fold operations retain the original fixed web witness, order, angles and flip flags.
+
+Accepted on DEV on 2026-12-09 via PR #336. Exact-head run 48388555814 passed; merged revision `a916c88d46007edb408fcfdce634d3be9e961d78`. Permanent DEV CI 48388819896, independent qualification 48388839018 and branch cleanup 48388826991 passed. Full latch verification and original STEP passed. CAD build and verification 13.01 s; total build pipeline 31.89 s. Parked model owners are not additional permanent CAD runs.
