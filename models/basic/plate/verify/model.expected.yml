@@ -36,6 +36,44 @@ holes:
   radius_mm: 4
   centers: [[-35, -15], [-35, 15], [35, -15], [35, 15]]
 
+cylindrical_walls:
+  - center_mm: [-35, -15]
+    radius_mm: 4
+    z_interval_mm: [0, 10]
+    through: true
+  - center_mm: [-35, 15]
+    radius_mm: 4
+    z_interval_mm: [0, 10]
+    through: true
+  - center_mm: [35, -15]
+    radius_mm: 4
+    z_interval_mm: [0, 10]
+    through: true
+  - center_mm: [35, 15]
+    radius_mm: 4
+    z_interval_mm: [0, 10]
+    through: true
+  - center_mm: [-48, -28]
+    radius_mm: 2
+    z_interval_mm: [0, 10]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, -0.7071067811865476]
+  - center_mm: [-48, 28]
+    radius_mm: 2
+    z_interval_mm: [0, 10]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, 0.7071067811865476]
+  - center_mm: [48, -28]
+    radius_mm: 2
+    z_interval_mm: [0, 10]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, -0.7071067811865476]
+  - center_mm: [48, 28]
+    radius_mm: 2
+    z_interval_mm: [0, 10]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, 0.7071067811865476]
+
 native_commands:
   "solid.box": 1
   "solid.fillet": 1

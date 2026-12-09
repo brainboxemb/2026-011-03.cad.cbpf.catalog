@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import isclose, pi
+from math import isclose, pi, sqrt
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -53,6 +53,20 @@ def test_hole_spacing_y(model: NativeModelProbe) -> None:
     _check_plate(model.edit("hole_spacing_y_mm", 40), hole_spacing_y_mm=40)
 
 
+def test_combined_parameters(model: NativeModelProbe) -> None:
+    """Change all seven inputs together for the regression test."""
+    changes = {
+        "length_mm": 110,
+        "width_mm": 70,
+        "thickness_mm": 12,
+        "fillet_mm": 3,
+        "hole_diameter_mm": 10,
+        "hole_spacing_x_mm": 60,
+        "hole_spacing_y_mm": 40,
+    }
+    _check_plate(next(model.edit_sequence((changes,))), **changes)
+
+
 def _check_plate(body: Body, *, length_mm: float=100, width_mm: float=60, thickness_mm: float=10, fillet_mm: float=2, hole_diameter_mm: float=8, hole_spacing_x_mm: float=70, hole_spacing_y_mm: float=30) -> None:
     """Check PL-01–03 using the independent rounded-rectangle and bore geometry."""
     for actual, expected in (
@@ -66,8 +80,23 @@ def _check_plate(body: Body, *, length_mm: float=100, width_mm: float=60, thickn
     centers = [[x, y] for x in (-hole_spacing_x_mm / 2, hole_spacing_x_mm / 2)
                for y in (-hole_spacing_y_mm / 2, hole_spacing_y_mm / 2)]
     radius = hole_diameter_mm / 2
-    body.require_cylindrical_walls([
+    walls = [
         {"center_mm": center, "radius_mm": radius,
          "z_interval_mm": [0, thickness_mm], "through": True}
         for center in centers
-    ], holes={"radius_mm": radius, "centers": centers})
+    ]
+    # The four rounded outer corners are quarter-cylinders, not bores.
+    walls.extend(
+        {
+            "center_mm": [sx * (length_mm / 2 - fillet_mm),
+                          sy * (width_mm / 2 - fillet_mm)],
+            "radius_mm": fillet_mm,
+            "z_interval_mm": [0, thickness_mm],
+            "sweep_deg": 90,
+            "radial_direction": [sx / sqrt(2), sy / sqrt(2)],
+        }
+        for sx in (-1, 1) for sy in (-1, 1)
+    )
+    body.require_cylindrical_walls(
+        walls, holes={"radius_mm": radius, "centers": centers}
+    )
