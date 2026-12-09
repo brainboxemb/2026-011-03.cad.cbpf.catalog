@@ -8,13 +8,30 @@ from math import pi, sqrt
 
 from cbpf import (
     ArcTo, Axis, Circle2D, Close, CounterboreHole, Cylinder, Hole, LineTo,
-    Path2D, Plane, Polygon2D, Sketch, Start, Vector, assembly, component,
+    Path2D, Plane, Polygon2D, Rectangle2D, Sketch, Start, Vector, assembly,
+    component,
 )
+
+# Fixed assembled dimensions from reference/latch.json. X is measured from
+# the source end of the latch; Z is measured from the mounting surface.
+_LENGTH_MM = 73
+_HEIGHT_MM = 14.5
+_FRONT_HINGE_X_MM = 20.5
+_FRONT_HINGE_Z_MM = 7.3
+_REAR_HINGE_X_MM = 45.5
+_REAR_HINGE_Z_MM = 7.45
+_BAIL_PIN_X_MM = 33.5
+_BAIL_PIN_Z_MM = 6.0
+_FRONT_PIN_D_MM = 3.8
+_BAIL_PIN_D_MM = 4.0
+_PIN_CLEARANCE_MM = 0.1
+_LOCKING_RIVET_X_MM = 45.5
+_LOCKING_RIVET_BORE_D_MM = 3.2
 
 
 @assembly
 class Latch:
-    """Place the base, operating handle and pull bail in the closed source pose."""
+    """Place the base, operating handle and pull bail in the original assembled pose."""
 
     steel = None
     spring_steel = None
@@ -22,13 +39,13 @@ class Latch:
     def build(self):
         """Center the 73 mm latch and orient the three rigid local frames."""
         # The source X datum starts at the end of the latch; center it at X=0.
-        half_length_mm = 36.5
+        half_length_mm = _LENGTH_MM / 2
         _LatchBase.instance(
             name="Base", steel=self.steel, spring_steel=self.spring_steel,
         ).at(x=-half_length_mm)
         # Handle cheeks face down toward the base.
         _LatchHandle.instance(name="Handle", steel=self.steel).at(
-            x=-half_length_mm, z=14.5, rotation=(180, 0, 0),
+            x=-half_length_mm, z=_HEIGHT_MM, rotation=(180, 0, 0),
         )
         # Bail-local X/Y/Z become assembly Y/Z/X.
         _LatchBail.instance(name="Bail", steel=self.steel).at(
@@ -50,7 +67,7 @@ class _LatchBase:
             self._locking_spring().rotate(x=180).move(y=-4.2),
             self.spring_steel,
         )
-        _material(self._locking_rivet().move(x=45.5), self.steel)
+        _material(self._locking_rivet().move(x=_LOCKING_RIVET_X_MM), self.steel)
 
     def _mounting_foot(self):
         """Cut the flat mounting foot and fold its four hinge tabs."""
@@ -64,8 +81,11 @@ class _LatchBase:
         BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
         FRONT_BEND_END_MM = 3.8 + BEND_ALLOWANCE_MM
         REAR_BEND_END_MM = 8.25 + BEND_ALLOWANCE_MM
-        FRONT_AXIS_MM = FRONT_BEND_END_MM + 4.7
-        REAR_AXIS_MM = REAR_BEND_END_MM + 4.85
+        # The assembled pin height includes the outer bend radius. The
+        # remaining straight-leg distance is measured from the bend end.
+        OUTER_BEND_RADIUS_MM = BEND_RADIUS_MM + THICKNESS_MM
+        FRONT_AXIS_MM = FRONT_BEND_END_MM + _FRONT_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
+        REAR_AXIS_MM = REAR_BEND_END_MM + _REAR_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
         FRONT_TIP_MM = FRONT_BEND_END_MM + 8.9
         # Exact taper intersection from the retained developed source outline.
         FRONT_TAPER_END_MM = 25.90449438202247
@@ -76,7 +96,10 @@ class _LatchBase:
                 Start(15.5, FRONT_AXIS_MM),
                 LineTo(15.5, -FRONT_AXIS_MM),
                 LineTo(17, -FRONT_AXIS_MM),
-                ArcTo(through=(20.5, -FRONT_AXIS_MM - 3.5), end=(24, -FRONT_AXIS_MM)),
+                ArcTo(
+                    through=(_FRONT_HINGE_X_MM, -FRONT_AXIS_MM - 3.5),
+                    end=(24, -FRONT_AXIS_MM),
+                ),
                 LineTo(26.5, -FRONT_AXIS_MM),
                 LineTo(26.5, -FRONT_TIP_MM),
                 LineTo(FRONT_TAPER_END_MM + 3, -FRONT_TIP_MM),
@@ -88,7 +111,10 @@ class _LatchBase:
                 LineTo(40, -8.25),
                 LineTo(40, -REAR_BEND_END_MM),
                 LineTo(41.75, -REAR_AXIS_MM),
-                ArcTo(through=(45.5, -REAR_AXIS_MM - 3.75), end=(49.25, -REAR_AXIS_MM)),
+                ArcTo(
+                    through=(_REAR_HINGE_X_MM, -REAR_AXIS_MM - 3.75),
+                    end=(49.25, -REAR_AXIS_MM),
+                ),
                 LineTo(51, -REAR_BEND_END_MM),
                 LineTo(51, -8.25),
                 LineTo(55.5, -8.25),
@@ -98,7 +124,10 @@ class _LatchBase:
                 LineTo(51, 8.25),
                 LineTo(51, REAR_BEND_END_MM),
                 LineTo(49.25, REAR_AXIS_MM),
-                ArcTo(through=(45.5, REAR_AXIS_MM + 3.75), end=(41.75, REAR_AXIS_MM)),
+                ArcTo(
+                    through=(_REAR_HINGE_X_MM, REAR_AXIS_MM + 3.75),
+                    end=(41.75, REAR_AXIS_MM),
+                ),
                 LineTo(40, REAR_BEND_END_MM),
                 LineTo(40, 8.25),
                 LineTo(27.5, 8.25),
@@ -110,7 +139,10 @@ class _LatchBase:
                 LineTo(26.5, FRONT_TIP_MM),
                 LineTo(26.5, FRONT_AXIS_MM),
                 LineTo(24, FRONT_AXIS_MM),
-                ArcTo(through=(20.5, FRONT_AXIS_MM + 3.5), end=(17, FRONT_AXIS_MM)),
+                ArcTo(
+                    through=(_FRONT_HINGE_X_MM, FRONT_AXIS_MM + 3.5),
+                    end=(17, FRONT_AXIS_MM),
+                ),
                 Close(),
             ])
 
@@ -123,15 +155,19 @@ class _LatchBase:
             for x_mm in (38.5, 52.5):
                 Circle2D(d=4.2).move(x=x_mm)
             for side in (-1, 1):
-                Circle2D(d=4.1).move(x=45.5, y=side * REAR_AXIS_MM)
-                Circle2D(d=3.9).move(x=20.5, y=side * FRONT_AXIS_MM)
+                Circle2D(d=_BAIL_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=_REAR_HINGE_X_MM, y=side * REAR_AXIS_MM,
+                )
+                Circle2D(d=_FRONT_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=_FRONT_HINGE_X_MM, y=side * FRONT_AXIS_MM,
+                )
         foot = foot - holes.extrude(-2 * THICKNESS_MM)
 
         # Drill the locking rivet bore and its shallow underside seat in flat stock.
         foot = foot + CounterboreHole(
-            d=3.2, counterbore_d=4.0, counterbore_depth=0.4,
+            d=_LOCKING_RIVET_BORE_D_MM, counterbore_d=4.0, counterbore_depth=0.4,
             through_all=True, direction=Vector(0, 0, 1),
-        ).at(45.5, 0, 0)
+        ).at(_LOCKING_RIVET_X_MM, 0, 0)
 
         # Fold the rear pair first, then the front pair, holding the web fixed.
         for line in (
@@ -172,8 +208,8 @@ class _LatchBase:
 
         # The contour operation creates the native rolls first; drill the straight
         # mounting leg at the equivalent developed pre-punch location.
-        spring = spring + Hole(d=3.2, through_all=True).at(
-            45.5, -WIDTH_MM / 2, -2,
+        spring = spring + Hole(d=_LOCKING_RIVET_BORE_D_MM, through_all=True).at(
+            _LOCKING_RIVET_X_MM, -WIDTH_MM / 2, -2,
         )
 
         return spring
@@ -205,44 +241,67 @@ class _LatchHandle:
     def build(self):
         """Place the pin across the front hinge in handle-local coordinates."""
         _material(self._handle(), self.steel)
-        _material(self._hinge_pin().move(x=20.5, z=7.2), self.steel)
+        pin = self._hinge_pin().move(
+            x=_FRONT_HINGE_X_MM, z=_HEIGHT_MM - _FRONT_HINGE_Z_MM,
+        )
+        _material(pin, self.steel)
 
     def _handle(self):
         """Cut the handle blank and form the two side cheeks."""
         THICKNESS_MM = 1.6
         BEND_RADIUS_MM = 0.9
+        K_FACTOR = 0.40
+        WIDTH_MM = 16.5
 
         # The flat blank is symmetric about Y=0. The central 11.5 mm web
         # stays fixed while the side cheeks fold up in the local frame.
         # The assembly turns the handle over so the cheeks face the base.
-        # These developed Y coordinates are retained from the source blank.
-        WEB_HALF_WIDTH_MM = 5.75
-        TIP_HALF_WIDTH_MM = 8.169026343264141
-        CHEEK_HALF_WIDTH_MM = 17.76902634326414
-        HINGE_OUTER_Y_MM = 16.46902634326414
-        HINGE_CENTER_Y_MM = 12.869026343264142
-        HINGE_INNER_Y_MM = 9.26902634326414
+        # Develop the bend and measure the pin centers down the cheeks.
+        OUTER_BEND_RADIUS_MM = BEND_RADIUS_MM + THICKNESS_MM
+        BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
+        WEB_HALF_WIDTH_MM = WIDTH_MM / 2 - OUTER_BEND_RADIUS_MM
+        BEND_END_Y_MM = WEB_HALF_WIDTH_MM + BEND_ALLOWANCE_MM
+        CHEEK_HALF_WIDTH_MM = BEND_END_Y_MM + 9.6
+        FRONT_HINGE_Y_MM = (
+            BEND_END_Y_MM + _HEIGHT_MM - _FRONT_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
+        )
+        REAR_HINGE_Y_MM = (
+            BEND_END_Y_MM + _HEIGHT_MM - _REAR_HINGE_Z_MM - OUTER_BEND_RADIUS_MM
+        )
+        BAIL_PIN_Y_MM = (
+            BEND_END_Y_MM + _HEIGHT_MM - _BAIL_PIN_Z_MM - OUTER_BEND_RADIUS_MM
+        )
+        HINGE_LOBE_RADIUS_MM = 3.6
+        HINGE_OUTER_Y_MM = FRONT_HINGE_Y_MM + HINGE_LOBE_RADIUS_MM
+        HINGE_INNER_Y_MM = FRONT_HINGE_Y_MM - HINGE_LOBE_RADIUS_MM
+
         with Sketch("Operating handle blank", plane=Plane.XY) as blank:
             Path2D([
-                Start(73, -TIP_HALF_WIDTH_MM),
+                Start(_LENGTH_MM, -BEND_END_Y_MM),
                 LineTo(57, -CHEEK_HALF_WIDTH_MM),
                 LineTo(26.3, -CHEEK_HALF_WIDTH_MM),
-                LineTo(20.5, -HINGE_OUTER_Y_MM),
-                ArcTo(through=(16.9, -HINGE_CENTER_Y_MM), end=(20.5, -HINGE_INNER_Y_MM)),
+                LineTo(_FRONT_HINGE_X_MM, -HINGE_OUTER_Y_MM),
+                ArcTo(
+                    through=(_FRONT_HINGE_X_MM - HINGE_LOBE_RADIUS_MM, -FRONT_HINGE_Y_MM),
+                    end=(_FRONT_HINGE_X_MM, -HINGE_INNER_Y_MM),
+                ),
                 LineTo(25.3, -HINGE_INNER_Y_MM),
                 LineTo(25.3, -WEB_HALF_WIDTH_MM),
                 LineTo(25.3, WEB_HALF_WIDTH_MM),
                 LineTo(25.3, HINGE_INNER_Y_MM),
-                LineTo(20.5, HINGE_INNER_Y_MM),
-                ArcTo(through=(16.9, HINGE_CENTER_Y_MM), end=(20.5, HINGE_OUTER_Y_MM)),
+                LineTo(_FRONT_HINGE_X_MM, HINGE_INNER_Y_MM),
+                ArcTo(
+                    through=(_FRONT_HINGE_X_MM - HINGE_LOBE_RADIUS_MM, FRONT_HINGE_Y_MM),
+                    end=(_FRONT_HINGE_X_MM, HINGE_OUTER_Y_MM),
+                ),
                 LineTo(26.3, CHEEK_HALF_WIDTH_MM),
                 LineTo(57, CHEEK_HALF_WIDTH_MM),
-                LineTo(73, TIP_HALF_WIDTH_MM),
+                LineTo(_LENGTH_MM, BEND_END_Y_MM),
                 Close(),
             ])
 
         handle = blank.sheet_metal(
-            thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM, k_factor=0.40,
+            thickness=THICKNESS_MM, bend_radius=BEND_RADIUS_MM, k_factor=K_FACTOR,
             rule_name="Operating handle 1.6 mm",
         )
 
@@ -250,30 +309,30 @@ class _LatchHandle:
         with Sketch("Handle openings", offset=THICKNESS_MM) as holes:
             for side in (-1, 1):
                 for x_mm, y_mm, diameter_mm in (
-                    (33.5, 14.169026343264141, 4.1),
-                    (45.5, 12.71902634326414, 4.1),
-                    (20.5, HINGE_CENTER_Y_MM, 3.9),
+                    (_BAIL_PIN_X_MM, BAIL_PIN_Y_MM, _BAIL_PIN_D_MM + _PIN_CLEARANCE_MM),
+                    (_REAR_HINGE_X_MM, REAR_HINGE_Y_MM, _BAIL_PIN_D_MM + _PIN_CLEARANCE_MM),
+                    (_FRONT_HINGE_X_MM, FRONT_HINGE_Y_MM, _FRONT_PIN_D_MM + _PIN_CLEARANCE_MM),
                 ):
                     Circle2D(d=diameter_mm).move(x=x_mm, y=side * y_mm)
             # The locking opening is entirely within the fixed central web;
             # cut it in the flat stock, together with the six pivot holes.
-            Polygon2D([(56.55, -4.5), (60.35, -4.5), (60.35, 4.5), (56.55, 4.5)])
+            Rectangle2D(3.8, 9.0).move(x=58.45)
         handle = handle - holes.extrude(-2 * THICKNESS_MM)
 
         # Opposite line directions fold both cheeks toward the same side.
         for line in (
-            ((25.3, -WEB_HALF_WIDTH_MM), (73, -WEB_HALF_WIDTH_MM)),
-            ((73, WEB_HALF_WIDTH_MM), (25.3, WEB_HALF_WIDTH_MM)),
+            ((25.3, -WEB_HALF_WIDTH_MM), (_LENGTH_MM, -WEB_HALF_WIDTH_MM)),
+            ((_LENGTH_MM, WEB_HALF_WIDTH_MM), (25.3, WEB_HALF_WIDTH_MM)),
         ):
             handle = handle.fold(
-                line=line, angle=90, fixed=(36.5, 0, 0), position="start",
+                line=line, angle=90, fixed=(_LENGTH_MM / 2, 0, 0), position="start",
             )
 
         return handle
 
     def _hinge_pin(self):
         """Create the transverse 3.8 mm hinge pin."""
-        return Cylinder(d=3.8, h=16.9, axis=Axis.Y)
+        return Cylinder(d=_FRONT_PIN_D_MM, h=16.9, axis=Axis.Y)
 
 
 @component
@@ -290,7 +349,7 @@ class _LatchBail:
         for side, axial_sign in (("left", -1), ("right", 1)):
             rivet = self._bail_rivet(side, axial_sign)
             _material(
-                rivet.rotate(z=-90).rotate(x=-90).move(y=6, z=33.5),
+                rivet.rotate(z=-90).rotate(x=-90).move(y=_BAIL_PIN_Z_MM, z=_BAIL_PIN_X_MM),
                 self.steel,
             )
 
@@ -299,17 +358,22 @@ class _LatchBail:
         THICKNESS_MM = 2
         BEND_RADIUS_MM = 1
         K_FACTOR = 0.40
+        WIDTH_MM = 23.5
         END_X_MM = 42.16287547531802
         LOBE_RADIUS_MM = 4.65
 
         # Developed XY blank, symmetric about X=0. The narrow middle web
         # remains fixed while each end is formed into a stepped pivot ear.
-        # The shoulder and fold stations are exact developed source values.
-        INNER_SHOULDER_X_MM = 11.577433388230814
-        OUTER_SHOULDER_X_MM = 28.077433388230816
-        INNER_FOLD_X_MM = 8.75
+        # The 90-degree bend starts at the edge of the fixed web and ends
+        # at the inner shoulder. Keep the two 25-degree fold stations and
+        # the end-lobe station from the measured source blank.
+        INNER_FOLD_X_MM = WIDTH_MM / 2 - BEND_RADIUS_MM - THICKNESS_MM
+        BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
+        INNER_SHOULDER_X_MM = INNER_FOLD_X_MM + BEND_ALLOWANCE_MM
+        OUTER_SHOULDER_X_MM = INNER_SHOULDER_X_MM + 16.5
         EAR_INNER_FOLD_X_MM = 34.37743338823081
         EAR_OUTER_FOLD_X_MM = 37.35211495915475
+
         with Sketch("Pull bail blank", plane=Plane.XY) as blank:
             Path2D([
                 Start(-END_X_MM, 2.2),
@@ -329,8 +393,10 @@ class _LatchBail:
             rule_name="Pull bail 2 mm",
         )
         with Sketch("Bail pin holes", offset=THICKNESS_MM) as holes:
-            Circle2D(d=4.1).move(x=-END_X_MM, y=6)
-            Circle2D(d=4.1).move(x=END_X_MM, y=6)
+            for side in (-1, 1):
+                Circle2D(d=_BAIL_PIN_D_MM + _PIN_CLEARANCE_MM).move(
+                    x=side * END_X_MM, y=_BAIL_PIN_Z_MM,
+                )
         bail = bail - holes.extrude(-2 * THICKNESS_MM)
 
         # Form the two 25-degree steps before the 90-degree web bend on
