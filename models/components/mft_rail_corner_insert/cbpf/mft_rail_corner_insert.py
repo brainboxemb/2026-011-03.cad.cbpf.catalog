@@ -26,6 +26,7 @@ LUG_BEVEL_Y_MM = 1.75
 
 @component
 class MFTRailCornerInsert:
+    """Fill the outside corner and clip into both perpendicular C-profiles."""
 
     outer_radius_mm = 18
     body_height_mm = 26.6
@@ -39,6 +40,22 @@ class MFTRailCornerInsert:
     lip_root_fillet_mm = 0.8
 
     def build(self):
+        """Join the body and two symmetric clip pairs, then round the roots."""
+        body = self._corner_body()
+
+        # Reflection in x=y exchanges the two perpendicular rail interfaces.
+        diagonal = Plane.XZ.rotate(z=45)
+        lip_y = self._retaining_lip()
+        lip_x = lip_y.copy(name="LipX").mirror(diagonal)
+        body = body + lip_y + lip_x
+
+        lug_y = self._click_lug()
+        lug_x = lug_y.copy(name="LugX").mirror(diagonal)
+        body = body + lug_y + lug_x
+        return self._fillet_lip_roots(body)
+
+    def _corner_body(self):
+        """Extrude the quarter-circle filler with its rounded diagonal relief."""
         radius_mm = self.outer_radius_mm
         # Project the diagonal notch dimensions onto the XY axes.
         entry_xy_mm = self.notch_entry_mm * DIAGONAL
@@ -66,8 +83,10 @@ class MFTRailCornerInsert:
                 Close(),
             ])
 
-        body = sketch.extrude(self.body_height_mm, name="CornerInsert")
+        return sketch.extrude(self.body_height_mm, name="CornerInsert")
 
+    def _retaining_lip(self):
+        """Build the rail-retaining lip with a sloped insertion lead-in."""
         # One retaining lip, mirrored to the perpendicular rail.
         # Lead-in is a straight 1 mm x 1 mm chamfer in the profile.
         with Sketch("Retaining lip", plane=Plane.XY) as sketch:
@@ -80,14 +99,13 @@ class MFTRailCornerInsert:
                 Close(),
             ])
 
-        # Center the retaining lip over the body height.
-        # Positioned sketch planes are pending Forge DEV #291.
-        lip_y = sketch.extrude(self.lip_height_mm, name="LipY").move(
+        # Center the retaining lip vertically, keeping its local XY datum.
+        return sketch.extrude(self.lip_height_mm, name="LipY").move(
             z=half(self.body_height_mm - self.lip_height_mm)
         )
-        lip_x = lip_y.copy(name="LipX").rotate(z=90).mirror(Plane.YZ)
-        body = body + lip_y + lip_x
 
+    def _click_lug(self):
+        """Build the upright lug that engages the C-profile opening."""
         # One upright click lug, again mirrored to the other rail.
         with Sketch("Click lug", plane=Plane.XY) as sketch:
             Path2D([
@@ -100,21 +118,19 @@ class MFTRailCornerInsert:
             ])
 
         # Center the click lug over the same body height.
-        lug_y = sketch.extrude(self.lug_height_mm, name="LugY").move(
+        return sketch.extrude(self.lug_height_mm, name="LugY").move(
             z=half(self.body_height_mm - self.lug_height_mm)
         )
-        lug_x = lug_y.copy(name="LugX").rotate(z=90).mirror(Plane.YZ)
-        body = body + lug_y + lug_x
 
+    def _fillet_lip_roots(self, body):
+        """Round the two concave joints between the filler and retaining lips."""
         # Select the actual surviving concave root edges from the named
         # receiver and the two retaining lips, including the mirrored copy.
         # The later lug joins do not change these edge identities.
-        body = body.fillet(
+        return body.fillet(
             self.lip_root_fillet_mm,
             edges=(
                 Edges.between("CornerInsert", "LipY", faces=(Faces.RIGHT, Faces.BACK))
                 + Edges.between("CornerInsert", "LipX", faces=(Faces.BACK, Faces.RIGHT))
             ),
         )
-
-        return body
