@@ -21,4 +21,4 @@ Read the mandatory Forge model-authoring skill, pinned model-authoring.md and re
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the class and module renames, entrypoint imports, catalog source links, frame imports and the 32 expected definition names in the four rail/receiver assembly cases. The standard frame has no clamps. Checked all final assembly/subassembly dependency declarations; only the two-panel display frame declares the clamp owner as a dependency. Existing ring, dovetail, receiving slot and finishing geometry are unchanged. Full work-branch qualification selects both owners (seven CAD cases). Exact-head results pending.
