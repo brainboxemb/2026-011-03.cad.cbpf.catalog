@@ -39,3 +39,17 @@ and the current original blob is d1fce26a5c947bc369a7b8c7f539e1035e0fcbeb.
 Reserved. Current control 48280875977 passed both panel variants.
 
 Isolated grouped full [48282011791](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48282011791) passed at 4a629b48eea7675d14079280a605a2e1dd4533d8: both variants, ten edits, four edited reopens, 16 face/ray batches and 96 bore-center rays for Detailed. CAD 44.70 s, pipeline 56.01 s, CI job 67 s, EPYC 9V74. Parameter changes 22.74 s, save/reopen 6.87 s, model creation 5.47 s. Current original control measured 39.37/21.92/5.79/4.85 s respectively on Xeon 6975P-C. Different runner classes; no speedup or slowdown attribution. Preserve the isolated result and select all five direct consumer owners, nine variants total, for full diagnostic qualification. Do not merge.
+
+## Separate same-host timing diagnostic — never merge
+
+The current isolated runs used different CPU models. Run B/A/A/B in one
+job with the same current plan, worker count, wheel and immutable Docker
+image. B is the grouped source; A overlays the exact original blob read-only.
+Use separate output paths; final B uses the normal output. The temporary
+host hook and diagnostic script exist only on this sibling branch; no
+production build module or workflow change is proposed. Require all four
+full qualifications to pass the same two-variant inventory, ten edits,
+four reopens, six bore floors per observed state, and matching inspection
+scope. Record model creation, parameter-change time and recomputation
+counters per trial, plus environment and source blobs. This is an isolated
+panel benchmark, not a catalog-wide speed claim or consumer qualification.
