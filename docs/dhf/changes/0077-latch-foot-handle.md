@@ -18,4 +18,4 @@ Full existing LA-01–LA-05, independent original STEP, three rigid groups/eight
 
 ## Status
 
-Reserved; implementation pending.
+Implemented named foot outline dimensions, developed hinge and corner stations, mounting-hole offset/pitch, explicit four foot and two handle folds, physical handle cutout names and source diagrams. The measured taper station is retained. The underside drill uses Axis.Z. No verification or reference changes. Full PR qualification pending.
