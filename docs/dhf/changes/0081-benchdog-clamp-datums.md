@@ -19,4 +19,7 @@ Read the mandatory Forge skill, S128 model-authoring guide, Box/Anchor/at contra
 
 ## Status
 
-Implemented public assembly first, shared physical slot/hinge dimensions, direct Box anchors and cylinder placement, named rail profile vertices and diagrams. The original source component frames, nominal 16 mm hinge span and separate actual rail/slide dimensions are preserved. Independent arithmetic compares original and proposed primitive dimensions and bounds, 20 rail vertices and arm stations across the nine existing nominal/edit states; maximum difference is zero at double precision. Full qualification pending.
+Implemented public assembly first, shared physical slot/hinge dimensions, direct Box anchors and cylinder placement, named rail profile vertices and diagrams. The original source component frames, nominal 16 mm hinge span and separate actual rail/slide dimensions are preserved. Independent arithmetic compares original and proposed primitive dimensions and bounds, 20 rail vertices and arm stations across the nine existing nominal/edit states; maximum difference is zero at double precision. Full qualification passed.
+
+
+Accepted in #343 at DEV `d86aae33dbfb284d806cf03850cad94fed9e22df`. Exact-head full run 48394102031: Six-body independent STEP, eight edits, four edited reopens and original rail profile. CAD build and verification 8.15 s; total build pipeline 23.26 s. Permanent DEV CI 48394332855, qualification 48394351392 and branch cleanup 48394336819 passed. The permanent gates respect the current restricted owner selection; they are not additional full CAD builds of these parked owners.
