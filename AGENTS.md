@@ -52,14 +52,15 @@ sentences, concrete dimensions, examples and tables where they help.
 Explain technical terms only when needed. Avoid inflated language,
 abstract architecture jargon, bureaucratic wording and unnecessary detail.
 
-A model verification plan must tell the reader what is checked, the
-independently expected result, how to check it, and the pass/fail limit.
+A model verification specification must begin with a model description and tell
+the reader what is checked, the independently expected result, how to check it,
+and the pass/fail limit.
 It must be usable without reading the test code or the development history.
 Explain why the selected method is appropriate where that helps the reader.
 Keep research, benchmarking, test-framework analysis, implementation
 discussions and verification results in their own technical records,
-not in the user-facing verification plan. Link those records when useful
-instead of repeating them. Do not turn a verification plan into a
+not in the user-facing verification specification. Link those records when useful
+instead of repeating them. Do not turn a verification specification into a
 verification of the verification process.
 
 Use the same plain engineering language in code comments and docstrings.
@@ -70,6 +71,24 @@ from its name. Do not expect the reader to know internal terminology.
 Before submitting documentation, read it as an engineer unfamiliar with
 the implementation. Prefer a short, useful document over an exhaustive
 account of the work performed.
+
+### Timing terminology
+
+Use concrete engineering terms in documentation, CI summaries and user reports.
+Do not use the expressions "native execution", "native time", or the Dutch
+"native uitvoering" as timing labels. They do not identify the measured work.
+
+- **CAD build and verification time**: elapsed time of the CAD batch inside
+  the container, including model generation, applicable checks and exports.
+- **Total build pipeline time**: elapsed time of the build pipeline, including
+  dependency preparation, container image retrieval and container execution.
+- **CI job time**: elapsed time of the complete GitHub Actions job.
+- Name individual operation timings explicitly, for example parameter-change
+  time, STEP comparison time or drawing export time.
+
+State the scope of each measurement. Do not equate CAD batch time with pure
+SolidCraft kernel calculation time or imply that the program runs directly on
+the host OS. Machine-readable field names and historical logs remain unchanged.
 
 ## Continuous work and reporting
 

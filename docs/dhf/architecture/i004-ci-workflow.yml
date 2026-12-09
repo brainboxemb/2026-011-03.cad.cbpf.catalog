@@ -100,7 +100,7 @@ jobs:
           path: build/promotion-evidence/
           if-no-files-found: error
 
-      - name: Summarize native performance
+      - name: Summarize CAD performance
         id: native-performance
         if: always() && steps.source.outcome == 'success'
         env:
@@ -286,7 +286,7 @@ jobs:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
 
-      - name: Summarize native performance
+      - name: Summarize CAD performance
         id: native-performance
         if: always() && steps.source.outcome == 'success'
         env:
@@ -403,7 +403,7 @@ jobs:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci.workflow qualification-summary >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Summarize native performance
+      - name: Summarize CAD performance
         if: always()
         env:
           PYTHONPATH: modules/build/src

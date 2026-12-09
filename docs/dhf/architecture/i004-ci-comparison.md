@@ -313,3 +313,40 @@ start from then-current DEV, preserve newer model work, reconcile reviewed
 infrastructure only, and use the normal PR gate. Remove proposal YAML copies
 after adoption; never merge EXP configuration wholesale. Qualify the intended
 public model inventory before enabling actual publication.
+
+
+## Revised TEST authorization proposal — iterations 43–46
+
+The proposed CI workflow keeps the existing jobs and adds a manual MAIN-only
+TEST mode instead of allowing a PR job to publish directly. The request names
+an open same-repository DEV PR, exact head SHA, successful CI run and attempt.
+The stable code checks the CI job and output steps, selects the immutable
+artifact ID, verifies the explicit build.yml selection, reconstructs the exact
+plan from committed model configuration, and checks regular files. It does not
+execute candidate Python or rebuild the CAD. The publisher preserves every
+existing DEV public model, rejects stale run identities and uses the stable
+checkout for Git writes. Pages uses one stable renderer.
+
+This is a proposal, not a change to the authorized production policy. The
+maintainer must decide who may approve the manual dispatch. The metadata and
+plan checks do not prove the truth of PR-produced measurements. Both production
+workflow proposals remain frozen, and no real generated branch was written.
+If all write-capable PR authors are explicitly trusted, a simpler automatic
+policy may be considered separately; do not silently assume that trust.
+
+Compared with DEV cf7fd769, the proposed CI YAML has 429 lines versus
+375, while Pages has 131 versus 188. This is a net reduction of three lines,
+not a claim that the entire workflow is substantially shorter. The benefit is
+one model inventory/build plan, one Pages assembly path, separate read/write
+responsibilities and measurable checks. The extra CI lines express the explicit
+review request rather than hiding authorization inside shell programs.
+
+The reviewed module/site transfer currently contains 67 files, ten also changed
+on DEV since the common ancestor. Preserve the DEV explicit model-test-group
+changes and replay the production tests. Transfer only those reviewed files and
+the two workflow proposals; preserve models, root ci.yml, build.yml and all
+accepted DEV functional records. Reconcile AGENTS.md, docs/ci.md and
+verification.md from current DEV rather than copying the EXP versions wholesale.
+The DEV timing terminology and Verification Specification guidance are now
+also retained on EXP. No new Python module, workflow file or root configuration
+schema was introduced for the manual TEST proposal.

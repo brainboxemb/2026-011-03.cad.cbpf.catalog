@@ -299,8 +299,8 @@ def write_reports(root: Path, report: dict, performance: dict, *, log=True) -> N
     if log:
         models = performance.get("models", [])
         failed = [row["id"] for row in models if row["status"] != "passed"]
-        print(f"Native batch: {report['status']}; {len(models)} variants; "
-              f"{report['elapsed_seconds']:.2f} s", flush=True)
+        print(f"CAD build and verification time: {report['elapsed_seconds']:.2f} s; "
+              f"status: {report['status']}; variants: {len(models)}", flush=True)
         if failed:
             print("Failed variants: " + ", ".join(failed), flush=True)
         print("Detailed timings and session evidence: performance.json, native-batch-sessions.json",

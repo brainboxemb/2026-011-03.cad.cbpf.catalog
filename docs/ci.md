@@ -21,7 +21,7 @@ Run from the repository root with Python 3.12 and PyYAML 6.0.2:
 PYTHONPATH=modules/ci/src:modules/build/src python -m cad_model_ci
 ```
 
-For a native model qualification on EXP:
+For full CAD model qualification on EXP:
 
 ```yaml
 schema: 1
@@ -33,7 +33,7 @@ verification: full
 ```
 
 Use `verification: regression` for the shorter accepted regression group.
-Both use the same build and native verifier. The model's own ci.yml lists
+Both use the same SolidCraft build and verification runner. The model's own ci.yml lists
 which functions run. A software-only infrastructure check needs no CAD
 execution:
 
@@ -48,8 +48,8 @@ tasks: [test]
 EXP does not accept implicit all-model selection or parked owners. A task
 must have explicit items; omit verification when not building. CI logs
 the selected tasks, module IDs, model IDs and verification mode. A green
-software-only run is not native model qualification. Local output for a
-native run is `build/exp`. Publication stays disabled.
+software-only run is not CAD model qualification. Local CAD output is
+`build/exp`. Publication stays disabled.
 
 The following production responsibilities are retained design constraints,
 not active EXP workflows. See the [i004 comparison](dhf/architecture/i004-ci-comparison.md).
@@ -59,7 +59,7 @@ not active EXP workflows. See the [i004 comparison](dhf/architecture/i004-ci-com
 | Workflow | Trigger | Responsibility | Writes |
 | --- | --- | --- | --- |
 | ci.yml / ci | PR to dev or main | Verify exact PR head using selected scope | Artifacts only |
-| ci.yml / test-output | Successful same-repo PR explicitly requesting test output | Publish rolling review candidate | build/test, dispatch Pages |
+| ci.yml / test-output (proposed) | Explicit MAIN dispatch for a successful same-repository DEV PR | Check and publish the selected review candidate | build/test, dispatch Pages |
 | ci.yml / build | Permanent dev/main push or explicit ordinary dispatch | Build selected models and publish | build/dev or build/main, dispatch Pages |
 | ci.yml / schedule-qualification | Permanent DEV build event | Dispatch independent impacted qualification, without waiting for publication | Actions dispatch only |
 | ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full or impacted regression verification at exact immutable source SHA | Artifacts only |
@@ -72,8 +72,8 @@ on publication and never runs Pages. DEV builds can be superseded, but
 qualifications of different immutable SHAs remain independent. MAIN promotion
 can reuse only the exact complete independent qualification evidence; this is
 implemented and tested in `cad_model_ci.promotion`, not guessed from a
-successful build. Existing job IDs, dispatch inputs, artifact names,
-permissions and concurrency semantics are preserved.
+successful build. The existing PR, build and qualification gates remain. Changes to TEST
+authorization and Pages assembly are proposals; both remain frozen.
 
 ## Read the code by responsibility
 
@@ -278,6 +278,13 @@ candidate Python imports; the rolling review also refuses to remove any existing
 DEV public model. Intentional removal requires an accepted DEV inventory change.
 The proposal does not authorize PR-controlled workflows or
 establish the trustworthiness of a candidate build. Publication remains frozen.
+
+The proposed use is: request TEST output in the PR's matching build.yml,
+run ordinary PR CI, then let an authorized maintainer choose that PR number,
+successful run ID, attempt and exact source SHA in the MAIN CI dispatch.
+The publisher uses those existing artifacts; it does not build CAD again.
+The Pages workflow is dispatched on MAIN only after successful publication.
+The maintainer must approve the authorization policy before activation.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
 
@@ -291,8 +298,12 @@ Docker runs that local ID rather than resolving the tag again. The configured
 tag is unchanged; the recorded identity is evidence for the actual launch,
 not a new remote digest pin. The host report also records final drawing
 attachment and plan writing as `finalize_plan`; a failed host attempt identifies
-its failed stage and exception type. The EXP job uses the existing performance summary
-command to display these timings and identity in the Actions job summary.
+its failed stage and exception type. The EXP job uses the existing performance summary command to display these
+timings and identity in the Actions job summary. The CAD build and verification
+time covers the timed batch inside the container. Total build pipeline time
+also includes dependency and image preparation and final plan writing. Neither
+is the complete CI job time; use the Actions job timestamps for that measurement.
+Machine-readable field names and historical logs remain unchanged.
 
 Local CAD output is disposable. Each invocation replaces only its selected
 scope below `build/` after resolving the new plan. It does not reuse native

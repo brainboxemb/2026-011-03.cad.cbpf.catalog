@@ -73,7 +73,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
 
     def test_exp_uses_existing_performance_summary(self):
         steps = self.workflow["jobs"]["verify"]["steps"]
-        step = next(s for s in steps if s.get("name") == "Summarize native performance")
+        step = next(s for s in steps if s.get("name") == "Summarize CAD performance")
         self.assertEqual(step["if"], "always() && hashFiles('build/exp/build-plan.json') != ''")
         self.assertEqual(step["env"]["PYTHONPATH"], "modules/build/src")
         self.assertIn("python -m cad_model_build.performance_summary", step["run"])

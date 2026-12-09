@@ -27,7 +27,10 @@ class PerformanceSummaryTests(unittest.TestCase):
                                  ("native-batch-sessions.json", {"process_starts": [{}, {}]})):
                 (scope / name).write_text(json.dumps(report), encoding="utf-8")
             text = render(root)
-            self.assertIn("wall time: **4.00 s**", text)
+            self.assertIn("CAD build and verification time: **4.00 s**", text)
+            self.assertIn("Total build pipeline time: **10.00 s**", text)
+            self.assertIn("SolidCraft process starts: **2**", text)
+            self.assertNotIn("Native status", text)
             self.assertIn("workers: **2**", text)
             self.assertIn("| box | 5.00 | 0 | 2 | 8 | 0 |", text)
             self.assertIn("| docker_pull | 2.00 |", text)
@@ -55,7 +58,7 @@ class PerformanceSummaryTests(unittest.TestCase):
                 ],
             }))
             text = render(root)
-            self.assertIn("wall time: **8.00 s**", text)
+            self.assertIn("CAD build and verification time: **8.00 s**", text)
             self.assertIn("inclusive worker seconds; not additive wall time", text)
             self.assertIn("| reference_import | 2 | 0 | 0.50 |", text)
             self.assertIn("| reference_compare | 3 | 1 | 9.00 |", text)
@@ -112,5 +115,6 @@ class PerformanceSummaryTests(unittest.TestCase):
             (scope / "host-performance.json").write_text(json.dumps({
                 "status": "failed", "elapsed_seconds": 1, "phases": {},
                 "failure": {"stage": "finalize_plan", "type": "RuntimeError"}}))
-            self.assertIn("Host status: **failed**", render(root))
-            self.assertIn("Failed host stage: `finalize_plan` (`RuntimeError`)", render(root))
+            self.assertIn("Total build pipeline time: **1.00 s**; status: **failed**", render(root))
+            self.assertIn("Failed build pipeline stage: `finalize_plan` (`RuntimeError`)", render(root))
+            self.assertNotIn("CAD build and verification time:", render(root))

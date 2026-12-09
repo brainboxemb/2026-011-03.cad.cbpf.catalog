@@ -19,7 +19,7 @@ Remaining work is the
 authorized DEV-based integration change, production workflow and trust-policy
 acceptance, and the required native qualification before publication.
 See [i004 comparison](../dhf/architecture/i004-ci-comparison.md).
-The next functional identifier remains step0001. Bolted Flange tolerance and boundary redesign
+Functional delivery identifiers belong to the current DEV plan; EXP does not advance them. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
