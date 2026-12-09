@@ -1,6 +1,6 @@
 # Change 0060 — Free tube clamp source quality
 
-Step0033, #302, #133 A03/A11. Resume after step0034 and the M8 experiment; The M8 automatic suppression qualification remains separate (#305); CBPF #803 was withdrawn.
+Step0033, #302, #133 A03/A11. Resumed after step0034 and the M8 experiment. The M8 automatic suppression qualification remains separate (#305); CBPF #803 was withdrawn.
 
 ## Objective and limits
 
@@ -20,4 +20,4 @@ The four-arc ring remains unchanged pending CBPF #791; the three numeric entry-e
 
 Both existing independent STEP contracts, all eight clamp saved edits and cap checks, and all five existing consumer cases pass unchanged. No altered reference blobs, limits, parameters or native operation counts. Record exact-head and permanent evidence before marking accepted.
 
-Status: the two component classes have been refactored; exact-head qualification pending. The existing independent verification is unchanged.
+Status: accepted via PR #308 on DEV 85590db2. Exact full run 48337787988 passed all seven cases and eight clamp edits. Permanent DEV build, impacted qualification and branch cleanup passed (48338389841, 48338418189, 48338394273); no CAD owners were selected by the permanent gates under the existing process:false policy. See [final review](../history/reviews/step0033-clamp-source-quality.md).
