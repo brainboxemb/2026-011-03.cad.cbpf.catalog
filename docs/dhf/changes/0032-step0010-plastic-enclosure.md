@@ -27,6 +27,6 @@ convention and separate full and regression parameter tests.
 
 ## Status
 
-In progress.
+Accepted on DEV via PR #212 at f41929111bd62beff149a3921c74a78173b0cb40. Regression, full and both permanent gates passed. See the [final review](../history/reviews/step0010-plastic-enclosure.md).
 
 Regression candidate aa47439fb563ffd6e5c7ebbf8a0df1e1ae5c2b3f passed [48247729296](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48247729296): one model, one four-input combined edit, nominal STEP comparison passed, no failures. CAD build and verification 9.17 s, total build pipeline 27.51 s. Independently calculated volumes match all eight original YAML edit rows exactly (maximum difference zero); all 20 relative links resolve. The full candidate retains identical CAD, reference and test files.

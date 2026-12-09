@@ -12,7 +12,7 @@ DEV remains restricted to Bolted Flange (#178, Change 0021). The previously acti
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-Active functional delivery: step0010, Plastic Enclosure verification specification and test selection (#211, Change 0032). Seven basic models are accepted. Continue the basic models one at a time. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
+The next functional identifier is step0011. Eight basic models are accepted. Review Plastic Enclosure Pi next, then Hinge and Sheet Metal Bracket. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
