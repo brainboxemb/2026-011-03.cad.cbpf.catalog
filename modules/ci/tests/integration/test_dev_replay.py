@@ -120,6 +120,7 @@ class DevReplayTests(unittest.TestCase):
         }
         self.assertIn(self.sha, fixtures, "Use a documented immutable DEV replay fixture")
         baseline, description = fixtures[self.sha]
+        expected_modules = ("pages",) if description == "parked-owner changes" else ()
         if description == "parked-owner changes":
             self.assertTrue({"csg-cube", "plate", "vent-plate"} <= self.raw.keys())
             self.assertTrue({"csg-cube", "plate", "vent-plate"}.isdisjoint(self.active))
@@ -129,7 +130,7 @@ class DevReplayTests(unittest.TestCase):
         with patch.dict(os.environ, context, clear=True), patch(
                 "cad_model_ci.__main__.last_successful_dev_sha", return_value=baseline):
             selected = _selection(self.repo, self.project, "dev", self.modules, self.models)
-            self.assertEqual(selected.modules, ())
+            self.assertEqual(selected.modules, expected_modules)
             self.assertEqual(selected.models, ())
         with patch.dict(os.environ, context, clear=True), patch(
                 "cad_model_ci.__main__.successful_qualification_shas", return_value=(baseline,)):
@@ -138,7 +139,7 @@ class DevReplayTests(unittest.TestCase):
                 scope="impacted", source_sha=self.sha)
             self.assertEqual((used, reason), (baseline, "changed-impact"))
             self.assertEqual(selected.models, ())
-            self.assertEqual(selected.modules, ())
+            self.assertEqual(selected.modules, expected_modules)
         website = changed_selection(branch="dev", paths=("site/layouts/home.html",),
                                     modules=self.modules, models=self.models)
         self.assertEqual(website.modules, ("pages",))
@@ -146,7 +147,7 @@ class DevReplayTests(unittest.TestCase):
         shared = changed_selection(branch="dev", paths=("modules/build/src/cad_model_build/plan.py",),
                                    modules=self.modules, models=self.models)
         self.assertEqual(set(shared.models), self.active)
-        print(f"DEV impact replay: {description} = no automatic work; "
+        print(f"DEV impact replay: {description} = {expected_modules} modules, no CAD; "
               "site only = Pages tests; shared build code = active models", flush=True)
 
 

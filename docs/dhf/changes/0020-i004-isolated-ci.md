@@ -564,8 +564,10 @@ receipt. No new maintained model assertions or separate evidence schema.
 Replay independent DEV S128 at `2ddee79b05091d2bb91461cc24d6fbbff0084794`:
 its three newly reviewed basic owners remain parked; the explicit work-branch
 selection is now Vent Plate. The real diff since the earlier replay must select
-no automatic permanent-lane work while the explicit parked selection remains
+no automatic permanent-lane CAD work while the explicit parked selection remains
 valid. Keep historical fixture support. The additional read-only checkout
 and integration test step are temporary; remove them after successful evidence
 and retain reproduction instructions. No additional native CAD build or writes
 to the independent DEV branch or generated refs.
+
+Iteration 34 first run [48247696031](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48247696031): all software suites and the one native model passed, and the actual EXP evidence/bundle test passed. DEV replay failed on the expected module selection: changed parked-owner `ci.yml` files are explicitly watched by Pages. Correct the fixture to require Pages tests but no CAD, preserving selection policy. Native batch 4.38 s; host pipeline 14.93 s. No production changes.
