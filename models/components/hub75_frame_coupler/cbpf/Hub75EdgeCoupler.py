@@ -94,13 +94,12 @@ class EdgeGeometry:
         return body
 
     def _build_rounded_blank(self, half, arm_x, top, bottom, outer, inner):
-        """Mirror the rounded half outline and extrude the full-depth blank."""
+        """Extrude the complete rounded outline through the base and guide depth."""
         with Sketch("Rounded stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            right = Path2D(_rounded_edge_half_profile(
+            Path2D(_rounded_edge_profile(
                 half_size_mm=half, arm_x_mm=arm_x, top_mm=top, bottom_mm=bottom,
                 outer_radius_mm=outer, inner_radius_mm=inner,
             ))
-            stock.mirror(right, Axis.Y)
         return stock.extrude(
             self.base_depth_mm + self.guide_depth_mm,
             dir=Direction.NEGATIVE, name="Edge",
@@ -191,25 +190,29 @@ class EdgeGeometry:
         return Loft([foot, tip])
 
 
-def _rounded_edge_half_profile(
+def _rounded_edge_profile(
     *, half_size_mm, arm_x_mm, top_mm, bottom_mm,
     outer_radius_mm, inner_radius_mm,
 ):
-    """Describe the right half of the rounded blank before clipping to a T.
+    """Describe the twelve physical corners of the blank before clipping to a T.
 
-    The first and last points lie on the mirror axis. Only physical corners
-    are rounded, so the mirrored seam remains straight.
+    A single closed contour avoids a sketch seam at X=0. Both sides use
+    the same symbolic arm widths and radii, so symmetry is retained.
     """
     return [
-        Start(0, half_size_mm),
+        Start(-arm_x_mm, half_size_mm, radius=outer_radius_mm),
         LineTo(arm_x_mm, half_size_mm),
         LineTo(arm_x_mm, top_mm, radius=outer_radius_mm),
         LineTo(half_size_mm, top_mm, radius=inner_radius_mm),
         LineTo(half_size_mm, bottom_mm, radius=outer_radius_mm),
         LineTo(arm_x_mm, bottom_mm, radius=outer_radius_mm),
         LineTo(arm_x_mm, -half_size_mm, radius=inner_radius_mm),
-        LineTo(0, -half_size_mm, radius=outer_radius_mm),
-        Close(),
+        LineTo(-arm_x_mm, -half_size_mm, radius=outer_radius_mm),
+        LineTo(-arm_x_mm, bottom_mm, radius=outer_radius_mm),
+        LineTo(-half_size_mm, bottom_mm, radius=inner_radius_mm),
+        LineTo(-half_size_mm, top_mm, radius=outer_radius_mm),
+        LineTo(-arm_x_mm, top_mm, radius=outer_radius_mm),
+        Close(radius=inner_radius_mm),
     ]
 
 
