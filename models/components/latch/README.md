@@ -100,6 +100,10 @@ See the [repository plan](../../../docs/notes/plan.md) for execution order.
 
 [Latch.py](cbpf/Latch.py) defines the reusable Latch and its three rigid
 functional groups, Base, Handle and Bail, with eight physical bodies.
+Each group owns its private body construction methods: Base contains the
+mounting foot, locking spring and rivet; Handle contains the folded handle
+and hinge pin; Bail contains the folded pull bail and two rivets made from
+one radial section. The top-level assembly defines the group positions.
 [model.py](cbpf/model.py) is the standalone presentation entry point.
 The product is fixed geometry; earlier artificial edit and linked-instance
 diagnostic roots were retired in S121. They remain in Git history, not in
