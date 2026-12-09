@@ -18,4 +18,4 @@ Full Sample Plate SP-01–SP-07 (three sketches, five edits, original STEP and d
 
 ## Status
 
-Reserved; implementation pending.
+Implemented named Sample Plate mounting/boss dimensions and explicit Vent Plate cut pattern source. Both profiles, extents, seed placement and patterns remain equivalent; three Sample Plate sketches and the declared drawing are retained. The other reviewed owners are retained for the reasons above. Full qualification pending.
