@@ -54,3 +54,18 @@ qualification 48387101614 and cleanup 48387084827. The full PR run took
 96.62 s for CAD build and verification and 108.89 s for the total build
 pipeline. Only the expected definition names changed; all geometry and
 independent reference bytes remain unchanged. No activation or new step.
+
+## Local female slot construction — follow-up on 2026-12-09
+
+Change 0078 / PR #339 replaces the translated polygon vertex list with a
+local rounded Path2D and one symbolic sketch move. The relative flank run
+is 0.75 mm and the mouth land including its extension is 0.7 mm. All eight
+local theoretical vertices agree with the original within 5.56e-17 mm in
+independent arithmetic; all corner radii remain 0.15 mm. The independent
+full CAD qualification, not this arithmetic, is the acceptance gate.
+Exact-head run 48390860969 passed both Free clamps (four saved edits each,
+both original STEP comparisons) and all five declared frame cases. CAD
+build and verification took 101.14 s; total build pipeline 113.90 s.
+Merged DEV revision 5d20c88c3b7136f04d0c1d8e6057ad82f89643ce. No design,
+reference, pin, process or publication change. Male profile and flank
+construction remain a separate source-review target.
