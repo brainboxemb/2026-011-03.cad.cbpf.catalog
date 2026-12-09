@@ -76,3 +76,44 @@ Publication remains frozen. Next proposed owner: Flex Bench Dog
 (step0015); reuse nominal YAML, preserve five edit/restore pairs,
 the Installed switch and its saved-document check, and document the
 three retained reference files.
+
+## Follow-up — Change 0040, approved seat construction
+
+The maintainer approved the revolved seat and linear pattern construction on
+2026-12-09 at 09:46 UTC. Accepted through [PR #240](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/240),
+DEV revision `81182fb0660cab4a15ec3de39dbcc522937d5f5c` at 09:53:11 UTC.
+The independent geometry, all tolerances and reference blobs are unchanged.
+CB-05 now specifies the editable dimensions; the eight command-count
+assertions per variant separately check the approved construction. One cut
+and one pattern per arm replace sixteen separate drilling operations.
+All 35 original edits remain; six diameter edits and three edited reopens
+are now included in the recurring checks.
+
+| Evidence | Scope and result | CAD build and verification | Total pipeline | CI job |
+| --- | --- | ---: | ---: | ---: |
+| [48274724336](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48274724336) | Regression, 3 bracket variants, 41 edits, 6 Python tests, 3 reopens, Fillet STEP; passed | 16.80 s | 30.15 s | 42 s |
+| [48274984974](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48274984974) | Full, 3 bracket variants and 2 assemblies, 93 edits, 3 STEP comparisons; passed | 61.65 s | 74.82 s | 98 s |
+| [48275346696](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48275346696) | Governed merge; passed | — | — | — |
+| [48275379222](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48275379222) | Permanent DEV build; passed | — | — | — |
+| [48275395729](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48275395729) | Permanent DEV qualification; pages module, no active affected model; passed | — | — | — |
+| [48275383483](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48275383483) | Branch cleanup; passed | — | — | — |
+
+The exact full acceptance head `c424fb8574da458882433cc5cae477862bae7c75`
+and merged DEV have identical file inventories and blob IDs. The full
+run includes both Wood LED Display assemblies and must not be interpreted
+as the isolated bracket time. Same-host experimental model time fell from
+75.50 to 29.74 s (60.6%); 594 to 246 recomputed operations, 0 to 25 restores.
+See [Change 0040](../../changes/0040-corner-bracket-performance.md) for all
+diagnostics and their limitations. The grouped-only alternative was rejected;
+the actual swapped-clearance defect demonstrated why independent transitions matter.
+Automatic hole callouts and machining-feature metadata are not verified.
+Five dimensional inputs have nominal-only evidence. No shared runner,
+dependency, activation or publication changes. Diagnostic PR #238 closed
+without merge.
+
+Request at 09:46:01 UTC; permanent gates complete by 09:53:45 UTC
+(7 min 44 s elapsed, including CI; active labor not separately measured).
+Both acceptance CAD runs passed on the first attempt. One attempt to read
+CI logs used the wrong connector argument and was corrected without rerunning
+CI. A lookup of a nonexistent page.md was also unnecessary. Further component
+review resumes after this retrospective; do not infer a 30-minute work duration.
