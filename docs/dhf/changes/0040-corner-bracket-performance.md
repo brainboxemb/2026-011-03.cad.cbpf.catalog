@@ -17,3 +17,9 @@ Full S128 run 48261375358: 43.12 s CAD build and verification, 65.82 s total bui
 ## Status
 
 Control pending. Draft experiment only.
+
+## Separate CAD construction feasibility diagnostic — do not merge
+
+The two-worker profiling run 48268254918 observed 8 to 23 recomputed operations per edit and no cache restores; seat parameters cause 14–16 recomputations, even though only four seats exist. Investigate an alternate direct SolidCraft construction using two exact revolved seat cuts and two linear feature patterns. The radial section is the existing four cylindrical sections and conical frustum, with exact axial endpoints and no overshoot. The sketch plane is XZ at the symbolic lateral offset; the vertical pattern runs in −Z. CBPF S128 explicitly supports unnamed direct revolve cuts and pattern sources (library test_hub75_revolve_native.py). This consumer combination still requires proof.
+
+Use the unchanged 35-state sequence, reference, all geometric expectations, numerical limits and parameter inventory. Change only the diagnostic CAD authoring and explicit command-count witnesses (16 holes → 2 revolves + 2 linear patterns, still zero combine/mirror). This is a different construction method, not approved CB-05 acceptance or an authorization to replace the existing model. Compare independent STEP and every original state; if any check fails, retain failure evidence without weakening geometric limits. Never merge this branch.
