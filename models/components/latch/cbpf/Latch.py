@@ -4,7 +4,7 @@ The three rigid groups contain eight physical bodies. Each group owns its
 body construction in its local frame; Latch places the groups in the
 original assembled pose. Dimensions are fixed, not editable inputs.
 """
-from math import pi, sqrt
+from math import cos, pi, radians, sin, sqrt
 
 from cbpf import *
 
@@ -373,37 +373,83 @@ class _LatchBail:
         )
 
     def _pull_bail(self):
-        """Cut the pull-bail blank and form its six bends."""
+        """Cut the symmetric blank and form its stepped pivot ears."""
         THICKNESS_MM = 2
         BEND_RADIUS_MM = 1
         K_FACTOR = 0.40
         WIDTH_MM = 23.5
-        END_X_MM = 42.16287547531802
-        LOBE_RADIUS_MM = 4.65
+        LOWER_EDGE_Y_MM = 2.2
+        EAR_WIDTH_MM = 9.3
+        WEB_WIDTH_MM = 4.9
+        SHOULDER_LENGTH_MM = 16.5
+        STRAIGHT_TO_STEP_MM = 6.3
+        STEP_ANGLE_DEG = 25
+        STEP_OFFSET_MM = 1.3
 
-        # Developed XY blank, symmetric about X=0. The narrow middle web
-        # remains fixed while each end is formed into a stepped pivot ear.
-        # The 90-degree bend starts at the edge of the fixed web and ends
-        # at the inner shoulder. Keep the two 25-degree fold stations and
-        # the end-lobe station from the measured source blank.
-        INNER_FOLD_X_MM = WIDTH_MM / 2 - BEND_RADIUS_MM - THICKNESS_MM
-        BEND_ALLOWANCE_MM = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
-        INNER_SHOULDER_X_MM = INNER_FOLD_X_MM + BEND_ALLOWANCE_MM
-        OUTER_SHOULDER_X_MM = INNER_SHOULDER_X_MM + 16.5
-        EAR_INNER_FOLD_X_MM = 34.37743338823081
-        EAR_OUTER_FOLD_X_MM = 37.35211495915475
+        EAR_UPPER_Y_MM = LOWER_EDGE_Y_MM + EAR_WIDTH_MM
+        WEB_UPPER_Y_MM = LOWER_EDGE_Y_MM + WEB_WIDTH_MM
+        LOBE_RADIUS_MM = EAR_WIDTH_MM / 2
+        LOBE_CENTER_Y_MM = LOWER_EDGE_Y_MM + LOBE_RADIUS_MM
+
+        # Developed blank (XY), symmetric about X=0:
+        # pin  outer inner   web         web   inner outer  pin
+        #  o-----|-----|------|-----------|------|-----|-----o
+        #       25°   25°    90°         90°    25°   25°
+        #                     fixed web
+        OUTER_BEND_RADIUS_MM = BEND_RADIUS_MM + THICKNESS_MM
+        NEUTRAL_RADIUS_MM = BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM
+        WEB_BEND_ALLOWANCE_MM = pi / 2 * NEUTRAL_RADIUS_MM
+        WEB_FOLD_X_MM = WIDTH_MM / 2 - OUTER_BEND_RADIUS_MM
+        INNER_SHOULDER_X_MM = WEB_FOLD_X_MM + WEB_BEND_ALLOWANCE_MM
+        OUTER_SHOULDER_X_MM = INNER_SHOULDER_X_MM + SHOULDER_LENGTH_MM
+
+        # The two opposed 25-degree bends form a 1.3 mm offset between
+        # parallel ear faces (reconstructed from the retained flat pattern).
+        # Formed arm, seen along the sheet width:
+        #                __________ outer ear -> pin
+        #               /
+        # _____________/             offset = STEP_OFFSET_MM
+        # inner arm    two bends
+        # Along one sheet face the bend pair uses one inner and one outer radius.
+        STEP_ANGLE_RAD = radians(STEP_ANGLE_DEG)
+        STEP_BEND_ALLOWANCE_MM = STEP_ANGLE_RAD * NEUTRAL_RADIUS_MM
+        STEP_RADIUS_SUM_MM = BEND_RADIUS_MM + OUTER_BEND_RADIUS_MM
+        STEP_STRAIGHT_MM = (
+            STEP_OFFSET_MM - STEP_RADIUS_SUM_MM * (1 - cos(STEP_ANGLE_RAD))
+        ) / sin(STEP_ANGLE_RAD)
+        STEP_PROJECTED_LENGTH_MM = (
+            STEP_RADIUS_SUM_MM * sin(STEP_ANGLE_RAD)
+            + STEP_STRAIGHT_MM * cos(STEP_ANGLE_RAD)
+        )
+
+        EAR_INNER_FOLD_X_MM = OUTER_SHOULDER_X_MM + STRAIGHT_TO_STEP_MM
+        EAR_OUTER_FOLD_X_MM = (
+            EAR_INNER_FOLD_X_MM + STEP_BEND_ALLOWANCE_MM + STEP_STRAIGHT_MM
+        )
+        # The pin station is measured in the formed arm, along bail-local Z.
+        # Subtract the 90-degree outer radius and the preceding straight
+        # and stepped lengths, then add the developed outer bend allowance.
+        PIN_STRAIGHT_LENGTH_MM = (
+            _BAIL_PIN_X_MM - OUTER_BEND_RADIUS_MM - SHOULDER_LENGTH_MM
+            - STRAIGHT_TO_STEP_MM - STEP_PROJECTED_LENGTH_MM
+        )
+        END_X_MM = (
+            EAR_OUTER_FOLD_X_MM + STEP_BEND_ALLOWANCE_MM + PIN_STRAIGHT_LENGTH_MM
+        )
 
         with Sketch("Pull bail blank", plane=Plane.XY) as blank:
             Path2D([
-                Start(-END_X_MM, 2.2),
-                LineTo(END_X_MM, 2.2),
-                ArcTo(through=(END_X_MM + LOBE_RADIUS_MM, 6.85), end=(END_X_MM, 11.5)),
-                LineTo(OUTER_SHOULDER_X_MM, 11.5),
-                LineTo(INNER_SHOULDER_X_MM, 7.1),
-                LineTo(-INNER_SHOULDER_X_MM, 7.1),
-                LineTo(-OUTER_SHOULDER_X_MM, 11.5),
-                LineTo(-END_X_MM, 11.5),
-                ArcTo(through=(-END_X_MM - LOBE_RADIUS_MM, 6.85), end=(-END_X_MM, 2.2)),
+                Start(-END_X_MM, LOWER_EDGE_Y_MM),
+                Right(2 * END_X_MM),
+                ArcTo(through=(END_X_MM + LOBE_RADIUS_MM, LOBE_CENTER_Y_MM),
+                      end=(END_X_MM, EAR_UPPER_Y_MM)),
+                LineTo(OUTER_SHOULDER_X_MM, EAR_UPPER_Y_MM),
+                LineTo(INNER_SHOULDER_X_MM, WEB_UPPER_Y_MM),
+                Left(2 * INNER_SHOULDER_X_MM),
+                LineTo(-OUTER_SHOULDER_X_MM, EAR_UPPER_Y_MM),
+                LineTo(-END_X_MM, EAR_UPPER_Y_MM),
+                ArcTo(through=(-END_X_MM - LOBE_RADIUS_MM, LOBE_CENTER_Y_MM),
+                      end=(-END_X_MM, LOWER_EDGE_Y_MM)),
                 Close(),
             ])
 
@@ -418,19 +464,33 @@ class _LatchBail:
                 )
         bail = bail - holes.extrude(-2 * THICKNESS_MM)
 
-        # Form the two 25-degree steps before the 90-degree web bend on
-        # each side. Reverse the line direction on the opposite ear so both
-        # ends fold toward the same side; keep the central web fixed.
-        for line, angle, flip in (
-            (((EAR_OUTER_FOLD_X_MM, 2.2), (EAR_OUTER_FOLD_X_MM, 11.5)), 25, True),
-            (((EAR_INNER_FOLD_X_MM, 2.2), (EAR_INNER_FOLD_X_MM, 11.5)), 25, False),
-            (((INNER_FOLD_X_MM, 2.2), (INNER_FOLD_X_MM, 7.1)), 90, False),
-            (((-EAR_OUTER_FOLD_X_MM, 11.5), (-EAR_OUTER_FOLD_X_MM, 2.2)), 25, True),
-            (((-EAR_INNER_FOLD_X_MM, 11.5), (-EAR_INNER_FOLD_X_MM, 2.2)), 25, False),
-            (((-INNER_FOLD_X_MM, 7.1), (-INNER_FOLD_X_MM, 2.2)), 90, False),
-        ):
+        # Form each ear from its free end toward the web. Reverse the
+        # fold-line direction on the opposite side to hold the same web.
+        fixed_web = (0, 4, 0)
+        for side in (1, -1):
+            if side == 1:
+                ear_start_y, ear_end_y = LOWER_EDGE_Y_MM, EAR_UPPER_Y_MM
+                web_start_y, web_end_y = LOWER_EDGE_Y_MM, WEB_UPPER_Y_MM
+            else:
+                ear_start_y, ear_end_y = EAR_UPPER_Y_MM, LOWER_EDGE_Y_MM
+                web_start_y, web_end_y = WEB_UPPER_Y_MM, LOWER_EDGE_Y_MM
+
+            outer_fold_x = side * EAR_OUTER_FOLD_X_MM
             bail = bail.fold(
-                line=line, angle=angle, fixed=(0, 4, 0), position="start", flip=flip,
+                line=((outer_fold_x, ear_start_y), (outer_fold_x, ear_end_y)),
+                angle=STEP_ANGLE_DEG, fixed=fixed_web, position="start", flip=True,
+            )
+
+            inner_fold_x = side * EAR_INNER_FOLD_X_MM
+            bail = bail.fold(
+                line=((inner_fold_x, ear_start_y), (inner_fold_x, ear_end_y)),
+                angle=STEP_ANGLE_DEG, fixed=fixed_web, position="start",
+            )
+
+            web_fold_x = side * WEB_FOLD_X_MM
+            bail = bail.fold(
+                line=((web_fold_x, web_start_y), (web_fold_x, web_end_y)),
+                angle=90, fixed=fixed_web, position="start",
             )
 
         return bail
