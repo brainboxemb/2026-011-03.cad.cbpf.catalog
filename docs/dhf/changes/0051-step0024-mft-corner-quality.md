@@ -48,3 +48,5 @@ publication or Remote descriptor changes.
 
 Reserved on DEV 03170de00511ebdf74aa88813a19174b1525b451, S128
 18dfc7c33ce0191dc572619cb4c41fbc374efb17.
+
+Initial source candidate: split both classes into owned private construction methods, share triangular gusset geometry, retain the original bracket operation order and use the exact S128 documented transformed-plane mirror for the insert. Initial qualification deliberately retains the old insert operation counts to obtain the real count diagnostic before any witness update. The two actual consumers are selected explicitly in build.yml. No expected geometry or reference changes.
