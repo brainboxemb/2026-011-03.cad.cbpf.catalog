@@ -18,4 +18,4 @@ Read the mandatory Forge skill, pinned S128 model-authoring guide, Path2D and na
 
 ## Status
 
-Reserved; implementation pending.
+Implemented a six-vertex local Path2D with two R5 corner radii, mounting dimensions and separate blank, hole and fold operations. The tangent calculation gives (7.209449193419513, ±11.48534661555803), agreeing with hook.json within 4e-15 mm. The outer radius 4.1 mm gives fold X=15.9 mm, neutral bend allowance 7.217371335658224 mm and straight tip 5.031916017022925 mm. The developed end is 28.14928735268115 mm, the outer tip height 10.5 mm and inner tip X=13.5 mm. Retained exact original angle and neck start. Full qualification pending.
