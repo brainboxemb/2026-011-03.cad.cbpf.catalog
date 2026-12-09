@@ -24,4 +24,4 @@ No new CAD API, alternative tangent geometry, activation or publication.
 5. Full existing ten coupler and five frame cases, same pin.
 6. Merge policy and permanent gates; final review.
 
-Status: reserved; implementation pending.
+Implemented: 37 fixed Center interface/reference constants, three border dimensions and the shared clearance span now live in coupler_dimensions.py; shared Edge/Corner reference features are in cbpf/reference_features.py. Center has one rounded-stock dimension formula; Edge build uses named stock and screw support stages. Source diagrams and metadata updated. No changed verification files. Full exact-head qualification pending.
