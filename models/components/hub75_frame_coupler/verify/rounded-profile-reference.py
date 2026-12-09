@@ -112,10 +112,23 @@ def _center_marks(model, backend, values):
                   "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]},
         "frame": "component",
     })["sketch"]
-    for curve in marks["curves"]:
+    # The source cross has twelve fixed vertices. Each subsequent
+    # rectangle has TWO fixed opposite corners and two unconstrained
+    # coordinates solved by horizontal/vertical constraints. Rebuild
+    # those two corners; their stored Medium coordinates are not inputs.
+    curves = marks["curves"]
+    for curve in curves[:12]:
         assert curve["type"] == "line"
         query(backend, "sketch.line", {"points": [curve["start"], curve["end"]]})
-    assert query(backend, "sketch.finish", {})["profiles"] == 37
+    assert (len(curves) - 12) % 4 == 0
+    for i in range(12, len(curves), 4):
+        x1, z1 = curves[i]["start"]
+        x2, z2 = curves[i + 2]["start"]
+        loop = [[x1, z1], [x2, z1], [x2, z2], [x1, z2]]
+        for a, b in zip(loop, loop[1:] + loop[:1]):
+            query(backend, "sketch.line", {"points": [a, b]})
+    profiles = query(backend, "sketch.finish", {})["profiles"]
+    assert profiles == 1 + (len(curves) - 12) // 4, profiles
     query(backend, "solid.extrude", {
         "sketch": identity, "distance": model.number("min(ref_mark_depth,mid_base-0.2 mm)+0.05 mm"),
         "direction": "negative", "operation": "cut", "targets": ["Retained"],
