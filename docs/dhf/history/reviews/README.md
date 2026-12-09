@@ -18,3 +18,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0010 — Plastic Enclosure verification specification and selection](step0010-plastic-enclosure.md)
 - [step0011 — Plastic Enclosure Pi verification specification](step0011-plastic-enclosure-pi.md)
 - [step0012 — Hinge verification specification](step0012-hinge.md)
+- [step0013 — Sheet Metal Bracket verification specification and selection](step0013-sheet-metal-bracket.md)
