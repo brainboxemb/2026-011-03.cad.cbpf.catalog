@@ -11,3 +11,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0003 — Bolted Flange verification specification](step0003-bolted-flange-specification.md)
 - [step0004 — Wall Hook structure and verification](step0004-wall-hook.md)
 - [step0005 — Bracket verification specification and coverage](step0005-bracket.md)
+- [step0006 — CSG Cube verification specification](step0006-csg-cube.md)
