@@ -13,6 +13,22 @@ behavior.
 Models and Python capabilities use the same ownership pattern: each item has
 its own directory, configuration and tests/verification.
 
+## Mandatory Forge model-authoring skill
+
+Before designing, writing, modifying or reviewing any CAD model source,
+read [Forge model authoring](.agents/skills/forge-model-authoring/SKILL.md)
+and follow its five-step workflow. Read the file explicitly even when the
+agent environment does not automatically discover repository skills.
+Read the pinned CBPF model-authoring guide, applicable public API records
+and examples as instructed by the skill before proposing code.
+
+Treat CBPF as a declarative parametric CAD language hosted in Python,
+not as an ordinary Python geometry problem. Source quality is a separate
+acceptance criterion; a successful geometry build is not sufficient.
+Identify missing API capabilities upstream rather than hiding workarounds
+in model code. The skill complements, and does not replace, the existing
+development and qualification policy.
+
 ## Start work
 
 Before changing anything:
