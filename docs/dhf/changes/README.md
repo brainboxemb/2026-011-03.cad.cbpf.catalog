@@ -77,3 +77,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Flex Bench Dog rounded cross | [0071-step0044-flex-rounded-cross.md](0071-step0044-flex-rounded-cross.md) |
 | Mandatory Forge model-authoring skill | [0073-forge-model-authoring-skill.md](0073-forge-model-authoring-skill.md) |
 | HUB75 clamp physical names | [0074-clamp-physical-names.md](0074-clamp-physical-names.md) |
+| Latch rivet construction | [0075-latch-rivet-construction.md](0075-latch-rivet-construction.md) |
