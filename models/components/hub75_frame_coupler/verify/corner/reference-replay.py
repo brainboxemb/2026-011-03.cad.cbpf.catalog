@@ -194,7 +194,7 @@ class NumericSource:
         query(backend, f"solid.{kind}", params)
 
 
-def generate(root, *, corrected_radii=False):
+def generate(root):
     raw = SOURCE.read_bytes()
     blob = hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()
     if blob != SOURCE_GIT_BLOB:
@@ -214,23 +214,6 @@ def generate(root, *, corrected_radii=False):
                 model = NumericSource(source, dict(zip(
                     ("mid_size", "mid_wall", "mid_base", "mid_guide"),
                     (size, wall, base, guide))), component)
-                if corrected_radii:
-                    # Independent numeric evaluation of the retained source
-                    # dimensions. Only the concave corner radius is revised;
-                    # the original source operation sequence is unchanged.
-                    # Never import the CBPF candidate or its measured volumes.
-                    n = model.name
-                    arm_spans = (
-                        n("mid_size") / 2 - n("mid_x"),
-                        n("corner_out") + n("corner_outer_x"),
-                        n("corner_out") + n("edge_outer_z"),
-                        n("mid_size") / 2 - n("edge_inner_z"),
-                    )
-                    outer_radius = n("corner_or")
-                    inner_radius = min(n("mid_ri"), min(arm_spans) - outer_radius - 0.25)
-                    if inner_radius <= 0 or min(arm_spans) - outer_radius - inner_radius < 0.25 - 1e-9:
-                        raise ValueError("Invalid corrected Corner radius domain")
-                    model.values["corner_cr"] = inner_radius
                 operations = (*OPERATIONS[component], 136) if pin else OPERATIONS[component]
                 try:
                     stages = []
@@ -256,15 +239,11 @@ def generate(root, *, corrected_radii=False):
                 finally:
                     (root / f"{label}-session.json").write_text(json.dumps(backend.trace[start:], indent=2, default=str))
     report = {"source_git_blob": blob, "source_sha256": hashlib.sha256(raw).hexdigest(),
-              "documented_upload_sha256": DOCUMENTED_UPLOAD_SHA256,
-              "corrected_radii": corrected_radii, "rows": records}
+              "documented_upload_sha256": DOCUMENTED_UPLOAD_SHA256, "rows": records}
     (root / "reference-evidence.json").write_text(json.dumps(report, indent=2)+"\n")
     print(f"Corner source complete: {json.dumps(report)}", flush=True)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--corrected-radii", action="store_true",
-                        help="Evaluate corrected design into a separate output directory")
-    args = parser.parse_args()
-    generate(args.output, corrected_radii=args.corrected_radii)
+    generate(parser.parse_args().output)

@@ -53,7 +53,7 @@ class CenterCoupler:
         (
             half_size_mm, arm_half_width_x_mm, arm_half_width_z_mm,
             outer_radius_mm, inner_radius_mm,
-        ) = self._rounded_stock_dimensions()
+        ) = self._rounded_base_dimensions()
         with Sketch("Rounded cross base", plane=Plane.XZ) as sketch:
             quadrant = Path2D(_rounded_cross_quadrant(
                 half_size_mm=half_size_mm,
@@ -79,7 +79,7 @@ class CenterCoupler:
         #       |  wall    /
         #       +---------)  rounded inner clearance
         half_size_mm, _, _, outer_radius_mm, inner_radius_mm = (
-            self._rounded_stock_dimensions()
+            self._rounded_base_dimensions()
         )
         with Sketch("Guides", plane=base.back) as sketch:
             guide = Path2D(_guide_wall_path(
@@ -101,7 +101,7 @@ class CenterCoupler:
 
         return sketch.extrude(self.guide_depth_mm)
 
-    def _rounded_stock_dimensions(self):
+    def _rounded_base_dimensions(self):
         """Return half-size, arm half-widths and the two limited radii."""
         half_size_mm = self.size_mm / 2
         arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm

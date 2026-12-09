@@ -203,3 +203,24 @@ def verify_corrected_size_edits(model, member, *, patterned=False):
         assert isclose(body.volume, expected["volume_mm3"],
                        abs_tol=model.contract["tolerance_mm3"], rel_tol=0), (
                            member, change, body.volume, expected["volume_mm3"])
+
+
+if __name__ == "__main__":
+    import argparse
+    import os
+    from cad_model_build.snapshot_batch import SnapshotBatch
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--member", choices=("center", "edge", "corner-left", "corner-right"),
+                        required=True)
+    parser.add_argument("--patterned", action="store_true")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    allowed_paths = tuple(filter(None, os.environ.get(
+        "CBPF_SOLIDCRAFT_ALLOWED_PATHS", "").split(os.pathsep)))
+    with SnapshotBatch(args.output, allowed_paths=allowed_paths) as batch:
+        engine, backend = batch.session("reference")
+        evidence = reference_states(engine, backend, args.member, patterned=args.patterned)
+    (args.output / "corrected-radius-reference.json").write_text(
+        json.dumps(evidence, indent=2) + "\n")
