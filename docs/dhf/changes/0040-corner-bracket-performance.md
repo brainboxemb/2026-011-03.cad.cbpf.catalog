@@ -27,3 +27,7 @@ The 11-state candidate [48266257743](https://github.com/brainboxemb/2026-011-04.
 Preserve the exact first historical state (only bolt spacing changes, while stock thickness and bolt offset remain nominal) in all three variants. This directly covers the conditional spacing error missed by the 11-state pilot. Next change stock thickness and lateral offset, then offset and screw-seat dimensions, then corner size where applicable, then envelope. This remains a cumulative grouped regression candidate, not equivalent to all 35 intermediate states. No new expectations or geometry. All eight profile checks retained. Measure the cost of the three additional recomputations and compare against the original and 11-state runs. Draft only; no permanent reduction.
 
 Also compare the original 35-state sequence with one worker on an isolated diagnostic branch, to determine whether scheduling or CPU contention can improve time without reducing test scope. Do not change global DEV worker settings.
+
+## Deliberate negative witness — NEVER MERGE
+
+Temporarily swap the two clearance parameter bindings only in this isolated diagnostic branch. Nominal values match; the previous grouped sequence changes both simultaneously, so the defect is predicted to escape the test. Then rerun with the revised same-count grouping, where bolt clearance changes first, and require a geometry failure. No permanent CAD model change or expected-value fitting. The faulty model is not a product variant; the branch must remain draft and be closed without merging. Report any unexpected result.

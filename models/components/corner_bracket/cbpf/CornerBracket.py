@@ -130,8 +130,9 @@ class CornerBracket:
         first_bolt_mm = self.material_thickness_mm + self.bolt_offset_mm
         second_bolt_mm = first_bolt_mm + self.bolt_spacing_mm
         bolt_y_mm = self.bolt_y_offset_mm
-        through_d_mm = self.bolt_diameter_mm + self.bolt_clearance_mm
-        head_d_mm = self.head_diameter_mm + self.head_clearance_mm
+        # Deliberate negative witness: swapped clearance bindings. NEVER MERGE.
+        through_d_mm = self.bolt_diameter_mm + self.head_clearance_mm
+        head_d_mm = self.head_diameter_mm + self.bolt_clearance_mm
         recess_mm = self.head_recess_mm
         edge_relief_mm = self.bolt_hole_edge_relief_mm
 
