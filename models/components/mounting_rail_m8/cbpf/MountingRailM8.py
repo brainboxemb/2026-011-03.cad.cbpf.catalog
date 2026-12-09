@@ -44,15 +44,12 @@ class MountingRailM8:
     length_mm = 250
 
     def build(self):
-        """Cut the developed blank, fold the profile, then bind cut suppression."""
+        """Cut the developed blank, then fold the profile."""
         flat_width_mm, inner_fold_mm, outer_fold_mm = self._developed_section()
         rail = self._blank(flat_width_mm)
         rail = self._round_and_longitudinal_openings(rail)
-        rail, transverse_cut = self._transverse_openings(rail)
-        rail = self._fold_profile(rail, inner_fold_mm, outer_fold_mm)
-        return rail.feature_suppress_when(
-            transverse_cut, self.length_mm, below=_TRANSVERSE_END_MM,
-        )
+        rail = self._transverse_openings(rail)
+        return self._fold_profile(rail, inner_fold_mm, outer_fold_mm)
 
     def _developed_section(self):
         """Return flat width and the two positive fold datums across the sheet."""
@@ -111,11 +108,9 @@ class MountingRailM8:
         return rail - openings.extrude(-2 * THICKNESS_MM)
 
     def _transverse_openings(self, rail):
-        """Create the optional cut; the final build binds its native switch."""
-        # The native pattern count stays positive even when no slot fits.
-        # Suppression of the applied cut, not count zero, removes the opening.
+        """Cut the transverse row only when complete profiles fit."""
         count = cadmath.max(
-            1, cadmath.floor((self.length_mm - _TRANSVERSE_END_MM) / _REPEAT_PITCH_MM) + 1,
+            0, cadmath.floor((self.length_mm - _TRANSVERSE_END_MM) / _REPEAT_PITCH_MM) + 1,
         )
         half_straight_mm = (_TRANSVERSE_LENGTH_MM - _TRANSVERSE_WIDTH_MM) / 2
         with Sketch(
@@ -128,11 +123,10 @@ class MountingRailM8:
             )
             transverse.linear_pattern(
                 seed, count=count, spacing=_REPEAT_PITCH_MM,
-                direction=Axis.Y, alignment="start",
+                direction=Axis.Y, alignment="start", auto_suppress=True,
             )
 
-        cutter = transverse.extrude(-2 * THICKNESS_MM)
-        return rail - cutter, cutter
+        return rail - transverse.extrude(-2 * THICKNESS_MM)
 
     def _fold_profile(self, rail, inner_fold_mm, outer_fold_mm):
         """Form both lips before both sides, keeping the back web fixed."""
