@@ -10,8 +10,8 @@ from Hub75CouplerReferenceFeatures import (
 
 CORNER_OUT_MM = 19.5
 DIAGONAL = math.sqrt(0.5)
-# Proposed straight tangent margin from #12; diagnostic only.
-MIN_TANGENT_MM = 0.25
+# Minimum straight segment between neighboring rounds (candidate #12).
+MIN_STRAIGHT_MM = 0.25
 
 
 class CornerGeometry:
@@ -80,12 +80,28 @@ class CornerGeometry:
 
     def _build_rounded_blank(self, half, outside_x, arm_x, top, bottom):
         """Extrude the rounded XZ outline through the base and guide depth."""
-        outer_radius_mm = cadmath.min(dims.OUTER_RADIUS_MM,
-                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
-        inner_radius_mm = cadmath.min(dims.INNER_RADIUS_MM,
-                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
-                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))
-                        - outer_radius_mm - MIN_TANGENT_MM)
+        # Two convex corners share each arm-end span. Keep the existing
+        # outer-radius limit; the concave radius must then fit the space
+        # left by its adjacent convex radius on each of the four spans.
+        #
+        #    outer arc          straight          inner arc
+        #        )-------------------------------(
+        #    |<-- r -->|<-- MIN_STRAIGHT_MM -->|<-- R -->|
+        #    |<----------- corner-to-corner span ------>|
+        #
+        # R <= span - r - MIN_STRAIGHT_MM
+        outer_radius_mm = cadmath.min(
+            dims.OUTER_RADIUS_MM,
+            cadmath.min((arm_x - outside_x) / 2, (top - bottom) / 2) - 0.01,
+        )
+        shortest_arm_span_mm = cadmath.min(
+            cadmath.min(half - arm_x, CORNER_OUT_MM + outside_x),
+            cadmath.min(CORNER_OUT_MM - top, half + bottom),
+        )
+        inner_radius_mm = cadmath.min(
+            dims.INNER_RADIUS_MM,
+            shortest_arm_span_mm - outer_radius_mm - MIN_STRAIGHT_MM,
+        )
         with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
             Path2D(_rounded_corner_profile(
                 half_size_mm=half,

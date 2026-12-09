@@ -21,3 +21,7 @@ Implemented import and naming candidate using existing configured roots. Corner 
 ## Separate diagnostic (not an acceptance candidate)
 
 Exact 6d7f075 / 48347987724 failed both handed Corner variants at Medium → Small: the native Rounded Corner stock sketch would flip. Current candidate uses the historical #12 provisional 0.25 mm straight tangent margin after the neighboring outer radius. Expected inner radii 8.8734375 / 10 / 8.395 mm at Small/Medium/Large. No changed expectations or references. Reconcile with accepted short imports at 8085e671; measure whether legacy geometry still matches. Do not merge this diagnostic.
+
+## Maintainer correction
+
+The invalid tangent domain is a model defect. Correct it using associative cadmath bounds and public native Path2D radii; do not preserve reversed tangent segments for the sake of old Small/Large volume records. The existing Corner candidate now expresses the minimum arm span explicitly, retains the provisional 0.25 mm straight segment and the unchanged outer radius. The retained independent replay has an opt-in corrected-radius mode using its original numeric source expressions and operations; run into a separate output directory, compare corrected design and original Medium, and only then update affected edit expectations. Historical source, STEP and tolerances are unchanged. This replay mode is implemented but not yet executed. Center and Edge require their corresponding native contour/radius corrections in subsequent bounded changes (#12).
