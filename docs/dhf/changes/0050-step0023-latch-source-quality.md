@@ -27,3 +27,5 @@ Source refactoring only. Preserve the public Latch constructor, group names and 
 ## Status
 
 Reserved before implementation. Baseline DEV 01c35a9ac6f13a42ea0c32f8d352390ac1737523; step0022 integration qualification and primary CI completed successfully (48289418203, 48289395359); its retrospective remains separate.
+
+Source candidate: S128 decorator instantiates the original Python class and invokes model.build(); private methods do not become component fields. All assembly and subassembly owner dependency lists checked: no declared Latch consumer. Refactoring moves the body builders into their groups, keeps the original developed numeric coordinates (named where shared), uses a signed radial section for both rivets, and keeps sheet cut/fold order. No change to expected YAML or reference assets. Native qualification pending.
