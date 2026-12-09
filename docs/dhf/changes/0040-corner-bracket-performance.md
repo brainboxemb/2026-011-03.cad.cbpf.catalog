@@ -21,3 +21,9 @@ Control pending. Draft experiment only.
 ## Diagnostic serial control
 
 Same 35 edit sequence and exact S128/i004 input as the three-worker control; only temporary root worker count and work branch selection change. Measure whether CPU contention makes serial execution preferable. Never merge this diagnostic branch. No permanent scope or runtime change.
+
+Serial control [48267808316](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48267808316) passed: 72.64 s CAD, 82.90 s pipeline, 92 s job. Same EPYC 7763 CPU class as 3-worker control (separate machine). 35 parameter changes took 47.94 worker seconds, 1.37 s/call versus 2.66 s/call with three workers. Serial uses two SolidCraft process starts rather than six but elapsed CAD time increases by 47.4%. This suggests contention is substantial, but serial is not a wall-time improvement.
+
+## Two-worker diagnostic
+
+Retain 35 changes and all assertions. Temporarily select two workers. Log elapsed time to each measured state (first includes opening the baseline; all include parameter readback and measurement) and SolidCraft response counters for recomputed/restored features. Do not treat these times as kernel-only or the counters as per-feature timings. No shared runner or model geometry change. Compare total wall time and inspect the slowest states. Never merge this diagnostic branch.
