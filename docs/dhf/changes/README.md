@@ -63,3 +63,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Retained replay source ownership | [0057-step0030-replay-ownership.md](0057-step0030-replay-ownership.md) |
 | Curved clamp slot qualification | [0058-step0031-curved-clamp-slot.md](0058-step0031-curved-clamp-slot.md) |
 | Frame tube public primitive review | [0059-step0032-frame-tube-primitive.md](0059-step0032-frame-tube-primitive.md) |
+| MFT physical model names | [0061-step0034-mft-model-names.md](0061-step0034-mft-model-names.md) |
