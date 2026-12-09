@@ -1,0 +1,78 @@
+# Step0014 — Corner Bracket verification specification
+
+Accepted on DEV on 2026-12-09. Issue #226, Change 0037, PR #227.
+
+## Result
+
+Sharp, Fillet and Chamfer retain CB-01–CB-06, all 35 parameter edits,
+all existing geometry checks and the independent Fillet production STEP.
+The verification specification explains nominal dimensions, the ordered
+edit sequence, the seat and corner geometry, test methods and limits.
+The reference README lists and links the one retained STEP file.
+All 21 relative document links resolve.
+
+The shared Python tests now use the nominal inputs, volume and comparison
+limits from the existing YAML for each variant, following Change 0038.
+The independent volume formula uses the nominal volume of that variant
+and the change in corner material. An arithmetic comparison against the
+previous sharp-baseline formula gave zero difference at double precision
+for all 35 states. Sharp retains a fixed 4 mm profile sampling datum,
+not an editable parameter. No new test interface or model code is required.
+
+## Acceptance
+
+| Gate | Exact revision / run | Result | CAD build and verification (s) | Total build pipeline (s) | CI job (s) |
+| --- | --- | --- | ---: | ---: | ---: |
+| Initial regression | 28fc97c7 / [48257451279](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257451279) | Passed, 35 edits | 45.90 | 60.82 | — |
+| Initial full | e661499d / [48257737814](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257737814) | Passed, 35 edits | 46.07 | 63.48 | 76 |
+| Regression after YAML reuse | ee929952 / [48261086808](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261086808) | Passed, 35 edits and STEP | 46.31 | 64.09 | 76 |
+| Final full | a248bbb7 / [48261375358](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261375358) | Passed, 35 edits and STEP | 43.12 | 65.82 | 78 |
+| DEV build | 7d8785f3 / [48261686425](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261686425) | Passed | — | — | — |
+| DEV qualification | 7d8785f3 / [48261706612](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261706612) | Passed; no affected active model | — | — | — |
+
+The final full run checked 12 Fillet, 11 Sharp and 12 Chamfer
+parameter edits. All three Python tests passed, including eight inner
+corner profile checkpoints. Final expected volumes are 39741.86092597416,
+39601.56626290626 and 39927.64538498802 mm³ respectively.
+
+CBPF S128 / 18dfc7c33ce0191dc572619cb4c41fbc374efb17; SolidCraft
+0.57.0 / v0.3.13. Candidate a248bbb76723c3c90a529d9bee09458206596b72
+and merged revision 7d8785f39bd355837e53734acd3d602c0c7106ed have identical file paths and blob IDs.
+The independent STEP remains cb81b2c38c4b41e1f157286b97285809602c8407.
+All three expected YAML files and owner CI configuration are unchanged.
+Merge policy [48261662326](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261662326)
+and branch cleanup [48261691144](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48261691144)
+passed.
+
+## Work review
+
+The initial PR was opened at 08:04:17 UTC; the initial full run passed at
+08:07:32 UTC. Work was then paused for the basic-model expectation reuse
+change. The maintainer requested resumption at 08:26:08 UTC. The branch
+was synchronized with DEV, preserving Change 0038 and its index. The
+first resumed candidate was submitted at 08:28:00; regression completed
+at 08:29:20; final full completed at 08:31:15. The governed merge occurred
+at 08:31:41 and both permanent gates were complete at 08:32:17.
+Elapsed resumed work through permanent acceptance: 6 min 09 s; active
+labor was not separately measured. No failed qualification. The two
+initial runs were repeated because the requested test implementation
+changed, not simply to refresh evidence. Both variants of the volume
+calculation were compared while CI ran; the next owner was inspected
+without changing it. The requested 30-minute block is not fully used
+because this step is complete after its retrospective is integrated.
+No controlled performance improvement is claimed.
+
+## Remaining work
+
+Seven inputs have nominal evidence only. The cumulative sequence does
+not prove each parameter independently over its entire range, or save
+and reopen of edited states. Three profile samples do not establish the
+whole corner surface. The Fillet STEP comparison covers nominal
+geometry only. PR #148's 19-edit experiment was rejected because it
+does not observe intermediate variant-specific states; no test reduction
+is justified. Corner Bracket remains process-disabled. Permanent DEV
+acceptance does not provide an additional Corner Bracket geometry run.
+Publication remains frozen. Next proposed owner: Flex Bench Dog
+(step0015); reuse nominal YAML, preserve five edit/restore pairs,
+the Installed switch and its saved-document check, and document the
+three retained reference files.
