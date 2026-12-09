@@ -1,0 +1,29 @@
+# Change 0059 — Frame tube public primitive review
+
+Step0032, #299, #133 A07. Reserved on DEV e2e22238bfedd619803c812f200556a0eb9c2cc4; S128.
+
+## Objective
+
+Assess the public Tube helper for the purchased round HUB75 frame tube.
+The existing two concentric circles extruded once are clear and efficient;
+the alternative explicitly expresses a hollow round section, but uses
+a native cylinder and shell.
+
+## Acceptance
+
+- Preserve nominal 360 mm length, centered X-axis, outer R5, inner R4,
+  open bore, aluminium and exactly one editable length. Retain all
+  independent geometry assertions, three native edits 300/500/360 and
+  tolerances. Change command contract only for the intentional construction.
+- First qualify actual standalone component and review operation cost.
+  Adopt only if correct, maintainable and no material performance penalty.
+  Different CI hosts are observational, not a controlled speed benchmark.
+- If adopted, qualify the actual five display frame variants (including
+  both internal patterned cases); retain assembly reference and edit
+  contracts. If rejected, retain existing one-extrusion source and
+  document the rationale. No pin, process flag or publication change.
+
+## Checkpoints
+
+Reserve; standalone candidate; review geometry and performance;
+actual consumer qualification if accepted; integration and retrospective.
