@@ -36,3 +36,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0028 — MFT corner subassembly quality](step0028-mft-corner-assembly-quality.md)
 - [step0029 — Guide Rail profile quality](step0029-guide-rail-quality.md)
 - [step0030 — Retained replay source ownership](step0030-replay-ownership.md)
+- [step0031 — Curved slot investigation and clamp lip verification](step0031-curved-clamp-slot.md)

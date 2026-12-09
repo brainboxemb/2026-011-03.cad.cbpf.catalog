@@ -153,3 +153,5 @@ cross-owner evaluator users, not a new whole-catalog audit.
 Remaining findings and original design limitations remain open under
 #133 or the referenced consumer/upstream issue. Flex Bench Dog #260 is
 an intentional design change and not part of this ownership cleanup.
+
+A02 — Step0031 / #297: rejected on S128 after both rotation forms fail identical first native edit. Diagnostic 48327075153 proves wall width shrinks from 2 to 1.9 mm, outer radius held at 6.8; CBPF #791 owns correction. Original source restored, enhanced lip/bore checks pass both Free variants (48327586701). No geometry or pin change.
