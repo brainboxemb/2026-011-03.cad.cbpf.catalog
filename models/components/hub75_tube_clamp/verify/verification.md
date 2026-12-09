@@ -1,6 +1,6 @@
 # HUB75 Tube Clamp — Free verification specification
 
-The two clamps attach the HUB75 frame to a round tube. Female Slot receives a slide rail; Male Dovetail enters a matching receiver. Both use a 270° open ring with rounded lips. Free is the unstressed manufacturing geometry, not an installed deformation model.
+The two clamps attach the HUB75 frame to a round tube. Female Slot receives a slide rail; Male Dovetail enters a matching receiver. Both use a 270° open ring with rounded lips. Free is the unstressed manufacturing geometry, not an installed deformation model. The reusable component classes are `Hub75TubeClampFemale` and `Hub75TubeClampMale`, with shared ring geometry in `Hub75TubeClampGeometry`. These names identify the physical parts; a future Installed configuration belongs to the same components.
 
 ## Dimensions
 
