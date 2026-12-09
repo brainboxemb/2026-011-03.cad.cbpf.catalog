@@ -27,3 +27,5 @@ a native cylinder and shell.
 
 Reserve; standalone candidate; review geometry and performance;
 actual consumer qualification if accepted; integration and retrospective.
+
+Candidate A: direct Tube with one editable length and fixed 10 × 1 mm stock. Replace only the intentional command-count assertion; retain all independent geometry and edit checks. Full standalone gate first.
