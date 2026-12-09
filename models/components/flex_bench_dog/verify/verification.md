@@ -17,7 +17,7 @@ represents the nominal bore fit; it is not an elastic deformation model.
 | `slot_corner_radius_mm` | 0.5 | 0.6 |
 | `installed` | 0 (Free) | 1 (Installed) |
 
-The slot is 16 mm long, leaving a 4 mm solid root. The engraved cube
+The slot is 16 mm long, leaving a 4 mm solid root. Four concave XY corners are rounded in the cut sketch; the upper termination remains flat. The engraved cube
 logo uses a regular hexagon of centreline radius 4 mm and 0.6 mm wide
 and deep strokes.
 
@@ -50,8 +50,8 @@ and deep strokes.
 | Body count, closure, parameter names/units, rule state and face counts | Exact |
 
 These are comparison limits, not manufacturing tolerances. The command
-trace separately checks two cylinders, one cone, three chamfers, one
-fillet, two extrusions and one each of configure, rule and activate.
+trace separately checks two cylinders, one cone, three chamfers, four
+sketch fillets, two extrusions and one each of configure, rule and activate.
 
 ## 4. Test cases
 
