@@ -3,6 +3,7 @@
 import os
 from pathlib import Path
 import subprocess
+import runpy
 from time import perf_counter
 import unittest
 from unittest.mock import patch
@@ -10,6 +11,8 @@ from unittest.mock import patch
 import yaml
 
 from cad_model_build.plan import resolve_plan, source_sha
+from cad_model_build.model_probe import select_model_tests
+from cad_model_build.verification_paths import load_expectations, verification_path
 from cad_model_ci.__main__ import (
     _output_namespace, _selection, model_selection, qualification_selection,
     verification_mode,
@@ -86,6 +89,32 @@ class DevReplayTests(unittest.TestCase):
               f"{sum(not row[2] for row in expected.values())} public; "
               f"{sum(row[2] for row in expected.values())} internal", flush=True)
 
+    def test_explicit_groups_discover_real_model_test_functions(self):
+        checked = []
+        for model in self.models:
+            if model.verification is None:
+                continue
+            with self.subTest(owner=model.id):
+                plan = self.plan((model.id,))
+                self.assertEqual(len(plan["models"]), 1)
+                row = plan["models"][0]
+                source = self.repo / row["source"]
+                contract = load_expectations(verification_path(source, ".expected.yml"))
+                self.assertIn("parameters", contract)
+                self.assertNotIn("assembly", contract)
+                namespace = runpy.run_path(str(verification_path(source, ".verify.py")))
+                for regression, group in ((False, "model"), (True, "regression")):
+                    selected = select_model_tests(namespace, regression=regression,
+                                                  model_tests=row["model_tests"])
+                    self.assertEqual([name for name, _ in selected],
+                                     list(model.verification[group]))
+                checked.append(model.id)
+        self.assertIn("bolted-flange", checked)
+        if self.sha == "f41929111bd62beff149a3921c74a78173b0cb40":
+            self.assertTrue({"csg-cube", "plate", "vent-plate", "sample-plate",
+                             "plastic-enclosure"} <= set(checked))
+        print("DEV real test discovery: " + ", ".join(sorted(checked)), flush=True)
+
     def test_actual_temporary_selection_and_permanent_activation(self):
         data = yaml.safe_load((self.repo / "build.yml").read_text())
         branch = data["branch"]
@@ -117,6 +146,8 @@ class DevReplayTests(unittest.TestCase):
                 "d6cece0de7fe4a679c63f0be88a093db72c8d299", "docs-only"),
             "2ddee79b05091d2bb91461cc24d6fbbff0084794": (
                 "9856b5a3c880cb039850f149281fb6d3caf9dbe1", "parked-owner changes"),
+            "f41929111bd62beff149a3921c74a78173b0cb40": (
+                "2ddee79b05091d2bb91461cc24d6fbbff0084794", "parked-owner changes"),
         }
         self.assertIn(self.sha, fixtures, "Use a documented immutable DEV replay fixture")
         baseline, description = fixtures[self.sha]

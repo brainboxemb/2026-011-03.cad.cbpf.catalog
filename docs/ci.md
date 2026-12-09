@@ -296,6 +296,7 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Generated catalog (MAIN, DEV, TEST) | `5f554ef8d68e93474c6663d71ea52815833115d1` |
 | Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
 | Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
+| Independent DEV source for actual model test discovery | `f41929111bd62beff149a3921c74a78173b0cb40` |
 
 With those separate checkouts at the paths below, run from EXP:
 
@@ -314,7 +315,8 @@ python -m unittest discover -s modules/ci/tests/integration -p test_review_pipel
 ```
 
 The first requires Hugo 0.169.0 extended and uses a disposable local
-publication remote. The second resolves plans only. The third additionally
+publication remote. The second resolves plans and loads configured model test
+functions without executing them or building CAD. The third additionally
 requires Docker and builds exactly one native Bolted Flange candidate;
 its fixture restores historical activation locally to verify a complete
 rolling TEST overlay. It retains review evidence under
