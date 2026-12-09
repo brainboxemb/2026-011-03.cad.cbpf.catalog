@@ -380,3 +380,14 @@ The ten overlapping files in DEV cf7fd769 and EXP 21462978 were reviewed before 
 | ci/test_selection.py | Keep historical real catalog dependency replay, independent of temporary process flags. |
 
 Only same-repository DEV PRs may produce the proposed rolling TEST artifact; MAIN-targeted or fork PRs use normal read-only Pages verification. The existing exact-source check remains. The PR verification job no longer exports unused inter-job outputs. Both production write proposals remain frozen.
+
+Iteration 49 passed the exact combined transfer in run 48259053266. Relative to
+DEV cf7fd769, the 67-file transfer has 117 fewer build source lines and 68
+fewer CI source lines, but 370 more Pages source lines (net **185 additional**
+production Python lines). Test source grows by 1,635 lines across those modules.
+These are net line counts from both branches' deltas against their common
+ancestor, excluding EXP integration-only tests. The revised CI/Pages proposals
+are 427/131 lines versus 375/188 (net five fewer YAML lines). The improvement
+is a single CBPF path and shared plan/verification/publication boundaries, not
+an overall reduction in source size. The added Pages code implements previously
+missing exact-source assembly and checks. No full-catalog speedup is established.

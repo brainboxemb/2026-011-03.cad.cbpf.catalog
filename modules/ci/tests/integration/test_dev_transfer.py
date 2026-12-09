@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from statistics import median
 import sys
 import tempfile
 from time import perf_counter
@@ -110,12 +111,9 @@ class DevTransferIntegration(unittest.TestCase):
         self.assertEqual(dispatch["if"], "${{ false }}")
         self.assertEqual(dispatch["run"], "gh workflow run pages.yml --ref main")
 
-    def test_combined_transfer_preserves_dev_and_qualifies_one_model(self):
-        exp = Path.cwd().resolve()
-        source = Path(os.environ["CAD_CI_SOURCE_CHECKOUT"]).resolve()
-        durable = Path(os.environ["CAD_PAGES_DURABLE_CHECKOUT"]).resolve()
+    def reviewed_paths(self, exp, source):
+        """Return the reviewed transfer paths at the exact source revisions."""
         self.assertEqual(self.git(source, "rev-parse", "HEAD"), DEV)
-        self.assertEqual(self.git(durable, "rev-parse", "HEAD"), GENERATED)
         self.assertEqual(self.git(source, "status", "--porcelain"), "")
         sha = self.git(exp, "rev-parse", "HEAD")
         changed = self.git(exp, "diff", "--no-renames", "--name-only", BASE, sha, "--",
@@ -124,12 +122,148 @@ class DevTransferIntegration(unittest.TestCase):
                     and "/tests/integration/" not in path]
         dev_changed = set(self.git(source, "diff", "--no-renames", "--name-only",
                                    BASE, DEV).splitlines())
-        overlap = set(transfer) & dev_changed
-        self.assertEqual(overlap, set(REVIEWED_OVERLAP),
+        self.assertEqual(set(transfer) & dev_changed, set(REVIEWED_OVERLAP),
                          "Review new or removed overlapping changes before transfer")
         for path, (dev_blob, exp_blob) in REVIEWED_OVERLAP.items():
             self.assertEqual(self.git(source, "rev-parse", f"{DEV}:{path}"), dev_blob, path)
             self.assertEqual(self.git(exp, "rev-parse", f"{sha}:{path}"), exp_blob, path)
+        return transfer
+
+    def copy_reviewed_paths(self, exp, repo, transfer):
+        for path in transfer:
+            target = repo / path
+            if (exp / path).is_file():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(exp / path, target)
+            elif target.is_file():
+                target.unlink()
+
+    def test_compare_build_pipeline(self):
+        """Measure two paired full builds on the same runner, not a release gate."""
+        exp = Path.cwd().resolve()
+        source = Path(os.environ["CAD_CI_SOURCE_CHECKOUT"]).resolve()
+        transfer = self.reviewed_paths(exp, source)
+        build_paths = [path for path in transfer if path.startswith("modules/build/src/")]
+        evidence = exp / "build/compatibility/benchmark-evidence"
+        evidence.mkdir(parents=True, exist_ok=True)
+        project = load_project(source)
+        self.assertEqual(project.forge.snapshot, "step0128")
+        groups = yaml.safe_load(
+            (source / "models/basic/bolted_flange/ci.yml").read_text())["verification"]
+        self.assertEqual(len(groups["model"]), 9)
+        result = {"status": "failed", "dev": DEV, "exp": self.git(exp, "rev-parse", "HEAD"),
+                  "mode": "full", "variant": "bolted-flange", "order": ["dev", "exp", "exp", "dev"],
+                  "transferred_build_source_paths": build_paths, "runs": []}
+
+        def image_id():
+            return subprocess.check_output(
+                ["docker", "image", "inspect", "--format", "{{.Id}}", project.solidcraft.image],
+                text=True).strip()
+
+        try:
+            with tempfile.TemporaryDirectory(prefix="cad-paired-build-") as tmp:
+                root = Path(tmp)
+                repos = {}
+                for label in ("dev", "exp"):
+                    repo = root / label
+                    self.git(source, "clone", "--shared", "--no-checkout", str(source), str(repo))
+                    self.git(repo, "checkout", "--detach", DEV)
+                    self.git(repo, "config", "user.name", "Local Timing Test")
+                    self.git(repo, "config", "user.email", "test@example.invalid")
+                    if label == "exp":
+                        self.copy_reviewed_paths(exp, repo, build_paths)
+                        self.git(repo, "add", "-A")
+                        self.git(repo, "commit", "-m", "Local reviewed build source")
+                        changed = self.git(repo, "diff", "--no-renames", "--name-only",
+                                           DEV, "HEAD").splitlines()
+                        self.assertEqual(set(changed), set(build_paths))
+                    for path in ("models", "ci.yml", "build.yml"):
+                        self.assertEqual(self.git(repo, "rev-parse", f"HEAD:{path}"),
+                                         self.git(source, "rev-parse", f"{DEV}:{path}"))
+                    repos[label] = repo
+                # Both implementations still pull the image in each timed build.
+                # Start with its layers available so the first sample does not
+                # pay a cold download that the other implementation avoids.
+                subprocess.run(["docker", "pull", project.solidcraft.image], check=True)
+                runtime = image_id()
+                self.assertRegex(runtime, r"^sha256:[0-9a-f]{64}$")
+                result["image_id"] = runtime
+                for index, label in enumerate(result["order"], 1):
+                    repo = repos[label]
+                    output = repo / "build/dev"
+                    if output.exists():
+                        shutil.rmtree(output)
+                    self.assertEqual(image_id(), runtime)
+                    env = {**os.environ, "PYTHONPATH": str(repo / "modules/build/src")}
+                    started = perf_counter()
+                    self.run_module(repo, "cad_model_build",
+                                    ["--namespace", "dev", "--source-ref", "dev",
+                                     "--model", "bolted-flange", "--verification", "full"],
+                                    env=env)
+                    cli_seconds = perf_counter() - started
+                    self.assertEqual(image_id(), runtime)
+                    plan = json.loads((output / "build-plan.json").read_text())
+                    host = json.loads((output / "host-performance.json").read_text())
+                    cad = json.loads((output / "performance.json").read_text())
+                    model = output / "models/bolted-flange"
+                    checks = json.loads((model / "model-checks.json").read_text())
+                    self.assertEqual(plan["source_sha"], self.git(repo, "rev-parse", "HEAD"))
+                    self.assertEqual(plan["forge"]["version"], project.forge.version)
+                    self.assertEqual(plan["solidcraft"]["version"], project.solidcraft.version)
+                    self.assertEqual(plan["verification"], "full")
+                    self.assertEqual([row["id"] for row in plan["models"]], ["bolted-flange"])
+                    self.assertEqual(plan["models"][0]["model_tests"], groups)
+                    self.assertEqual([row["name"] for row in checks["tests"]], groups["model"])
+                    self.assertTrue(all(row["status"] == "passed" for row in checks["tests"]))
+                    edits = sum(len(row["edits"]) for row in checks["tests"])
+                    self.assertEqual(edits, 16)
+                    for report in (host, cad, checks):
+                        self.assertEqual(report["status"], "passed")
+                    if label == "exp":
+                        self.assertEqual(host["runtime_image"]["id"], runtime)
+                        require_completed_build(output, plan)
+                    for path in ("model.sc", "model.step", "model.png", "solidcraft.json"):
+                        self.assertGreater((model / path).stat().st_size, 0)
+                    destination = evidence / f"{index}-{label}"
+                    destination.mkdir()
+                    for name in ("build-plan.json", "host-performance.json", "performance.json",
+                                 "native-batch-sessions.json"):
+                        shutil.copy2(output / name, destination / name)
+                    for name in ("measurements.json", "model-checks.json", "verification-scope.json"):
+                        shutil.copy2(model / name, destination / name)
+                    phases = host["phases"]
+                    wheel = phases["forge_wheel"]["elapsed_seconds"]
+                    pull = phases["docker_pull"]["elapsed_seconds"]
+                    prepare = (phases["prepare_runtime"]["elapsed_seconds"]
+                               if "prepare_runtime" in phases else wheel + pull)
+                    sample = {"label": label, "source": plan["source_sha"],
+                              "cli_seconds": cli_seconds, "pipeline_seconds": host["elapsed_seconds"],
+                              "cad_seconds": cad["elapsed_seconds"], "prepare_seconds": prepare,
+                              "wheel_seconds": wheel, "pull_seconds": pull,
+                              "edits": edits, "test_count": len(checks["tests"])}
+                    result["runs"].append(sample)
+                    print("Paired build: " + json.dumps(sample), flush=True)
+                result["medians"] = {
+                    label: {metric: median(row[metric] for row in result["runs"]
+                                           if row["label"] == label)
+                            for metric in ("cli_seconds", "pipeline_seconds", "cad_seconds",
+                                           "prepare_seconds", "wheel_seconds", "pull_seconds")}
+                    for label in repos}
+                result["status"] = "passed"
+        finally:
+            (evidence / "benchmark.json").write_text(json.dumps(result, indent=2) + "\n")
+        self.assertEqual(self.git(source, "status", "--porcelain"), "")
+        print("Paired build medians: " + json.dumps(result["medians"]), flush=True)
+
+    def test_combined_transfer_preserves_dev_and_qualifies_one_model(self):
+        exp = Path.cwd().resolve()
+        source = Path(os.environ["CAD_CI_SOURCE_CHECKOUT"]).resolve()
+        durable = Path(os.environ["CAD_PAGES_DURABLE_CHECKOUT"]).resolve()
+        self.assertEqual(self.git(source, "rev-parse", "HEAD"), DEV)
+        self.assertEqual(self.git(durable, "rev-parse", "HEAD"), GENERATED)
+        self.assertEqual(self.git(source, "status", "--porcelain"), "")
+        sha = self.git(exp, "rev-parse", "HEAD")
+        transfer = self.reviewed_paths(exp, source)
         evidence = exp / "build/compatibility/transfer-evidence"
         evidence.mkdir(parents=True, exist_ok=True)
         started = perf_counter()
@@ -147,13 +281,7 @@ class DevTransferIntegration(unittest.TestCase):
                 self.git(repo, "config", "user.name", "Local Transfer Test")
                 self.git(repo, "config", "user.email", "test@example.invalid")
                 self.assertEqual(self.git(repo, "remote", "get-url", "origin"), str(source))
-                for path in transfer:
-                    target = repo / path
-                    if (exp / path).is_file():
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(exp / path, target)
-                    elif target.is_file():
-                        target.unlink()
+                self.copy_reviewed_paths(exp, repo, transfer)
                 for name in ("ci", "pages"):
                     proposal = exp / f"docs/dhf/architecture/i004-{name}-workflow.yml"
                     shutil.copy2(proposal, repo / f".github/workflows/{name}.yml")
