@@ -20,4 +20,4 @@ The retained measured sections give bail axial length 4.87 mm, volume 68.3069683
 
 ## Status
 
-Reserved; implementation pending.
+Implemented named dimensions and connected relative Path2D sections for both rivet types. The bail rivet is revolved about Axis.X at its local datum, copied and turned 180 degrees before placing the two bodies at X=±6.25 and the original pivot. Locking rivet uses Axis.Z. Analytic cylinder/frustum volume sums match both retained independent values exactly at double precision. No sheet geometry or verification changes. Full PR qualification pending.
