@@ -256,15 +256,27 @@ class SiteContractTests(unittest.TestCase):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("--build-scope prepared-build/main", workflow)
-        self.assertIn("--destination generated-site", workflow)
-        self.assertIn("--build-scope prepared-build/dev", workflow)
-        self.assertIn("--destination generated-site/dev", workflow)
-        self.assertNotIn("--build-scope prepared-build/exp", workflow)
-        self.assertNotIn("--destination generated-site/exp", workflow)
-        self.assertIn("--build-scope prepared-build/test", workflow)
-        self.assertIn("--destination generated-site/test", workflow)
-        self.assertIn("cad_model_ci.workflow rolling-source", workflow)
+        jobs = yaml.safe_load(workflow)["jobs"]
+        steps = jobs["assemble"]["steps"]
+        checkouts = [s for s in steps if s.get("uses") == "actions/checkout@v7"]
+        self.assertEqual(len(checkouts), 2)
+        self.assertEqual(checkouts[0]["with"]["ref"], "${{ github.sha }}")
+        self.assertEqual(checkouts[0]["with"]["path"], "source-main")
+        self.assertEqual(checkouts[0]["with"]["fetch-depth"], 0)
+        self.assertEqual(checkouts[1]["with"]["path"], "build/generated")
+        self.assertEqual(checkouts[1]["with"]["ref"], "build")
+        self.assertNotIn("sparse-checkout", checkouts[1]["with"])
+        commands = [s.get("run", "") for s in steps]
+        assembly = [run for run in commands if "cad_model_pages.assemble" in run]
+        self.assertEqual(len(assembly), 1)
+        self.assertIn("--repo source-main", assembly[0])
+        self.assertIn("--build-root build/generated", assembly[0])
+        self.assertIn("--destination build/pages/site", assembly[0])
+        self.assertNotIn("--scope", assembly[0])
+        self.assertNotIn("source-dev", workflow)
+        self.assertNotIn("source-test", workflow)
+        self.assertNotIn("cad_model_pages.build", workflow)
+        self.assertNotIn("cad_model_ci.workflow rolling-source", workflow)
         self.assertNotIn("python - <<", workflow)
         self.assertIn("github.repository_owner", workflow)
         self.assertIn("github.event.repository.name", workflow)
@@ -282,7 +294,15 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn('"${{ github.base_ref }}" = "exp"', workflow)
         self.assertNotIn("prepared-build/exp/build-plan.json", workflow)
         self.assertIn("cad_model_ci.workflow pages-route", workflow)
-        self.assertIn("prepared-build/${{ steps.candidate.outputs.scope }}", workflow)
+        self.assertIn(' --scope "${{ steps.candidate.outputs.scope }}"', 
+                      next(s["run"] for s in yaml.safe_load(workflow)["jobs"]["verify"]["steps"]
+                           if s.get("name") == "Verify matching durable scope"))
+        self.assertIn("--destination build/pages/preview", workflow)
+        self.assertIn("PYTHONPATH: modules/ci/src:modules/build/src", workflow)
+        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", workflow)
+        self.assertEqual(yaml.safe_load(workflow)["permissions"], {"contents": "read"})
+        self.assertNotIn("cad_model_pages.publish",
+                         str(yaml.safe_load(workflow)["jobs"]["verify"]["steps"]))
         self.assertNotIn('"models/**/model.yml"', workflow)
         self.assertNotIn('"models/**/page.md"', workflow)
 
@@ -294,7 +314,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("cad_model_ci.workflow pages-route", workflow)
         self.assertIn("PR_HEAD_REPO:", workflow)
         self.assertIn("if: steps.candidate.outputs.rolling != 'true'", workflow)
-        self.assertIn("steps.test.outputs.source_sha", workflow)
+        self.assertIn("Rolling TEST is verified by stable assembly after successful CI publication.", workflow)
+        self.assertNotIn("steps.test.outputs.source_sha", workflow)
 
     @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_publish_jobs_run_only_from_explicit_dispatch(self):
@@ -303,7 +324,10 @@ class SiteContractTests(unittest.TestCase):
         )
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("workflow_run:", workflow)
-        self.assertIn("if: github.event_name == 'workflow_dispatch'", workflow)
+        jobs = yaml.safe_load(workflow)["jobs"]
+        self.assertEqual(jobs["assemble"]["if"],
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && false")
+        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request' && false")
 
     @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_publishes_configured_gh_pages_branch(self):
@@ -314,6 +338,9 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("pages_branch: gh-pages", config)
         self.assertIn("cad_model_pages.publish", workflow)
         self.assertIn("--repo source-main", workflow)
+        self.assertIn("--site build/pages/site", workflow)
+        self.assertIn("--build-root build/generated", workflow)
+        self.assertIn('--source-sha "${{ github.sha }}"', workflow)
         self.assertIn("contents: write", workflow)
         self.assertNotIn("actions/configure-pages", workflow)
         self.assertNotIn("actions/upload-pages-artifact", workflow)

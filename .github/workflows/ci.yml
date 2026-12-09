@@ -44,7 +44,7 @@ jobs:
           --root build --summary "$GITHUB_STEP_SUMMARY"
           --github-output "$GITHUB_OUTPUT"
 
-      - name: Check out DEV for isolated infrastructure transfer rehearsal
+      - name: Check out DEV for isolated Pages transfer rehearsal
         uses: actions/checkout@v7
         with:
           ref: 80e12538171c9c90ad7b3f987cef6bb63ef186f4
@@ -52,18 +52,33 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Rehearse build and CI transfer on a disposable DEV checkout
-        env:
-          PYTHONPATH: modules/ci/src:modules/build/src
-          CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
-        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -v
+      - name: Check out actual historical generated catalog
+        uses: actions/checkout@v7
+        with:
+          ref: 5f554ef8d68e93474c6663d71ea52815833115d1
+          path: build/compatibility/generated
+          fetch-depth: 1
+          persist-credentials: false
 
-      - name: Retain transfer rehearsal evidence
-        if: always() && hashFiles('build/compatibility/transfer-evidence/transfer.json') != ''
+      - name: Set up Hugo for transfer rehearsal
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.169.0"
+          extended: true
+
+      - name: Rehearse Pages transfer on a disposable DEV checkout
+        env:
+          PYTHONPATH: modules/pages/src
+          CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
+          CAD_PAGES_DURABLE_CHECKOUT: build/compatibility/generated
+        run: python -m unittest discover -s modules/pages/tests/integration -p test_dev_transfer.py -v
+
+      - name: Retain Pages transfer evidence
+        if: always() && hashFiles('build/compatibility/pages-transfer/transfer.json') != ''
         uses: actions/upload-artifact@v7
         with:
-          name: exp-transfer-${{ github.sha }}-${{ github.run_id }}
-          path: build/compatibility/transfer-evidence/
+          name: exp-pages-transfer-${{ github.sha }}-${{ github.run_id }}
+          path: build/compatibility/pages-transfer/
           if-no-files-found: error
 
       - name: Set up Hugo for local Pages verification
