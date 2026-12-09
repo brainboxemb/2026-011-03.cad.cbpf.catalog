@@ -34,3 +34,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | CSG Cube verification specification | [0028-step0006-csg-cube.md](0028-step0006-csg-cube.md) |
 | Plate verification specification and corner checks | [0029-step0007-plate.md](0029-step0007-plate.md) |
 | Vent Plate verification specification and coverage | [0030-step0008-vent-plate.md](0030-step0008-vent-plate.md) |
+| Sample Plate verification specification and corner checks | [0031-step0009-sample-plate.md](0031-step0009-sample-plate.md) |
