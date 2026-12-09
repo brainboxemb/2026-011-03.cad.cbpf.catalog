@@ -82,3 +82,32 @@ rewrites, extra model roots, or reference/tolerance changes without
 design evidence.
 
 The catalog publication freeze and all process flags remain unchanged.
+
+## Mechanical authoring follow-up — 2026-12-09
+
+Issue #329 exposed shortcomings in the original review. Read the mandatory
+Forge authoring skill and the pinned S128 API records and examples before
+changing each construction. Replace the signed coordinate-list rivets with
+local physical half-sections, principal-axis revolves and public copy,
+rotation and placement. Define bail forming from physical straight lengths,
+bend radii, angles, K-factor and the inferred 1.3 mm ear offset. Keep the
+measured mounting-foot taper station because its independent formed design
+dimension is not known. Use named foot/handle dimensions, explicit folds and
+Axis.Z for underside drilling. Preserve the existing fixed hole entry and
+combined cut rather than inventing unsupported selection or pattern semantics.
+
+| Change / PR | Full run | CAD build and verification | Total build pipeline |
+| --- | --- | ---: | ---: |
+| 0075 / #335 | 48387643445 | 14.48 s | 25.17 s |
+| 0076 / #336 | 48388555814 | 13.01 s | 31.89 s |
+| 0077 / #337 | 48389530137 | 13.26 s | 27.86 s |
+
+All three full candidates passed LA-01–LA-05 and the independent original
+STEP with the original three groups, eight bodies, four developments and
+zero editable parameters. See each change record for the merged revision
+and permanent CI, qualification and cleanup receipts; all passed. No
+performance improvement is claimed from the separate runner timings.
+The locking-spring authoring remains blocked by CBPF #138, now supplemented
+with the actual consumer dimensions and desired open-path semantics. The
+qualified original spring source remains unchanged. No new milestone, pin,
+reference, tolerance, publication or process activation change.
