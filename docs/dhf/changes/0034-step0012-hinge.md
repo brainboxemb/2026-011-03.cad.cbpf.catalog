@@ -24,3 +24,5 @@ Preserve the complete joint-motion test, including persistence and limits.
 ## Status
 
 In progress.
+
+Regression candidate c4aa2c9523802ecfae2bb04d011fcef745a08d4b passed [48250530355](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48250530355): both leaves, six joint drives, limits, edited save/reopen and restored original pose passed. CAD build and verification 1.04 s, total build pipeline 19.63 s; joint-motion phase 0.19 s. Independent numerical integration gives 5576.406766230662 mm³ per leaf; rigid transforms and bounds agree with all four distinct expected angles. All 16 relative specification links resolve. Full verification retains the identical model and contract.
