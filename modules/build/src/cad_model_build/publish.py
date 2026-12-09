@@ -47,6 +47,51 @@ def _require_fresh_source(repo: Path, source_ref: str, source_sha: str) -> None:
         )
 
 
+def _require_regular_tree(root: Path) -> None:
+    """Reject links, nested repositories and special files before copying artifacts."""
+    if root.resolve() != root or not root.is_dir():
+        raise PublishError(f"unsafe publication directory: {root}")
+    pending = [root]
+    while pending:
+        for path in pending.pop().iterdir():
+            if path.is_symlink() or path.name.casefold() == ".git":
+                raise PublishError(f"unsafe publication entry: {path}")
+            if path.is_dir():
+                pending.append(path)
+            elif not path.is_file():
+                raise PublishError(f"unsafe publication entry: {path}")
+
+
+def _trusted_test_publisher(repo: Path, project, publisher_repo: Path | None):
+    """Use a separate exact stable checkout for all rolling TEST Git writes."""
+    if publisher_repo is None:
+        raise PublishError("test publication requires a separate stable publisher checkout")
+    publisher = publisher_repo.resolve()
+    if publisher == repo or publisher.is_relative_to(repo) or repo.is_relative_to(publisher):
+        raise PublishError("test publication requires a separate stable publisher checkout")
+    trusted = load_project(publisher)
+    routing = ("stable_branch", "development_branch", "experimental_branch",
+               "build_branch", "models_root", "output_root")
+    if any(getattr(project, key) != getattr(trusted, key) for key in routing):
+        raise PublishError("candidate publication routing differs from stable configuration")
+    def origin(path):
+        return _run(["git", "remote", "get-url", "origin"], cwd=path).stdout.strip()
+    if origin(repo) != origin(publisher):
+        raise PublishError("candidate and publisher must use the same origin")
+    for path, inputs in ((publisher, ("ci.yml", "modules/build")),
+                         (repo, ("ci.yml", str(project.models_root)))):
+        status = _run(["git", "status", "--porcelain", "--untracked-files=all",
+                       "--", *inputs], cwd=path).stdout.strip()
+        if status:
+            raise PublishError(f"publication input checkout is dirty: {path}")
+    if (repo / "ci.yml").is_symlink():
+        raise PublishError("unsafe candidate configuration")
+    _require_regular_tree(repo / project.models_root)
+    stable_sha = checked_out_sha(publisher)
+    _require_fresh_source(publisher, trusted.stable_branch, stable_sha)
+    return publisher, stable_sha
+
+
 def _read_plan(path: Path) -> dict:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -268,6 +313,7 @@ def _update_test_scope(
             f"rolling test output requires durable {baseline_namespace!r} baseline"
         )
 
+    _require_regular_tree(baseline_scope)
     baseline_plan = _read_plan(baseline_plan_path)
     if baseline_plan.get("namespace") != baseline_namespace:
         raise PublishError("rolling test baseline namespace is invalid")
@@ -352,6 +398,7 @@ def publish(
     full: bool = False,
     attempts: int = 3,
     review_run: dict | None = None,
+    publisher_repo: Path | None = None,
 ) -> str | None:
     repo = repo.resolve()
     project = load_project(repo)
@@ -361,13 +408,17 @@ def publish(
     }
     if source_ref == project.experimental_branch or namespace == project.experimental_branch:
         raise PublishError("Experimental publication is disabled")
+    publication_repo, stable_sha = repo, None
     if namespace == "test":
         if source_ref in permanent:
             raise PublishError("test output must come from a temporary source branch")
         if not full:
             raise PublishError("test output must replace the complete test scope")
         _review_identity(review_run)
+        publication_repo, stable_sha = _trusted_test_publisher(repo, project, publisher_repo)
     else:
+        if publisher_repo is not None:
+            raise PublishError("separate publisher checkout is only valid for test publication")
         if review_run is not None:
             raise PublishError("workflow review identity is only valid for test publication")
         if namespace not in permanent:
@@ -378,6 +429,7 @@ def publish(
             )
 
     candidate_scope = repo / project.output_root / namespace
+    _require_regular_tree(candidate_scope)
     candidate_plan = _read_plan(candidate_scope / "build-plan.json")
     if candidate_plan.get("publication_previews", True) is not True:
         raise PublishError("Independent qualification output cannot be published")
@@ -390,7 +442,12 @@ def publish(
     if not candidate_plan["models"]:
         return None
 
-    _require_fresh_source(repo, source_ref, source_sha)
+    def require_fresh_inputs():
+        if stable_sha is not None:
+            _require_fresh_source(publication_repo, project.stable_branch, stable_sha)
+        _require_fresh_source(publication_repo, source_ref, source_sha)
+
+    require_fresh_inputs()
     if checked_out_sha(repo) != source_sha:
         raise PublishError("candidate source does not match the checked-out source")
     _require_completed_build(candidate_scope, candidate_plan)
@@ -404,10 +461,10 @@ def publish(
         with tempfile.TemporaryDirectory(prefix="cad-build-publish-") as tmp:
             worktree = Path(tmp) / "build-branch"
             try:
-                _prepare_worktree(repo, project.build_branch, worktree)
+                _prepare_worktree(publication_repo, project.build_branch, worktree)
                 if namespace == "test":
                     if not _review_replaces(worktree, candidate_plan, review_run):
-                        _require_fresh_source(repo, source_ref, source_sha)
+                        require_fresh_inputs()
                         return _run(["git", "rev-parse", "HEAD"], cwd=worktree).stdout.strip()
                     _update_test_scope(
                         worktree=worktree,
@@ -439,7 +496,7 @@ def publish(
                     cwd=worktree,
                 )
                 commit = _run(["git", "rev-parse", "HEAD"], cwd=worktree).stdout.strip()
-                _require_fresh_source(repo, source_ref, source_sha)
+                require_fresh_inputs()
                 pushed = _run(
                     [
                         "git",
@@ -455,10 +512,10 @@ def publish(
             finally:
                 _run(
                     ["git", "worktree", "remove", "--force", str(worktree)],
-                    cwd=repo,
+                    cwd=publication_repo,
                     check=False,
                 )
-                _run(["git", "worktree", "prune"], cwd=repo, check=False)
+                _run(["git", "worktree", "prune"], cwd=publication_repo, check=False)
 
         if attempt == attempts:
             raise PublishError(
@@ -493,6 +550,8 @@ def main(argv=None) -> int:
     parser.add_argument("--namespace", required=True)
     parser.add_argument("--source-ref", required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--publisher-repo", type=Path,
+                        help="separate exact stable checkout for rolling TEST writes")
     parser.add_argument("--review-run-id", type=int)
     parser.add_argument("--review-run-number", type=int)
     parser.add_argument("--review-run-attempt", type=int)
@@ -507,10 +566,11 @@ def main(argv=None) -> int:
                   "attempt": args.review_run_attempt}
     if all(value is None for value in review_run.values()):
         review_run = None
-    if args.permanent and review_run is not None:
-        parser.error("review run identity is not valid for permanent publication")
+    if args.permanent and (review_run is not None or args.publisher_repo is not None):
+        parser.error("review identity and publisher checkout are only valid for test publication")
     commit = (publish_permanent(**kwargs) if args.permanent
-              else publish(**kwargs, full=args.full, review_run=review_run))
+              else publish(**kwargs, full=args.full, review_run=review_run,
+                           publisher_repo=args.publisher_repo))
     if commit is None:
         print("No materialized model output; build branch unchanged")
     else:

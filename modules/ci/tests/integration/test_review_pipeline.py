@@ -47,6 +47,10 @@ class RollingReviewIntegration(unittest.TestCase):
             self.git(root, "clone", "--bare", "--shared", str(repo), str(remote))
             self.git(remote, "fetch", "--no-tags", "--depth=1", "--update-shallow",
                      str(durable), original + ":refs/heads/build")
+            # The disposable stable ref identifies the trusted publisher code.
+            self.git(remote, "update-ref", "refs/heads/main", renderer)
+            publisher = root / "publisher"
+            self.git(root, "clone", "--shared", "--branch", "main", str(remote), str(publisher))
             self.git(root, "clone", "--shared", "--no-checkout", str(remote), str(source))
             self.git(source, "checkout", "-b", branch, renderer)
             self.git(source, "config", "user.name", "Local Review Test")
@@ -109,14 +113,16 @@ class RollingReviewIntegration(unittest.TestCase):
                 report_path.write_text(json.dumps({**report, "plan_sha256": "0" * 64}))
                 with self.assertRaises(PublishError):
                     publish(repo=source, namespace="test", source_ref=branch,
-                            source_sha=candidate_sha, full=True, review_run=review)
+                            source_sha=candidate_sha, full=True, review_run=review,
+                            publisher_repo=publisher)
                 self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), original)
             finally:
                 report_path.write_bytes(original_report)
 
             # Only the local disposable remote is writable in this test.
             commit = publish(repo=source, namespace="test", source_ref=branch,
-                             source_sha=candidate_sha, full=True, review_run=review)
+                             source_sha=candidate_sha, full=True, review_run=review,
+                            publisher_repo=publisher)
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), commit)
             for scope in ("main", "dev"):
                 self.assertEqual(self.git(remote, "rev-parse", commit + ":" + scope),
@@ -136,7 +142,8 @@ class RollingReviewIntegration(unittest.TestCase):
                 self.assertEqual(blob, self.git(source, "hash-object", str(
                     candidate_dir / "models/bolted-flange" / filename)))
             self.assertEqual(publish(repo=source, namespace="test", source_ref=branch,
-                                     source_sha=candidate_sha, full=True, review_run=review), commit)
+                                     source_sha=candidate_sha, full=True, review_run=review,
+                            publisher_repo=publisher), commit)
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/" + branch), candidate_sha)
 
             generated, site = root / "published", root / "site"

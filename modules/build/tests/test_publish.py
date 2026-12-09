@@ -427,6 +427,8 @@ class LocalGitPublicationTests(unittest.TestCase):
         self.git(self.seed, "add", ".")
         self.git(self.seed, "commit", "-m", "generated baseline")
         self.git(self.seed, "push", "origin", "build")
+        self.publisher = root / "publisher"
+        self.git(root, "clone", "--branch", "main", str(self.remote), str(self.publisher))
 
     def materialize(self, path, namespace, source_ref, ids, content):
         for name in ids:
@@ -460,7 +462,8 @@ class LocalGitPublicationTests(unittest.TestCase):
                 self.materialize(self.repo / "build" / namespace, namespace, source, ids, namespace)
                 review = {"id": 101, "number": 1, "attempt": 1} if namespace == "test" else None
                 commit = publish(repo=self.repo, namespace=namespace, source_ref=source,
-                                 source_sha=self.sha, full=full, review_run=review)
+                                 source_sha=self.sha, full=full, review_run=review,
+                                 publisher_repo=self.publisher if review is not None else None)
                 self.assertEqual(commit, self.git(self.remote, "rev-parse", "refs/heads/build"))
                 after = self.trees()
                 self.assertNotEqual(before[namespace], after[namespace])
@@ -488,7 +491,7 @@ class LocalGitPublicationTests(unittest.TestCase):
         self.materialize(scope, "test", "topic-new", ("a",), "new")
         before = self.trees()
         args = dict(repo=self.repo, namespace="test", source_ref="topic-new",
-                    source_sha=self.sha, full=True)
+                    source_sha=self.sha, full=True, publisher_repo=self.publisher)
         for invalid in (None, {}, {"id": 20, "number": 2, "attempt": 0}):
             with self.subTest(invalid=invalid), self.assertRaisesRegex(PublishError, "run identity"):
                 publish(**args, review_run=invalid)
@@ -510,7 +513,7 @@ class LocalGitPublicationTests(unittest.TestCase):
         self.materialize(scope, "test", "topic", ("a",), "old-late")
         with self.assertRaisesRegex(PublishError, "older"):
             publish(repo=self.repo, namespace="test", source_ref="topic",
-                    source_sha=old_sha, full=True,
+                    source_sha=old_sha, full=True, publisher_repo=self.publisher,
                     review_run={"id": 10, "number": 1, "attempt": 99})
         self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), retry)
         self.assertEqual(self.show("test/models/a/model.sc"), "new-a")
@@ -543,12 +546,76 @@ class LocalGitPublicationTests(unittest.TestCase):
         with patch("cad_model_build.publish._run", side_effect=concurrent_review):
             with self.assertRaisesRegex(PublishError, "older"):
                 publish(repo=self.repo, namespace="test", source_ref="topic",
-                        source_sha=self.sha, full=True,
+                        source_sha=self.sha, full=True, publisher_repo=self.publisher,
                         review_run={"id": 10, "number": 1, "attempt": 1})
         self.assertEqual(len(pushes), 1)
         self.assertEqual(self.show("test/models/a/model.sc"), "newer-a")
         for sibling in ("main", "dev", "exp"):
             self.assertEqual(self.trees()[sibling], before[sibling])
+
+    def test_rolling_publication_requires_separate_fresh_stable_checkout(self):
+        scope = self.repo / "build/test"
+        self.materialize(scope, "test", "topic", ("a",), "candidate")
+        args = dict(repo=self.repo, namespace="test", source_ref="topic",
+                    source_sha=self.sha, full=True,
+                    review_run={"id": 101, "number": 1, "attempt": 1})
+        before = self.trees()
+        for publisher in (None, self.repo):
+            with self.subTest(publisher=publisher), self.assertRaisesRegex(
+                    PublishError, "separate stable publisher"):
+                publish(**args, publisher_repo=publisher)
+            self.assertEqual(self.trees(), before)
+        self.git(self.publisher, "remote", "set-url", "origin", str(self.seed))
+        with self.assertRaisesRegex(PublishError, "same origin"):
+            publish(**args, publisher_repo=self.publisher)
+        self.git(self.publisher, "remote", "set-url", "origin", str(self.remote))
+        self.git(self.repo, "commit", "--allow-empty", "-m", "stable moved")
+        self.git(self.repo, "push", "origin", "HEAD:refs/heads/main")
+        self.git(self.repo, "checkout", "--detach", self.sha)
+        with self.assertRaisesRegex(PublishError, "source ref moved: main"):
+            publish(**args, publisher_repo=self.publisher)
+        self.assertEqual(self.trees(), before)
+
+    def test_rolling_publication_rejects_candidate_routing_changes(self):
+        config = self.repo / "ci.yml"
+        config.write_text(config.read_text().replace("build_branch: build", "build_branch: other"))
+        self.git(self.repo, "add", "ci.yml")
+        self.git(self.repo, "commit", "-m", "different generated routing")
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        self.git(self.repo, "push", "origin", "HEAD:refs/heads/topic")
+        self.materialize(self.repo / "build/test", "test", "topic", ("a",), "candidate")
+        before = self.trees()
+        with self.assertRaisesRegex(PublishError, "routing differs"):
+            publish(repo=self.repo, namespace="test", source_ref="topic", source_sha=self.sha,
+                    full=True, review_run={"id": 101, "number": 1, "attempt": 1},
+                    publisher_repo=self.publisher)
+        self.assertEqual(self.trees(), before)
+
+    def test_candidate_artifacts_cannot_copy_links_or_nested_git_metadata(self):
+        scope = self.repo / "build/test"
+        self.materialize(scope, "test", "topic", ("a",), "candidate")
+        args = dict(repo=self.repo, namespace="test", source_ref="topic",
+                    source_sha=self.sha, full=True, publisher_repo=self.publisher,
+                    review_run={"id": 101, "number": 1, "attempt": 1})
+        before = self.trees()
+        nested = scope / "models/a/nested"
+        nested.mkdir()
+        link = nested / "linked.txt"
+        link.symlink_to(self.repo / "ci.yml")
+        with self.assertRaisesRegex(PublishError, "unsafe publication entry"):
+            publish(**args)
+        link.unlink()
+        marker = nested / ".git"
+        marker.write_text("not a repository")
+        with self.assertRaisesRegex(PublishError, "unsafe publication entry"):
+            publish(**args)
+        marker.unlink()
+        self.assertEqual(self.trees(), before)
+        commit = publish(**args)
+        self.assertEqual(self.git(self.remote, "rev-parse", "refs/heads/build"), commit)
+        for sibling in ("main", "dev", "exp"):
+            self.assertEqual(self.trees()[sibling], before[sibling])
+        self.assertEqual(self.git(self.repo, "status", "--porcelain", "--", "ci.yml", "models"), "")
 
     def test_incomplete_or_mismatched_build_never_writes_generated_branch(self):
         scope = self.repo / "build/dev"
