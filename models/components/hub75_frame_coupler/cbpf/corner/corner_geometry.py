@@ -20,6 +20,8 @@ from models.components.hub75_frame_coupler.cbpf.reference_features import (
 
 CORNER_OUT_MM = 19.5
 DIAGONAL = math.sqrt(0.5)
+# Proposed design margin from #12; diagnostic only, not approved for release.
+MIN_TANGENT_MM = 0.25
 
 
 class CornerGeometry:
@@ -63,7 +65,8 @@ class CornerGeometry:
                         cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
         i = cadmath.min(INNER_RADIUS_MM,
                         cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
-                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))-0.01)
+                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))
+                        - r - MIN_TANGENT_MM)
         with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
             Path2D(_rounded_corner_profile(
                 half_size_mm=half,
