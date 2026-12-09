@@ -24,3 +24,5 @@ No new CAD API, changed reference, tolerance, activation or publication.
 6. Integrate via /merge; check permanent DEV gates before retrospective.
 
 Implemented the four class names and corresponding entry/assembly imports, model metadata and native definition-name witnesses. Shared interface geometry now lives at the coupler root, with explicit Edge and Corner constructions. Added source diagrams for rail section, groove, stations, corner stock and frame layout; split frame build into coupler and optional tube/clamp stages. Existing CAD operations and dimensions are retained. The source readability rule is recorded in AGENTS.md. Exact full qualification pending.
+
+Accepted via #311, DEV c4c234e2. Exact full 48341120482 passed all 15 cases and 21 edits. Permanent gates 48341844824, 48341875733 and 48341850049 passed (no active model selection). See [review](../history/reviews/step0036-coupler-source-quality.md).
