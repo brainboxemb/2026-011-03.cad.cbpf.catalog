@@ -1,6 +1,6 @@
 # Change 0060 — Free tube clamp source quality
 
-Step0033, #302, #133 A03/A11. Resume after step0034 and the M8 experiment; CBPF #803 owns initial-zero suppression separately.
+Step0033, #302, #133 A03/A11. Resume after step0034 and the M8 experiment; The M8 automatic suppression qualification remains separate (#305); CBPF #803 was withdrawn.
 
 ## Objective and limits
 
@@ -20,4 +20,4 @@ The four-arc ring remains unchanged pending CBPF #791; the three numeric entry-e
 
 Both existing independent STEP contracts, all eight clamp saved edits and cap checks, and all five existing consumer cases pass unchanged. No altered reference blobs, limits, parameters or native operation counts. Record exact-head and permanent evidence before marking accepted.
 
-Status: reserved; implementation and qualification pending.
+Status: the two component classes have been refactored; exact-head qualification pending. The existing independent verification is unchanged.
