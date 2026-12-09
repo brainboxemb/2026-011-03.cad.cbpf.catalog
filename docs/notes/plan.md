@@ -12,7 +12,7 @@ DEV remains restricted to Bolted Flange (#178, Change 0021). The previously acti
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-Active functional delivery: step0012, Hinge verification specification (#217, Change 0034). Nine basic models are accepted. Sheet Metal Bracket follows. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
+The next functional identifier is step0013. Ten basic models are accepted. Review Sheet Metal Bracket to complete the basic-model inventory. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
