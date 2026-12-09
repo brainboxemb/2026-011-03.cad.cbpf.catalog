@@ -56,7 +56,8 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
 def check_grouped_sequence(model: NativeModelProbe, variant: str) -> None:
     """Experimental checkpoints; not equivalent to every accepted edit state."""
     groups = (
-        {"material_thickness_mm": 13, "bolt_spacing_mm": 19, "bolt_y_offset_mm": 1},
+        {"bolt_spacing_mm": 19},
+        {"material_thickness_mm": 13, "bolt_y_offset_mm": 1},
         {"bolt_offset_mm": 13, "bolt_clearance_mm": 0.5,
          "head_clearance_mm": 0.5, "head_recess_mm": 1.2,
          "bolt_hole_edge_relief_mm": 0.25},

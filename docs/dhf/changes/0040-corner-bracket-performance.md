@@ -20,4 +20,10 @@ Control [48265920374](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalo
 
 An arithmetic witness experiment checked the independent observables for each grouped state: all 35 per-variant single-input stuck-at-nominal faults are detectable, and a doubled stock-thickness contribution with ignored bolt offset is detectable because the changes occur separately. A deliberately conditional spacing error (spacing ignored only when stock thickness remains nominal) is detected by the original sequence but not the grouped sequence. These are analytical witnesses, not injected CAD faults or proof of equivalent coverage.
 
-Grouped candidate pending. Draft experiment only.
+The 11-state candidate [48266257743](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48266257743) passed at `98bfc65c95f135d48b691f277b55df3d96cfd2cf`: 23.54 s CAD build and verification, 35.52 s total pipeline, 48 s CI job, AMD EPYC 7763. The 35-state control used the same CPU model, software pins and worker count, but a separate hosted machine. Observed reductions: 52.2% CAD elapsed, 41.3% pipeline elapsed and 31.4% CI job. The 11 parameter transactions consumed 27.90 worker seconds (2.54 s per call versus 2.66 s in the control); this is fewer recomputations, not a faster CAD engine. All nominal checks, Fillet STEP and eight inner-corner checkpoints passed.
+
+## Second pilot — 14 states
+
+Preserve the exact first historical state (only bolt spacing changes, while stock thickness and bolt offset remain nominal) in all three variants. This directly covers the conditional spacing error missed by the 11-state pilot. Next change stock thickness and lateral offset, then offset and screw-seat dimensions, then corner size where applicable, then envelope. This remains a cumulative grouped regression candidate, not equivalent to all 35 intermediate states. No new expectations or geometry. All eight profile checks retained. Measure the cost of the three additional recomputations and compare against the original and 11-state runs. Draft only; no permanent reduction.
+
+Also compare the original 35-state sequence with one worker on an isolated diagnostic branch, to determine whether scheduling or CPU contention can improve time without reducing test scope. Do not change global DEV worker settings.
