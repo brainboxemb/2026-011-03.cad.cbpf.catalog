@@ -30,3 +30,5 @@ its current dispositions without reverting newer model specifications.
 Inventory current and proposed Git blobs; inspect script paths and live
 references; relocate preserving content; validate exact tree; CI and
 policy integration, permanent gates and retrospective.
+
+Candidate: exact Git tree comparison confirms ten old paths removed, ten intended destination files added, no surviving cbpf/ geometry, expected YAML or STEP modified. Three JSON hashes preserved; two scripts identical and five scripts differ by one path-only line against current DEV. Current model docs and watches updated without reinstating superseded specifications. The original broad connector scan exceeded its call budget; targeted path and known evaluator references reviewed. Baseline/module CI pending, not historical replay.
