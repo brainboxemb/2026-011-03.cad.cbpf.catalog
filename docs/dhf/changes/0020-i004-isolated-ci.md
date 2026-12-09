@@ -653,3 +653,9 @@ Iteration 46 [48256369606](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 47 — Verify downloaded model outputs before staging
 
 The exact plan and completion digest do not guarantee that every exported file survived artifact transport. Check nonempty command, model, preview and planned optional snapshot/export files from the independently resolved plan before moving a downloaded candidate. Drawing files already use the drawing artifact validation. Test absent and empty outputs and remove one actual STEP export from the real rolling-review fixture; require rejection without staging or ref changes, then restore and publish only to the disposable remote. This is a completeness check, not a proof of arbitrary candidate measurements or of content integrity beyond the existing checks.
+
+Iteration 47 [48257108469](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257108469) passed (119 CI, 287 build, 54 executed Pages tests). Missing and empty outputs rejected before staging; the actual missing STEP export was rejected without moving the disposable build ref, then the restored artifact completed the rolling review. 48 inherited trees and MAIN/DEV scopes unchanged; 49 TEST pages rendered. CAD build and verification 5.07 s, total build pipeline 22.31 s. [Evidence](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257108469/artifacts/16260949648).
+
+## Iteration 48 — Restore the ordinary EXP checkpoint
+
+Remove the temporary rolling rehearsal steps, retain the integration tests for explicit use, and restore the ordinary full single-model EXP selection. Keep the two proposed production workflows frozen. End this experiment work block at an ordinary EXP qualification; actual production integration requires the explicit reviewed DEV-based configuration and authorization decision in #177. Full S128 catalog acceptance and live TEST publication remain unproven.

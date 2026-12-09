@@ -350,3 +350,14 @@ verification.md from current DEV rather than copying the EXP versions wholesale.
 The DEV timing terminology and Verification Specification guidance are now
 also retained on EXP. No new Python module, workflow file or root configuration
 schema was introduced for the manual TEST proposal.
+
+Iteration 46 (48256369606) confirmed the revised combined transfer on disposable
+DEV cf7fd769: 493 software tests passed, S128 Bolted Flange full qualification
+and independent bundle validated, 146 historical pages assembled and DEV preview
+rendered. CAD build and verification 4.31 s; total build pipeline 15.35 s.
+Iteration 47 (48257108469) additionally checks nonempty model exports and commands
+from the resolved plan before staging; missing actual STEP output was rejected
+and the restored artifact passed the local rolling rehearsal. This final
+incremental transport guard was tested on EXP and the rolling fixture, not a
+second combined DEV transfer. Completeness checks cannot prove arbitrary CAD
+measurements or all file contents. See Change 0020 for exact evidence.
