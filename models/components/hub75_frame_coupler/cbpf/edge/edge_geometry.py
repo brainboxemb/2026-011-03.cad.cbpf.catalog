@@ -11,23 +11,20 @@ from cbpf import (
     LineTo, Loft, Path2D, Plane, RoundedRectangle2D, Sketch, Start,
     Vector, cadmath, component,
 )
-from models.components.hub75_frame_coupler.cbpf.center.center_coupler import (
+from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
     RIB_X_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM, INNER_RADIUS_MM,
     GUIDE_RADIUS_MM, GUIDE_MARGIN_MM, BUSHING_Z_MM, BUSHING_RADIUS_MM,
     BUSHING_GAP_MM, RELIEF_RADIUS_MM, RELIEF_DEPTH_MM, TUBE_RADIUS_MM,
     TUBE_GAP_MM, TUBE_DEPTH_MM, PAD_RADIUS_MM, PAD_HEIGHT_MM,
     PIN_RADIUS_MM, PIN_HEIGHT_MM, SEAM_WIDTH_MM, TAPER_LENGTH_MM,
     TAPER_INSET_MM, KEY_END_RADIUS_MM, SEAM_OVERLAP_MM,
+    EDGE_END_REAR_MM, EDGE_END_INNER_MM, EDGE_SCREW_IN_MM, CLEARANCE_SPAN_MM,
 )
 
-from models.components.hub75_frame_coupler.cbpf.edge.reference_features import (
+from models.components.hub75_frame_coupler.cbpf.reference_features import (
     cut_reference_marks, cut_edge_reference_holes,
 )
 
-EDGE_END_REAR_MM = 1.395
-EDGE_END_INNER_MM = 10.8852578125
-EDGE_SCREW_IN_MM = 8
-CLEARANCE_SPAN_MM = 100
 DIAGONAL = math.sqrt(0.5)
 
 
@@ -45,6 +42,21 @@ class EdgeGeometry:
     reference_pattern = False
 
     def build(self):
+        """Form the T stock, fit the panel and finish the selected interface."""
+        # XZ view of the theoretical stock after trimming the outward arm:
+        #
+        #    -half                   +half
+        #       +----------------------+
+        #       |                      |  top / bottom of horizontal arm
+        #       +-------+      +-------+
+        #               |      |
+        #               |      |
+        #               +------+  Z=-half
+        #              -arm_x  arm_x
+        #
+        # The real contour rounds the outer and inner corners. The rib
+        # clearance is cut from the mating side, then the guide ends are
+        # rounded without removing the retained rear base.
         half = self.size_mm / 2
         inside_x = RIB_X_MM + self.fit_mm
         inside_top = self.fit_mm - EDGE_END_REAR_MM
@@ -64,30 +76,19 @@ class EdgeGeometry:
             INNER_RADIUS_MM,
             cadmath.min(half-arm_x, half-cadmath.max(cadmath.abs(top), cadmath.abs(bottom)))-0.01,
         )
-        with Sketch("Rounded stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            right = Path2D(_stock_half(half, arm_x, top, bottom, outer, inner))
-            stock.mirror(right, Axis.Y)
-        stock_body = stock.extrude(
-            self.base_depth_mm + self.guide_depth_mm,
-            dir=Direction.NEGATIVE, name="Edge",
-        )
-        # Remove the outward arm above the panel edge.
+        stock_body = self._build_stock(half, arm_x, top, bottom, outer, inner)
+        # Trim the outward arm above top+1, retaining the source edge land.
         clip = Box(self.size_mm+2, self.base_depth_mm+self.guide_depth_mm+2,
                    half-top, anchor=Anchor.BOTTOM).at(
                        y=(self.guide_depth_mm-self.base_depth_mm)/2, z=top+1)
         body = stock_body - clip
         support_z = -EDGE_SCREW_IN_MM - BUSHING_Z_MM
-        support = Cylinder(
-            r=BUSHING_RADIUS_MM+BUSHING_GAP_MM+self.wall_mm,
-            h=self.base_depth_mm+self.guide_depth_mm,
-            axis=Axis.Y, anchor=Anchor.FRONT,
-        )
-        for sign in (-1, 1):
-            body = body + support.at(x=sign*self.screw_x_mm, y=-self.base_depth_mm, z=support_z)
+        body = self._add_screw_supports(body, support_z)
         body = body - self._rib_clearance(inside_x, inside_top, inside_bottom)
         body = self._mounting_features(body, support_z)
         body = self._rounded_ends(body, stock_body, half, outer, inside_x, inside_top, inside_bottom)
         body = body + self._seam_guide()
+        # Optional rear measurement marks use the original stock face.
         if self.reference_pattern:
             body = cut_reference_marks(body, stock_body.front, self.base_depth_mm, (
                 (Axis.X, -1, 10), (Axis.X, 1, 10),
@@ -99,10 +100,33 @@ class EdgeGeometry:
         body = self._tube_interface(body)
         return body
 
+    def _build_stock(self, half, arm_x, top, bottom, outer, inner):
+        """Mirror the rounded half outline and extrude the full-depth blank."""
+        with Sketch("Rounded stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
+            right = Path2D(_stock_half(half, arm_x, top, bottom, outer, inner))
+            stock.mirror(right, Axis.Y)
+        return stock.extrude(
+            self.base_depth_mm + self.guide_depth_mm,
+            dir=Direction.NEGATIVE, name="Edge",
+        )
+
+    def _add_screw_supports(self, body, support_z):
+        """Join two equal bushing support cylinders before cutting recesses."""
+        support = Cylinder(
+            r=BUSHING_RADIUS_MM+BUSHING_GAP_MM+self.wall_mm,
+            h=self.base_depth_mm+self.guide_depth_mm,
+            axis=Axis.Y, anchor=Anchor.FRONT,
+        )
+        for sign in (-1, 1):
+            body = body + support.at(x=sign*self.screw_x_mm, y=-self.base_depth_mm, z=support_z)
+        return body
+
     def _tube_interface(self, body):
+        """Leave the standard Edge coupler without tube hardware."""
         return body
 
     def _rib_clearance(self, inside_x, inside_top, inside_bottom):
+        """Loft the rib recess with clearance and tapered insertion tip."""
         depth = self.guide_depth_mm + GUIDE_MARGIN_MM
         radius = BAY_RADIUS_MM - self.fit_mm
         taper = 0.1 * cadmath.min(depth, TAPER_LENGTH_MM)
@@ -113,6 +137,7 @@ class EdgeGeometry:
         return Loft([foot, tip])
 
     def _mounting_features(self, body, support_z):
+        """Cut the two coaxial mounting seats and join the stepped locators."""
         clearance = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM,
                              h=self.guide_depth_mm+GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
@@ -158,6 +183,7 @@ class EdgeGeometry:
         return body - ends.extrude(self.guide_depth_mm, dir=Direction.NEGATIVE)
 
     def _seam_guide(self):
+        """Loft the tapered lower-arm seam key from foot to tip."""
         half = self.size_mm/2
         width = SEAM_WIDTH_MM-2*self.fit_mm
         taper = 2*TAPER_INSET_MM*cadmath.min(self.key_height_mm, TAPER_LENGTH_MM)/TAPER_LENGTH_MM

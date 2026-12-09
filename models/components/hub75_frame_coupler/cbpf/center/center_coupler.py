@@ -30,52 +30,18 @@ from cbpf import (
     component,
 )
 
-# Fixed panel-interface dimensions from the retained SolidCraft design.
-RIB_X_MM = 12.6265625
-RIB_Z_MM = 9.9909375
-BAY_RADIUS_MM = 4.990625
-
-# Rounded base and tangent guide wall.
-OUTER_RADIUS_MM = 6
-INNER_RADIUS_MM = 10
-GUIDE_RADIUS_MM = 1.5
-GUIDE_MARGIN_MM = 0.05
-
-# Mounting seats, bushings and stepped panel locators.
-BUSHING_Z_MM = 11
-BUSHING_RADIUS_MM = 7
-BUSHING_GAP_MM = 0.45
-RELIEF_RADIUS_MM = 0.4
-RELIEF_DEPTH_MM = 0.2
-TUBE_RADIUS_MM = 4.25
-TUBE_GAP_MM = 0.45
-TUBE_DEPTH_MM = 0.9
-PAD_RADIUS_MM = 4.7
-PAD_HEIGHT_MM = 2.4
-PIN_RADIUS_MM = 1.05
-PIN_HEIGHT_MM = 2
-
-# Tapered seam guide.
-SEAM_WIDTH_MM = 2.8
-TAPER_LENGTH_MM = 12.5
-TAPER_INSET_MM = 1.25
-KEY_END_RADIUS_MM = 1
-SEAM_OVERLAP_MM = 0.05
-
-# Rear reference scale and blind-hole dimensions.
-REF_PITCH_MM = 10
-REF_MARGIN_MM = 4
-REF_WIDTH_MM = 0.8
-REF_MINOR_MM = 2.2
-REF_MAJOR_MM = 4
-REF_CROSS_MM = 6
-REF_MARK_DEPTH_MM = 0.4
-REF_D_MM = 3
-REF_TIP_D_MM = 2
-REF_DEPTH_MM = 2
-REF_TIP_HEIGHT_MM = 0.5
-REF_FLOOR_MM = 0.7
-REF_LANE_GRID_MM = 2.5
+from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
+    RIB_X_MM, RIB_Z_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM,
+    INNER_RADIUS_MM, GUIDE_RADIUS_MM, GUIDE_MARGIN_MM, BUSHING_Z_MM,
+    BUSHING_RADIUS_MM, BUSHING_GAP_MM, RELIEF_RADIUS_MM, RELIEF_DEPTH_MM,
+    TUBE_RADIUS_MM, TUBE_GAP_MM, TUBE_DEPTH_MM, PAD_RADIUS_MM,
+    PAD_HEIGHT_MM, PIN_RADIUS_MM, PIN_HEIGHT_MM, SEAM_WIDTH_MM,
+    TAPER_LENGTH_MM, TAPER_INSET_MM, KEY_END_RADIUS_MM, SEAM_OVERLAP_MM,
+    REF_PITCH_MM, REF_MARGIN_MM, REF_WIDTH_MM, REF_MINOR_MM,
+    REF_MAJOR_MM, REF_CROSS_MM, REF_MARK_DEPTH_MM, REF_D_MM,
+    REF_TIP_D_MM, REF_DEPTH_MM, REF_TIP_HEIGHT_MM, REF_FLOOR_MM,
+    REF_LANE_GRID_MM,
+)
 
 
 
@@ -116,17 +82,10 @@ class CenterCoupler:
         #        |    |
         #        |    (-----)  inner/outer radii
         #        O----------+--> +X
-        half_size_mm = self.size_mm / 2
-        arm_half_width_x_mm = RIB_X_MM + self.fit_mm + self.wall_mm
-        arm_half_width_z_mm = RIB_Z_MM + self.fit_mm + self.wall_mm
-        outer_radius_mm = cadmath.min(
-            OUTER_RADIUS_MM,
-            cadmath.min(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
-        )
-        inner_radius_mm = cadmath.min(
-            INNER_RADIUS_MM,
-            half_size_mm - cadmath.max(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
-        )
+        (
+            half_size_mm, arm_half_width_x_mm, arm_half_width_z_mm,
+            outer_radius_mm, inner_radius_mm,
+        ) = self._rounded_stock_dimensions()
         with Sketch("Rounded cross base", plane=Plane.XZ) as sketch:
             quadrant = Path2D(_rounded_cross_quadrant(
                 half_size_mm=half_size_mm,
@@ -151,16 +110,8 @@ class CenterCoupler:
         #       +-----------)
         #       |  wall    /
         #       +---------)  rounded inner clearance
-        half_size_mm = self.size_mm / 2
-        arm_half_width_x_mm = RIB_X_MM + self.fit_mm + self.wall_mm
-        arm_half_width_z_mm = RIB_Z_MM + self.fit_mm + self.wall_mm
-        outer_radius_mm = cadmath.min(
-            OUTER_RADIUS_MM,
-            cadmath.min(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
-        )
-        inner_radius_mm = cadmath.min(
-            INNER_RADIUS_MM,
-            half_size_mm - cadmath.max(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
+        half_size_mm, _, _, outer_radius_mm, inner_radius_mm = (
+            self._rounded_stock_dimensions()
         )
         with Sketch("Guides", plane=base.back) as sketch:
             guide = Path2D(_guide_wall_path(
@@ -181,6 +132,24 @@ class CenterCoupler:
             sketch.mirror(reflected, Axis.X)
 
         return sketch.extrude(self.guide_depth_mm)
+
+    def _rounded_stock_dimensions(self):
+        """Return half-size, arm half-widths and the two limited radii."""
+        half_size_mm = self.size_mm / 2
+        arm_half_width_x_mm = RIB_X_MM + self.fit_mm + self.wall_mm
+        arm_half_width_z_mm = RIB_Z_MM + self.fit_mm + self.wall_mm
+        outer_radius_mm = cadmath.min(
+            OUTER_RADIUS_MM,
+            cadmath.min(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
+        )
+        inner_radius_mm = cadmath.min(
+            INNER_RADIUS_MM,
+            half_size_mm - cadmath.max(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
+        )
+        return (
+            half_size_mm, arm_half_width_x_mm, arm_half_width_z_mm,
+            outer_radius_mm, inner_radius_mm,
+        )
 
     def _add_mounting_features(self, body):
         """Cut clearances, reuse mounting seats and place stepped locators."""

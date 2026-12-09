@@ -67,3 +67,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | MFT physical model names | [0061-step0034-mft-model-names.md](0061-step0034-mft-model-names.md) |
 | M8 automatic pattern suppression | [0062-m8-auto-suppress.md](0062-m8-auto-suppress.md) |
 | HUB75 coupler source quality | [0063-step0036-coupler-source-quality.md](0063-step0036-coupler-source-quality.md) |
+| Common HUB75 coupler source ownership | [0064-step0037-coupler-common-geometry.md](0064-step0037-coupler-common-geometry.md) |

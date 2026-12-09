@@ -5,23 +5,20 @@ from cbpf import (
     Anchor, ArcBy, ArcTo, Axis, Close, Cylinder, Direction, Hole,
     LineTo, Loft, Path2D, Plane, Sketch, Start, Vector, cadmath, component,
 )
-from models.components.hub75_frame_coupler.cbpf.center.center_coupler import (
+from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
     RIB_X_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM, INNER_RADIUS_MM,
     GUIDE_MARGIN_MM, BUSHING_Z_MM, BUSHING_RADIUS_MM, BUSHING_GAP_MM,
     RELIEF_RADIUS_MM, RELIEF_DEPTH_MM, TUBE_RADIUS_MM, TUBE_GAP_MM,
     TUBE_DEPTH_MM, PAD_RADIUS_MM, PAD_HEIGHT_MM, PIN_RADIUS_MM,
     PIN_HEIGHT_MM, SEAM_WIDTH_MM, TAPER_LENGTH_MM,
-)
-from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import (
-    EDGE_END_REAR_MM, EDGE_END_INNER_MM, EDGE_SCREW_IN_MM,
+    EDGE_END_REAR_MM, EDGE_END_INNER_MM, EDGE_SCREW_IN_MM, CLEARANCE_SPAN_MM,
 )
 
-from models.components.hub75_frame_coupler.cbpf.edge.reference_features import (
+from models.components.hub75_frame_coupler.cbpf.reference_features import (
     cut_reference_marks, cut_corner_reference_holes,
 )
 
 CORNER_OUT_MM = 19.5
-CLEARANCE_SPAN_MM = 100
 DIAGONAL = math.sqrt(0.5)
 
 
