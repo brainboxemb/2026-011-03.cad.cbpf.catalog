@@ -19,4 +19,4 @@ Step0022, [issue #269](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catal
 
 ## Status
 
-Reserved.
+Implemented: the explicit empty parameter table activates the existing hole and presentation checks. No independent expected value or tolerance changed. Corrected stage order and source documentation. Full qualification pending.
