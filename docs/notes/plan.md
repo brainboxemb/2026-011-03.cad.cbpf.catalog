@@ -12,7 +12,7 @@ DEV remains restricted to Bolted Flange (#178, Change 0021). The previously acti
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-The basic-model verification review is complete (all eleven owners, step0003–step0013). HUB75 Panel (step0018) is accepted; see its review. HUB75 Panel mounting-bore investigation (Change 0045, #254) is complete; construction approval is pending. Current component owner: HUB75 Frame Coupler (step0019, #258, Change 0046). The Corner Bracket construction follow-up is accepted; see Change 0040 and the step0014 review. See the accepted reviews for evidence. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
+The basic-model verification review is complete (all eleven owners, step0003–step0013). HUB75 Panel (step0018) is accepted; see its review. HUB75 Panel mounting-bore investigation (Change 0045, #254) is complete; construction approval is pending. HUB75 Frame Coupler (step0019) is accepted; next component owner candidate: HUB75 Tube Clamp. The Corner Bracket construction follow-up is accepted; see Change 0040 and the step0014 review. See the accepted reviews for evidence. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
 (#174) is deferred pending explicit agreement. Remote #119 remains deferred
 until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
 for completed work rather than duplicating their evidence here.
