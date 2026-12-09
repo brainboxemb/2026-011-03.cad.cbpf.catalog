@@ -62,3 +62,9 @@ Replay the exact historical diagnostic build selection in its pinned checkout
 edits plus atomic restore are recorded in [restoration record](../verify/restoration.md).
 Nominal volume 23844.172022030103 mm³. Retrieve the retained bytes by Git
 blob; new native replay remains unexecuted during this cleanup.
+
+The retained native command fixtures [production-replay.json](production-replay.json)
+(`3e40bc2825ac499647a3d8f7c9ecd5664da498ec`) and
+[restored-replay.json](restored-replay.json)
+(`fb0e8fc4b55c1eddb8bbe5e99fbf109e1cf55b7f`) remain independent reference
+assets; their bytes are unchanged.
