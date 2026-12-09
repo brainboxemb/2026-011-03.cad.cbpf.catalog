@@ -22,3 +22,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0014 — Corner Bracket verification specification](step0014-corner-bracket.md)
 - [step0015 — Flex Bench Dog verification specification](step0015-flex-bench-dog.md)
 - [step0016 — Guide Rail verification specification](step0016-guide-rail.md)
+- [step0017 — HUB75 Frame Tube verification specification](step0017-hub75-frame-tube.md)
