@@ -1,5 +1,5 @@
-"""Standalone Free clamp."""
-from Hub75TubeClampFree import Hub75TubeClampFree
+"""Female tube clamp in the Free state."""
+from Hub75TubeClampFemale import Hub75TubeClampFemale
 
 # Physical material and appearance are intentionally unspecified for the Free clamp.
-model = Hub75TubeClampFree()
+model = Hub75TubeClampFemale()

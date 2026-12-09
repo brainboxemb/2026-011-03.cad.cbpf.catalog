@@ -1,4 +1,4 @@
-"""Source-faithful loose tube clamp, shared by both Free interfaces."""
+"""Shared open-ring geometry for the male and female tube clamps."""
 from math import sqrt
 
 from cbpf import *
@@ -16,7 +16,7 @@ DOVE_GROOVE_FLAT_MM = 0.4
 DIAGONAL = sqrt(0.5)
 
 
-class FreeClampGeometry:
+class Hub75TubeClampGeometry:
     """Two public dimensions; the Free bore is derived, not independently edited."""
 
     tube_d_mm = 10
