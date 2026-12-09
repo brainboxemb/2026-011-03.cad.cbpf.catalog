@@ -1,5 +1,6 @@
 schema: 1
-branch: docs/291-guide-rail-review
-modules: []
-models: []
-tasks: [test]
+branch: issue/133-replay-ownership-current
+modules: [ci]
+models: [plastic-enclosure-pi, hub75-frame-coupler, hub75-panel, hub75-tube-clamp]
+tasks: [test, build]
+verification: baseline

@@ -1,6 +1,7 @@
 # Pi enclosure restoration — #376
 
-The retained production-replay.json and production-reference.step are evidence
+The retained [production-replay.json](../reference/production-replay.json) and
+[production-reference.step](../reference/production-reference.step) are evidence
 of the pre-restoration, already-regressed SCPF geometry; do not overwrite them.
 
 Corrected connector geometry uses the original lower-left SCPF offset intent

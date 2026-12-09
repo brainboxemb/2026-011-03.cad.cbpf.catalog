@@ -18,7 +18,7 @@ The recovered [parent source JSON](../../../subassemblies/hub75_display_frame_2p
 
 Retained original authoring JSON and its source hashes are in
 [SOURCE.md](SOURCE.md) and the independent replay script
-[`../cbpf/reference-replay.py`](../cbpf/reference-replay.py).
+[`../verify/reference-replay.py`](../verify/reference-replay.py).
 These are the default Free female/male states, not Installed preload models.
 
 The independent replay runs below used SolidCraft 0.54.1 and runtime

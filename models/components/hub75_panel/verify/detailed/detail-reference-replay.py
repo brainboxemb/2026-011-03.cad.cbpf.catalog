@@ -11,7 +11,7 @@ from cad_model_build.snapshot_batch import SnapshotBatch, query, reset_document
 OWNER = Path(__file__).resolve().parents[2]
 SOURCE = OWNER/"reference/hub75_improved_v2.json"
 spec = importlib.util.spec_from_file_location("edge_numeric_source",
-    OWNER.parent/"hub75_frame_coupler/cbpf/edge/reference-replay.py")
+    OWNER.parent/"hub75_frame_coupler/verify/edge/reference-replay.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
