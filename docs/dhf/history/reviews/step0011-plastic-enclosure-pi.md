@@ -47,3 +47,8 @@ not individual feature dimensions, edited persistence or complete
 edited STEP comparison. The historical seven-state reference comparison
 remains historical evidence, not a current gate. The earlier regressed
 production reference remains historical only. Hinge is next.
+
+
+## Source authoring follow-up — 2026-12-09
+
+Change 0083 / #345 separates shell, posts, openings, vents and engraving into readable operations, and selects PETG at the public component factory. Seven edits, nominal reopen, restored independent STEP and material checks passed in 48395339114. Original fixed PCB and connector positions remain unchanged.
