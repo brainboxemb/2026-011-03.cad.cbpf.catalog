@@ -71,3 +71,8 @@ reference, pin, process or publication change. Male profile and flank
 construction remain a separate source-review target.
 Permanent DEV CI 48391388909, qualification 48391418877 and cleanup
 48391392253 passed; no additional parked-model CAD runs claimed.
+
+
+## Source authoring follow-up — 2026-12-09
+
+Change 0079 / #341 subsequently replaced the male dovetail's section with a local dimension-driven Path2D, a symbolic datum move and independent mirrored flank contour. Both original clamp STEP comparisons, all five affected frame cases and eight saved edits passed in 48392631113. Ring and numeric edge selection remain upstream gaps.

@@ -43,3 +43,8 @@ The source is one component with a single build method. Its closed
 arc/line outline retains source tangency points. No geometry change,
 editable parameter, developed pattern certification or motion claim is
 introduced. Publication remains frozen.
+
+
+## Source authoring follow-up — 2026-12-09
+
+Change 0080 / #342 subsequently derived the blank from the physical tangent and bend dimensions, with two native R5 corners. Original bend angle and neck datum remain fixed. Original STEP, all LH checks and nominal reopen passed in 48393399446.

@@ -12,10 +12,21 @@ DEV remains restricted to Bolted Flange (#178, Change 0021). The previously acti
 DEV publication and promotion are frozen until the complete model inventory
 and publication gates are restored. MAIN publication freeze requires an
 administrative action or an authorized MAIN-only policy change.
-The basic-model verification review is complete (all eleven owners, step0003–step0013). HUB75 Panel (step0018) is accepted; see its review. HUB75 Panel mounting-bore investigation (Change 0045, #254) is complete; construction approval is pending. HUB75 Frame Coupler (step0019) is accepted; HUB75 Tube Clamp (step0020) is accepted; Latch (step0021) is accepted; Latch Hook (step0022) and Latch source quality (step0023, #272, Change 0050) are accepted. MFT rail corner bracket and insert (step0024, #275, Change 0051; related #176) are accepted. Mounting Rail M8 (step0025, #278, Change 0052) is accepted, including its shared dimensional interface. Simple MFT worktop (step0026, #281, Change 0053) is accepted. Simple MFT assembly (step0027, #284, Change 0054) is accepted. MFT rail corner subassembly (step0028, #288, Change 0055) is accepted. Guide Rail Festool/Makita (step0029, #291, Change 0056) is accepted. Retained replay tooling (step0030, #133 A01, Change 0057; reconciles #134) is accepted. Curved clamp slot (step0031, #296, Change 0058; #133 A02 / #136) investigated; adoption blocked by CBPF #791, original source retained and strengthened verification accepted. Frame tube (step0032, #299, Change 0059) retains single annular extrusion; public Tube performance review CBPF #793. MFT physical model names (step0034, #303, Change 0061) accepted. Free tube clamp source structure (step0033, #302, Change 0060) accepted. M8 automatic suppression (step0035, #305, Change 0062) and HUB75 coupler names/tube-interface ownership (step0036, #310, Change 0063) accepted. Steps0037–0042 accepted: common coupler geometry, semantic sheet bracket picks, Wood V2 ownership, short HUB75 imports and corrected supported tangent domains, panel source structure, and rounded Wall Hook window. Continue the source-first #133 review using the mandatory Forge model-authoring skill. Latch spring authoring (#329) remains blocked by CBPF #138; the rivet, bail, foot and handle corrections are accepted. Corner Bracket local seat authoring (#331) remains blocked by CBPF #840. The Flex Bench Dog rounded slot-root diagnostic (#260, draft #328) passed focused checks but changes the physical geometry; keep it parked pending approval and full qualification. Do not treat diagnostic evidence as original STEP parity. The new dog-hole chamfer design (#286) is separate and parked pending CBPF #475. Continue the component-owner review using four distinct aspects: geometry, idiomatic public CBPF construction, readable source ownership/documentation, and independent efficient verification. See the accepted reviews. The Corner Bracket construction follow-up is accepted; see Change 0040 and the step0014 review. See the accepted reviews for evidence. DEV pins accepted S128; all 52 previously active native variants passed on the temporary test candidate. Bolted Flange tolerance and boundary redesign
-(#174) is deferred pending explicit agreement. Remote #119 remains deferred
-until a stable release is available. See the [accepted reviews](../dhf/history/reviews/README.md)
-for completed work rather than duplicating their evidence here.
+The accepted S128 qualification and owner reviews are recorded in the
+[accepted reviews](../dhf/history/reviews/README.md) and numbered change records.
+Continue the source-first #133 review using the mandatory Forge model-authoring
+skill and four distinct aspects: geometry, idiomatic public CBPF construction,
+readable source ownership/documentation, and independent efficient verification.
+
+Outstanding decisions and blockers:
+
+- HUB75 Panel mounting-bore investigation (#254): construction approval pending.
+- Clamp curved ring and entry-edge selection: CBPF #791/#752.
+- Frame tube: CBPF #793 controlled performance review; retain the simpler annular extrusion.
+- Latch spring (#329): CBPF #138. Corner Bracket local seat (#331): CBPF #840.
+- Flex Bench Dog (#260, draft #328): rounded root changes physical geometry; park pending approval and full qualification. The new dog-hole chamfer (#286) is separate and parked pending CBPF #475.
+- Bolted Flange tolerance and boundary redesign (#174): defer pending explicit agreement.
+- Remote #119: defer until infrastructure cleanup and a stable release.
 
 ## Now — standalone CBPF catalog (#1)
 
@@ -29,7 +40,7 @@ do not duplicate those contracts here.
 S121 remains the published MAIN and DEV catalog baseline (52 native cases, 49 public variants).
 The 52 active native cases comprise the same 49 public variants and three real
 internal geometry variants (short M8 stock and two patterned HUB75 representations).
-The Latch and obsolete MFT diagnostic roots have been retired.
+Latch diagnostic roots and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](../migration-history.md) for exact acceptance evidence. Issue #72 remains open for
 historical native reproduction: distinguish byte retrieval, independent
 oracle replay and fresh historical SolidCraft geometry regeneration.
@@ -58,11 +69,7 @@ Unmerged historical PRs and issues are linked in #1.
 5. Continue remaining catalog owners by actual source dependency, not by
    adding placeholder geometry.
    Native MFT rail/assembly and Hinge are accepted on S121; their historical
-   blockers are no longer delivery tasks. The remaining plastic enclosure needs associative
-   native Lip/SnapFit/Boss/Rest positions for width/length/wall edits
-   (existing #210 placement scope); the current S100 plastic feature API
-   documents literal support positions. Verify actual consumer before
-   requesting a further upstream change.
+   blockers are no longer delivery tasks. Plastic Enclosure retains its qualified fixed XY feature positions. Broader associative placement (#210) is explicitly deferred, not a migration blocker. Verify a new physical design requirement before requesting upstream work.
 6. Remaining HUB75 design decisions: #11/#12 supported discrete tangent-domain
    corrections are accepted in step0040, with independent replay and original
    reference bytes retained. Continuous ranges and manufacturing/installed fit

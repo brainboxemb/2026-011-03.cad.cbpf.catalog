@@ -18,4 +18,7 @@ Read the mandatory Forge skill, pinned S128 model-authoring guide, Path2D, move2
 
 ## Status
 
-Implemented a local 14-vertex dimension-driven Path2D and one symbolic sketch move. The two flank corrections use one four-vertex profile and public independent reflection across local Axis.X. Independent arithmetic at the nominal and four edited states agrees with the original vertices within 1.78e-15 mm. The straight tip bevels and original two-cut sequence are unchanged. Full qualification pending.
+Implemented a local 14-vertex dimension-driven Path2D and one symbolic sketch move. The two flank corrections use one four-vertex profile and public independent reflection across local Axis.X. Independent arithmetic at the nominal and four edited states agrees with the original vertices within 1.78e-15 mm. The straight tip bevels and original two-cut sequence are unchanged. Full qualification passed.
+
+
+Accepted in #341 at DEV `2885882c9605f4ec753921edc9f26417d1adae10`. Exact-head full run 48392631113: Seven cases, both original clamp STEP comparisons and eight saved-model edits. CAD build and verification 95.36 s; total build pipeline 107.63 s. Permanent DEV CI 48393166791, qualification 48393185067 and branch cleanup 48393171464 passed. The permanent gates respect the current restricted owner selection; they are not additional full CAD builds of these parked owners.

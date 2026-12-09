@@ -16,4 +16,7 @@ Full PI-01–PI-06, all seven saved-model edits, nominal reopen, restored indepe
 
 ## Status
 
-Implemented a short build sequence with model-local shell, mounting-post, front/right connector, floor vent and engraving operations. Named fixed geometry dimensions and kept the original face supports and direct pattern sources. The geometry class no longer accepts material or appearance; the standalone entrypoint selects PETG with the public immutable factory variant. The exact existing operation order and dimensions are retained. Full qualification pending.
+Implemented a short build sequence with model-local shell, mounting-post, front/right connector, floor vent and engraving operations. Named fixed geometry dimensions and kept the original face supports and direct pattern sources. The geometry class no longer accepts material or appearance; the standalone entrypoint selects PETG with the public immutable factory variant. The exact existing operation order and dimensions are retained. Full qualification passed.
+
+
+Accepted in #345 at DEV `a3513211c4fb706d946c2fdf87a6235868455fcb`. Exact-head full run 48395339114 passed seven edits, nominal reopen, restored independent STEP and material checks. CAD build and verification 11.39 s; total build pipeline 22.87 s. Permanent DEV CI 48395763022, qualification 48395794020 and branch cleanup 48395767205 passed under the restricted owner selection.
