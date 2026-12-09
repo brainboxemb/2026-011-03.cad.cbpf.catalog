@@ -11,13 +11,115 @@ PANEL_PITCH_MM = 160.0
 PANEL_DEPTH_MM = 14.5
 
 
+LOWER_SIDE_BAY_FRACTION = 0.30
+REAR_BOARD_ZONE_DEPTH_MM = 10.0
+
+
+@assembly
+class WoodFrameV2:
+    """Plywood cabinet frame with a lower storage compartment."""
+
+    opening_width_mm = 844.0
+    opening_height_mm = 362.0
+    lower_compartment_height_mm = 70.0
+    frame_wood_thickness_mm = 12.0
+    panel_wood_thickness_mm = 9.0
+    cabinet_depth_mm = 120.0
+    side_panel_depth_mm = 120.0
+    roof_front_overhang_mm = 10.0
+    roof_rear_overhang_mm = 1.0
+    corner_radius_mm = 4.0
+
+    def build(self):
+        """Build the frame from its fixed bottom datum upward."""
+        # Front view in XZ, nominal heights in mm:
+        #
+        # Z=468  +==========================+  roof
+        #   456  |                          |  opening top
+        #        |    five-panel display    |  opening_height_mm=362
+        #    94  +==========================+  shelf top
+        #    82  |        |        |        |  shelf bottom
+        #        |        |        |        |  lower compartment=70
+        #    12  +==========================+  bottom top
+        #     0  +==========================+  fixed outside datum
+        #
+        # The shelf fits between the walls; bottom and roof span them.
+        wood_thickness_mm = self.frame_wood_thickness_mm
+        outer_width_mm = self.opening_width_mm + 2 * wood_thickness_mm
+        shelf_bottom_mm = wood_thickness_mm + self.lower_compartment_height_mm
+        opening_bottom_mm = shelf_bottom_mm + wood_thickness_mm
+        opening_top_mm = opening_bottom_mm + self.opening_height_mm
+        self._install_sides_and_bottom(outer_width_mm, opening_top_mm)
+        self._install_lower_compartment(shelf_bottom_mm)
+        self._install_roof_and_rear(outer_width_mm, shelf_bottom_mm, opening_top_mm)
+
+    def _install_sides_and_bottom(self, outer_width_mm, opening_top_mm):
+        """Stand the side walls on the full-width bottom panel."""
+        wood_thickness_mm = self.frame_wood_thickness_mm
+        side_height_mm = opening_top_mm - wood_thickness_mm
+        side_center_mm = (self.opening_width_mm + wood_thickness_mm) / 2
+        side = WoodDisplayV2Parts.SideBoard.with_material(WoodDisplayV2Materials.SIDE_PLY)
+        for name, x in (("Left", -side_center_mm), ("Right", side_center_mm)):
+            side.instance(name=name, thickness_mm=wood_thickness_mm, depth_mm=self.side_panel_depth_mm,
+                          height_mm=side_height_mm).at(x=x, z=wood_thickness_mm)
+        WoodDisplayV2Parts.Board.with_material(WoodDisplayV2Materials.BOTTOM_PLY).instance(
+            name="Bottom", width_mm=outer_width_mm, depth_mm=self.side_panel_depth_mm,
+            height_mm=wood_thickness_mm, corner_radius_mm=self.corner_radius_mm, _rounded_edge="bottom",
+        )
+
+    def _install_lower_compartment(self, shelf_bottom_mm):
+        """Fit the intermediate shelf and two dividers between the side walls."""
+        wood_thickness_mm = self.frame_wood_thickness_mm
+        # Clear bays, excluding both divider thicknesses:
+        #
+        # |<--- 30% --->|#|<----- 40% ----->|#|<--- 30% --->|
+        #      246 mm         328 mm          246 mm
+        #
+        # # = 12 mm divider at the nominal width/thickness.
+        internal_depth_mm = self.cabinet_depth_mm - REAR_BOARD_ZONE_DEPTH_MM
+        divider_offset_mm = (self.opening_width_mm / 2
+                          - (self.opening_width_mm - 2 * wood_thickness_mm) * LOWER_SIDE_BAY_FRACTION
+                          - wood_thickness_mm / 2)
+
+        WoodDisplayV2Parts.Board.with_material(WoodDisplayV2Materials.SHELF_PLY).instance(
+            name="Shelf", width_mm=self.opening_width_mm, depth_mm=internal_depth_mm,
+            height_mm=wood_thickness_mm,
+        ).at(z=shelf_bottom_mm)
+        divider = WoodDisplayV2Parts.Board.with_material(WoodDisplayV2Materials.DIVIDER_PLY)
+        for name, x in (("DividerLeft", -divider_offset_mm), ("DividerRight", divider_offset_mm)):
+            divider.instance(name=name, width_mm=wood_thickness_mm, depth_mm=internal_depth_mm,
+                             height_mm=self.lower_compartment_height_mm).at(x=x, z=wood_thickness_mm)
+
+    def _install_roof_and_rear(self, outer_width_mm, shelf_bottom_mm, opening_top_mm):
+        """Close the upper display cavity, leaving the rear board inset."""
+        wood_thickness_mm = self.frame_wood_thickness_mm
+        # Nominal Y datums: front 0; shelf/dividers end 110; rear panel
+        # starts 111 and ends 120. Keep the 1 mm clearance. Roof follows
+        # the separate side_panel_depth_mm, not the rear-panel datum.
+        WoodDisplayV2Parts.Board.with_material(WoodDisplayV2Materials.ROOF_PLY).instance(
+            name="Roof", width_mm=outer_width_mm,
+            depth_mm=self.side_panel_depth_mm + self.roof_front_overhang_mm + self.roof_rear_overhang_mm,
+            height_mm=wood_thickness_mm, corner_radius_mm=self.corner_radius_mm, _rounded_edge="top",
+        ).at(y=-self.roof_front_overhang_mm, z=opening_top_mm)
+        WoodDisplayV2Parts.RearBoard.with_material(WoodDisplayV2Materials.REAR_PLY).instance(
+            name="Rear", width_mm=self.opening_width_mm, depth_mm=self.panel_wood_thickness_mm,
+            height_mm=opening_top_mm - shelf_bottom_mm,
+            opening_bottom_mm=wood_thickness_mm + WoodDisplayV2Parts.HANDLE_SLOT_BOTTOM_MM - shelf_bottom_mm,
+        ).at(y=self.cabinet_depth_mm - self.panel_wood_thickness_mm, z=shelf_bottom_mm)
+
+
 @assembly
 class HUB75Panels:
+    """Five linked panel envelopes centered in the display opening."""
+
     opening_height_mm = 362.0
     opening_bottom_z_mm = 12.0
     panel_recess_depth_mm = 25.0
 
     def build(self):
+        # X centers on the fixed 160 mm pitch:
+        #     -320     -160       0      +160     +320
+        #       [P]------[P]------[P]------[P]------[P]
         panel_front_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
         panel = HubPanel.Hub75Panel.with_material(WoodDisplayV2Materials.PANEL_ENVELOPE)
@@ -32,6 +134,8 @@ class HUB75Panels:
 
 @assembly
 class CornerBrackets:
+    """Eight corner brackets: one front and one rear at each corner."""
+
     opening_width_mm = 844.0
     opening_height_mm = 362.0
     frame_wood_thickness_mm = 12.0
@@ -41,6 +145,11 @@ class CornerBrackets:
     lower_compartment_height_mm = 70.0
 
     def build(self):
+        # XZ front view; each corner has two Y stations.
+        #      0 deg  +---------+  90 deg
+        #             |         |
+        #    270 deg  +---------+ 180 deg
+        # Rotate about Y and keep the front/rear seats at half bracket width.
         outer_half = self.opening_width_mm / 2 + self.frame_wood_thickness_mm
         top_z = self.opening_height_mm + 2 * self.frame_wood_thickness_mm
         top_z = top_z + self.lower_compartment_height_mm + self.frame_wood_thickness_mm
@@ -63,6 +172,8 @@ class CornerBrackets:
 
 @assembly
 class GlassFrame:
+    """Four mitred glazing strips following the clear display opening."""
+
     opening_width_mm = 844.0
     opening_height_mm = 362.0
     opening_bottom_z_mm = 12.0
