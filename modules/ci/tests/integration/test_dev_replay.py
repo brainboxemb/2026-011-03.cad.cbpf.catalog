@@ -191,6 +191,14 @@ class DevReplayTests(unittest.TestCase):
                                             if not item["expected_yaml"]],
             "cases": evidence,
         }
+        # Exact counts belong to this immutable fixture only, not future
+        # model acceptance criteria or a maintained second catalog inventory.
+        self.assertEqual(
+            [summary[key] for key in ("configured_cases", "expected_yaml",
+                                      "cases_with_tests", "test_functions",
+                                      "shared_edit_mappings", "reference_blobs_checked")],
+            [52, 52, 28, 92, 2, 26])
+        self.assertEqual(summary["cases_without_expected_yaml"], [])
         print("DEV verification inputs: " + json.dumps(
             {key: value for key, value in summary.items() if key != "cases"}), flush=True)
         output = Path(os.environ["CAD_REPLAY_EVIDENCE"]).resolve()
@@ -222,7 +230,7 @@ class DevReplayTests(unittest.TestCase):
             self.assertEqual(verification_mode(self.project, "main", permanent), "full")
         if self.sha == "9d732dc18ef41a4458b87b2752346d783ada909c":
             self.assertEqual([row["id"] for row in plan["models"]],
-                             ["corner-bracket", "corner-bracket-sharp", "corner-bracket-chamfer"])
+                             ["corner-bracket", "corner-bracket-chamfer", "corner-bracket-sharp"])
         print(f"DEV temporary replay: {branch}, selected {', '.join(data['models'])}, "
               f"{mode}; permanent active {', '.join(sorted(self.active))}", flush=True)
 

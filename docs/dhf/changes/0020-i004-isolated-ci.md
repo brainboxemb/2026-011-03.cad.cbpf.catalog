@@ -695,3 +695,9 @@ Iteration 53 [48261457427](https://github.com/brainboxemb/2026-011-04.cad.cbpf.c
 ## Iteration 54 — Current catalog verification-input replay
 
 DEV advanced independently to 9d732dc18ef41a4458b87b2752346d783ada909c after the Corner Bracket review. No reviewed infrastructure files changed. Extend the existing read-only DEV replay to load the configured expected YAML, discover all configured Python test functions, validate declared shared assembly edit mappings and read pinned STEP references. Use the actual DEV repository root for owner-local verification imports. Preserve parked flags, exact model source, references, test code and project pins. Check the real parked verification-only diff and exact Corner Bracket temporary selection. Record configured cases without an expected YAML separately. This does not execute CAD, design assertions or edited geometry; it is an input compatibility check before a separately authorized integration, not catalog qualification.
+
+Iteration 54 [48262796404](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48262796404) loaded all 52 expected YAML files, 92 test functions across 28 configured cases, two shared assembly edit mappings and 26 pinned reference blobs. The replay failed one assertion: the new test expected the corner bracket variants in authoring order, but the existing planner deliberately sorts them by variant ID (fillet, chamfer, sharp). The observed inventory, verification input checks and parked-owner impact checks passed. [Partial evidence](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48262796404/artifacts/16263737456).
+
+## Iteration 55 — Correct the replay assertion
+
+Preserve the established deterministic variant ordering rather than changing the planner for a test. Assert the exact observed input counts for this immutable fixture only. Repeat the software-only replay; no SolidCraft build or changes to model data.
