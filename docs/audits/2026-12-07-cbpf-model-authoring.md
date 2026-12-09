@@ -196,7 +196,7 @@ Geometry qualification remains a separate acceptance gate.
 
 | Finding | Disposition and evidence |
 | --- | --- |
-| A03/A11 (clamps) | Physical part names accepted (#334, Change 0074); local rounded female slot Path2D and a single symbolic sketch move (#339, Change 0078). Full run 48390860969 passed seven cases and eight saved edits. Male section/paired flank authoring remains open; ring and entry-edge gaps remain #791/#752 upstream. |
+| A03/A11 (clamps) | Physical part names accepted (#334, Change 0074); local rounded female slot Path2D and a single symbolic sketch move (#339, Change 0078). Full run 48390860969 passed seven cases and eight saved edits. Male local Path2D, symbolic placement and independent mirrored flank contour accepted (#341, Change 0079; 48392631113). Ring and entry-edge gaps remain #791/#752 upstream. |
 | A12/A16 (Latch) | Local physical rivet profiles and reusable placement, dimension-driven bail and explicit foot/handle folds accepted (#335–#337); original STEP and existing LA-01–LA-05 passed on all three. Locking spring is blocked by CBPF #138. |
 | Corner Bracket | #331 documents the positioned-sketch revolve/direct pattern gap; CBPF #840 owns the public API review. Existing qualified source retained. |
 | A04 (Flex Bench Dog) | #260 / draft #328 passes focused diagnostics; proposed 0.5 mm root fillet changes geometry. Park pending design approval and full qualification; no claim of original STEP parity. |
@@ -204,3 +204,19 @@ Geometry qualification remains a separate acceptance gate.
 See the change records and step0023/0033 reviews for exact revisions,
 qualification results and limits. No change to the original audit baseline,
 reference bytes, process flags, toolchain or publication policy.
+
+
+### Further owner dispositions — 2026-12-09
+
+| Owner | Disposition | Exact full evidence |
+| --- | --- | --- |
+| Latch Hook | Changed: physical blank tangent and bend development; fixed original angle and neck datum. | #342 / 0080 / 48393399446 |
+| Benchdog Clamp | Changed: public primitive anchors, shared physical datums and named rail vertices. Retain the WIP fit configuration, not a functional joint claim. | #343 / 0081 / 48394102031 |
+| Sample Plate | Changed: separate mounting offset and boss diameter. Retain the finite bore pending equivalent compound-union face support. | #344 / 0082 / 48394683576 |
+| Vent Plate | Changed: explicit cut-pattern source. | #344 / 0082 / 48394683576 |
+| Pi enclosure | Changed: feature construction sequence, fixed physical dimensions and factory-level PETG selection. | #345 / 0083 / 48395339114 |
+| Bracket | Retain qualified hole placement; exact XZ-extrusion side-face placement remains an upstream gap (#302). | Existing qualification unchanged |
+| MFT corner insert | Retain public mirror, named contour and semantic fillets; no equivalent simplification required. | Existing qualification unchanged |
+| Plastic Enclosure | Retain original fixed XY design positions; broader associative placement #210 explicitly deferred. | Existing qualification unchanged |
+
+All five source PRs passed their full candidate runs and permanent DEV gates. See Changes 0079–0083 for exact revisions, timings and limits. Restricted permanent-lane selection remains unchanged; no catalog-wide rebuild or closure of #133 is claimed.
