@@ -1,0 +1,26 @@
+# Change 0063 — HUB75 coupler source quality
+
+Step0036; #310, #133. Base DEV 619b93da; CBPF S128.
+
+## Objective and limits
+
+Make complete coupler names, shared tube geometry ownership and construction
+sequence clear to a model author. Document the actual local mounting frame,
+rail and receiver sections, clearances and stations in source. Preserve geometry,
+feature order, parameter contracts, variant IDs and physical presentation.
+No new CAD API, changed reference, tolerance, activation or publication.
+
+## Checkpoints
+
+1. Inventory source and consumers, native name witnesses and metadata.
+2. Rename four physical component classes; no compatibility alias.
+3. Move shared tube construction to the coupler owner root; keep rear support
+   and corner-specific work in their respective modules. Remove unused fit
+   argument on male rail path and dispatch by explicit physical construction.
+4. Review exact formulas, order and diagrams; retain numerical entry picks
+   pending semantic selector capability.
+5. Full existing ten coupler and five Display Frame cases; independent geometry
+   and all declared edits must pass, unchanged except exact class-name witnesses.
+6. Integrate via /merge; check permanent DEV gates before retrospective.
+
+Status: reserved; implementation pending.
