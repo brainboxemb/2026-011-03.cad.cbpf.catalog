@@ -84,3 +84,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Male clamp local dovetail profile | [0079-male-clamp-dovetail-path.md](0079-male-clamp-dovetail-path.md) |
 | Latch Hook physical blank and bend dimensions | [0080-latch-hook-physical-blank.md](0080-latch-hook-physical-blank.md) |
 | Benchdog Clamp mechanical datums | [0081-benchdog-clamp-datums.md](0081-benchdog-clamp-datums.md) |
+| Basic plate source review | [0082-basic-plate-authoring.md](0082-basic-plate-authoring.md) |
