@@ -16,7 +16,7 @@ from dataclasses import asdict
 from pathlib import Path
 from math import isclose
 
-from cad_model_build.snapshot_batch import reset_document
+from cad_model_build.snapshot_batch import query, reset_document
 
 VERIFY = Path(__file__).resolve().parent
 SOURCE = VERIFY.parent / "reference/hub75-screen-2panel-couplers.json"
@@ -57,12 +57,12 @@ def _corrected_radius(model, member):
     return outer, inner
 
 
-def _center_case(model, values):
+def _center_case(model, values, features=(65, 67, 69, 71, 73, 75, 77, 79, 80)):
     """Evaluate the retained Center sketches in the original local frame."""
     n = model.name
     case = dict(zip(("size", "wall", "base", "guide"), values))
     sketches = {}
-    for feature_id in (65, 67, 69, 71, 73, 75, 77, 79, 80):
+    for feature_id in features:
         feature = model.features[feature_id]
         plane = feature["plane"]
         kind = plane["base"]["name"]
@@ -103,12 +103,50 @@ def _center_case(model, values):
     return case
 
 
-def reference_states(engine, backend, member):
+def _center_marks(model, backend, values):
+    """Cut the original fixed mark profiles, clipped by the actual base."""
+    marks = _center_case(model, values, (145,))["sketches"]["145"]
+    identity = query(backend, "sketch.create", {
+        "name": "Source Center reference marks",
+        "plane": {"origin": [0, marks["offset"], 0],
+                  "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]},
+        "frame": "component",
+    })["sketch"]
+    for curve in marks["curves"]:
+        assert curve["type"] == "line"
+        query(backend, "sketch.line", {"points": [curve["start"], curve["end"]]})
+    assert query(backend, "sketch.finish", {})["profiles"] == 37
+    query(backend, "solid.extrude", {
+        "sketch": identity, "distance": model.number("min(ref_mark_depth,mid_base-0.2 mm)+0.05 mm"),
+        "direction": "negative", "operation": "cut", "targets": ["Retained"],
+    })
+
+
+def _cut_reference_pattern(model, backend, member, values, edge, corner, pattern):
+    """Apply the independent legacy mark/hole recipe to the corrected base."""
+    if member == "center":
+        _center_marks(model, backend, values)
+        # Center's original XZ points use mid_row, not the top panel datum.
+        model.values["panel_h"] = model.name("mid_row")
+        hole_feature, per_station = 153, 8
+    else:
+        _, mark_cut, hole_feature, per_station = pattern["FAMILIES"][member]
+        if member == "edge":
+            edge["PROFILES"][147] = 33
+        else:
+            corner["PROFILES"].update({149: 29, 151: 29})
+        model.execute(backend, mark_cut)
+    pattern["cut_holes"](model, backend, hole_feature,
+                         per_station * (values[0] // 20 - 2))
+
+
+def reference_states(engine, backend, member, *, patterned=False):
     """Rebuild the independent corrected source for each size state."""
     source = _source()
     edge = runpy.run_path(str(VERIFY / "edge/reference-replay.py"))
     corner = runpy.run_path(str(VERIFY / "corner/reference-replay.py"))
     center = runpy.run_path(str(VERIFY / "center/reference-replay.py"))
+    pattern = runpy.run_path(str(VERIFY / "edge/reference-pattern-replay.py"))
     records = {}
     for values in STATES:
         reset_document(engine, backend)
@@ -127,17 +165,19 @@ def reference_states(engine, backend, member):
             else:
                 for feature in edge["PLAIN_OPERATIONS"]:
                     model.execute(backend, feature)
+        if patterned:
+            _cut_reference_pattern(model, backend, member, values, edge, corner, pattern)
         (body,) = engine.measure()
         assert body.closed
         records[values[0]] = asdict(body)
         print("CORRECTED_RADIUS_REFERENCE " + json.dumps(
-            dict(member=member, values=values, radii=radii, body=records[values[0]])), flush=True)
+            dict(member=member, patterned=patterned, values=values, radii=radii, body=records[values[0]])), flush=True)
     return records
 
 
-def verify_corrected_size_edits(model, member):
+def verify_corrected_size_edits(model, member, *, patterned=False):
     """Compare native edits with separately replayed physical geometry."""
-    records = reference_states(model.engine, model.backend, member)
+    records = reference_states(model.engine, model.backend, member, patterned=patterned)
     nominal = model.contract["bodies"][0]
     assert isclose(records[80]["volume_mm3"], nominal["volume_mm3"],
                    abs_tol=model.contract["tolerance_mm3"], rel_tol=0), "Independent Medium mismatch"

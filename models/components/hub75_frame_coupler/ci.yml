@@ -3,13 +3,13 @@ id: hub75-frame-coupler
 builder: forge
 variants:
   - id: hub75-frame-coupler-center
-    source: cbpf/center/variants/plain.py
+    source: cbpf/center/model.py
   - id: hub75-frame-coupler-edge
-    source: cbpf/edge/model.py
+    source: cbpf/edge/patterned.py
   - id: hub75-frame-coupler-corner-left
-    source: cbpf/corner/left.py
+    source: cbpf/corner/left_patterned.py
   - id: hub75-frame-coupler-corner-right
-    source: cbpf/corner/right.py
+    source: cbpf/corner/right_patterned.py
 process: false
 artifacts:
   stl:
