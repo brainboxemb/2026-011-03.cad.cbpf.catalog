@@ -26,15 +26,13 @@ class FreeClampGeometry:
         centerline_radius_mm = (
             self.tube_d_mm - self.clamp_interference_mm + CLAMP_WALL_MM
         ) / 2
-        with Sketch("Open clamp ring", plane=Plane.XY,
-                    offset=-CLAMP_WIDTH_MM / 2) as sketch:
+        plane = Plane.XY.move(z=-CLAMP_WIDTH_MM / 2).rotate(z=CLAMP_START_DEG)
+        with Sketch("Open clamp ring", plane=plane) as sketch:
             SlotArcCenter2D(
                 (0, 0), (centerline_radius_mm, 0), CLAMP_WALL_MM,
                 sweep=CLAMP_SWEEP_DEG,
             )
-        return sketch.extrude(CLAMP_WIDTH_MM, name="Clamp ring").rotate(
-            z=CLAMP_START_DEG,
-        )
+        return sketch.extrude(CLAMP_WIDTH_MM, name="Clamp ring")
 
     def dovetail_datum(self):
         return self.tube_d_mm/2 + CLAMP_WALL_MM - self.clamp_interference_mm/2
