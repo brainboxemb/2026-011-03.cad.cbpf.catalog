@@ -1,6 +1,6 @@
 """Female-slot clamp: original Free/print geometry, including parent chamfer."""
 from cbpf import *
-import Hub75TubeClampCommon as clamp
+import Hub75TubeClampGeometry as clamp
 
 SLOT_DEPTH_MM = 1.75
 SLOT_LAND_MM = 0.5
@@ -14,8 +14,8 @@ SLOT_ENTRY_CHAMFER_MM = 0.14
 
 
 @component
-class Hub75TubeClampFree(clamp.FreeClampGeometry):
-    """Free clamp with a stopped receiving slot."""
+class Hub75TubeClampFemale(clamp.Hub75TubeClampGeometry):
+    """Tube clamp with a stopped female receiving slot."""
 
     def build(self):
         """Form the ring, add the slide back and finish the receiving slot."""

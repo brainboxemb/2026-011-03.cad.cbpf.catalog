@@ -1,13 +1,13 @@
 """Male dovetail clamp: final active Free source profile, not suppressed trials."""
 from cbpf import *
-import Hub75TubeClampCommon as clamp
+import Hub75TubeClampGeometry as clamp
 
 DOVE_NECK_MM = clamp.DOVE_HEAD_MM-2*(clamp.DOVE_DEPTH_MM-clamp.DOVE_LAND_ROOT_MM-clamp.DOVE_LAND_HEAD_MM)
 
 
 @component
-class Hub75TubeClampMaleFree(clamp.FreeClampGeometry):
-    """Free clamp with the protruding male dovetail."""
+class Hub75TubeClampMale(clamp.Hub75TubeClampGeometry):
+    """Tube clamp with a protruding male dovetail."""
 
     def build(self):
         """Form the ring and finish the two dovetail flanks."""
