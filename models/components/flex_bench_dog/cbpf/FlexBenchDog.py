@@ -37,6 +37,8 @@ class FlexBenchDog:
     RIM_SEAT_CHAMFER_MM = 1.0
     INSERTION_LENGTH_MM = 20.0
     SLOT_LENGTH_MM = 16.0
+    SLOT_ROOT_RADIUS_MM = 0.5  # Proposed diagnostic design dimension.
+    CUT_OVERRUN_MM = 1.0
     TOP_CHAMFER_MM = 0.6
     BOTTOM_CHAMFER_MM = 1.0
     LOGO_RADIUS_MM = 4.0
@@ -83,7 +85,7 @@ class FlexBenchDog:
         half_span_mm = slot_span_mm / 2
         half_width_mm = self.slot_width_mm / 2
         with Sketch("Flex cross", plane=Plane.XY,
-                    offset=-self.INSERTION_LENGTH_MM) as slots:
+                    offset=-self.INSERTION_LENGTH_MM - self.CUT_OVERRUN_MM) as slots:
             Polygon2D((
                 (-half_span_mm, -half_width_mm),
                 (-half_width_mm, -half_width_mm, self.slot_corner_radius_mm),
@@ -98,10 +100,20 @@ class FlexBenchDog:
                 (-half_width_mm, half_width_mm, self.slot_corner_radius_mm),
                 (-half_span_mm, half_width_mm),
             ))
-        dog = dog - slots.extrude(self.SLOT_LENGTH_MM)
+        # Round the top perimeter of the separate cross cutter, then
+        # subtract it. The cutter top remains at Z=-4; only the outer
+        # transition into the slot walls is rounded.
+        #
+        # +Z         ______  Z=-4
+        #           /      \
+        #          |        |  cutter
+        #          |        |
+        slot_tool = slots.extrude(self.SLOT_LENGTH_MM + self.CUT_OVERRUN_MM)
+        slot_tool = slot_tool.fillet(self.SLOT_ROOT_RADIUS_MM,
+                                     edges=Edges.from_faces(Faces.TOP))
+        dog = dog - slot_tool
 
-        # The four concave corners are rounded in the cut profile itself.
-        # The roof remains flat at Z=-4 in this equivalent construction.
+        # Head chamfer remains the previously qualified selection.
         dog = dog.chamfer(self.TOP_CHAMFER_MM,
                           edges=[(num(self.hole_diameter_mm / 2), 0,
                                   self.ABOVE_WORKTOP_MM)])

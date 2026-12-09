@@ -7,7 +7,7 @@ bodies:
   - closed: true
     minimum: [-11, -11, -20]
     maximum: [11, 11, 20]
-    volume_mm3: 11711.40681062187
+    volume_mm3: 11715.368448160909
 
 parameters:
   hole_diameter_mm:
@@ -34,6 +34,7 @@ native_commands:
   "solid.cone": 1
   "solid.chamfer": 3
   "sketch.fillet": 4
+  "solid.fillet": 1
   "solid.extrude": 2
   "config.configure": 1
   "config.rule": 1

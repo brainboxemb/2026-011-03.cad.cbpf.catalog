@@ -18,13 +18,13 @@ def test_parameter_sequence(model: NativeModelProbe) -> None:
     """Check independent dimension changes and restoration of Free geometry."""
     nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
     reference = model.contract["bodies"][0]
-    # Changed-state volumes from the independent regular-logo calculation.
+    # Changed-state volumes from the independent rounded-root diagnostic calculation.
     cases = (
-        ("hole_diameter_mm", 19.9, 11595.461849569434),
-        ("interference_mm", 0.3, 11740.047820955848),
-        ("rim_diameter_mm", 22.2, 11721.507031003151),
-        ("slot_width_mm", 1.6, 11652.374848217261),
-        ("slot_corner_radius_mm", 0.6, 11709.896013692185),
+        ("hole_diameter_mm", 19.9, 11599.401975693065),
+        ("interference_mm", 0.3, 11744.013882243376),
+        ("rim_diameter_mm", 22.2, 11725.468668553345),
+        ("slot_width_mm", 1.6, 11656.313594179162),
+        ("slot_corner_radius_mm", 0.6, 11713.848440441576),
     )
     states = tuple(row for name, value, volume in cases for row in (
         (name, value, volume), (name, nominal[name], reference["volume_mm3"]),
@@ -57,8 +57,8 @@ def test_installed_checkbox(model: NativeModelProbe) -> None:
     reference = model.contract["bodies"][0]
     nominal_installed = model.contract["parameters"]["installed"]["value"]
     assert nominal_installed == 0
-    # Installed volume comes from the independent CadQuery reconstruction.
-    volumes = {False: reference["volume_mm3"], True: 11654.439532946024}
+    # Installed volume comes from the independent rounded-root CadQuery reconstruction.
+    volumes = {False: reference["volume_mm3"], True: 11658.39234078546}
     top = reference["maximum"][2]
     engraving_depth_mm = 0.6
 

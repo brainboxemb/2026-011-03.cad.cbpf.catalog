@@ -128,3 +128,7 @@ fatigue or material simulation is implied.
 The [historical verification](../../../../docs/dhf/history/design/models/components/flex_bench_dog/verification.md)
 records the earlier design work. The current reference is separate
 from the older production STEP.
+
+## Step0045 diagnostic only
+
+The proposed 0.5 mm cutter-top fillet deliberately changes the accepted flat roof geometry. The top still reaches Z=-4, and the exterior envelope is unchanged. The accepted production STEP remains pinned and is not expected to match this candidate. Only focused checks are selected for this investigation; no production approval or full parity claim. Diagnostic volume expectations in this branch are from independent CadQuery 2.8.0 full-body construction, not native candidate results. See `rounded_root_calculation.py` and Change 0072. The nominal Free/Installed volumes are 11715.368448160909 and 11658.39234078546 mm³ respectively. The unchanged historical assembly reference checks for other bodies remain in force.

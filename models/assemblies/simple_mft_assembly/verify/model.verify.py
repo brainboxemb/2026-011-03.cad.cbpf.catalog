@@ -95,7 +95,7 @@ def _check_work_surface(state, length, thickness):
     near(extension.maximum[2], thickness)
     near(extension.volume, 195 * 555 * thickness, 0.05)
     near(dog.origin[2], thickness)
-    near(dog.volume, 11654.439532946024, 0.05)
+    near(dog.volume, 11658.39234078546, 0.05)
 
 
 def _check_support_rails(state):
@@ -210,7 +210,7 @@ def _check_original_reference(model: NativeModelProbe) -> None:
                 model.edits[-1]["checks"].append(profile)
                 print(f"Simple MFT independent profile: {profile['profile']}", flush=True)
                 continue
-            if isclose(candidate.volume_mm3, 11654.439532946024, abs_tol=0.05, rel_tol=0):
+            if isclose(candidate.volume_mm3, 11658.39234078546, abs_tol=0.05, rel_tol=0):
                 # The historical dog predates the accepted logo and Installed state.
                 # Do not silently relax the historical STEP gate for the other six.
                 # The independent current Installed volume is from the component's
@@ -235,7 +235,7 @@ def _check_original_reference(model: NativeModelProbe) -> None:
                 # and the independent current geometry and eleven logo picks.
                 near(reference.volume_mm3, 11711.202666878027, 0.05)
                 model.edits[-1]["checks"].append({
-                    "kind": "current_installed_dog_with_approved_logo",
+                    "kind": "diagnostic_rounded_root_installed_dog",
                     "candidate": asdict(candidate), "historical_reference": asdict(reference),
                     "migration_evidence_run": 47880199845, "logo_hits": picks["hits"],
                 })
