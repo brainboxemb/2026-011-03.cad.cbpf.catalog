@@ -16,4 +16,4 @@ The eight local theoretical vertices, all corner radii, plane, translation, extr
 
 ## Status
 
-Candidate implementation pending.
+Implemented the eight local vertices with Start, relative lines, corner radii and Close. The flank run is 0.75 mm and the mouth land including extension is 0.7 mm. The single sketch entity move retains the original datum expression; the extrusion and entry chamfer remain unchanged. Full qualification pending.
