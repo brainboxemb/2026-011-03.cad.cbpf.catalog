@@ -187,3 +187,20 @@ readability criteria now live in AGENTS.md as well as #133.
 Full and permanent evidence, rejected candidates, limitations and measured timings are recorded in [accepted reviews](../dhf/history/reviews/README.md). Original audit baseline is unchanged. No claim that all source-review findings are resolved.
 
 A14 (Hinge) — step0043 / #325: fixed construction-time anchor uses the existing knuckle fields instead of duplicated literals. Full six joint drives and existing save/reopen passed; no new parameter exposure or editable-anchor claim. Exact full run 48367275071 and permanent gates green. See the [review](../dhf/history/reviews/step0043-hinge-axis-source.md).
+
+### Mechanical authoring follow-ups — 2026-12-09
+
+The mandatory Forge authoring skill (Change 0073 / #333) now requires
+mechanical design and actual pinned API review before source edits.
+Geometry qualification remains a separate acceptance gate.
+
+| Finding | Disposition and evidence |
+| --- | --- |
+| A03/A11 (clamps) | Physical part names accepted (#334, Change 0074); local rounded female slot Path2D and a single symbolic sketch move (#339, Change 0078). Full run 48390860969 passed seven cases and eight saved edits. Male section/paired flank authoring remains open; ring and entry-edge gaps remain #791/#752 upstream. |
+| A12/A16 (Latch) | Local physical rivet profiles and reusable placement, dimension-driven bail and explicit foot/handle folds accepted (#335–#337); original STEP and existing LA-01–LA-05 passed on all three. Locking spring is blocked by CBPF #138. |
+| Corner Bracket | #331 documents the positioned-sketch revolve/direct pattern gap; CBPF #840 owns the public API review. Existing qualified source retained. |
+| A04 (Flex Bench Dog) | #260 / draft #328 passes focused diagnostics; proposed 0.5 mm root fillet changes geometry. Park pending design approval and full qualification; no claim of original STEP parity. |
+
+See the change records and step0023/0033 reviews for exact revisions,
+qualification results and limits. No change to the original audit baseline,
+reference bytes, process flags, toolchain or publication policy.
