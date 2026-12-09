@@ -65,9 +65,24 @@ class DevPagesTransferIntegration(unittest.TestCase):
                 self.assertEqual(self.git(repo, "diff", "--name-only", DEV, fixture, "--",
                                          "models", "ci.yml", "build.yml", "docs",
                                          ".github/workflows/ci.yml"), "")
-                # All historical source objects must resolve from read-only input.
-                # A local clone of the full DEV checkout can access its shared
-                # object store; no write to a real remote is needed.
+                # Deleted historical PR refs need not be present in a full
+                # DEV checkout. Fetch missing exact source objects into this
+                # disposable clone from the original read-only remote.
+                original_origin = self.git(source, "remote", "get-url", "origin")
+                fetched = []
+                for scope in ("main", "dev", "test"):
+                    plan = json.loads((durable / scope / "build-plan.json").read_text())
+                    revision = plan["source_sha"]
+                    self.assertRegex(revision, r"^[0-9a-f]{40}$")
+                    probe = subprocess.run(["git", "-C", str(repo), "cat-file",
+                                            "-e", revision + "^{commit}"],
+                                           capture_output=True)
+                    if probe.returncode:
+                        self.git(repo, "fetch", "--no-tags", original_origin, revision)
+                        fetched.append(revision)
+                    self.git(repo, "cat-file", "-e", revision + "^{commit}")
+                result["historical_sources_fetched"] = fetched
+                self.assertEqual(self.git(repo, "remote", "get-url", "origin"), str(source))
                 env = {**os.environ, "PYTHONPATH": os.pathsep.join(
                        str(repo / p) for p in ("modules/pages/src", "modules/ci/src",
                                              "modules/build/src")),
