@@ -74,3 +74,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | HUB75 Panel source quality | [0068-step0041-hub75-panel-source-quality.md](0068-step0041-hub75-panel-source-quality.md) |
 | Wall Hook rounded window | [0069-step0042-wall-hook-rounded-window.md](0069-step0042-wall-hook-rounded-window.md) |
 | Hinge axis source | [0070-step0043-hinge-axis-source.md](0070-step0043-hinge-axis-source.md) |
+| Flex Bench Dog rounded cross | [0071-step0044-flex-rounded-cross.md](0071-step0044-flex-rounded-cross.md) |
