@@ -1,14 +1,19 @@
-"""Experimental grouped edit checks; do not merge."""
+"""Native fillet corner bracket regression."""
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from models.components.corner_bracket.verify.verification import check_grouped_sequence
+from models.components.corner_bracket.verify.verification import check_direct_diameters, check_sequence
 
 if TYPE_CHECKING:
     from cad_model_build.model_probe import NativeModelProbe
 
 
 def test_parameter_sequence(model: NativeModelProbe) -> None:
-    """Measure grouped parameter changes for the performance investigation."""
-    check_grouped_sequence(model, "fillet")
+    """Verify the qualified fillet variant through its full edit sequence."""
+    check_sequence(model, "fillet")
+
+
+def test_direct_seat_diameter_changes(model: NativeModelProbe) -> None:
+    """Supplementary independent diameter and edited-reopen proof."""
+    check_direct_diameters(model, "fillet")

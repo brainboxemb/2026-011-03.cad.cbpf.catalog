@@ -6,10 +6,15 @@ formulas, not measured candidate output.
 """
 from __future__ import annotations
 
+from dataclasses import asdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 from math import isclose, pi, sqrt
 
-from cad_model_build.snapshot_batch import query
+from cad_model_build.model_probe import single_body
+from cad_model_build.parameter_verification import verify_table
+from cad_model_build.snapshot_batch import query, reset_document
 
 if TYPE_CHECKING:
     from cad_model_build.model_probe import Body, NativeModelProbe
@@ -53,31 +58,46 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
             check_inner_profile(body, values, variant)
 
 
-def check_grouped_sequence(model: NativeModelProbe, variant: str) -> None:
-    """Experimental checkpoints; not equivalent to every accepted edit state."""
-    groups = (
-        {"bolt_spacing_mm": 19},
-        {"material_thickness_mm": 13, "bolt_y_offset_mm": 1,
-         "bolt_clearance_mm": 0.5},
-        {"bolt_offset_mm": 13, "head_clearance_mm": 0.5, "head_recess_mm": 1.2,
-         "bolt_hole_edge_relief_mm": 0.25},
-        {"inner_corner_size_mm": 5},
-        {"horizontal_arm_length_mm": 62, "vertical_arm_length_mm": 63, "arm_width_mm": 26},
-    )
-    changes = tuple(group for group in groups
-                    if variant != "sharp" or "inner_corner_size_mm" not in group)
+def check_direct_diameters(model: NativeModelProbe, variant: str) -> None:
+    """Supplementary design proof for direct diameters and edited persistence."""
     nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
     values = nominal.copy()
     nominal_volume = model.contract["bodies"][0]["volume_mm3"]
     nominal_walls = model.contract["cylindrical_walls"]
-    for index, (group, body) in enumerate(
-            zip(changes, model.edit_sequence(changes), strict=True)):
-        values.update(group)
-        volume = expected_volume(values, nominal, nominal_volume, variant)
-        check_bracket(body, values, volume, model.contract["tolerance_mm3"],
-                      nominal_walls, state=f"{variant}: {group}")
-        if index == 0 or "inner_corner_size_mm" in group or "arm_width_mm" in group:
-            check_inner_profile(body, values, variant)
+    tolerance = model.contract["tolerance_mm3"]
+    changes = (("bolt_diameter_mm", 5.5), ("head_diameter_mm", 10.5))
+    # Only the seat changes; use the independent exact seat-volume difference.
+    for (name, value), body in zip(changes, model.edit_sequence(changes), strict=True):
+        values[name] = value
+        volume = nominal_volume - (seat_volume(values) - seat_volume(nominal))
+        check_bracket(body, values, volume, tolerance, nominal_walls,
+                      state=f"{variant}: {name}={value}")
+    expected = {name: {**row, "value": values[name]}
+                for name, row in model.contract["parameters"].items()}
+    with TemporaryDirectory(prefix="corner-seat-edit-", dir=model.saved.parent) as tmp:
+        checkpoint = Path(tmp) / "edited.sc"
+        model.engine.save(checkpoint)
+        reset_document(model.engine, model.backend)
+        query(model.backend, "doc.open", {"path": str(checkpoint.resolve())})
+        table = {}
+        for kind in ("user", "all"):
+            response = query(model.backend, "parameters.list", {"filter": kind})
+            assert not response["cycles"]
+            table[kind] = {row["name"]: row for row in response["parameters"]}
+        verify_table(table, expected, model.contract.get("forbidden_parameters", []))
+        reopened = single_body([asdict(body) for body in model.engine.measure()],
+                               model.backend, model.contract["tolerance_mm"])
+        reopened.observations = []
+        check_bracket(reopened, values, volume, tolerance, nominal_walls,
+                      state=f"{variant}: reopened edited seat")
+        check_inner_profile(reopened, values, variant)
+        model.edits[-1]["checks"].append({
+            "kind": "edited_reopen", "status": "passed",
+            "parameters": dict(changes), "volume_mm3": reopened.volume,
+            "checks": reopened.observations,
+        })
+        print(f"Diagnostic edited diameter reopen: {variant}, {reopened.volume:.9f} mm3",
+              flush=True)
 
 
 def check_bracket(body: Body, p: dict[str, float], volume: float,
