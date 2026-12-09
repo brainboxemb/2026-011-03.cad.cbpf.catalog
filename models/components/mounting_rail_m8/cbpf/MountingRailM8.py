@@ -38,7 +38,7 @@ _FOLD_REFERENCE_SPAN_MM = 250
 
 
 @component
-class MountingRailLengthDriven:
+class MountingRailM8:
     """Reusable rail with fixed start at Y=0 and formed C-opening toward +Z."""
 
     length_mm = 250

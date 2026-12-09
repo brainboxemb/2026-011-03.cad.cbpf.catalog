@@ -22,7 +22,12 @@ These are repository-relative directory patterns, resolved by CBPF S110 in
 the existing native worker (repository working directory). `*` and `**`
 are supported. The build plan retains the patterns; each existing Forge
 session receives them once. Do not modify PYTHONPATH or add package wrappers.
-Reusable modules must have recognizable unique filenames. Ordinary model
+Reusable modules must have recognizable unique filenames. Name model classes
+and reusable modules after the physical component or assembly (for example,
+`MountingRailM8` and `MFTRailCornerAssembly`), not an implementation strategy
+such as `LengthDriven`. Parametric behavior belongs in the model's parameters
+and documentation. Use a distinguishing suffix only for a genuinely distinct
+supported representation or physical variant. Ordinary model
 entrypoints remain `model.py` and are not imported as a library.
 For local CLI use from the repository root, pass
 `--import-path "models/**/cbpf"`. Keep dependency IDs in the model-local

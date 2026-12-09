@@ -1,7 +1,7 @@
 """Native two-rail MFT corner with one length-driven linked rail definition."""
 from cbpf import Material, assembly
 
-from MountingRailLengthDriven import MountingRailLengthDriven, PROFILE_WIDTH_MM
+from MountingRailM8 import MountingRailM8, PROFILE_WIDTH_MM
 from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
 
@@ -16,14 +16,14 @@ INSERT_Z_MM = -PROFILE_WIDTH_MM + INSERT_END_CLEARANCE_MM
 
 
 @assembly
-class MFTRailCornerLengthDriven:
+class MFTRailCornerAssembly:
     """Install two linked outward-facing rails at the common inside corner."""
 
     rail_length_mm = 150
 
     def build(self):
         """Place both rails, the support bracket and the separate insert."""
-        rail = MountingRailLengthDriven.with_material(STEEL)
+        rail = MountingRailM8.with_material(STEEL)
         # Local +Y is the pattern direction; +Z is the C-opening.
         # Both rail starts lie at the common inside corner.
         rail.instance(
@@ -42,4 +42,4 @@ class MFTRailCornerLengthDriven:
         ).at(z=INSERT_Z_MM)
 
 
-model = MFTRailCornerLengthDriven()
+model = MFTRailCornerAssembly()
