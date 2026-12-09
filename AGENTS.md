@@ -18,8 +18,9 @@ its own directory, configuration and tests/verification.
 Before changing anything:
 
 1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); reserve the numbered change before implementation;
-2. create/switch to a short-lived branch from `dev`; never target the former
-   SCPF repository's `exp` lane;
+2. for the authorized i004 experiment, work only on this catalog's `exp`
+   branch; all normal deliveries start on a short-lived branch from current
+   `dev`. Never change the former SCPF catalog. Do not merge the EXP tree;
 3. update root `build.yml.branch` to the exact branch name;
 4. select only the modules/models this branch changes;
 5. select only the required tasks;

@@ -421,3 +421,28 @@ container output prevented normal user cleanup. The corrected test recorded
 build. The old output alone was normalized in its disposable directory outside
 the timings. The replacement needs no such cleanup workaround. See Change 0020
 and run 48260381691 for complete evidence. No new cache or performance gate.
+
+## Current acceptance checkpoint — iteration 52
+
+The complete reviewed transfer was repeated on DEV 41d850f0 after
+Change 0038 changed ten model verification files. All 493 executed production
+software tests passed; the actual one-model S128 full qualification passed
+with the declared group and the new expected-YAML contract usage. The complete
+model and documentation trees, root pins and work selection were unchanged.
+The 67 transferred module/site files and two frozen workflow proposals were the
+only changes in the disposable checkout. CAD build and verification 6.48 s,
+total build pipeline 17.60 s, historical three-scope assembly 7.19 s,
+DEV-only preview 1.88 s. Run 48260960068 retains the exact fixture and evidence.
+The other nine changed model tests remain parked; they were not run in SolidCraft.
+
+The EXP experiment can now stop at its ordinary full Bolted Flange checkpoint.
+The next action is the explicitly authorized DEV-based acceptance change,
+not another EXP redesign. Keep the actual current DEV inventory and root pins;
+review any later shared-file changes against the recorded blob pairs. Use the
+32 process changes in PR #179 and the temporary full inventory in #186 when
+reactivation is separately approved, not the experimental flags. The previous
+full S128 catalog evidence predates this infrastructure and later model changes.
+Do not enable publication from a one-model DEV inventory. Resolve the MAIN-only
+publisher/renderer deployment order and author authorization before enabling
+TEST and Pages. The connected tools could not globally disable the existing
+MAIN workflow (#178); no global freeze is claimed.

@@ -80,12 +80,12 @@ authorization and Pages assembly are proposals; both remain frozen.
 | Module | Responsibility |
 | --- | --- |
 | modules/ci | Read config, choose items, history, qualification and promotion evidence |
-| modules/build | Model configuration and inventory, native CAD execution, model verification, generated build publication |
+| modules/build | Model configuration and inventory, CAD build and export, model verification, generated build publication |
 | modules/pages | Website generation, validation and publication |
 | modules/merge-policy | Source integration policy |
 | modules/branch-cleanup | Temporary branch cleanup |
 
-The build module owns project and model configuration. CI loads the project and inventory, selects the requested owners, runs software tests and passes the same configuration and selected models to the build pipeline. The native CAD process still runs in its managed container. Standalone build CLI calls use the same pipeline and load configuration when it is not supplied. CI depends on build; build does not depend on CI.
+The build module owns project and model configuration. CI loads the project and inventory, selects the requested owners, runs software tests and passes the same configuration and selected models to the build pipeline. SolidCraft runs in its managed container. Standalone build CLI calls use the same pipeline and load configuration when it is not supplied. CI depends on build; build does not depend on CI.
 
 `cad_model_ci.workflow` provides small CLI adapters for workflow outputs:
 test output detection, Pages route, exact rolling source and readable
@@ -104,7 +104,7 @@ PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
 PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 ```
 
-For native CAD checks see [Model verification](verification.md).
+For CAD checks see [Model verification](verification.md).
 CI prints readable scope and performance summaries, model assertion names,
 status and edit counts. The model-phase table summarizes existing timed
 operations (including reference import, comparison and parameter edits)
@@ -113,7 +113,7 @@ seconds, not elapsed pipeline time; phases can nest and workers overlap.
 Absent phase data is not a measured zero. Detailed machine evidence
 is retained as downloadable artifacts, not dumped into authored YAML.
 Full qualification evidence for a model with a `joint_motion` contract
-includes both the nominal native joint baseline and the complete saved-motion
+includes both the nominal SolidCraft joint baseline and the complete saved-motion
 report, including every declared drive state, the selected edited reopen,
 initial reopen and stable identity. Missing or incomplete joint reports
 invalidate the promotion bundle; older incomplete bundles fall back to full
@@ -122,10 +122,10 @@ Investigate the failed job and assertion before changing selection or
 tolerances. A qualification does not publish. A Pages failure is not a CAD
 qualification failure. Integrations use the normal `/merge` rule.
 
-Independent DEV qualification uses the existing full native verification
+Independent DEV qualification uses the existing full CAD verification
 runner without duplicating ordinary publication-only model PNG previews.
 The resolved plan records `publication_previews: false`; publication rejects
-such a plan. STEP/STL exports, native drawings, explicit exploded-view
+such a plan. STEP/STL exports, SolidCraft drawings, explicit exploded-view
 snapshots and previews for generated-artifact dependencies remain enabled.
 Ordinary PR, DEV and MAIN builds still create the complete publication
 previews; promotion may reuse only full independent design evidence,
@@ -146,7 +146,7 @@ mode and unchanged downstream consumers in regression mode. A pure change
 to the pinned CBPF/SolidCraft versions also runs catalog regression.
 Changes to any other project settings, model or test files cannot use this
 pin-only shortcut. Both groups
-use the same native batch. The build plan records the actual mode for each
+use the same SolidCraft build batch. The build plan records the actual mode for each
 model. A mixed regression run cannot create a full promotion receipt.
 Assembly, joint, reference and existing YAML edit/reopen checks are unchanged.
 
@@ -171,11 +171,11 @@ replay, use the historical checkout and its own runner instead.
 
 Qualification reuse requires a completed full verification scope and the
 complete selected Python test inventory. The model check report must contain
-a passed result and at least one native edit for each selected test. Explicit
+a passed result and at least one SolidCraft parameter edit for each selected test. Explicit
 test groups must match the checked-out owner configuration and build plan.
 A missing or inconsistent report falls back to fresh full verification.
-A shared assembly report may list results in native parameter-edit order.
-This checks the completeness of the recorded native evidence; it does not
+A shared assembly report may list results in SolidCraft parameter-edit order.
+This checks the completeness of the recorded CAD verification evidence; it does not
 rerun the model's design assertions on the host.
 
 ## Publication isolation (EXP experiment)
@@ -207,7 +207,7 @@ an incomplete archive.
 The EXP job renders the one selected model and retains verified HTML as
 an Actions artifact. Hugo mounts the build plan, command JSON and model
 source files directly. The builder creates temporary configuration and
-model history inputs only. It does not copy native files or write into
+model history inputs only. It does not copy CAD files or write into
 model source. Both source and renderer input paths must be clean at their
 recorded Git revisions before and after rendering. Hugo runs without its
 persistent source-directory lock file. The pinned Hextra module's
@@ -289,7 +289,7 @@ It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
 
 Runtime preparation creates the wheel from the exact CBPF pin and pulls the
-configured Docker image concurrently. The native container starts once, only
+configured Docker image concurrently. The SolidCraft container starts once, only
 after both operations succeed. `prepare_runtime` records their combined elapsed
 wall time; `forge_wheel` and `docker_pull` overlap and must not be added to it.
 No cached wheel or skipped pull is used by this experiment. After the pull,
@@ -306,13 +306,13 @@ is the complete CI job time; use the Actions job timestamps for that measurement
 Machine-readable field names and historical logs remain unchanged.
 
 Local CAD output is disposable. Each invocation replaces only its selected
-scope below `build/` after resolving the new plan. It does not reuse native
+scope below `build/` after resolving the new plan. It does not reuse CAD
 files or reports left by an earlier invocation. Other local scopes, source
 files and separate generated Git checkouts are not touched. On POSIX the
-native container runs with the invoking user's UID/GID, so a later build
+SolidCraft container runs with the invoking user's UID/GID, so a later build
 can replace its output without privileged cleanup. Old root-owned output
 from earlier versions may need one-time cleanup by its owner. Durable model
-reuse remains the responsibility of publication, not the native build.
+reuse remains the responsibility of publication, not the CAD build.
 
 ## Opt-in integration checks
 
@@ -326,7 +326,8 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
 | Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
 | Independent DEV source for actual model test discovery | `f41929111bd62beff149a3921c74a78173b0cb40` |
-| Independent DEV source for combined production transfer | `cf7fd7694074147c6ec4749c6289e6832bd66332` |
+| Independent DEV source for combined production transfer | `41d850f0a32b5fb0a3006fbd186673ed7c092c8e` |
+| Independent DEV source for paired build measurement | `cf7fd7694074147c6ec4749c6289e6832bd66332` |
 
 With those separate checkouts at the paths below, run from EXP:
 
@@ -347,12 +348,12 @@ python -m unittest discover -s modules/ci/tests/integration -p test_review_pipel
 The first requires Hugo 0.169.0 extended and uses a disposable local
 publication remote. The second resolves plans and loads configured model test
 functions without executing them or building CAD. The third additionally
-requires Docker and builds exactly one native Bolted Flange candidate;
+requires Docker and builds exactly one Bolted Flange CAD model;
 its fixture restores historical activation locally to verify a complete
 rolling TEST overlay. It retains review evidence under
 `build/compatibility/review-evidence`. None publishes to the real repository.
 Use these pinned fixtures for historical reproduction, not as evidence
-that the current independent DEV CAD models have been natively qualified.
+that the current independent DEV CAD models have been qualified with SolidCraft.
 
 After an ordinary full EXP build at the current source, inspect its actual
 JSON evidence and exercise the shared full-bundle validator without rerunning
@@ -373,11 +374,11 @@ reviewed infrastructure, and installs the two frozen workflow proposals in a
 disposable checkout only:
 
 ```bash
-PYTHONPATH=modules/ci/src:modules/build/src:modules/pages/src \\
-CAD_CI_SOURCE_CHECKOUT=/path/to/dev-source \\
-CAD_PAGES_DURABLE_CHECKOUT=/path/to/generated-checkout \\
-python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -v
-````
+PYTHONPATH=modules/ci/src:modules/build/src:modules/pages/src \
+CAD_CI_SOURCE_CHECKOUT=/path/to/current-dev-fixture \
+CAD_PAGES_DURABLE_CHECKOUT=/path/to/generated-checkout \
+python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -k test_combined_transfer -v
+```
 
 This requires Docker and the pinned Hugo extended executable. It runs the actual
 full qualification CLI with the fixture's single active S128 Bolted Flange,
@@ -385,3 +386,22 @@ validates the resulting independent bundle and assembles all three historical
 website scopes. It retains evidence in `build/compatibility/transfer-evidence`.
 It neither changes DEV nor qualifies its entire catalog. Workflow proposals
 are review inputs, not active workflows.
+
+The separate paired build measurement is opt-in. Use its older exact DEV
+fixture from the table, not the current transfer fixture:
+
+```bash
+PYTHONPATH=modules/ci/src:modules/build/src:modules/pages/src \
+CAD_CI_SOURCE_CHECKOUT=/path/to/benchmark-dev-fixture \
+python -m unittest discover -s modules/ci/tests/integration -p test_dev_transfer.py -k test_compare_build_pipeline -v
+```
+
+This Linux/Docker measurement builds one model four times on the same runner,
+checks all nine model tests and 16 parameter edits in each run, and retains
+the measured timings and output ownership in
+`build/compatibility/benchmark-evidence`. The two implementations use the
+same source geometry, CBPF pin and warmed runtime image. The benchmark does
+not publish, set a speed threshold or qualify the complete catalog. Its
+test-only cleanup of old root-owned files is confined to disposable output
+and excluded from the timed build. Select one integration test explicitly
+to avoid running unrelated CAD builds.
