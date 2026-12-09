@@ -40,3 +40,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Hinge verification specification | [0034-step0012-hinge.md](0034-step0012-hinge.md) |
 | Sheet Metal Bracket verification specification and selection | [0035-step0013-sheet-metal-bracket.md](0035-step0013-sheet-metal-bracket.md) |
 | Basic reference documentation | [0036-basic-reference-readmes.md](0036-basic-reference-readmes.md) |
+| Corner Bracket verification specification | [0037-step0014-corner-bracket.md](0037-step0014-corner-bracket.md) |

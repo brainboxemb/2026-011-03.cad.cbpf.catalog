@@ -1,4 +1,10 @@
-# Independent STEP reference
+# Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [production-reference.step](production-reference.step) | Independent historical Fillet production geometry; provenance below. | `cb81b2c38c4b41e1f157286b97285809602c8407` |
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |
