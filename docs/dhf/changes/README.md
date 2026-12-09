@@ -80,3 +80,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Latch rivet construction | [0075-latch-rivet-construction.md](0075-latch-rivet-construction.md) |
 | Latch bail forming | [0076-latch-bail-forming.md](0076-latch-bail-forming.md) |
 | Latch mounting foot and handle | [0077-latch-foot-handle.md](0077-latch-foot-handle.md) |
+| Female clamp local receiving-slot profile | [0078-female-clamp-slot-path.md](0078-female-clamp-slot-path.md) |
