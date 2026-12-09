@@ -23,11 +23,12 @@ edits. The bracket imports the rail's fixed section dimensions.
 
 ## Length-only authoring
 
-`MountingRailM8(length_mm=250)` is the canonical standalone
-source. Only length is editable; qualify 50–2000 mm. Independent positive
-original-inclusive native sketch patterns count complete profiles. Mandatory
-round and longitudinal profiles share a cut; the transverse cut has an
-explicit automatic switch below 91.7 mm, not a zero-count pattern. Exact
+The canonical standalone component starts at 250 mm. Only length is
+editable; discrete edited lengths from 50 to 2000 mm are qualified.
+All patterns must fit at the initial length. The mandatory round and
+longitudinal profiles share a cut. The separate transverse pattern uses
+`auto_suppress=True`: an edited count of zero suppresses its cut below
+91.7 mm; a later positive count restores it. Exact
 profile-end thresholds are inclusive; a tangent profile at the edge has no
 manufacturing ligament. The geometric model does not assert such a part is
 suitable for load-bearing use.
@@ -35,9 +36,18 @@ suitable for load-bearing use.
 The corner and full Simple MFT assemblies both use the same length-driven
 component. The obsolete explicit-repeat implementation and its diagnostic
 entrypoints are retired; the original STEP and historical source remain
-independent reference evidence. The 50 mm short-stock variant verifies direct
-construction with the transverse opening initially absent, not a second rail
-implementation. It does not create an additional public product listing.
+independent reference evidence. For 50 mm stock, construct a valid rail
+first and then change the length:
+
+```python
+model = MountingRailM8()
+model.set(length_mm=50)
+```
+
+The initial pattern must have at least one complete profile. Constructing
+with an initial length of 50 mm is not supported by this automatic pattern.
+The internal short-stock qualification uses the same component, not a
+second rail implementation or public product listing.
 
 The 250 mm length-only default has 10 openings, rather than the historical
 eight. The two exact additional complete cuts are checked against the
