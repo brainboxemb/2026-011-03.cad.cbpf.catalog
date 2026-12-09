@@ -21,4 +21,4 @@ Step0021, [issue #266](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catal
 
 ## Status
 
-Documentation prepared. All four reference asset blobs match their recorded identifiers. The stale diagnostic-root description is replaced with the actual fixed product; no CAD or verification contract altered. Full qualification pending.
+Accepted on DEV through PR #267; exact full run 48287888461 and permanent DEV checks passed. See the [final review](../history/reviews/step0021-latch.md).
