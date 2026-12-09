@@ -23,4 +23,4 @@ No new CAD API, changed reference, tolerance, activation or publication.
    and all declared edits must pass, unchanged except exact class-name witnesses.
 6. Integrate via /merge; check permanent DEV gates before retrospective.
 
-Status: reserved; implementation pending.
+Implemented the four class names and corresponding entry/assembly imports, model metadata and native definition-name witnesses. Shared interface geometry now lives at the coupler root, with explicit Edge and Corner constructions. Added source diagrams for rail section, groove, stations, corner stock and frame layout; split frame build into coupler and optional tube/clamp stages. Existing CAD operations and dimensions are retained. The source readability rule is recorded in AGENTS.md. Exact full qualification pending.

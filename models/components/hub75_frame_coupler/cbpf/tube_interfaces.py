@@ -12,7 +12,7 @@ from cbpf import Anchor, ArcTo, Box, Close, LineTo, Path2D, Plane, Sketch, Start
 #                  ^
 #                  |
 #                  |
-#   X <------------+------------> +X
+#  -X <------------+------------> +X
 #
 # Tube clearance axis runs along X at (Y=8.5, Z=10).
 TUBE_AXIS_Y_MM = 8.5
@@ -32,49 +32,6 @@ GROOVE_LENGTH_MM = 18.7
 RECEIVER_WIDTH_MM = 16
 RECEIVER_REAR_Y_MM = TUBE_AXIS_Y_MM-11
 RECEIVER_FRONT_Y_MM = TUBE_AXIS_Y_MM-6.95
-
-
-def closed_path(start, segments):
-    elements = [Start(*start)]
-    for end, through in segments:
-        if through is not None:
-            elements.append(ArcTo(through=through, end=end))
-        else:
-            elements.append(LineTo(*end))
-    return Path2D([*elements, Close()])
-
-
-def line_segment(end):
-    return end, None
-
-
-def arc_segment(end, through):
-    return end, through
-
-
-def cut_boxes(body, stations, width, y0, y1, z0, depth):
-    for center in stations:
-        cutter = Box(width, y1-y0, depth, anchor=Anchor.BOTTOM).move(
-            x=center, y=(y0+y1)/2, z=z0,
-        )
-        body = body - cutter
-    return body
-
-
-def _rail_points(center):
-    """Eight vertices of the fixed male slide section (XY)."""
-    #          +Y
-    #       +---------+  y=1.15; head width 6.6
-    #       |         |  y=0.75
-    #        \       /
-    #         |     |    y=-0.25; neck width 4.9
-    #         +-----+    y=-1.5
-    #          center    +X ->
-    # The sketch is extruded from Z=2 to 16.75.
-    return [(center+x, y) for x, y in (
-        (-2.45,-1.5), (2.45,-1.5), (2.45,-0.25), (3.3,0.75),
-        (3.3,1.15), (-3.3,1.15), (-3.3,0.75), (-2.45,-0.25),
-    )]
 
 
 def add_slide_rails(body, stations):
@@ -134,3 +91,48 @@ def add_dovetail_receivers(body, stations, fit_mm):
     return body
 
 
+def cut_boxes(body, stations, width, y0, y1, z0, depth):
+    """Cut the same rectangular clearance at each X station."""
+    for center in stations:
+        cutter = Box(width, y1-y0, depth, anchor=Anchor.BOTTOM).move(
+            x=center, y=(y0+y1)/2, z=z0,
+        )
+        body = body - cutter
+    return body
+
+
+def closed_path(start, segments):
+    """Build a closed line/arc outline from the source boundary chain."""
+    elements = [Start(*start)]
+    for end, through in segments:
+        if through is not None:
+            elements.append(ArcTo(through=through, end=end))
+        else:
+            elements.append(LineTo(*end))
+    return Path2D([*elements, Close()])
+
+
+def line_segment(end):
+    """Represent a straight segment by its end point."""
+    return end, None
+
+
+def arc_segment(end, through):
+    """Represent an arc by its end and intermediate point."""
+    return end, through
+
+
+def _rail_points(center):
+    """Eight vertices of the fixed male slide section (XY)."""
+    #          +Y
+    #       +---------+  y=1.15; head width 6.6
+    #       |         |  y=0.75
+    #        \       /
+    #         |     |    y=-0.25; neck width 4.9
+    #         +-----+    y=-1.5
+    #          center    +X ->
+    # The sketch is extruded from Z=2 to 16.75.
+    return [(center+x, y) for x, y in (
+        (-2.45,-1.5), (2.45,-1.5), (2.45,-0.25), (3.3,0.75),
+        (3.3,1.15), (-3.3,1.15), (-3.3,0.75), (-2.45,-0.25),
+    )]

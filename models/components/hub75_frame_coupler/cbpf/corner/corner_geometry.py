@@ -26,6 +26,8 @@ DIAGONAL = math.sqrt(0.5)
 
 
 class CornerGeometry:
+    """Shared stock, rib clearance and panel fastening for each corner coupler."""
+
     size_mm = 80
     wall_mm = 4
     base_depth_mm = 3
@@ -37,6 +39,21 @@ class CornerGeometry:
     reference_pattern = False
 
     def build(self):
+        """Form the stock, clear the panel ribs, fit fasteners and add the interface."""
+        # XZ outline, before rounding and the optional right-side reflection:
+        #
+        #                 +Z
+        #           a +---+ b     CORNER_OUT_MM
+        #             |   |
+        #     +-------+   +---------+  top
+        #     |                     |
+        #     +-------+   +---------+  bottom
+        #             |   |
+        #             +---+        -size_mm/2
+        #   -out      a   b       +size_mm/2  -> +X
+        #
+        # a = outside_x, b = arm_x. Round outer and re-entrant
+        # corners separately; the fitted panel rib defines the inner limits.
         half = self.size_mm / 2
         inside_x = RIB_X_MM + self.fit_mm
         inside_top = self.fit_mm - EDGE_END_REAR_MM
@@ -55,6 +72,7 @@ class CornerGeometry:
         stock_body = stock.extrude(self.base_depth_mm+self.guide_depth_mm,
                              dir=Direction.NEGATIVE, name="Corner")
         body = stock_body
+        # Reinforce the screw/bushing station before cutting the fitted recess.
         support_z = -EDGE_SCREW_IN_MM-BUSHING_Z_MM
         support = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM+self.wall_mm,
                            h=self.base_depth_mm+self.guide_depth_mm,
@@ -62,6 +80,7 @@ class CornerGeometry:
         body = body + support.at(x=self.screw_x_mm, y=-self.base_depth_mm, z=support_z)
         body = body - self._rib_clearance(inside_x, inside_top, inside_bottom)
         body = self._mounting_features(body, support_z)
+        # Optional retained-source markings belong to the stock's front face.
         if self.reference_pattern:
             body = cut_reference_marks(body, stock_body.front, self.base_depth_mm, (
                 (Axis.X, -1, 4), (Axis.X, 1, 10),
@@ -71,14 +90,17 @@ class CornerGeometry:
                 body, self.size_mm, self.base_depth_mm, arm_x, -bottom,
             )
         body = self._tube_interface(body)
+        # Reflect the entire finished part, including its tube interface.
         if self.right:
             body = body.mirror(Plane.YZ)
         return body
 
     def _tube_interface(self, body):
+        """Leave the standard coupler without tube hardware."""
         return body
 
     def _rib_clearance(self, inside_x, top, bottom):
+        """Loft the rib recess with clearance and a tapered insertion tip."""
         depth = self.guide_depth_mm+GUIDE_MARGIN_MM
         taper = 0.1*cadmath.min(depth, TAPER_LENGTH_MM)
         seam = SEAM_WIDTH_MM/2-self.fit_mm
@@ -90,6 +112,7 @@ class CornerGeometry:
         return Loft([foot, tip])
 
     def _mounting_features(self, body, support_z):
+        """Cut the bushing and screw seats, then join the locating pad and pin."""
         clearance = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM,
                              h=self.guide_depth_mm+GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)

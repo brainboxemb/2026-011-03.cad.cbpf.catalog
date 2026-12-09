@@ -7,7 +7,7 @@ from models.components.hub75_frame_coupler.cbpf.tube_interfaces import (
     add_dovetail_receivers, add_slide_rails, chamfer_rail_entries, cut_boxes,
 )
 
-# Left-handed local frame before CornerGeometry mirrors the right variant.
+# Left-corner local frame before CornerGeometry mirrors the right variant.
 #
 #     X=0       X=7
 #       +--------|----------> +X (tube axis)
