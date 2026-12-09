@@ -142,6 +142,8 @@ it is not a check of the entirely unedited state.
 
 Final bounds (−12,−13,−63) to (62,13,12) mm. Final seat radii
 2.75, 3.0, 5.25, 5.5 mm; centres at stations 26 and 45, Y=1.
+Final expected volumes: Sharp 39601.56626290626 mm³, Fillet
+39741.86092597416 mm³ and Chamfer 39927.64538498802 mm³.
 Use Appendix A for the volume of every row. Each sequence starts from
 its own saved nominal document. The runner checks successful recomputation
 and the expected parameter table after each change. There is no restoration transaction.
@@ -155,11 +157,8 @@ and the expected parameter table after each change. There is no restoration tran
 | full | TC-01–04 | 35 | Fillet |
 | regression | TC-01–04 | 35 | Fillet |
 
-The three existing entry point-specific Python tests are retained. The
-owner has multiple variants; no single-source model test selection is
-introduced. The existing runner selects the matching test file for each
-variant. The previous reduced recurring sequence (PR #148) was rejected,
-so regression retains all edits.
+Each variant uses its matching Python test file. Regression retains all
+35 edits because a shorter sequence has not demonstrated the same coverage.
 
 Select the owner explicitly on the work branch; it is excluded from
 ordinary DEV builds. To run locally with Python 3.12, PyYAML and Docker:
