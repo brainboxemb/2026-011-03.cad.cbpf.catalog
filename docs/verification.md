@@ -36,6 +36,30 @@ explicit types where available and useful failure diagnostics. See the
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 
+## One source for nominal test values
+
+The runner loads the independent expected YAML before calling the model's
+Python tests. In these tests, `model.contract` is the loaded YAML; it is
+not the CAD model or the measured results. Read the nominal parameter
+values, independent nominal reference measurements and shared tolerances
+from it. For example:
+
+```python
+nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+changes = {"thickness_mm": 12}
+expected = {**nominal, **changes}
+body = next(model.edit_sequence((changes,)))
+```
+
+Calculate the expected changed geometry from `expected` and the
+independent design formulas. Use the existing contract limits for the
+same measured quantities. Keep special limits (such as angle tolerance
+in degrees) separate from the millimeter limit. Keep the requested
+edit values, formulas and independent changed-state reference values in
+Python. Do not copy nominal defaults into Python or obtain expectations
+from the actual model. The Verification Specification remains a readable
+description with numeric examples; it does not supply executable data.
+
 ## SMART requirements and verification scope
 
 Write the product requirement before selecting a verification method.
