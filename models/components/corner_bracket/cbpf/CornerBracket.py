@@ -3,8 +3,8 @@
 from enum import Enum
 
 from cbpf import (
-    Close, CountersinkHole, Direction, Down, Edges, Faces, Hole, Left,
-    Path2D, Plane, Right, Sketch, Start, Up, Vector, component,
+    Axis, AxisLine, Close, Direction, Down, Edges, Faces, Left,
+    Path2D, Plane, Polygon2D, Right, Sketch, Start, Up, Vector, component,
 )
 
 
@@ -45,7 +45,7 @@ class CornerBracket:
         vertical = self.vertical_arm_length_mm
         relief = self.elephant_foot_relief_mm
 
-        # XZ sketch: Up = +Z, Right = +X. Native features create the bevels.
+        # XZ sketch: Up = +Z, Right = +X. SolidCraft features create the bevels.
         # D <---------------- C
         # |                    ^
         # |        A --------> B
@@ -108,7 +108,7 @@ class CornerBracket:
 
         # Continuous relief along the exposed perimeter of the mounting
         # faces, including the new edges created by the side bevel.
-        # Let the native chamfer operation resolve the intersecting corners.
+        # Let the chamfer operation resolve the intersecting corners.
         print_edges = (
             Edges.from_profile("inner_horizontal", "inner_vertical")
             + Edges.at_start("horizontal_tip")
@@ -126,37 +126,37 @@ class CornerBracket:
             name="print_relief",
         )
 
-        # Two identical fixing seats on each arm.
-        first_bolt_mm = self.material_thickness_mm + self.bolt_offset_mm
-        second_bolt_mm = first_bolt_mm + self.bolt_spacing_mm
-        bolt_y_mm = self.bolt_y_offset_mm
-        through_d_mm = self.bolt_diameter_mm + self.bolt_clearance_mm
-        head_d_mm = self.head_diameter_mm + self.head_clearance_mm
-        recess_mm = self.head_recess_mm
-        edge_relief_mm = self.bolt_hole_edge_relief_mm
-
-        # Author one native screw seat in local coordinates.
-        screw_seat = (
-            Hole(d=head_d_mm, depth=recess_mm, direction=Vector(0, 0, -1))
-            .at(0, 0, 0)
-            + CountersinkHole(
-                d=through_d_mm, countersink_d=head_d_mm, countersink_angle=90,
-                depth=wall - recess_mm, direction=Vector(0, 0, -1),
-            ).at(0, 0, -recess_mm)
-            + Hole(
-                d=head_d_mm + 2 * edge_relief_mm,
-                depth=edge_relief_mm, direction=Vector(0, 0, -1),
-            ).at(0, 0, 0)
-            + Hole(
-                d=through_d_mm + 2 * edge_relief_mm,
-                depth=edge_relief_mm, direction=Vector(0, 0, 1),
-            ).at(0, 0, -wall)
+        # One revolved seat and a linear pattern per arm.
+        # No separate tool body, overshoot, combine or mirror is intended.
+        first = self.material_thickness_mm + self.bolt_offset_mm
+        spacing = self.bolt_spacing_mm
+        offset = -self.bolt_y_offset_mm
+        bore = (self.bolt_diameter_mm + self.bolt_clearance_mm) / 2
+        head = (self.head_diameter_mm + self.head_clearance_mm) / 2
+        edge = self.bolt_hole_edge_relief_mm
+        top = wall - self.head_recess_mm
+        lower = top - (head - bore)
+        section = (
+            (0, 0), (bore + edge, 0), (bore + edge, edge), (bore, edge),
+            (bore, lower), (head, top), (head, wall - edge),
+            (head + edge, wall - edge), (head + edge, wall), (0, wall),
         )
-        for bolt_position_mm in (first_bolt_mm, second_bolt_mm):
-            body = body + screw_seat.copy().at(bolt_position_mm, bolt_y_mm, wall)
-            body = body + screw_seat.copy().rotate(y=-90).at(
-                -wall, bolt_y_mm, -bolt_position_mm
-            )
+        with Sketch("Horizontal seat", plane=Plane.XZ, offset=offset) as horizontal_seat:
+            Polygon2D([(first + radius, axial) for radius, axial in section])
+        horizontal_tool = horizontal_seat.revolve(
+            axis=AxisLine(Axis.Z, origin=(first, -offset, 0))
+        )
+        body = body - horizontal_tool
+        body = body.linear_pattern(horizontal_tool, count=2, spacing=spacing, direction=Axis.X)
+
+        with Sketch("Vertical seat", plane=Plane.XZ, offset=offset) as vertical_seat:
+            Polygon2D([(-axial, -first + radius) for radius, axial in section])
+        vertical_tool = vertical_seat.revolve(
+            axis=AxisLine(Vector(-1, 0, 0), origin=(0, -offset, -first))
+        )
+        body = body - vertical_tool
+        body = body.linear_pattern(vertical_tool, count=2, spacing=spacing,
+                                   direction=Axis.Z, reversed=True)
 
         return body
 

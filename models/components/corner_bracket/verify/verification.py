@@ -6,10 +6,15 @@ formulas, not measured candidate output.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from dataclasses import asdict
 from math import isclose, pi, sqrt
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 
-from cad_model_build.snapshot_batch import query
+from cad_model_build.model_probe import single_body
+from cad_model_build.parameter_verification import verify_table
+from cad_model_build.snapshot_batch import query, reset_document
 
 if TYPE_CHECKING:
     from cad_model_build.model_probe import Body, NativeModelProbe
@@ -51,6 +56,47 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
         # Screw-seat-only changes cannot establish a different corner type.
         if index == 0 or name in ("inner_corner_size_mm", "arm_width_mm"):
             check_inner_profile(body, values, variant)
+
+
+def check_direct_diameters(model: NativeModelProbe, variant: str) -> None:
+    """Check direct seat diameters and the saved edited model."""
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    values = nominal.copy()
+    nominal_volume = model.contract["bodies"][0]["volume_mm3"]
+    nominal_walls = model.contract["cylindrical_walls"]
+    tolerance = model.contract["tolerance_mm3"]
+    changes = (("bolt_diameter_mm", 5.5), ("head_diameter_mm", 10.5))
+    # Only the seat changes; use the independent exact seat-volume difference.
+    for (name, value), body in zip(changes, model.edit_sequence(changes), strict=True):
+        values[name] = value
+        volume = nominal_volume - (seat_volume(values) - seat_volume(nominal))
+        check_bracket(body, values, volume, tolerance, nominal_walls,
+                      state=f"{variant}: {name}={value}")
+    expected = {name: {**row, "value": values[name]}
+                for name, row in model.contract["parameters"].items()}
+    with TemporaryDirectory(prefix="corner-seat-edit-", dir=model.saved.parent) as tmp:
+        checkpoint = Path(tmp) / "edited.sc"
+        model.engine.save(checkpoint)
+        reset_document(model.engine, model.backend)
+        query(model.backend, "doc.open", {"path": str(checkpoint.resolve())})
+        table = {}
+        for kind in ("user", "all"):
+            response = query(model.backend, "parameters.list", {"filter": kind})
+            assert not response["cycles"]
+            table[kind] = {row["name"]: row for row in response["parameters"]}
+        verify_table(table, expected, model.contract.get("forbidden_parameters", []))
+        reopened = single_body([asdict(body) for body in model.engine.measure()],
+                               model.backend, model.contract["tolerance_mm"])
+        check_bracket(reopened, values, volume, tolerance, nominal_walls,
+                      state=f"{variant}: reopened edited seat")
+        check_inner_profile(reopened, values, variant)
+        model.edits[-1]["checks"].append({
+            "kind": "edited_reopen", "status": "passed",
+            "parameters": dict(changes), "volume_mm3": reopened.volume,
+            "checks": reopened.observations,
+        })
+        print(f"Edited diameter reopen: {variant}, {reopened.volume:.9f} mm3",
+              flush=True)
 
 
 def check_bracket(body: Body, p: dict[str, float], volume: float,
@@ -103,10 +149,10 @@ def check_inner_profile(body: Body, p: dict[str, float], variant: str) -> None:
 
 def expected_volume(p: dict[str, float], nominal: dict[str, float],
                     nominal_volume: float, variant: str) -> float:
-    """Independent delta oracle for the qualified edit domain, not all inputs."""
+    """Calculate volume for the qualified cumulative changes."""
     fixed = nominal.keys() - {name for name, _ in CHANGES}
     if any(p[name] != nominal[name] for name in fixed):
-        raise ValueError("Bracket volume oracle does not cover changed fixed dimensions")
+        raise ValueError("Volume calculation does not cover changed fixed dimensions")
     wall = nominal["arm_height_mm"]
     width = nominal["arm_width_mm"]
     side = nominal["side_edge_chamfer_mm"]

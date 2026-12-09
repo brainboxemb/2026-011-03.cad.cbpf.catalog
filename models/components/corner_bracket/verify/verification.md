@@ -23,9 +23,9 @@ Fillet variant has the retained [production STEP](../reference/README.md).
 | `bolt_offset_mm` | 12 | 13 |
 | `bolt_spacing_mm` | 18 | 19 |
 | `bolt_y_offset_mm` | 0 | 1 |
-| `bolt_diameter_mm` | 5 | — |
+| `bolt_diameter_mm` | 5 | 5.5 |
 | `bolt_clearance_mm` | 0.4 | 0.5 |
-| `head_diameter_mm` | 10 | — |
+| `head_diameter_mm` | 10 | 10.5 |
 | `head_clearance_mm` | 0.4 | 0.5 |
 | `head_recess_mm` | 1 | 1.2 |
 | `bolt_hole_edge_relief_mm` | 0.2 | 0.25 |
@@ -40,12 +40,12 @@ A dash means nominal evidence only, not a qualified edit range.
 | Runner | CAD model verification | [Verification guide](../../../../docs/verification.md) |
 | CI selection | Three variant entry points | [Model ci.yml](../ci.yml) |
 | Nominal expectations | Dimensions, parameters, seat geometry, command counts | [Fillet](model.expected.yml), [Sharp](variants/sharp.expected.yml), [Chamfer](variants/chamfer.expected.yml) |
-| Edit tests | One cumulative sequence per variant | [Fillet](model.verify.py), [Sharp](variants/sharp.verify.py), [Chamfer](variants/chamfer.verify.py) |
+| Edit tests | Two independent sequences per variant | [Fillet](model.verify.py), [Sharp](variants/sharp.verify.py), [Chamfer](variants/chamfer.verify.py) |
 | Independent calculations | Bounds, volumes, seats and corner profiles | [verification.py](verification.py) |
 
 ## 3. Verification checks
 
-The accepted CB-01–CB-06 requirements and numeric limits are retained.
+The following checks cover the product geometry and its editable dimensions.
 
 | ID | Subject | Pass criterion |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ The accepted CB-01–CB-06 requirements and numeric limits are retained.
 | CB-02 | Volume | Nominal volumes below; every edited state matches Appendix A within 0.01 mm³. |
 | CB-03 | Fixing seats | Four seats at the independently calculated stations and lateral offset, each with four cylindrical sections, a 45° conical half-angle and a clear bore axis. Check radii, centres, axial sections and cone geometry. |
 | CB-04 | Reference comparison | Fillet only: compare with unchanged production STEP blob `cb81b2c38c4b41e1f157286b97285809602c8407`; surface deviation ≤0.05 mm, absolute volume difference ≤0.05 mm³, spacing 0.25 mm. |
-| CB-05 | Parameters and construction | 18 inputs for Sharp, 19 for Fillet/Chamfer, exact nominal names/units and values within 1e-8 mm; one extrusion and 16 hole operations, no combine or mirror. Sharp: 0 fillets, 4 chamfers; Fillet: 1 fillet, 4 chamfers; Chamfer: 0 fillets, 5 chamfers. These command counts protect the selected construction method. |
+| CB-05 | Editable dimensions | 18 inputs for Sharp, 19 for Fillet/Chamfer; exact nominal names and units, values within 1e-8 mm. Edited values must match the requested values and other dimensions must remain unchanged. |
 | CB-06 | Inner corner | At Y=0, compare three surface intersections from +X at Z=−r/4, −3r/4 and −r−1. For Sharp X=0; for Fillet X=r−sqrt(r²−(Z+r)²); for Chamfer X=r+Z; below the corner X=0 for all. Sharp uses fixed sampling datum r=4. |
 
 | Nominal variant | Volume (mm³) | X at Z=−1 / −3 / −5 (mm) |
@@ -63,6 +63,15 @@ The accepted CB-01–CB-06 requirements and numeric limits are retained.
 | Chamfer | 35246.196661245405 | 3 / 1 / 0 |
 
 All nominal bounds are (−12,−12,−60) to (60,12,12) mm.
+
+### Construction check (implementation, not a product requirement)
+
+Each arm uses one revolved seat cut and one linear pattern. The SolidCraft
+command trace must contain one extrusion, two revolves, two rectangular
+patterns (one direction each), zero hole operations, zero combines and
+zero mirrors. Sharp: 0 fillets, 4 chamfers; Fillet: 1 fillet, 4 chamfers;
+Chamfer: 0 fillets, 5 chamfers. This checks the selected modeling method,
+not the shape of the manufactured part.
 
 ### 3.1 Fixing-seat geometry
 
@@ -108,7 +117,8 @@ These are CAD comparison limits, not manufacturing tolerances.
 | CB-01/02 | Nominal YAML; [check_bracket and expected_volume](verification.py) | Body measurement |
 | CB-03 | Nominal YAML; [screw_seats and check_bracket](verification.py) | Face inspection and bore-axis rays |
 | CB-04 | [verify_saved_reference](../../../../modules/build/src/cad_model_build/reference_verification.py) | STEP import and comparison |
-| CB-05 | Nominal YAML and [parameter verification](../../../../modules/build/src/cad_model_build/parameter_verification.py) | Parameter table and command trace |
+| CB-05 | Nominal YAML and [parameter verification](../../../../modules/build/src/cad_model_build/parameter_verification.py) | Parameter table before and after each edit |
+| Construction check | Nominal YAML | SolidCraft command trace |
 | CB-06 | [check_inner_profile](verification.py) | Three exact surface rays, `view.pick` |
 | Edited states | [check_sequence](verification.py), `test_parameter_sequence` in each variant | Reopen nominal document, apply cumulative parameter edits and measure |
 
@@ -120,6 +130,7 @@ These are CAD comparison limits, not manufacturing tolerances.
 | TC-02 Fillet | Saved nominal Fillet | 12 | CB-01–03 each state; CB-06 at marked checkpoints |
 | TC-03 Sharp | Saved nominal Sharp | 11 | Same; skip inner corner size |
 | TC-04 Chamfer | Saved nominal Chamfer | 12 | Same |
+| TC-05 Direct diameters and persistence | Saved nominal model, each of the three variants | 2 per variant | CB-01–03 and CB-05 after each edit; reopen edited model and repeat geometry, parameter and corner checks |
 
 Apply the edits in this order, retaining the previous values. The first
 checkpoint checks the nominal inner corner size after the spacing edit;
@@ -148,17 +159,33 @@ Use Appendix A for the volume of every row. Each sequence starts from
 its own saved nominal document. The runner checks successful recomputation
 and the expected parameter table after each change. There is no restoration transaction.
 
+### 4.1 Direct seat diameters and persistence (TC-05)
+
+Start again from the saved nominal model. Change the bolt diameter to
+5.5 mm and then the head diameter to 10.5 mm, retaining both clearances
+at 0.4 mm. Seat centres and overall bounds remain nominal. The expected
+volumes follow the seat-volume calculation in Appendix A.
+
+| State | Bore / inner relief / head / outer relief radii (mm) | Sharp volume (mm³) | Fillet volume (mm³) | Chamfer volume (mm³) |
+| --- | --- | ---: | ---: | ---: |
+| Bolt diameter 5.5 | 2.95 / 3.15 / 5.2 / 5.4 | 34899.95063294517 | 34983.00669415444 | 35092.81887190939 |
+| Head diameter also 10.5 | 2.95 / 3.15 / 5.45 / 5.65 | 34804.48286819033 | 34887.53892939960 | 34997.35110715455 |
+
+Save the second state, close it and reopen the saved document. Verify the
+same parameter table, body bounds, volume, all four seats and the three
+corner profile intersections. The same comparison limits apply. See
+`test_direct_seat_diameter_changes` in each variant's test file.
+
 ## 5. Test execution
 
 | Mode | Cases | Total edits | Saved nominal STEP comparison |
 | --- | --- | ---: | --- |
 | baseline | TC-01 | 0 | No |
-| focused | TC-01–04 | 35 | No |
-| full | TC-01–04 | 35 | Fillet |
-| regression | TC-01–04 | 35 | Fillet |
+| focused | TC-01–05 | 41 | No |
+| full | TC-01–05 | 41 | Fillet |
+| regression | TC-01–05 | 41 | Fillet |
 
-Each variant uses its matching Python test file. Regression retains all
-35 edits because a shorter sequence has not demonstrated the same coverage.
+Each variant uses its matching Python test file. Both full and regression retain all 41 edits and three edited reopens.
 
 Select the owner explicitly on the work branch; it is excluded from
 ordinary DEV builds. To run locally with Python 3.12, PyYAML and Docker:
@@ -175,16 +202,16 @@ reference-comparison JSON, where applicable.
 
 ## 6. Limitations
 
-- The seven unchanged inputs in section 1 have nominal evidence only.
-  The volume calculation rejects changes to them.
+- The five unchanged inputs in section 1 have nominal evidence only.
 - Cumulative edits do not prove independent effects or continuous input
-  ranges. Edited-state save/reopen and restoration are not checked.
+  ranges. The edited diameter state is reopened once per variant; other
+  edited-state reopens and restoration are not checked.
 - The three corner intersections distinguish the variants but do not
   prove the entire corner surface. Bore rays check the axes, not every
   point of the openings. The independent STEP comparison covers only
   nominal Fillet geometry and samples surfaces.
-- No new geometry or tolerance is introduced; this specification retains
-  the accepted historical contract and its limitations.
+- The seat is a revolved cut, not a drilling feature. Automatic hole
+  callouts and machining-feature metadata are not verified.
 
 ## Appendix A — Independent calculations
 
