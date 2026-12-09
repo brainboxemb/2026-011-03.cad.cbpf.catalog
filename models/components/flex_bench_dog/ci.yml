@@ -4,6 +4,10 @@ builder: forge
 source: cbpf/model.py
 process: false
 
+verification:
+  model: [test_parameter_sequence, test_installed_checkbox]
+  regression: [test_parameter_sequence, test_installed_checkbox]
+
 artifacts:
   - stl
 
