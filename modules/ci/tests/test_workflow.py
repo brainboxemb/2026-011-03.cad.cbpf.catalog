@@ -218,6 +218,23 @@ class WorkflowAdapterTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "unsafe publication entry"):
                     stage_review_candidate(**args)
                 (artifact / "unsafe").unlink()
+                row = plan["models"][0]
+                files = [row["commands"], *row["native"].values(),
+                         *(item["path"] for item in row["snapshots"])]
+                for relative in filter(None, files):
+                    output = artifact / relative
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    output.write_bytes(b"fixture output")
+                for content in (None, b""):
+                    output = artifact / row["native"]["step"]
+                    output.unlink()
+                    if content is not None:
+                        output.write_bytes(content)
+                    with self.assertRaisesRegex(ValueError, "missing or empty model output"):
+                        stage_review_candidate(**args)
+                    self.assertFalse((repo / "build").exists())
+                    self.assertTrue(artifact.exists())
+                    output.write_bytes(b"fixture output")
                 stage_review_candidate(**args)
                 self.assertFalse(artifact.exists())
                 self.assertEqual(json.loads((repo / "build/test/build-plan.json").read_text()), plan)

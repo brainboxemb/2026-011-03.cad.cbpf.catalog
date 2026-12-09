@@ -206,6 +206,16 @@ def stage_review_candidate(*, publisher: Path, repo: Path, artifact: Path,
     attach_drawing_artifacts(artifact, expected)
     if json.loads(plan.read_text(encoding="utf-8")) != expected:
         raise ValueError("TEST artifact plan differs from the committed model selection")
+    # The plan and completion report describe a successful build, but a
+    # transferred artifact can still be incomplete. Reject missing exports
+    # before staging, not after publication when Pages reads them.
+    for row in expected["models"]:
+        files = [row["commands"], *row["native"].values(),
+                 *(item["path"] for item in row["snapshots"])]
+        for relative in filter(None, files):
+            path = artifact / relative
+            if not path.is_file() or path.stat().st_size == 0:
+                raise ValueError(f"TEST artifact missing or empty model output: {relative}")
     output.mkdir(parents=True)
     shutil.move(str(artifact), str(output / "test"))
     if test_output(repo, branch) != {"enabled": "true"}:

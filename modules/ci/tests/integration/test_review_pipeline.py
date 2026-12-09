@@ -115,11 +115,19 @@ class RollingReviewIntegration(unittest.TestCase):
             stable_env = {**os.environ,
                           "PYTHONPATH": "modules/ci/src:modules/build/src",
                           "PYTHONDONTWRITEBYTECODE": "1"}
-            subprocess.run(
-                [sys.executable, "-m", "cad_model_ci.workflow", "stage-review-candidate",
-                 "--candidate-repo", "../source-pr", "--artifact", "../review-artifact",
-                 "--branch", branch, "--sha", candidate_sha],
-                cwd=publisher, env=stable_env, check=True)
+            stage_args = [sys.executable, "-m", "cad_model_ci.workflow", "stage-review-candidate",
+                          "--candidate-repo", "../source-pr", "--artifact", "../review-artifact",
+                          "--branch", branch, "--sha", candidate_sha]
+            relative = "models/bolted-flange/model.step"
+            (artifact / relative).unlink()
+            failed = subprocess.run(stage_args, cwd=publisher, env=stable_env,
+                                    capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("missing or empty model output", failed.stderr)
+            self.assertFalse((review_source / "build").exists())
+            self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), original)
+            shutil.copy2(candidate_dir / relative, artifact / relative)
+            subprocess.run(stage_args, cwd=publisher, env=stable_env, check=True)
             self.assertFalse(artifact.exists())
             staged = review_source / "build/test"
             self.assertEqual((staged / "build-plan.json").read_bytes(),
@@ -202,6 +210,7 @@ class RollingReviewIntegration(unittest.TestCase):
                 "inherited_variants": len(rows) - 1, "public_variants": len(rows),
                 "unchanged_sibling_scopes": ["main", "dev"], "remote": "disposable local Git",
                 "corrupt_completion_rejected_without_ref_change": True,
+                "missing_export_rejected_before_staging": True,
                 "stable_staging_and_publisher_cli": True,
                 "stable_renderer": renderer,
             }, indent=2) + "\n")
