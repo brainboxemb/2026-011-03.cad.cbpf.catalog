@@ -173,7 +173,9 @@ CI retains selected verification files and the build plan, not every local file.
 - Only the thickness edit has a save/reopen checkpoint.
 - Combined parameter changes, arbitrary input ranges, manufacturing
   tolerances and fabricated-part behavior are not qualified.
-- Adoption of semantic edge selectors is separate work in issue #5.
+- The source selects the three flange/hem stages by cardinal top-edge
+  anchors (#5). Association is checked only at the listed saved edits;
+  arbitrary combined input changes are not qualified.
 
 ## Appendix A — Independent calculations
 

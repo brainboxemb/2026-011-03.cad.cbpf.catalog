@@ -7,7 +7,18 @@ from cbpf import (
     cadmath, component, half, num,
 )
 
-# Fixed section interface, in the rail's local X (width) and Z (height).
+# Formed cross-section in local XZ (schematic, looking along the rail):
+#
+#                  +Z (C-opening)
+#       +-----      15 mm      -----+  Z=18
+#       |                           |
+#       |                           |  PROFILE_HEIGHT_MM
+#       +---------------------------+  Z=0
+#     X=-13.5                    +13.5
+#       |<--- PROFILE_WIDTH_MM --->|
+#
+# Sheet thickness 1.25 mm; inside bend radius 1.25 mm.
+# The opening is centered and the rail starts at Y=0.
 PROFILE_WIDTH_MM = 27.0
 PROFILE_HEIGHT_MM = 18.0
 THICKNESS_MM = 1.25
@@ -15,7 +26,16 @@ OPENING_MM = 15.0
 BEND_RADIUS_MM = 1.25
 K_FACTOR = 0.40
 
-# Product repeat: round, longitudinal slot, round, transverse slot.
+# Complete 100 mm product repeat in the unfolded back web:
+#
+#    round      long       round      transverse
+#      O         ()          O           (==)
+# |----+---------+-----------+------------+----| --> +Y
+# 0   12.5      37.5        62.5         87.5  100
+# |<-------------- REPEAT_PITCH_MM ---------->|
+#
+# Round pitch = 50 mm. Each slot row repeats every 100 mm.
+# Longitudinal slot length is along Y; transverse length is along X.
 _REPEAT_PITCH_MM = 100
 _ROUND_PITCH_MM = _REPEAT_PITCH_MM / 2
 _ROUND_FIRST_MM = 12.5
@@ -41,6 +61,8 @@ _FOLD_REFERENCE_SPAN_MM = 250
 class MountingRailM8:
     """Reusable rail with fixed start at Y=0 and formed C-opening toward +Z."""
 
+    # Author at a length that fits all three pattern seeds. Shorter stock
+    # is produced by a later length edit, not by an initial zero count.
     length_mm = 250
 
     def build(self):
@@ -53,6 +75,14 @@ class MountingRailM8:
 
     def _developed_section(self):
         """Return flat width and the two positive fold datums across the sheet."""
+        # Developed sheet across X, symmetric about the fixed back web:
+        #
+        #  lip |  side  |      back web      |  side  | lip
+        # -----+--------+----------0---------+--------+-----
+        #   -outer    -inner               +inner   +outer
+        #
+        # Fold the outer stations first (lips), then the inner stations
+        # (sides). The back web remains fixed throughout.
         # Neutral-axis allowance for each of the four 90-degree bends.
         bend_allowance_mm = pi / 2 * (BEND_RADIUS_MM + K_FACTOR * THICKNESS_MM)
         projection_mm = BEND_RADIUS_MM + THICKNESS_MM - bend_allowance_mm / 2
@@ -109,6 +139,8 @@ class MountingRailM8:
 
     def _transverse_openings(self, rail):
         """Cut the transverse row only when complete profiles fit."""
+        # Positive initial count; subsequent zero count suppresses this
+        # exclusive cut and a later positive count restores it.
         count = cadmath.max(
             0, cadmath.floor((self.length_mm - _TRANSVERSE_END_MM) / _REPEAT_PITCH_MM) + 1,
         )
