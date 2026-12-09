@@ -18,4 +18,6 @@ Full existing LA-01–LA-05, independent original STEP, three rigid groups/eight
 
 ## Status
 
-Implemented named foot outline dimensions, developed hinge and corner stations, mounting-hole offset/pitch, explicit four foot and two handle folds, physical handle cutout names and source diagrams. The measured taper station is retained. The underside drill uses Axis.Z. No verification or reference changes. Full PR qualification pending.
+Implemented named foot outline dimensions, developed hinge and corner stations, mounting-hole offset/pitch, explicit four foot and two handle folds, physical handle cutout names and source diagrams. The measured taper station is retained. The underside drill uses Axis.Z. No verification or reference changes.
+
+Accepted on DEV on 2026-12-09 via PR #337. Exact-head run 48389530137 passed; merged revision `eacbe4c357d34ca9d947b2f12824b41650da5777`. Permanent DEV CI 48389975479, independent qualification 48389997676 and branch cleanup 48389980045 passed. Full latch verification and original STEP passed. CAD build and verification 13.26 s; total build pipeline 27.86 s. Parked model owners are not additional permanent CAD runs.
