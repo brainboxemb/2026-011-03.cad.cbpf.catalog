@@ -26,3 +26,5 @@ convention and add an explicit combined regression test.
 ## Status
 
 In progress.
+
+Regression candidate bb9b3e0f7ea138e7bd3899fe72f5e9c459b6432f passed [48249229558](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48249229558): one combined five-input edit, preserved independent fifth-state volume, presentation and nominal STEP comparison passed. CAD build and verification 11.41 s, total build pipeline 26.61 s. All 21 relative specification links resolve. Full verification uses identical geometry, reference and test files.
