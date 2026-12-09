@@ -104,6 +104,21 @@ def review_request(*, project, repository: str, token: str, pr_number: int,
     if run.get("pull_requests") and not any(
             item.get("number") == pr_number for item in run["pull_requests"]):
         raise ValueError("CI run belongs to a different pull request")
+    jobs = _json(f"{api}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100", token)
+    checks = [job for job in jobs.get("jobs", []) if job.get("name") == "ci"]
+    if len(checks) != 1:
+        raise ValueError("TEST requires exactly one CI verification job")
+    check = checks[0]
+    if (check.get("run_id") != run_id or check.get("run_attempt") != attempt
+            or check.get("head_sha") != sha or check.get("status") != "completed"
+            or check.get("conclusion") != "success"):
+        raise ValueError("TEST requires a successful CI verification job")
+    for step in ("Run selected project items", "Detect rolling test output",
+                 "Upload rolling test candidate"):
+        matches = [item for item in check.get("steps", []) if item.get("name") == step]
+        if (len(matches) != 1 or matches[0].get("status") != "completed"
+                or matches[0].get("conclusion") != "success"):
+            raise ValueError(f"TEST requires successful CI step: {step}")
     name = f"cad-test-output-{run_id}-{attempt}"
     result = _json(f"{api}/actions/runs/{run_id}/artifacts?name={name}&per_page=100", token)
     artifacts = result.get("artifacts", [])
@@ -151,7 +166,7 @@ def stage_review_candidate(*, publisher: Path, repo: Path, artifact: Path,
     output = repo / trusted.output_root
     if output.resolve() != output or output.exists() or output.is_symlink():
         raise ValueError("TEST candidate output directory must not exist before staging")
-    artifact = artifact.absolute()
+    artifact = Path(os.path.abspath(artifact))
     if (artifact.resolve() != artifact or not artifact.is_dir()
             or artifact.is_relative_to(repo) or artifact.is_relative_to(publisher)
             or repo.is_relative_to(artifact) or publisher.is_relative_to(artifact)):

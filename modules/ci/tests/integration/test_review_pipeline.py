@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -14,7 +15,6 @@ import yaml
 
 from cad_model_build.config import active_variant_ids
 from cad_model_build.plan import plan_digest, source_sha
-from cad_model_build.publish import PublishError, publish
 from cad_model_ci.__main__ import (
     _output_namespace, _selection, model_selection, verification_mode,
 )
@@ -105,24 +105,52 @@ class RollingReviewIntegration(unittest.TestCase):
             self.assertRegex(report["runtime_image"]["id"], r"^sha256:[0-9a-f]{64}$")
             self.assertIn("prepare_runtime", report["phases"])
 
+            # Match the proposed production layout: a fresh read-only candidate
+            # checkout, a separately downloaded artifact, and stable commands.
+            review_source = root / "source-pr"
+            self.git(root, "clone", "--shared", "--no-checkout", str(remote), str(review_source))
+            self.git(review_source, "checkout", "--detach", candidate_sha)
+            artifact = root / "review-artifact"
+            shutil.copytree(candidate_dir, artifact)
+            stable_env = {**os.environ,
+                          "PYTHONPATH": "modules/ci/src:modules/build/src",
+                          "PYTHONDONTWRITEBYTECODE": "1"}
+            subprocess.run(
+                [sys.executable, "-m", "cad_model_ci.workflow", "stage-review-candidate",
+                 "--candidate-repo", "../source-pr", "--artifact", "../review-artifact",
+                 "--branch", branch, "--sha", candidate_sha],
+                cwd=publisher, env=stable_env, check=True)
+            self.assertFalse(artifact.exists())
+            staged = review_source / "build/test"
+            self.assertEqual((staged / "build-plan.json").read_bytes(),
+                             (candidate_dir / "build-plan.json").read_bytes())
+            args = [sys.executable, "-m", "cad_model_build.publish",
+                    "--repo", "../source-pr", "--publisher-repo", ".",
+                    "--namespace", "test", "--source-ref", branch,
+                    "--source-sha", candidate_sha, "--full",
+                    "--review-run-id", str(review["id"]),
+                    "--review-run-number", str(review["number"]),
+                    "--review-run-attempt", str(review["attempt"])]
+
             # A corrupted completion report must not change even the disposable
             # build ref. Restore the exact report before the successful attempt.
-            report_path = candidate_dir / "host-performance.json"
+            report_path = staged / "host-performance.json"
             original_report = report_path.read_bytes()
             try:
                 report_path.write_text(json.dumps({**report, "plan_sha256": "0" * 64}))
-                with self.assertRaises(PublishError):
-                    publish(repo=source, namespace="test", source_ref=branch,
-                            source_sha=candidate_sha, full=True, review_run=review,
-                            publisher_repo=publisher)
+                failed = subprocess.run(args, cwd=publisher, env=stable_env,
+                                        capture_output=True, text=True)
+                self.assertNotEqual(failed.returncode, 0)
+                self.assertIn("completion report", failed.stderr)
                 self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), original)
             finally:
                 report_path.write_bytes(original_report)
 
             # Only the local disposable remote is writable in this test.
-            commit = publish(repo=source, namespace="test", source_ref=branch,
-                             source_sha=candidate_sha, full=True, review_run=review,
-                            publisher_repo=publisher)
+            published = subprocess.run(args, cwd=publisher, env=stable_env,
+                                       check=True, capture_output=True, text=True)
+            commit = self.git(remote, "rev-parse", "refs/heads/build")
+            self.assertIn(f"Build commit: {commit}", published.stdout)
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), commit)
             for scope in ("main", "dev"):
                 self.assertEqual(self.git(remote, "rev-parse", commit + ":" + scope),
@@ -141,14 +169,15 @@ class RollingReviewIntegration(unittest.TestCase):
                 blob = self.git(remote, "rev-parse", commit + ":test/models/bolted-flange/" + filename)
                 self.assertEqual(blob, self.git(source, "hash-object", str(
                     candidate_dir / "models/bolted-flange" / filename)))
-            self.assertEqual(publish(repo=source, namespace="test", source_ref=branch,
-                                     source_sha=candidate_sha, full=True, review_run=review,
-                            publisher_repo=publisher), commit)
+            repeated = subprocess.run(args, cwd=publisher, env=stable_env,
+                                      check=True, capture_output=True, text=True)
+            self.assertIn(f"Build commit: {commit}", repeated.stdout)
+            self.assertEqual(self.git(remote, "rev-parse", "refs/heads/build"), commit)
             self.assertEqual(self.git(remote, "rev-parse", "refs/heads/" + branch), candidate_sha)
 
             generated, site = root / "published", root / "site"
             self.git(root, "clone", "--shared", "--branch", "build", str(remote), str(generated))
-            assemble(repo=source, build_root=generated, destination=site,
+            assemble(repo=publisher, build_root=generated, destination=site,
                      base_url="https://example.test/catalog/", scope="test",
                      expected_source_sha=candidate_sha,
                      source_repository="brainboxemb/2026-011-04.cad.cbpf.catalog")
@@ -157,6 +186,7 @@ class RollingReviewIntegration(unittest.TestCase):
             pages = json.loads((site / "pages-build.json").read_text())
             self.assertEqual(pages["source_commit"], candidate_sha)
             self.assertEqual(pages["build_commit"], commit)
+            self.assertEqual(pages["renderer_commit"], renderer)
 
             evidence = repo / "build/compatibility/review-evidence"
             evidence.mkdir(parents=True, exist_ok=True)
@@ -172,6 +202,8 @@ class RollingReviewIntegration(unittest.TestCase):
                 "inherited_variants": len(rows) - 1, "public_variants": len(rows),
                 "unchanged_sibling_scopes": ["main", "dev"], "remote": "disposable local Git",
                 "corrupt_completion_rejected_without_ref_change": True,
+                "stable_staging_and_publisher_cli": True,
+                "stable_renderer": renderer,
             }, indent=2) + "\n")
             print(f"Rolling review: 1 native build, {len(rows) - 1} unchanged inherited "
                   f"variants, {len(rows)} verified pages; MAIN and DEV tree hashes unchanged",

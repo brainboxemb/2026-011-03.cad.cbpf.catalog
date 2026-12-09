@@ -18,7 +18,7 @@ from cad_model_ci.items import discover_models, discover_modules, select
 from cad_model_ci.promotion import receipt, validate_bundle
 
 BASE = "fb2324e27af00de5ee7b84dfe3324ea4589514b3"
-DEV = "db3dc6726522b08d9df5195ce3d6b2eac71906a9"
+DEV = "cf7fd7694074147c6ec4749c6289e6832bd66332"
 GENERATED = "5f554ef8d68e93474c6663d71ea52815833115d1"
 REPOSITORY = "brainboxemb/2026-011-04.cad.cbpf.catalog"
 EXCLUDED = {"modules/ci/tests/test_workflows.py"}
@@ -198,6 +198,27 @@ class DevTransferIntegration(unittest.TestCase):
                     shutil.copy2(site / "pages-build.json", evidence / (lane + "-pages.json"))
                 self.assertEqual(counts, {"main": 49, "dev": 49, "test": 48})
                 result["model_pages"] = counts
+                preview_env = {**env, "GITHUB_HEAD_REF": "issue/i004-pages-transfer",
+                               "GITHUB_BASE_REF": "dev", "PR_HEAD_REPO": REPOSITORY,
+                               "GITHUB_REPOSITORY": REPOSITORY}
+                route = subprocess.check_output(
+                    [sys.executable, "-m", "cad_model_ci.workflow", "pages-route"],
+                    cwd=repo, env=preview_env, text=True)
+                self.assertEqual(route.splitlines(), ["scope=dev", "rolling=false"])
+                preview = repo / "build/pages/preview"
+                tick = perf_counter()
+                self.run_module(repo, "cad_model_pages.assemble",
+                                ["--repo", ".", "--build-root", str(durable),
+                                 "--destination", str(preview), "--scope", "dev",
+                                 "--base-url", "https://example.test/catalog/",
+                                 "--source-repository", REPOSITORY], env=preview_env)
+                result["stages"]["preview_s"] = perf_counter() - tick
+                preview_record = json.loads((preview / "pages-build.json").read_text())
+                self.assertEqual(preview_record["namespace"], "dev")
+                self.assertEqual(preview_record["renderer_commit"], fixture)
+                self.assertEqual(preview_record["build_commit"], GENERATED)
+                self.assertFalse((preview / "dev").exists())
+                shutil.copy2(preview / "pages-build.json", evidence / "preview.json")
                 self.assertEqual(self.git(repo, "status", "--porcelain",
                                          "--", "site", "models", "ci.yml", "build.yml"), "")
                 result["status"] = "passed"

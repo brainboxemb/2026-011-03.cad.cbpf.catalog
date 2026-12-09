@@ -263,10 +263,17 @@ that resets run numbering requires an explicit migration. The future
 authorized publication job must pass the trusted workflow's run metadata
 using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
 It must invoke the publisher from the separate exact stable checkout using
-`--repo <candidate-checkout> --publisher-repo .`. The publisher checks both
+`--repo <candidate-checkout> --publisher-repo .`. The current frozen proposal uses
+an explicit MAIN-only dispatch selecting the PR number, CI run ID, attempt and
+source SHA. It verifies the open same-repository DEV PR, successful CI job and
+build/output steps, resolves exactly one artifact ID, and stages the downloaded
+files from a separate directory after checking the matching committed build.yml.
+The publisher checks both
 origins, routing configuration, clean relevant inputs, current source refs
 and regular artifact trees. This protects the Git write implementation from
-candidate Python imports; it does not authorize PR-controlled workflows or
+candidate Python imports; the rolling review also refuses to remove any existing
+DEV public model. Intentional removal requires an accepted DEV inventory change.
+The proposal does not authorize PR-controlled workflows or
 establish the trustworthiness of a candidate build. Publication remains frozen.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
@@ -305,7 +312,7 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
 | Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
 | Independent DEV source for actual model test discovery | `f41929111bd62beff149a3921c74a78173b0cb40` |
-| Independent DEV source for combined production transfer | `765dea70ef0e53df4c77facd7d922fa33090ca0a` |
+| Independent DEV source for combined production transfer | `cf7fd7694074147c6ec4749c6289e6832bd66332` |
 
 With those separate checkouts at the paths below, run from EXP:
 

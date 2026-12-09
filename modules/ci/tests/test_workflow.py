@@ -78,17 +78,23 @@ class WorkflowAdapterTests(unittest.TestCase):
         pr = {"number": 12, "state": "open",
               "head": {"repo": identity, "ref": "issue/review", "sha": sha},
               "base": {"repo": identity, "ref": "dev"}}
+        jobs = {"total_count": 1, "jobs": [
+            {"name": "ci", "run_id": 11, "run_attempt": 2, "head_sha": sha,
+             "status": "completed", "conclusion": "success",
+             "steps": [{"name": step, "status": "completed", "conclusion": "success"}
+                       for step in ("Run selected project items", "Detect rolling test output",
+                                    "Upload rolling test candidate")]}]}
         artifacts = {"total_count": 1, "artifacts": [
             {"id": 13, "name": "cad-test-output-11-2", "expired": False, "size_in_bytes": 100,
              "workflow_run": {"id": 11, "head_branch": "issue/review", "head_sha": sha,
                               "repository_id": 20, "head_repository_id": 20}}]}
         args = dict(project=self.project, repository=repository, token="test-token",
                     pr_number=12, run_id=11, attempt=2, sha=sha)
-        with patch("cad_model_ci.workflow._json", side_effect=[workflow, run, pr, artifacts]) as api:
+        with patch("cad_model_ci.workflow._json", side_effect=[workflow, run, pr, jobs, artifacts]) as api:
             self.assertEqual(review_request(**args), {
                 "source_ref": "issue/review", "source_sha": sha,
                 "run_id": "11", "run_number": "5", "run_attempt": "2", "artifact_id": "13"})
-            self.assertEqual(api.call_count, 4)
+            self.assertEqual(api.call_count, 5)
             self.assertTrue(api.call_args_list[-1].args[0].endswith(
                 "/actions/runs/11/artifacts?name=cad-test-output-11-2&per_page=100"))
         cases = [
@@ -99,19 +105,29 @@ class WorkflowAdapterTests(unittest.TestCase):
             (2, {"head": {**pr["head"], "sha": "b" * 40}}),
             (2, {"base": {**pr["base"], "ref": "main"}}),
             (2, {"head": {**pr["head"], "ref": "exp"}}),
-            (3, {"total_count": 2}), (3, {"artifacts": []}),
+            (3, {"jobs": []}), (3, {"jobs": jobs["jobs"] * 2}),
+            (4, {"total_count": 2}), (4, {"artifacts": []}),
         ]
         for index, changes in cases:
-            responses = deepcopy([workflow, run, pr, artifacts])
+            responses = deepcopy([workflow, run, pr, jobs, artifacts])
             responses[index].update(changes)
+            with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
+                     side_effect=responses), self.assertRaises(ValueError):
+                review_request(**args)
+        for changes in ({"run_attempt": 1}, {"conclusion": "skipped"},
+                        {"steps": jobs["jobs"][0]["steps"][:-1]},
+                        {"steps": [{**step, "conclusion": "skipped"}
+                                   for step in jobs["jobs"][0]["steps"]]}):
+            responses = deepcopy([workflow, run, pr, jobs, artifacts])
+            responses[3]["jobs"][0].update(changes)
             with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
                      side_effect=responses), self.assertRaises(ValueError):
                 review_request(**args)
         for changes in ({"expired": True}, {"name": "cad-test-output-11-1"},
                         {"workflow_run": {**artifacts["artifacts"][0]["workflow_run"], "id": 99}},
                         {"size_in_bytes": 0}):
-            responses = deepcopy([workflow, run, pr, artifacts])
-            responses[3]["artifacts"][0].update(changes)
+            responses = deepcopy([workflow, run, pr, jobs, artifacts])
+            responses[4]["artifacts"][0].update(changes)
             with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
                      side_effect=responses), self.assertRaises(ValueError):
                 review_request(**args)
@@ -134,7 +150,8 @@ class WorkflowAdapterTests(unittest.TestCase):
             plan = {"schema": 1, "namespace": "test", "source_sha": sha,
                     "source_ref": "issue/review"}
             (artifact / "build-plan.json").write_text(json.dumps(plan))
-            args = dict(publisher=publisher, repo=repo, artifact=artifact,
+            args = dict(publisher=publisher, repo=repo,
+                        artifact=publisher / ".." / artifact.name,
                         branch="issue/review", sha=sha)
             with (patch("cad_model_ci.workflow.subprocess.check_output", return_value=""),
                   patch("cad_model_ci.workflow.source_sha", return_value=sha)):
