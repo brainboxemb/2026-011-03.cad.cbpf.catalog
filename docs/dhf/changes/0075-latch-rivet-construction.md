@@ -20,4 +20,6 @@ The retained measured sections give bail axial length 4.87 mm, volume 68.3069683
 
 ## Status
 
-Implemented named dimensions and connected relative Path2D sections for both rivet types. The bail rivet is revolved about Axis.X at its local datum, copied and turned 180 degrees before placing the two bodies at X=±6.25 and the original pivot. Locking rivet uses Axis.Z. Analytic cylinder/frustum volume sums match both retained independent values exactly at double precision. No sheet geometry or verification changes. Full PR qualification pending.
+Implemented named dimensions and connected relative Path2D sections for both rivet types. The bail rivet is revolved about Axis.X at its local datum, copied and turned 180 degrees before placing the two bodies at X=±6.25 and the original pivot. Locking rivet uses Axis.Z. Analytic cylinder/frustum volume sums match both retained independent values exactly at double precision. No sheet geometry or verification changes.
+
+Accepted on DEV on 2026-12-09 via PR #335. Exact-head run 48387643445 passed; merged revision `919d2a4397849be26cf9296ba5a348a4803eed4a`. Permanent DEV CI 48387952896, independent qualification 48387975777 and branch cleanup 48387958593 passed. Full latch verification and original STEP passed. CAD build and verification 14.48 s; total build pipeline 25.17 s. Parked model owners are not additional permanent CAD runs.
