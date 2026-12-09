@@ -143,7 +143,7 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | `appearance`, `presentation` | Native color and, for presentation, material name and density. |
 | `assembly` | Named placements, definition ownership, frames, physical body geometry/material and allowed contacts. |
 | `joint_motion` | Actual design-required native joint travel, limits, poses and reopen/restore checks. |
-| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full only. |
+| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full and regression. |
 | `model_checks` | Boolean requiring the matching Python test file. |
 | `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full only. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
 | `edited_reopen` | Existing explicit selection of changed parameter states that must be saved and reopened. |
