@@ -13,3 +13,5 @@ Source review, full exact-head qualification of worktop and assembly, policy mer
 ## Status
 
 Reserved on DEV b3a9e79248265ebf7735140c37b8d25f8fe53fbf, accepted S128.
+
+Candidate separates the two cutting methods; retains the actual native operation order and selects typed MDF in the standalone consumer, as the assembly already does. Legacy material/appearance constructor fields removed; callers use public presentation interface. Illustrative SVG corrected from 59 to 51 circles; independent STEP and YAML and edit checks unchanged. Full qualification pending.
