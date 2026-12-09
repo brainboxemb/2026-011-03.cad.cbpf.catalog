@@ -6,10 +6,10 @@ from Hub75EdgeCoupler import EdgeCoupler
 from Hub75CornerCoupler import CornerCoupler
 from Hub75EdgeTubeComponents import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
 from Hub75CornerTubeComponents import CornerCouplerTubeRail, CornerCouplerTubeReceiver
-from models.components.hub75_frame_tube.cbpf.component import Hub75FrameTube10mm
-from models.components.hub75_frame_tube.cbpf.materials import ALUMINIUM
-from models.components.hub75_tube_clamp.cbpf.female_component import Hub75TubeClampFree
-from models.components.hub75_tube_clamp.cbpf.male_component import Hub75TubeClampMaleFree
+from Hub75FrameTube10mm import Hub75FrameTube10mm
+from Hub75FrameTubeMaterials import ALUMINIUM
+from Hub75TubeClampFree import Hub75TubeClampFree
+from Hub75TubeClampMaleFree import Hub75TubeClampMaleFree
 
 # Fixed Medium source datum; no unsupported size/configuration claims.
 # Frame viewed in XZ (tube axes along X, both at Y=-6):
