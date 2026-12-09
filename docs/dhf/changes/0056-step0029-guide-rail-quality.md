@@ -1,0 +1,32 @@
+# Change 0056 — Guide Rail profile quality
+
+Step0029, #291. Reserved on DEV acf99da3a51f6c4586b2faaf9bd42907d032e435; S128.
+
+## Objective
+
+Give active CBPF ownership of the fixed measured extrusion profiles.
+Retain historical SCPF coordinates byte-for-byte as independent design
+evidence. Verify every straight boundary segment and surface, not only
+stock envelope and volume. Reuse the same independent reader in Simple MFT.
+
+## Scope and acceptance
+
+- Both measured profiles retain exact 59/99 vertices, 184.2 × 10.5 /
+  182.5 × 10.28 mm section and 446.7737 / 461.2817955 mm² area.
+- Preserve one editable length, profile selection, symmetric extrusion,
+  material and the 600 → 400 → 1000 → 600 mm edit sequence. Check all
+  faces and edges at each edited state using the existing independent
+  profile oracle; retain every existing envelope, volume and presentation
+  check and nominal saved-document check.
+- Pin original SCPF coordinate blobs and parse literal points without
+  importing model code. Share the independent source with Simple MFT
+  reference proof. Use the actual Festool width in assembly authoring.
+- Qualify both rail variants and actual Simple MFT assembly in full.
+  No physical design, independent expected YAML, historical coordinate
+  or STEP bytes, tolerances, upstream pin, process flags, new framework
+  or publication change. Third-party original STEP is not retained.
+
+## Checkpoints
+
+Source and independent contract review; implementation; full exact-head
+qualification and review; policy integration, permanent gates and retrospective.
