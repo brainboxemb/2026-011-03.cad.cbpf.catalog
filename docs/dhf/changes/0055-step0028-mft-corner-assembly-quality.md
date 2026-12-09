@@ -28,3 +28,5 @@ a generic nonidentity result.
 
 Source and verification review before launching the full exact owner
 qualification; policy integration, permanent gates and retrospective.
+
+Candidate: reuse the rail-owned width and named bracket/insert installation datums; keep the small assembly in one readable build method. Reuse the independent rail station enumeration already owned by the shared finished-profile verifier. Add full edited frame/envelope and interference checks to the original three transactions and the existing 85 mm reopen. Localize the historical bracket difference by R7 cylinder, axial centroid, area and two cap losses, retaining original sampled nonidentity and volume checks. Full qualification pending.
