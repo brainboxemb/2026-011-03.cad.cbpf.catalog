@@ -48,3 +48,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Guide Rail verification specification | [0042-step0016-guide-rail.md](0042-step0016-guide-rail.md) |
 | HUB75 Frame Tube verification specification | [0043-step0017-hub75-frame-tube.md](0043-step0017-hub75-frame-tube.md) |
 | HUB75 Panel verification specification | [0044-step0018-hub75-panel.md](0044-step0018-hub75-panel.md) |
+| HUB75 Panel mounting-bore investigation | [0045-hub75-panel-bore-study.md](0045-hub75-panel-bore-study.md) |
