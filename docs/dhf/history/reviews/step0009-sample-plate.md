@@ -50,3 +50,8 @@ covers nominal geometry only. Edited-state persistence, arbitrary input
 ranges and drawing-view correctness remain unqualified. The default
 drawing is one declaration, not a separate drawing-authoring program;
 no additional helper was introduced. Plastic Enclosure is next.
+
+
+## Source authoring follow-up — 2026-12-09
+
+Change 0082 / #344 separates the mounting end offset from the independent boss diameter. Three sketches, five edits, nominal reopen, original STEP and drawing checks passed in 48394683576. Retain the finite bore until equivalent compound-union face support is qualified.
