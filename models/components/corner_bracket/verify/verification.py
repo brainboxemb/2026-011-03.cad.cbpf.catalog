@@ -6,8 +6,6 @@ formulas, not measured candidate output.
 """
 from __future__ import annotations
 
-import json
-from time import perf_counter
 from typing import TYPE_CHECKING
 from math import isclose, pi, sqrt
 
@@ -35,25 +33,6 @@ CHANGES = (
 SHARP_PROFILE_DATUM_MM = 4
 
 
-def profile_edit_states(model: NativeModelProbe, changes, variant: str):
-    """Diagnostic only: time each yielded state, including first document open."""
-    states = iter(model.edit_sequence(changes))
-    for index, change in enumerate(changes):
-        started = perf_counter()
-        body = next(states)
-        elapsed = perf_counter() - started
-        response = model.edits[-1]["native_response"]
-        print("CBPF_EDIT_PROFILE " + json.dumps({
-            "variant": variant, "index": index + 1, "change": change,
-            "state_seconds": elapsed, "includes_open": index == 0,
-            "recomputed": response["recomputed"], "restored": response.get("restored", 0),
-        }, sort_keys=True), flush=True)
-        yield body
-    sentinel = object()
-    if next(states, sentinel) is not sentinel:
-        raise RuntimeError("Unexpected additional edited state")
-
-
 def check_sequence(model: NativeModelProbe, variant: str) -> None:
     """Run all qualified cumulative edits for one variant."""
     nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
@@ -63,7 +42,7 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
     changes = tuple((name, value) for name, value in CHANGES
                     if variant != "sharp" or name != "inner_corner_size_mm")
     for index, ((name, value), body) in enumerate(
-            zip(changes, profile_edit_states(model, changes, variant), strict=True)):
+            zip(changes, model.edit_sequence(changes), strict=True)):
         values[name] = value
         volume = expected_volume(values, nominal, nominal_volume, variant)
         check_bracket(body, values, volume, model.contract["tolerance_mm3"],
@@ -71,6 +50,33 @@ def check_sequence(model: NativeModelProbe, variant: str) -> None:
         # Nominal-size, changed corner size and final changed envelope.
         # Screw-seat-only changes cannot establish a different corner type.
         if index == 0 or name in ("inner_corner_size_mm", "arm_width_mm"):
+            check_inner_profile(body, values, variant)
+
+
+def check_grouped_sequence(model: NativeModelProbe, variant: str) -> None:
+    """Experimental checkpoints; not equivalent to every accepted edit state."""
+    groups = (
+        {"bolt_spacing_mm": 19},
+        {"material_thickness_mm": 13, "bolt_y_offset_mm": 1,
+         "bolt_clearance_mm": 0.5},
+        {"bolt_offset_mm": 13, "head_clearance_mm": 0.5, "head_recess_mm": 1.2,
+         "bolt_hole_edge_relief_mm": 0.25},
+        {"inner_corner_size_mm": 5},
+        {"horizontal_arm_length_mm": 62, "vertical_arm_length_mm": 63, "arm_width_mm": 26},
+    )
+    changes = tuple(group for group in groups
+                    if variant != "sharp" or "inner_corner_size_mm" not in group)
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    values = nominal.copy()
+    nominal_volume = model.contract["bodies"][0]["volume_mm3"]
+    nominal_walls = model.contract["cylindrical_walls"]
+    for index, (group, body) in enumerate(
+            zip(changes, model.edit_sequence(changes), strict=True)):
+        values.update(group)
+        volume = expected_volume(values, nominal, nominal_volume, variant)
+        check_bracket(body, values, volume, model.contract["tolerance_mm3"],
+                      nominal_walls, state=f"{variant}: {group}")
+        if index == 0 or "inner_corner_size_mm" in group or "arm_width_mm" in group:
             check_inner_profile(body, values, variant)
 
 
