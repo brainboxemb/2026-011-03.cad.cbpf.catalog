@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from cad_model_build.native import run_native_batch
+from cad_model_build.native import pull_runtime, run_native_batch
 
 
 class NativeBatchTests(unittest.TestCase):
@@ -21,6 +21,7 @@ class NativeBatchTests(unittest.TestCase):
             wheel = wheel_dir / "scpf-0.14.0-py3-none-any.whl"
             wheel.write_text("", encoding="utf-8")
 
+            pull_runtime(root, "ghcr.io/brainboxemb/cad-solidcraft:v0.3.5")
             run_native_batch(
                 repo=root,
                 output_root=output,
@@ -36,7 +37,10 @@ class NativeBatchTests(unittest.TestCase):
                 if command[:2] == ["docker", "run"]
             ]
             self.assertEqual(len(docker_runs), 1)
-            self.assertEqual(commands[0][:2], ["docker", "pull"])
+            self.assertEqual(commands[0], ["docker", "pull",
+                "ghcr.io/brainboxemb/cad-solidcraft:v0.3.5"])
+            self.assertEqual(len(commands), 2)
+            self.assertIn("--pull=never", docker_runs[0])
             if os.name == "posix":
                 user_index = docker_runs[0].index("--user")
                 self.assertEqual(docker_runs[0][user_index + 1], f"{os.getuid()}:{os.getgid()}")

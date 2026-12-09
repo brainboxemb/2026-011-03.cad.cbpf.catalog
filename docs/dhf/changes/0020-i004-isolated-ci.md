@@ -485,3 +485,19 @@ Bolted Flange build pass; existing nine model test functions and 16 edits remain
 No change to geometry, reference, tolerances, toolchain, activation or publication.
 Structured cross-model requirement IDs remain a separate design question; do not
 invent a second specification or reporting framework.
+
+Iteration 29 [48245104405](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48245104405), source `2f92044358c787a14bc23fc3712f2a8bb6565a23`, passed 115 CI, 273 build and 54 executed Pages tests (five production-only tests skipped), one full Bolted Flange (nine test functions, 16 edits). Native batch 5.05 s; host pipeline 27.55 s. Verification artifact 16256605180 (46,508 bytes) uploaded successfully. Its ZIP contents have not been independently inspected in this work block.
+
+## Iteration 30 — Overlap independent runtime preparation
+
+The iteration 29 host report shows wheel creation 6.65 s, image pull 8.02 s,
+container execution 12.87 s. The first two operations have independent inputs:
+the immutable CBPF commit and the configured Docker image. Run image pull in
+parallel with wheel creation, then start the single native container only when
+both succeed. Retain the same pins, fresh wheel directory, explicit image pull,
+and all native/model checks. Do not add a cache, workflow job or configuration
+key. Report the preparation wall time separately from the overlapping phase
+totals. Test overlap using an event rather than a timing threshold; ensure
+failed wheel or image preparation prevents container execution and leaves a
+failed host report. Compare the next actual one-model CI measurement with the
+previous run, without claiming a controlled benchmark.

@@ -260,6 +260,12 @@ using `--review-run-id`, `--review-run-number` and `--review-run-attempt`.
 It must not cancel newer publication work when an older job finishes.
 This does not make GitHub's pending-job queue an ordered delivery queue.
 
+Runtime preparation creates the wheel from the exact CBPF pin and pulls the
+configured Docker image concurrently. The native container starts once, only
+after both operations succeed. `prepare_runtime` records their combined elapsed
+wall time; `forge_wheel` and `docker_pull` overlap and must not be added to it.
+No cached wheel or skipped pull is used by this experiment.
+
 Local CAD output is disposable. Each invocation replaces only its selected
 scope below `build/` after resolving the new plan. It does not reuse native
 files or reports left by an earlier invocation. Other local scopes, source

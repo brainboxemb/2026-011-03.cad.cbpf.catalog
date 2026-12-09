@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import tempfile
+from threading import Event
 import unittest
 from unittest.mock import patch
 
@@ -72,6 +73,7 @@ class PipelineTests(unittest.TestCase):
             build_wheel.assert_not_called()
             run_native.assert_not_called()
 
+    @patch("cad_model_build.pipeline.pull_runtime")
     @patch("cad_model_build.pipeline.attach_drawing_artifacts")
     @patch("cad_model_build.pipeline.run_native_batch")
     @patch("cad_model_build.pipeline.build_wheel")
@@ -88,6 +90,7 @@ class PipelineTests(unittest.TestCase):
         build_wheel,
         run_native,
         attach,
+        pull,
     ):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
@@ -97,8 +100,24 @@ class PipelineTests(unittest.TestCase):
             expected = repo / "build/dev/build-plan.json"
             write_plan.return_value = expected
             wheel = repo / "cbpf.whl"
-            build_wheel.return_value = wheel
+            wheel_started = Event()
+            image_started = Event()
 
+            def make_wheel(*args):
+                wheel_started.set()
+                if not image_started.wait(5):
+                    raise AssertionError("image preparation did not overlap wheel creation")
+                return wheel
+
+            def make_image(*args):
+                from cad_model_build.performance import phase
+                with phase("docker_pull"):
+                    image_started.set()
+                    if not wheel_started.wait(5):
+                        raise AssertionError("wheel creation did not overlap image preparation")
+
+            build_wheel.side_effect = make_wheel
+            pull.side_effect = make_image
             actual = execute(
                 repo=repo,
                 namespace="dev",
@@ -112,6 +131,7 @@ class PipelineTests(unittest.TestCase):
                 "issue/review",
             )
             self.assertEqual(build_wheel.call_args.args[0], project.forge)
+            pull.assert_called_once_with(repo, project.solidcraft.image)
             run_native.assert_called_once()
             attach.assert_called_once_with(repo / "build/dev", resolve_plan.return_value)
             profile = json.loads((repo / "build/dev/host-performance.json").read_text())
@@ -119,6 +139,8 @@ class PipelineTests(unittest.TestCase):
             self.assertEqual(profile["variant_count"], 1)
             self.assertEqual(profile["plan_sha256"], plan_digest(resolve_plan.return_value))
             self.assertIn("forge_wheel", profile["phases"])
+            self.assertIn("docker_pull", profile["phases"])
+            self.assertIn("prepare_runtime", profile["phases"])
             self.assertNotIn("forge_compile", profile["phases"])
 
 
@@ -160,9 +182,12 @@ class PipelineTests(unittest.TestCase):
                 _prepare_output(repo, generated / "dev")
             self.assertTrue((generated / "dev/keep").exists())
 
+    @patch("cad_model_build.pipeline.run_native_batch")
+    @patch("cad_model_build.pipeline.pull_runtime")
     @patch("cad_model_build.pipeline.build_wheel", side_effect=RuntimeError("wheel failed"))
     @patch("cad_model_build.pipeline.resolve_plan", return_value={"models": [{"id": "box"}]})
-    def test_failed_retry_replaces_previous_completion_report(self, resolve_plan, build_wheel):
+    def test_failed_retry_replaces_previous_completion_report(
+            self, resolve_plan, build_wheel, pull, run_native):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             report = repo / "build/dev/host-performance.json"
@@ -182,6 +207,24 @@ class PipelineTests(unittest.TestCase):
                 execute(repo=repo, namespace="dev", selected_ids=("box",),
                         project=self.project(), models=())
             self.assertEqual(json.loads(report.read_text())["status"], "failed")
+            run_native.assert_not_called()
+
+    @patch("cad_model_build.pipeline.run_native_batch")
+    @patch("cad_model_build.pipeline.pull_runtime", side_effect=RuntimeError("pull failed"))
+    @patch("cad_model_build.pipeline.build_wheel")
+    @patch("cad_model_build.pipeline.resolve_plan", return_value={"models": [{"id": "box"}]})
+    def test_failed_image_preparation_does_not_run_native(
+            self, resolve_plan, build_wheel, pull, run_native):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            with self.assertRaisesRegex(RuntimeError, "pull failed"):
+                execute(repo=repo, namespace="dev", selected_ids=("box",),
+                        project=self.project(), models=())
+            report = json.loads((repo / "build/dev/host-performance.json").read_text())
+            self.assertEqual(report["status"], "failed")
+            self.assertEqual(report["phases"]["prepare_runtime"]["failures"], 1)
+            build_wheel.assert_called_once()
+            run_native.assert_not_called()
 
 
 if __name__ == "__main__":

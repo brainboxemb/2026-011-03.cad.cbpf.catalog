@@ -9,6 +9,12 @@ import subprocess
 from .performance import phase
 
 
+def pull_runtime(repo: Path, image: str) -> None:
+    """Acquire the configured runtime before launching a native batch."""
+    with phase("docker_pull"):
+        subprocess.run(["docker", "pull", image], cwd=repo, check=True)
+
+
 def run_native_batch(
     *,
     repo: Path,
@@ -21,9 +27,6 @@ def run_native_batch(
 ) -> None:
     if allowed_paths not in ((), ("/usr/share/fonts",)):
         raise ValueError("unapproved SolidCraft allowed_paths")
-    with phase("docker_pull"):
-        subprocess.run(["docker", "pull", image], cwd=repo, check=True)
-
     container_plan = "/output/" + plan_path.relative_to(output_root).as_posix()
     pythonpath = (
         f"/forge/{forge_wheel.name}:"

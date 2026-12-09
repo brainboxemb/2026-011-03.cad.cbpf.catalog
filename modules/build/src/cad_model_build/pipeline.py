@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 import json
 from pathlib import Path
 import shutil
@@ -11,7 +13,7 @@ import tempfile
 from .config import BuildConfigError, ModelConfig, ProjectConfig, discover_models, load_project
 from .drawing_artifacts import attach_drawing_artifacts
 from .forge import build_wheel
-from .native import run_native_batch
+from .native import pull_runtime, run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
 from .plan import plan_digest, resolve_plan, write_plan
 
@@ -81,8 +83,14 @@ def execute(
     passed = False
     try:
         with profile.activate(), tempfile.TemporaryDirectory(prefix="cad-model-forge-") as tmp:
-            with phase("forge_wheel"):
-                wheel = build_wheel(project.forge, Path(tmp))
+            # Image acquisition and wheel creation have independent inputs.
+            # Both must finish successfully before the single CAD container runs.
+            with phase("prepare_runtime"), ThreadPoolExecutor(max_workers=1) as pool:
+                image_ready = pool.submit(
+                    copy_context().run, pull_runtime, repo, project.solidcraft.image)
+                with phase("forge_wheel"):
+                    wheel = build_wheel(project.forge, Path(tmp))
+                image_ready.result()
             run_native_batch(
                 repo=repo,
                 output_root=output_root,
