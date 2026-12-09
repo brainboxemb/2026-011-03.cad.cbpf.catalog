@@ -33,17 +33,19 @@ not separate dimension measurements at every edited state.
 | TC-03 | Bore centered at X=Y=0, axis Z, radius r, nominal axial interval −6 to 6 mm and 270° seat. | Match cylindrical face radius, center and axis components within 0.0001; axial centroid at Z=0 within 0.0001 mm; expected area 18πr mm² within 0.01 mm² absolute or 1e−7 relative. Two axial center rays, from Z=±7, must both pass without a hit. Check nominal and every edit. |
 | TC-04 | Both nominal Free bodies match their independent source-replay STEP. | Compare surfaces and volumes: distance ≤0.05 mm, volume difference ≤0.05 mm³, sample spacing 0.25 mm. See pinned [Female](female.expected.yml) and [Male](male.expected.yml) contracts. |
 
-The seat test measures area and axial centroid; it does not independently
-pin the angular midpoint, measure the full opening or prove every point
-of the bore is unobstructed. The nominal STEP comparison covers the
-overall source geometry. This distinction matters for edited states.
+| TC-05 | At each edited state, bore angular midpoint faces −X; two semicircular lips remain R1 with centers at ((r+1)/√2, ±(r+1)/√2), axis Z, axial interval −6 to 6 mm. | Reuse the same cylindrical face observation as TC-03; each lip has area 12π mm². Match radius, center, axis and axial centroid within 0.0001 mm (axis components dimensionless), area within 0.01 mm² absolute or 1e−7 relative, and normalized bore centroid direction within 0.0001 per component. |
+
+TC-05 also checks the restored nominal state. The original nominal STEP
+comparison covers the overall source geometry. The seat and lip checks
+do not prove every point of the bore or outer wall is unobstructed.
+See the rejected curved-slot investigation in [Change 0058](../../../../docs/dhf/changes/0058-step0031-curved-clamp-slot.md).
 
 ## Parameter changes
 
 Each variant starts from its saved nominal model. Apply the four
 transactions cumulatively, including the atomic change to both inputs
 in state 3. Check the parameter table, successful recomputation, one closed
-body, envelope, volume and bore after each transaction.
+body, envelope, volume, bore and rounded lips after each transaction.
 
 | State | Tube (mm) | Interference (mm) | Bore (mm) | Female volume (mm³) | Male volume (mm³) |
 | --- | ---: | ---: | ---: | ---: | ---: |

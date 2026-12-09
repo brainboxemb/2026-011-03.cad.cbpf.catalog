@@ -1,5 +1,7 @@
 """Source-faithful loose tube clamp, shared by both Free interfaces."""
-from cbpf import Plane, Sketch, SlotArcCenter2D
+from math import sqrt
+
+from cbpf import ArcTo, Close, Path2D, Plane, Sketch, Start
 
 CLAMP_WALL_MM = 2
 CLAMP_WIDTH_MM = 12
@@ -11,8 +13,7 @@ DOVE_LAND_HEAD_MM = 0.8
 DOVE_ROUND_MM = 0.2
 DOVE_GROOVE_FLAT_MM = 0.4
 # The source has a fixed 90-degree opening and 45-degree dovetail flanks.
-CLAMP_SWEEP_DEG = 270
-CLAMP_START_DEG = 45
+DIAGONAL = sqrt(0.5)
 
 
 class FreeClampGeometry:
@@ -22,16 +23,23 @@ class FreeClampGeometry:
     clamp_interference_mm = 0.4
 
     def ring(self):
-        """Extrude a native 270-degree slot, leaving the opening toward +X."""
-        centerline_radius_mm = (
-            self.tube_d_mm - self.clamp_interference_mm + CLAMP_WALL_MM
-        ) / 2
-        plane = Plane.XY.move(z=-CLAMP_WIDTH_MM / 2).rotate(z=CLAMP_START_DEG)
-        with Sketch("Open clamp ring", plane=plane) as sketch:
-            SlotArcCenter2D(
-                (0, 0), (centerline_radius_mm, 0), CLAMP_WALL_MM,
-                sweep=CLAMP_SWEEP_DEG,
-            )
+        r = (self.tube_d_mm - self.clamp_interference_mm) / 2
+        outer = r + CLAMP_WALL_MM
+        mid = r + CLAMP_WALL_MM/2
+        q = DIAGONAL
+        # Both major arcs traverse the rear 270 degrees. Each rounded lip
+        # is a semicircle of radius wall/2, tangent to inner and outer arcs.
+        with Sketch("Open clamp ring", plane=Plane.XY, offset=-CLAMP_WIDTH_MM/2) as sketch:
+            Path2D([
+                Start(q*outer, q*outer),
+                ArcTo(through=(-outer, 0), end=(q*outer, -q*outer)),
+                ArcTo(through=(q*(mid+CLAMP_WALL_MM/2), -q*(mid-CLAMP_WALL_MM/2)),
+                      end=(q*r, -q*r)),
+                ArcTo(through=(-r, 0), end=(q*r, q*r)),
+                ArcTo(through=(q*(mid+CLAMP_WALL_MM/2), q*(mid-CLAMP_WALL_MM/2)),
+                      end=(q*outer, q*outer)),
+                Close(),
+            ])
         return sketch.extrude(CLAMP_WIDTH_MM, name="Clamp ring")
 
     def dovetail_datum(self):
