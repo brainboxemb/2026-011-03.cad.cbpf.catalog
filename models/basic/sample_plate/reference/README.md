@@ -1,4 +1,16 @@
-# Independent STEP reference
+# Reference files
+
+## Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [SamplePlate-drawing.json](SamplePlate-drawing.json) | Retained historical drawing inspection JSON; exact export timestamp not established. | `62c3abc6bf669d6f31afee2fba4e354b11da0784` |
+| [production-reference.step](production-reference.step) | Retained historical production geometry; see provenance below. | `ef6bb8323241da2d0eea0094c936f425990e53c0` |
+| [production-replay.json](production-replay.json) | Historical SCPF replay v2 commands for geometry and drawing; exact export timestamp not established. | `abca05408edf3e67193e0b4177153093bfcd425f` |
+
+The blob IDs identify the retained bytes, not a fresh regeneration.
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |
