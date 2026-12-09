@@ -53,7 +53,7 @@ The accepted CB-01–CB-06 requirements and numeric limits are retained.
 | CB-02 | Volume | Nominal volumes below; every edited state matches Appendix A within 0.01 mm³. |
 | CB-03 | Fixing seats | Four seats at the independently calculated stations and lateral offset, each with four cylindrical sections, a 45° conical half-angle and a clear bore axis. Check radii, centres, axial sections and cone geometry. |
 | CB-04 | Reference comparison | Fillet only: compare with unchanged production STEP blob `cb81b2c38c4b41e1f157286b97285809602c8407`; surface deviation ≤0.05 mm, absolute volume difference ≤0.05 mm³, spacing 0.25 mm. |
-| CB-05 | Parameters and construction | 18 inputs for Sharp, 19 for Fillet/Chamfer, exact nominal names/units/values; one extrusion and 16 hole operations, no combine or mirror. Sharp: 0 fillets, 4 chamfers; Fillet: 1 fillet, 4 chamfers; Chamfer: 0 fillets, 5 chamfers. These command counts protect the selected construction method. |
+| CB-05 | Parameters and construction | 18 inputs for Sharp, 19 for Fillet/Chamfer, exact nominal names/units and values within 1e-8 mm; one extrusion and 16 hole operations, no combine or mirror. Sharp: 0 fillets, 4 chamfers; Fillet: 1 fillet, 4 chamfers; Chamfer: 0 fillets, 5 chamfers. These command counts protect the selected construction method. |
 | CB-06 | Inner corner | At Y=0, compare three surface intersections from +X at Z=−r/4, −3r/4 and −r−1. For Sharp X=0; for Fillet X=r−sqrt(r²−(Z+r)²); for Chamfer X=r+Z; below the corner X=0 for all. Sharp uses fixed sampling datum r=4. |
 
 | Nominal variant | Volume (mm³) | X at Z=−1 / −3 / −5 (mm) |
@@ -93,11 +93,13 @@ The bore axis must be clear in both directions.
 | Sampled cylindrical axial centroid | ±0.02 mm |
 | Volume | ±0.01 mm³ |
 | STEP comparison | CB-04 limits |
-| Body count, closure, parameter inventory, command counts, clear axes | Exact |
+| Cylinder axis and signed cone axis components | ±0.0001 |
+| Cone apex / half-angle | ±0.0001 mm / ±0.0001° |
+| Cylindrical and conical face area | ±0.01 mm² or ±0.00001% of expected area, whichever is larger |
+| Parameter values | ±0.00000001 mm |
+| Body count, closure, parameter names/units, command counts, clear axes | Exact |
 
-The face-comparison helper uses the existing dimension tolerance for
-the remaining direction, area and cone comparisons. These are CAD
-comparison limits, not manufacturing tolerances.
+These are CAD comparison limits, not manufacturing tolerances.
 
 ### 3.3 Test functions and CAD operations
 
@@ -141,7 +143,8 @@ it is not a check of the entirely unedited state.
 Final bounds (−12,−13,−63) to (62,13,12) mm. Final seat radii
 2.75, 3.0, 5.25, 5.5 mm; centres at stations 26 and 45, Y=1.
 Use Appendix A for the volume of every row. Each sequence starts from
-its own saved nominal document; there is no restoration transaction.
+its own saved nominal document. The runner checks successful recomputation
+and the expected parameter table after each change. There is no restoration transaction.
 
 ## 5. Test execution
 

@@ -12,4 +12,4 @@ Catalog step0014, issue [#226](https://github.com/brainboxemb/2026-011-04.cad.cb
 
 ## Status
 
-Reserved.
+Candidate regression passed [48257451279](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48257451279) at `28fc97c77f7d852a5ff7be5bef6c3e7b40ca629b`. All 21 relative links resolve; CAD, expected YAML, Python tests, CI owner configuration and STEP blob are unchanged. Clarify exact face-area and parameter tolerances from the existing verification helpers before full qualification. No reduction of the 35 edit sequence. Full gate pending.
