@@ -6,11 +6,7 @@ original assembled pose. Dimensions are fixed, not editable inputs.
 """
 from math import pi, sqrt
 
-from cbpf import (
-    ArcTo, Axis, Circle2D, Close, CounterboreHole, Cylinder, Hole, LineTo,
-    Path2D, Plane, Polygon2D, Rectangle2D, Sketch, Start, Vector, assembly,
-    component,
-)
+from cbpf import *
 
 # Fixed assembled dimensions from reference/latch.json. X is measured from
 # the source end of the latch; Z is measured from the mounting surface.
@@ -215,18 +211,37 @@ class _LatchBase:
         return spring
 
     def _locking_rivet(self):
-        """Revolve the stepped section of the locking-spring rivet."""
-        with Sketch("locking spring rivet profile", plane=Plane.XZ) as profile:
-            Polygon2D([
-                (0, 0),
-                (1.95, 0),
-                (1.95, 0.37),
-                (1.55, 0.37),
-                (1.55, 2.72),
-                (2.15, 2.72),
-                (2.15, 3.04),
-                (1.85, 3.24),
-                (0, 3.24),
+        """Turn the stepped locking-spring rivet about its Z axis."""
+        MOUNTING_HEAD_D_MM = 3.9
+        MOUNTING_HEAD_LENGTH_MM = 0.37
+        SHANK_D_MM = 3.1
+        SHANK_LENGTH_MM = 2.35
+        RETAINING_HEAD_D_MM = 4.3
+        RETAINING_HEAD_LENGTH_MM = 0.32
+        END_FACE_D_MM = 3.7
+        END_CHAMFER_LENGTH_MM = 0.2
+        LENGTH_MM = (MOUNTING_HEAD_LENGTH_MM + SHANK_LENGTH_MM
+                     + RETAINING_HEAD_LENGTH_MM + END_CHAMFER_LENGTH_MM)
+
+        # Axial half-section, shown with the Z axis horizontal:
+        # mounting head     shank      retaining head
+        #  +---+                       +---\
+        #  |   +-----------------------+    |
+        #  +--------------------------------+ -> Z
+        #  0                           LENGTH_MM
+        with Sketch("Locking spring rivet profile", plane=Plane.XZ) as profile:
+            Path2D([
+                Start(0, 0),
+                Right(MOUNTING_HEAD_D_MM / 2),
+                Up(MOUNTING_HEAD_LENGTH_MM),
+                Left((MOUNTING_HEAD_D_MM - SHANK_D_MM) / 2),
+                Up(SHANK_LENGTH_MM),
+                Right((RETAINING_HEAD_D_MM - SHANK_D_MM) / 2),
+                Up(RETAINING_HEAD_LENGTH_MM),
+                LineBy((END_FACE_D_MM - RETAINING_HEAD_D_MM) / 2,
+                       END_CHAMFER_LENGTH_MM),
+                LineTo(0, LENGTH_MM),
+                Close(),
             ])
 
         return profile.revolve(axis=Axis.Z)
@@ -344,14 +359,18 @@ class _LatchBail:
     def build(self):
         """Place both pivot rivets in the bail's local frame."""
         _material(self._pull_bail(), self.steel)
-        # The rivet section uses the source assembly axes. Convert it to
-        # bail-local axes, then place the pair at the common pivot center.
-        for side, axial_sign in (("left", -1), ("right", 1)):
-            rivet = self._bail_rivet(side, axial_sign)
-            _material(
-                rivet.rotate(z=-90).rotate(x=-90).move(y=_BAIL_PIN_Z_MM, z=_BAIL_PIN_X_MM),
-                self.steel,
-            )
+        # Both rivets face outwards along the bail-local X pivot axis.
+        INNER_FACE_X_MM = 6.25
+        right_rivet = self._bail_rivet()
+        left_rivet = right_rivet.copy(name="Left bail rivet").rotate(z=180)
+        _material(
+            right_rivet.move(x=INNER_FACE_X_MM, y=_BAIL_PIN_Z_MM, z=_BAIL_PIN_X_MM),
+            self.steel,
+        )
+        _material(
+            left_rivet.move(x=-INNER_FACE_X_MM, y=_BAIL_PIN_Z_MM, z=_BAIL_PIN_X_MM),
+            self.steel,
+        )
 
     def _pull_bail(self):
         """Cut the pull-bail blank and form its six bends."""
@@ -416,25 +435,46 @@ class _LatchBail:
 
         return bail
 
-    def _bail_rivet(self, side: str, axial_sign: int):
-        """Revolve the radial section on the selected side of the pivot."""
-        # One radial section defines both rivets. Only the axial sign differs.
-        section = [
-            (0, 6.25),
-            (2.2, 6.25),
-            (2.45, 6.45),
-            (2.45, 6.63),
-            (2, 6.63),
-            (2, 10.47),
-            (2.6, 10.47),
-            (2.6, 10.92),
-            (2.25, 11.12),
-            (0, 11.12),
-        ]
-        with Sketch(f"{side} bail rivet profile", plane=Plane.XY) as profile:
-            Polygon2D([(radius, axial_sign * y_mm) for radius, y_mm in section])
+    def _bail_rivet(self):
+        """Turn one bail rivet in its own frame, from inner to outer face."""
+        INNER_FACE_D_MM = 4.4
+        INNER_HEAD_D_MM = 4.9
+        INNER_CHAMFER_LENGTH_MM = 0.2
+        INNER_HEAD_LENGTH_MM = 0.18
+        SHANK_D_MM = _BAIL_PIN_D_MM
+        SHANK_LENGTH_MM = 3.84
+        OUTER_HEAD_D_MM = 5.2
+        OUTER_HEAD_LENGTH_MM = 0.45
+        OUTER_FACE_D_MM = 4.5
+        OUTER_CHAMFER_LENGTH_MM = 0.2
+        LENGTH_MM = (INNER_CHAMFER_LENGTH_MM + INNER_HEAD_LENGTH_MM
+                     + SHANK_LENGTH_MM + OUTER_HEAD_LENGTH_MM
+                     + OUTER_CHAMFER_LENGTH_MM)
 
-        return profile.revolve(axis=Axis.Y)
+        # XZ half-section (X axial, Z radial):
+        #    inner head      shank        outer head
+        #     /---+                       +----\
+        #    |    +-----------------------+     |
+        #    +----------------------------------+ -> X
+        #    0                         LENGTH_MM
+        with Sketch("Bail rivet profile", plane=Plane.XZ) as profile:
+            Path2D([
+                Start(0, 0),
+                Up(INNER_FACE_D_MM / 2),
+                LineBy(INNER_CHAMFER_LENGTH_MM,
+                       (INNER_HEAD_D_MM - INNER_FACE_D_MM) / 2),
+                Right(INNER_HEAD_LENGTH_MM),
+                Down((INNER_HEAD_D_MM - SHANK_D_MM) / 2),
+                Right(SHANK_LENGTH_MM),
+                Up((OUTER_HEAD_D_MM - SHANK_D_MM) / 2),
+                Right(OUTER_HEAD_LENGTH_MM),
+                LineBy(OUTER_CHAMFER_LENGTH_MM,
+                       (OUTER_FACE_D_MM - OUTER_HEAD_D_MM) / 2),
+                LineTo(LENGTH_MM, 0),
+                Close(),
+            ])
+
+        return profile.revolve(axis=Axis.X, name="Right bail rivet")
 
 
 def _material(body, material):
