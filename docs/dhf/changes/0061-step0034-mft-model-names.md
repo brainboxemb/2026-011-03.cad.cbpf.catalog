@@ -28,3 +28,5 @@ Reserve change; rename and review live references; exact full qualification;
 policy integration and review.
 
 Candidate renames both classes, the reusable rail module, all identified active imports, source metadata and current README. Only definition and parent_definition strings change in the two assembly expectation YAML files. No aliases, geometry or physical expectation changes. Full qualification pending.
+
+Accepted via #304; exact full 48332797472 passed five cases and 47 edits. Permanent runs 48333743424 / 48333764997 / 48333747854 passed. See [final review](../history/reviews/step0034-mft-model-names.md).
