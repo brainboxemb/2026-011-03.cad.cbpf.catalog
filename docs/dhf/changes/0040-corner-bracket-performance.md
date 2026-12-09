@@ -17,3 +17,7 @@ Full S128 run 48261375358: 43.12 s CAD build and verification, 65.82 s total bui
 ## Status
 
 Control pending. Draft experiment only.
+
+## Diagnostic serial control
+
+Same 35 edit sequence and exact S128/i004 input as the three-worker control; only temporary root worker count and work branch selection change. Measure whether CPU contention makes serial execution preferable. Never merge this diagnostic branch. No permanent scope or runtime change.
