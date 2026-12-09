@@ -25,4 +25,4 @@ independent verification, reference or process/publication changes.
    states, seven edited reopens, nominal independent reference and fit.
 5. Integrate via /merge; permanent gates and review.
 
-Status: reserved; implementation pending.
+Implemented owner-local part/frame/material placement, explicit three-stage frame build, fixed slot constants without num(), and diagrams in the actual parts and assembly modules. Original named occurrences, parameter formulas and material values retained. Exact full qualification pending.
