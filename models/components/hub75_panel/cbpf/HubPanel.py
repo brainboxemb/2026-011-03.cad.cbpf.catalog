@@ -68,7 +68,7 @@ class Hub75Panel:
             raise ValueError("Unsupported HUB75 panel render detail")
 
         # The panel owns its housing and every geometric detail directly.
-        self._housing().with_appearance("#B8B8B8")
+        self._build_housing().with_appearance("#B8B8B8")
         self._add_data_connectors()
         self._add_power_connector()
         self._add_orientation_marks()
@@ -115,7 +115,7 @@ class Hub75Panel:
                 ]).move(x=right_x, y=y)
             mark.extrude(0.10).with_appearance("#FFFFFF")
 
-    def _housing(self):
+    def _build_housing(self):
         # Equal inset on all four sides: one native drafted upper extrusion.
         body = TaperedBox(
             self.width_mm, self.height_mm, self.depth_mm,
@@ -151,7 +151,7 @@ class Hub75Panel:
                 (half_crossbar, quarter_height - half_crossbar),
                 (quarter_height + half_crossbar, half_height - end_rail),
             ):
-                self._bay(bottom, top)
+                self._rear_bay_profile(bottom, top)
         return body - bays.extrude(
             self.depth_mm - self.front_depth_mm, dir=Direction.NEGATIVE,
         )
@@ -160,11 +160,11 @@ class Hub75Panel:
         """Cut each rear relief before adding its mounting tube."""
         # Preserve alternating cut/add order: the tube fills the center of
         # its own relief. Drill the blind mounting bores only after supports.
-        for x,y in mounts:
-            body = body + self._hole(RELIEF_DIAMETER_MM,RELIEF_DEPTH_MM,x,y,self.depth_mm)
+        for x, y in mounts:
+            body = body + self._rear_bore(RELIEF_DIAMETER_MM,RELIEF_DEPTH_MM,x,y,self.depth_mm)
             body = body + Cylinder(d=MOUNT_OUTER_MM,
-                h=self.depth_mm+MOUNT_PROUD_MM-self.front_depth_mm,
-                anchor=Anchor.BOTTOM).at(x=x,y=y,z=self.front_depth_mm)
+                h=self.depth_mm + MOUNT_PROUD_MM - self.front_depth_mm,
+                anchor=Anchor.BOTTOM).at(x=x, y=y, z=self.front_depth_mm)
         return body
 
     def _add_reinforcement_bosses(self, body):
@@ -179,31 +179,31 @@ class Hub75Panel:
         #      b              b   y=-mount_y_mm+BOSS_OFFSET_MM
         #      o              o   y=-mount_y_mm
         # The middle pair is intentionally staggered in the measured v2 source.
-        for x,y in ((-self.mount_x_mm,-self.mount_y_mm+BOSS_OFFSET_MM),
+        for x, y in ((-self.mount_x_mm,-self.mount_y_mm+BOSS_OFFSET_MM),
                     (self.mount_x_mm,-self.mount_y_mm+BOSS_OFFSET_MM),
                     (self.mount_x_mm,BOSS_OFFSET_MM),(-self.mount_x_mm,-BOSS_OFFSET_MM),
                     (-self.mount_x_mm,self.mount_y_mm-BOSS_OFFSET_MM),
                     (self.mount_x_mm,self.mount_y_mm-BOSS_OFFSET_MM)):
-            length=RECESS_DEPTH_MM+BOSS_BORE_DEPTH_MM
-            body = body + Cylinder(d=BOSS_DIAMETER_MM,h=length,anchor=Anchor.BOTTOM).at(
-                x=x,y=y,z=self.depth_mm-length)
-            body = body + self._hole(RECESS_DIAMETER_MM,RECESS_DEPTH_MM,x,y,self.depth_mm)
-            body = body + self._hole(BOSS_BORE_DIAMETER_MM,BOSS_BORE_DEPTH_MM,x,y,
+            boss_length = RECESS_DEPTH_MM + BOSS_BORE_DEPTH_MM
+            body = body + Cylinder(d=BOSS_DIAMETER_MM,h=boss_length, anchor=Anchor.BOTTOM).at(
+                x=x, y=y, z=self.depth_mm - boss_length)
+            body = body + self._rear_bore(RECESS_DIAMETER_MM,RECESS_DEPTH_MM,x,y,self.depth_mm)
+            body = body + self._rear_bore(BOSS_BORE_DIAMETER_MM,BOSS_BORE_DEPTH_MM,x,y,
                                      self.depth_mm-RECESS_DEPTH_MM)
         return body
 
     def _add_locator_pins(self, body):
         """Two diagonally opposed locating pins protrude beyond the rear face."""
-        for x,y in ((75,110),(-75,-110)):
+        for x, y in ((75,110),(-75,-110)):
             body = body + Cylinder(d=PIN_DIAMETER_MM,h=PIN_HEIGHT_MM,anchor=Anchor.BOTTOM).at(
-                x=x,y=y,z=self.depth_mm)
+                x=x, y=y, z=self.depth_mm)
         return body
 
     def _drill_mounting_tubes(self, body, mounts):
         """Blind bores enter from the proud tube ends and stop at the front layer."""
-        for x,y in mounts:
-            body = body + self._hole(self.hole_diameter_mm,
-                self.depth_mm+MOUNT_PROUD_MM-self.front_depth_mm,x,y,self.depth_mm+MOUNT_PROUD_MM)
+        for x, y in mounts:
+            body = body + self._rear_bore(self.hole_diameter_mm,
+                self.depth_mm + MOUNT_PROUD_MM - self.front_depth_mm,x,y,self.depth_mm + MOUNT_PROUD_MM)
         return body
 
     def _trim_housing_sides(self, body):
@@ -228,37 +228,57 @@ class Hub75Panel:
             body=body-trim.extrude(self.height_mm+2,dir=Direction.BOTH)
         return body
 
-    def _hole(self,diameter,depth,x,y,z):
+    def _rear_bore(self, diameter, depth, x, y, z):
         # The source records three different entry levels; keep the explicit
         # component-local source datums until a stable generated-face selector
         # is available for all the partially trimmed bosses.
-        return Hole(d=diameter,depth=depth,direction=Vector(0,0,-1)).at(x,y,z)
+        return Hole(d=diameter, depth=depth, direction=Vector(0, 0, -1)).at(x, y, z)
 
-    def _bay(self,bottom,top):
+    def _rear_bay_profile(self, bottom, top):
         """One source bay with central clearance notches and rounded corners."""
         # XY outline, bottom and top are the un-notched bay limits.
         #
         #        +-------/----\-------+  top
         #       (                      )
-        #       |                      |  x=±inner
+        #       |                      |  x=±inner_half_width
         #       (                      )
         #        +-------\____/-------+  bottom
-        #              ±n    ±(n+t)
+        #             notch_half_width
         # Four exact quarter circles preserve the measured source profile.
-        r=5*self.width_mm/160
-        inner=self.width_mm/2-self.rear_side_rail_mm*SIDE_SCALE
-        x=inner-r
-        n=15*self.width_mm/160
-        t=3*self.height_mm/320
+        radius = 5 * self.width_mm / 160
+        inner_half_width = self.width_mm / 2 - self.rear_side_rail_mm * SIDE_SCALE
+        tangent_x = inner_half_width - radius
+        notch_half_width = 15 * self.width_mm / 160
+        notch_depth = 3 * self.height_mm / 320
         Path2D([
-            Start(-x,bottom), LineTo(-n-t,bottom), LineTo(-n,bottom-t),
-            LineTo(n,bottom-t), LineTo(n+t,bottom), LineTo(x,bottom),
-            ArcTo(through=(x+Q*r,bottom+r-Q*r),end=(inner,bottom+r)),
-            LineTo(inner,top-r),
-            ArcTo(through=(x+Q*r,top-r+Q*r),end=(x,top)),
-            LineTo(n+t,top),LineTo(n,top+t),LineTo(-n,top+t),
-            LineTo(-n-t,top),LineTo(-x,top),
-            ArcTo(through=(-x-Q*r,top-r+Q*r),end=(-inner,top-r)),
-            LineTo(-inner,bottom+r),
-            ArcTo(through=(-x-Q*r,bottom+r-Q*r),end=(-x,bottom)),Close(),
+            Start(-tangent_x, bottom),
+            LineTo(-notch_half_width - notch_depth, bottom),
+            LineTo(-notch_half_width, bottom - notch_depth),
+            LineTo(notch_half_width, bottom - notch_depth),
+            LineTo(notch_half_width + notch_depth, bottom),
+            LineTo(tangent_x, bottom),
+            ArcTo(
+                through=(tangent_x + Q * radius, bottom + radius - Q * radius),
+                end=(inner_half_width, bottom + radius),
+            ),
+            LineTo(inner_half_width, top - radius),
+            ArcTo(
+                through=(tangent_x + Q * radius, top - radius + Q * radius),
+                end=(tangent_x, top),
+            ),
+            LineTo(notch_half_width + notch_depth, top),
+            LineTo(notch_half_width, top + notch_depth),
+            LineTo(-notch_half_width, top + notch_depth),
+            LineTo(-notch_half_width - notch_depth, top),
+            LineTo(-tangent_x, top),
+            ArcTo(
+                through=(-tangent_x - Q * radius, top - radius + Q * radius),
+                end=(-inner_half_width, top - radius),
+            ),
+            LineTo(-inner_half_width, bottom + radius),
+            ArcTo(
+                through=(-tangent_x - Q * radius, bottom + radius - Q * radius),
+                end=(-tangent_x, bottom),
+            ),
+            Close(),
         ])

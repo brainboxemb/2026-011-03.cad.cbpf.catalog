@@ -14,3 +14,5 @@ No change to the original dimensions, operation sequence, symbolic parameter exp
 2. Refactor method boundaries and add source diagrams; preserve expressions and feature sequence.
 3. Review exact diff; full panel qualification (both variants, eleven Detailed inputs, ten edit/restore states and four edited reopens) and all actual consumers: two screens, five Display Frame cases and both wooden cabinets.
 4. Exact-head green CI, /merge policy, record permanent gate and disposition in #133. No activation or publication.
+
+Implemented physical method boundaries, descriptive profile dimensions and source diagrams, retaining the original alternating relief/tube and boss/counterbore operations. Both screen entries use named fixed placement constants and public wildcard imports; their orientations and instance count are unchanged. Full qualification pending.
