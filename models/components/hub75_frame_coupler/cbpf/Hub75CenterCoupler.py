@@ -7,41 +7,9 @@ are separate future qualification work.
 import math
 from typing import NamedTuple
 
-from cbpf import (
-    ArcBy,
-    ArcTo,
-    Anchor,
-    Axis,
-    Close,
-    Cone,
-    Cylinder,
-    Direction,
-    Hole,
-    LineTo,
-    Loft,
-    Path2D,
-    Plane,
-    Rectangle2D,
-    RoundedRectangle2D,
-    Sketch,
-    Start,
-    Vector,
-    cadmath,
-    component,
-)
+from cbpf import *
 
-from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
-    RIB_X_MM, RIB_Z_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM,
-    INNER_RADIUS_MM, GUIDE_RADIUS_MM, GUIDE_MARGIN_MM, BUSHING_Z_MM,
-    BUSHING_RADIUS_MM, BUSHING_GAP_MM, RELIEF_RADIUS_MM, RELIEF_DEPTH_MM,
-    TUBE_RADIUS_MM, TUBE_GAP_MM, TUBE_DEPTH_MM, PAD_RADIUS_MM,
-    PAD_HEIGHT_MM, PIN_RADIUS_MM, PIN_HEIGHT_MM, SEAM_WIDTH_MM,
-    TAPER_LENGTH_MM, TAPER_INSET_MM, KEY_END_RADIUS_MM, SEAM_OVERLAP_MM,
-    REF_PITCH_MM, REF_MARGIN_MM, REF_WIDTH_MM, REF_MINOR_MM,
-    REF_MAJOR_MM, REF_CROSS_MM, REF_MARK_DEPTH_MM, REF_D_MM,
-    REF_TIP_D_MM, REF_DEPTH_MM, REF_TIP_HEIGHT_MM, REF_FLOOR_MM,
-    REF_LANE_GRID_MM,
-)
+import Hub75CouplerDimensions as dims
 
 
 
@@ -116,15 +84,15 @@ class CenterCoupler:
         with Sketch("Guides", plane=base.back) as sketch:
             guide = Path2D(_guide_wall_path(
                 half_size_mm=half_size_mm,
-                rib_x_mm=RIB_X_MM,
-                rib_z_mm=RIB_Z_MM,
-                bay_radius_mm=BAY_RADIUS_MM,
+                rib_x_mm=dims.RIB_X_MM,
+                rib_z_mm=dims.RIB_Z_MM,
+                bay_radius_mm=dims.BAY_RADIUS_MM,
                 fit_mm=self.fit_mm,
                 wall_mm=self.wall_mm,
                 outer_radius_mm=outer_radius_mm,
                 inner_radius_mm=inner_radius_mm,
                 tip_radius_mm=cadmath.min(
-                    GUIDE_RADIUS_MM, self.wall_mm / 2 - GUIDE_MARGIN_MM
+                    dims.GUIDE_RADIUS_MM, self.wall_mm / 2 - dims.GUIDE_MARGIN_MM
                 ),
             ))
             reflected = sketch.mirror(guide, Axis.Y)
@@ -136,14 +104,14 @@ class CenterCoupler:
     def _rounded_stock_dimensions(self):
         """Return half-size, arm half-widths and the two limited radii."""
         half_size_mm = self.size_mm / 2
-        arm_half_width_x_mm = RIB_X_MM + self.fit_mm + self.wall_mm
-        arm_half_width_z_mm = RIB_Z_MM + self.fit_mm + self.wall_mm
+        arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm
+        arm_half_width_z_mm = dims.RIB_Z_MM + self.fit_mm + self.wall_mm
         outer_radius_mm = cadmath.min(
-            OUTER_RADIUS_MM,
+            dims.OUTER_RADIUS_MM,
             cadmath.min(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
         )
         inner_radius_mm = cadmath.min(
-            INNER_RADIUS_MM,
+            dims.INNER_RADIUS_MM,
             half_size_mm - cadmath.max(arm_half_width_x_mm, arm_half_width_z_mm) - 0.01,
         )
         return (
@@ -159,34 +127,34 @@ class CenterCoupler:
         #                       o locator
         # One cylindrical clearance, placed at both diagonal positions.
         clearance = Cylinder(
-            r=BUSHING_RADIUS_MM + BUSHING_GAP_MM,
+            r=dims.BUSHING_RADIUS_MM + dims.BUSHING_GAP_MM,
             h=self.guide_depth_mm, axis=Axis.Y, anchor=Anchor.FRONT,
         )
-        body = body - clearance.at(x=-self.screw_x_mm, z=BUSHING_Z_MM)
-        body = body - clearance.at(x=self.screw_x_mm, z=-BUSHING_Z_MM)
+        body = body - clearance.at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
+        body = body - clearance.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
 
         # Three coaxial native holes form one reusable mounting seat.
         mount = (
-            Hole(r=TUBE_RADIUS_MM + TUBE_GAP_MM, depth=TUBE_DEPTH_MM,
+            Hole(r=dims.TUBE_RADIUS_MM + dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
                  direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm + 2 * RELIEF_RADIUS_MM, depth=RELIEF_DEPTH_MM,
+            + Hole(d=self.screw_d_mm + 2 * dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
                    direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm - TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -TUBE_DEPTH_MM, 0)
+            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm - dims.TUBE_DEPTH_MM,
+                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
         )
         body = body + mount.copy().at(-self.screw_x_mm, 0, 0)
         body = body + mount.copy().at(self.screw_x_mm, 0, 0)
 
         # One stepped locator made from two cylinders, reused at the diagonal pair.
         pad = Cylinder(
-            r=PAD_RADIUS_MM, h=PAD_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
+            r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
         )
         pin = Cylinder(
-            r=PIN_RADIUS_MM, h=PIN_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        ).at(y=PAD_HEIGHT_MM)
+            r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
+        ).at(y=dims.PAD_HEIGHT_MM)
         locator = pad + pin
-        body = body + locator.copy().at(x=-self.screw_x_mm, z=BUSHING_Z_MM)
-        body = body + locator.at(x=self.screw_x_mm, z=-BUSHING_Z_MM)
+        body = body + locator.copy().at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
+        body = body + locator.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
 
         return body
 
@@ -197,61 +165,61 @@ class CenterCoupler:
         #       /     \
         #   ---+-------+--- Y=0
         # Exact two-section rounded seam guide.
-        foot_width_mm = SEAM_WIDTH_MM - 2 * self.fit_mm
-        taper_ratio = cadmath.min(self.key_height_mm, TAPER_LENGTH_MM) / TAPER_LENGTH_MM
-        tip_width_mm = foot_width_mm - 2 * TAPER_INSET_MM * taper_ratio
-        with Sketch("Seam foot", plane=Plane.XZ, offset=SEAM_OVERLAP_MM) as foot:
+        foot_width_mm = dims.SEAM_WIDTH_MM - 2 * self.fit_mm
+        taper_ratio = cadmath.min(self.key_height_mm, dims.TAPER_LENGTH_MM) / dims.TAPER_LENGTH_MM
+        tip_width_mm = foot_width_mm - 2 * dims.TAPER_INSET_MM * taper_ratio
+        with Sketch("Seam foot", plane=Plane.XZ, offset=dims.SEAM_OVERLAP_MM) as foot:
             RoundedRectangle2D(
                 foot_width_mm,
                 self.size_mm,
-                radius=cadmath.min(KEY_END_RADIUS_MM, foot_width_mm / 2 - 0.01),
+                radius=cadmath.min(dims.KEY_END_RADIUS_MM, foot_width_mm / 2 - 0.01),
             )
-        with Sketch("Seam tip", plane=Plane.XZ, offset=-self.key_height_mm - SEAM_OVERLAP_MM) as tip:
+        with Sketch("Seam tip", plane=Plane.XZ, offset=-self.key_height_mm - dims.SEAM_OVERLAP_MM) as tip:
             RoundedRectangle2D(
                 tip_width_mm,
                 self.size_mm,
-                radius=cadmath.min(KEY_END_RADIUS_MM, tip_width_mm / 2 - 0.01),
+                radius=cadmath.min(dims.KEY_END_RADIUS_MM, tip_width_mm / 2 - 0.01),
             )
         return Loft([foot, tip])
 
     def _cut_reference_marks(self, body, base):
         """Engrave the center cross and alternating native tick patterns."""
-        half_pitch_mm = REF_PITCH_MM / 2
+        half_pitch_mm = dims.REF_PITCH_MM / 2
         last_tick_index = cadmath.floor(
-            (self.size_mm / 2 - REF_MARGIN_MM - REF_WIDTH_MM / 2) / half_pitch_mm
+            (self.size_mm / 2 - dims.REF_MARGIN_MM - dims.REF_WIDTH_MM / 2) / half_pitch_mm
         )
         with Sketch("Rear reference marks", plane=base.front) as marks:
             # Center cross: two centered strokes with equal span and width.
-            Rectangle2D(REF_CROSS_MM, REF_WIDTH_MM)
-            Rectangle2D(REF_WIDTH_MM, REF_CROSS_MM)
+            Rectangle2D(dims.REF_CROSS_MM, dims.REF_WIDTH_MM)
+            Rectangle2D(dims.REF_WIDTH_MM, dims.REF_CROSS_MM)
 
             # The X axis starts at 15 mm, leaving both screw seats clear.
             for sign in (-1, 1):
-                for first_tick_index, tick_length_mm in ((3, REF_MINOR_MM), (4, REF_MAJOR_MM)):
-                    tick = Rectangle2D(REF_WIDTH_MM, tick_length_mm).move(
+                for first_tick_index, tick_length_mm in ((3, dims.REF_MINOR_MM), (4, dims.REF_MAJOR_MM)):
+                    tick = Rectangle2D(dims.REF_WIDTH_MM, tick_length_mm).move(
                         x=sign * first_tick_index * half_pitch_mm
                     )
                     marks.linear_pattern(
                         tick,
                         count=cadmath.floor((last_tick_index - first_tick_index) / 2) + 1,
-                        spacing=REF_PITCH_MM,
+                        spacing=dims.REF_PITCH_MM,
                         direction=Axis.X,
                         reversed=sign < 0,
                     )
                 # The Z axis starts at 5 mm.
-                for first_tick_index, tick_length_mm in ((1, REF_MINOR_MM), (2, REF_MAJOR_MM)):
-                    tick = Rectangle2D(tick_length_mm, REF_WIDTH_MM).move(
+                for first_tick_index, tick_length_mm in ((1, dims.REF_MINOR_MM), (2, dims.REF_MAJOR_MM)):
+                    tick = Rectangle2D(tick_length_mm, dims.REF_WIDTH_MM).move(
                         y=sign * first_tick_index * half_pitch_mm
                     )
                     marks.linear_pattern(
                         tick,
                         count=cadmath.floor((last_tick_index - first_tick_index) / 2) + 1,
-                        spacing=REF_PITCH_MM,
+                        spacing=dims.REF_PITCH_MM,
                         direction=Axis.Y,
                         reversed=sign < 0,
                     )
 
-        return body - marks.extrude(REF_MARK_DEPTH_MM, dir=Direction.NEGATIVE)
+        return body - marks.extrude(dims.REF_MARK_DEPTH_MM, dir=Direction.NEGATIVE)
 
     def _cut_reference_holes(self, body):
         """Create four native patterns of blind, tapered measuring holes."""
@@ -262,43 +230,43 @@ class CenterCoupler:
         #       |    /   tapered floor
         #       +---+
         half_size_mm = self.size_mm / 2
-        arm_half_width_x_mm = RIB_X_MM + self.fit_mm + self.wall_mm
-        arm_half_width_z_mm = RIB_Z_MM + self.fit_mm + self.wall_mm
+        arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm
+        arm_half_width_z_mm = dims.RIB_Z_MM + self.fit_mm + self.wall_mm
         # Blind reference holes with genuinely tapered bottoms, source 153–155.
-        cut_depth_mm = cadmath.min(REF_DEPTH_MM, self.base_depth_mm - REF_FLOOR_MM)
-        tip_height_mm = cadmath.min(REF_TIP_HEIGHT_MM, cut_depth_mm)
+        cut_depth_mm = cadmath.min(dims.REF_DEPTH_MM, self.base_depth_mm - dims.REF_FLOOR_MM)
+        tip_height_mm = cadmath.min(dims.REF_TIP_HEIGHT_MM, cut_depth_mm)
         straight_depth_mm = cut_depth_mm - tip_height_mm
         station_count = cadmath.floor(
-            (half_size_mm - REF_MARGIN_MM - REF_D_MM / 2) / REF_PITCH_MM
+            (half_size_mm - dims.REF_MARGIN_MM - dims.REF_D_MM / 2) / dims.REF_PITCH_MM
         ) - 1
         x_arm_lane_mm = (
-            cadmath.round(arm_half_width_z_mm / 2 / REF_LANE_GRID_MM) * REF_LANE_GRID_MM
+            cadmath.round(arm_half_width_z_mm / 2 / dims.REF_LANE_GRID_MM) * dims.REF_LANE_GRID_MM
         )
         z_arm_lane_mm = (
-            cadmath.round(arm_half_width_x_mm / 2 / REF_LANE_GRID_MM) * REF_LANE_GRID_MM
+            cadmath.round(arm_half_width_x_mm / 2 / dims.REF_LANE_GRID_MM) * dims.REF_LANE_GRID_MM
         )
 
         # One reusable cylinder plus truncated cone, in the local +Y frame.
         hole = Cylinder(
-            d=REF_D_MM, h=straight_depth_mm, axis=Axis.Y, anchor=Anchor.FRONT,
+            d=dims.REF_D_MM, h=straight_depth_mm, axis=Axis.Y, anchor=Anchor.FRONT,
         ) + Cone(
-            d=REF_D_MM, top_d=REF_TIP_D_MM, h=tip_height_mm,
+            d=dims.REF_D_MM, top_d=dims.REF_TIP_D_MM, h=tip_height_mm,
             axis=Axis.Y, anchor=Anchor.FRONT,
         ).move(y=straight_depth_mm)
 
         for sign in (-1, 1):
             for axis, lane_mm in ((Axis.X, x_arm_lane_mm), (Axis.Z, z_arm_lane_mm)):
                 if axis is Axis.X:
-                    x_mm = sign * 2 * REF_PITCH_MM
+                    x_mm = sign * 2 * dims.REF_PITCH_MM
                     z_mm = -lane_mm
                     count = (station_count, 2)
-                    spacing = (REF_PITCH_MM, 2 * lane_mm)
+                    spacing = (dims.REF_PITCH_MM, 2 * lane_mm)
                     reversed_axes = (sign < 0, False)
                 else:
                     x_mm = -lane_mm
-                    z_mm = sign * 2 * REF_PITCH_MM
+                    z_mm = sign * 2 * dims.REF_PITCH_MM
                     count = (2, station_count)
-                    spacing = (2 * lane_mm, REF_PITCH_MM)
+                    spacing = (2 * lane_mm, dims.REF_PITCH_MM)
                     reversed_axes = (False, sign < 0)
 
                 bore = hole.move(x=x_mm, y=-self.base_depth_mm, z=z_mm)
