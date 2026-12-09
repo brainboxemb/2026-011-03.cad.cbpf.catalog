@@ -32,3 +32,5 @@ Source and independent contract review; implementation; full exact-head
 qualification and review; policy integration, permanent gates and retrospective.
 
 Candidate: active profiles.py owns exact copies of the original 59/99 coordinates. Historical files remain immutable independent source data (no model import in verification). Shared pinned reader normalizes perimeter orientation only for the existing boundary oracle and checks all faces and edges at each of six original edits. MFT reuses reader and active Festool width for centering; its original independent datums and STEP remain unchanged. Full qualification pending.
+
+Accepted via #292. Exact full 48320904882 passed. Merged DEV 614b72c577cc2af64e5889f77c4fc9f587c82015 has the identical tree. Permanent primary 48321353821, qualification 48321383937 and cleanup 48321358504 passed. See [final review](../history/reviews/step0029-guide-rail-quality.md).
