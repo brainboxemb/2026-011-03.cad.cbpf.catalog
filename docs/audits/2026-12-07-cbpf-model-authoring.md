@@ -173,3 +173,15 @@ placement. Exact full 48341120482 passed 15 cases and 21 edits. Four assembly
 expectation files changed only native definition names. Existing coordinate
 picks and tangent profiles remain pending focused source/API review. Source
 readability criteria now live in AGENTS.md as well as #133.
+
+### Accepted source follow-ups — steps0037–0042
+
+| Finding | Disposition and evidence |
+| --- | --- |
+| A05/A10 | Shared mounting/reference geometry accepted (#314). Physical contour naming, short imports and bounded native rounded profiles accepted (#319–#321). Supported discrete tangent states independently qualified; continuous/installed fit and numeric rail-entry picks remain separate. |
+| A06 | Sheet Metal Bracket semantic picks qualified (#315); M8 initial-valid pattern rule and fixed fold rationale documented. |
+| A08/A14/A16 (Wood V2) | Physical parts/assemblies/materials separated; redundant numeric conversion of fixed slot constants removed (#317). Explicit fixed assembly datums retained. |
+| A12 (Panel) | Named physical housing/bay/tube/boss/pin/bore/trim construction, source diagrams, connector and mark ownership; actual downstream screens, frames and wood assemblies qualified (#322). Exact profiles retained. |
+| A04 (Wall Hook) | Public rounded Polygon2D window replaces numeric solid-edge picks (#323); independent STEP and 11 edits pass. Flex Bench Dog remains separate. |
+
+Full and permanent evidence, rejected candidates, limitations and measured timings are recorded in [accepted reviews](../dhf/history/reviews/README.md). Original audit baseline is unchanged. No claim that all source-review findings are resolved.
