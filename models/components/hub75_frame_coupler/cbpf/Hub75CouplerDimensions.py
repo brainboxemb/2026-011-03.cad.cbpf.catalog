@@ -24,6 +24,8 @@ BAY_RADIUS_MM = 4.990625
 # Rounded base and tangent guide wall.
 OUTER_RADIUS_MM = 6
 INNER_RADIUS_MM = 10
+# Minimum unrounded span shared by neighboring convex and concave radii.
+MIN_STRAIGHT_MM = 0.25
 GUIDE_RADIUS_MM = 1.5
 GUIDE_MARGIN_MM = 0.05
 

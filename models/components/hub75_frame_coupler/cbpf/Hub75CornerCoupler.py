@@ -10,8 +10,6 @@ from Hub75CouplerReferenceFeatures import (
 
 CORNER_OUT_MM = 19.5
 DIAGONAL = math.sqrt(0.5)
-# Minimum straight segment between neighboring rounds (candidate #12).
-MIN_STRAIGHT_MM = 0.25
 
 
 class CornerGeometry:
@@ -86,10 +84,10 @@ class CornerGeometry:
         #
         #    outer arc          straight          inner arc
         #        )-------------------------------(
-        #    |<-- r -->|<-- MIN_STRAIGHT_MM -->|<-- R -->|
+        #    |<-- r -->|<-- dims.MIN_STRAIGHT_MM -->|<-- R -->|
         #    |<----------- corner-to-corner span ------>|
         #
-        # R <= span - r - MIN_STRAIGHT_MM
+        # R <= span - r - dims.MIN_STRAIGHT_MM
         outer_radius_mm = cadmath.min(
             dims.OUTER_RADIUS_MM,
             cadmath.min((arm_x - outside_x) / 2, (top - bottom) / 2) - 0.01,
@@ -100,7 +98,7 @@ class CornerGeometry:
         )
         inner_radius_mm = cadmath.min(
             dims.INNER_RADIUS_MM,
-            shortest_arm_span_mm - outer_radius_mm - MIN_STRAIGHT_MM,
+            shortest_arm_span_mm - outer_radius_mm - dims.MIN_STRAIGHT_MM,
         )
         with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
             Path2D(_rounded_corner_profile(
