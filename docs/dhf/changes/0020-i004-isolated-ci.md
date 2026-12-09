@@ -501,3 +501,17 @@ totals. Test overlap using an event rather than a timing threshold; ensure
 failed wheel or image preparation prevents container execution and leaves a
 failed host report. Compare the next actual one-model CI measurement with the
 previous run, without claiming a controlled benchmark.
+
+## Iteration 31 — Keep failure and edit evidence tied to the correct state
+
+The existing snapshot runner marks verification failures but leaves earlier
+session, import, build and save failures as not_started. Use one exception
+boundary covering the entire attempt and retain the failing stage. Keep the
+initial scope record and the available session trace; never mark an incomplete
+attempt as qualified. In saved-parameter tests, clear per-edit report fields
+before starting the next edit, so optional face evidence from a previous edit
+cannot be attributed to an unmeasured state. Preserve the existing completed
+edit list and top-level last-edit fields, add the requested change values and
+explicit failure status. These changes do not alter any geometry assertion or
+CAD command. Test each early failure and two distinct edit contracts with and
+without a failure in the second edit. No new report framework or model changes.

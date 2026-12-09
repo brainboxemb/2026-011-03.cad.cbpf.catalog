@@ -95,6 +95,40 @@ class SnapshotVerificationTests(unittest.TestCase):
                 return (baseline.call_count, legacy.call_count, checks.call_count,
                         reference.call_count, scope["model_checks"])
 
+    def test_early_failure_has_explicit_scope_and_available_session_trace(self):
+        for method, stage in (
+                ("session", "session"), ("reset", "document_reset"),
+                ("load_file_model", "load_model"), ("execute", "execute_model"),
+                ("measure", "measure_save"), ("save", "measure_save")):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                engine, backend = Mock(), Mock(trace=[{"old": True}])
+                engine.load_file_model.return_value.to_dict.return_value = {}
+                engine.load_file_model.return_value.drawings = ()
+                engine.execute.return_value.simulated = False
+                engine.measure.return_value = []
+                batch = Mock(models=[])
+                batch.session.return_value = (engine, backend)
+                with (patch("cad_model_build.snapshot.reset_document", return_value="doc") as reset,
+                      patch("cad_model_build.snapshot._verify_model") as verify):
+                    failed = (batch.session if method == "session" else
+                              reset if method == "reset" else getattr(engine, method))
+                    failed.side_effect = RuntimeError(f"{method} failed")
+                    with self.assertRaisesRegex(RuntimeError, f"{method} failed"):
+                        execute_model(source=root / "model.py", saved=root / "model.sc",
+                                      commands=root / "solidcraft.json", batch=batch)
+                    verify.assert_not_called()
+                scope = json.loads((root / "verification-scope.json").read_text())
+                self.assertEqual(scope["status"], "failed")
+                self.assertNotEqual(scope["qualification"], "performed")
+                self.assertEqual(scope["failure_stage"], stage)
+                self.assertEqual(scope["error"]["message"], f"{method} failed")
+                self.assertFalse((root / "solidcraft.json").exists())
+                if method == "session":
+                    self.assertFalse((root / "session.json").exists())
+                else:
+                    self.assertEqual(json.loads((root / "session.json").read_text()), [])
+
     def test_baseline_does_not_run_parameter_edit_suites(self):
         self.assertEqual(self.execute("baseline"), (1, 0, 0, 0, False))
 

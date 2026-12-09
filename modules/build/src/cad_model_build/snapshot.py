@@ -32,32 +32,40 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
     scope = {"profile": verification, "status": "not_started",
              "qualification": "pending" if verification == "full" else "deferred"}
     _write(scope_path, scope)
-    engine, backend = batch.session("build")
-    trace_start = len(backend.trace)
-    with phase("build_document_reset"):
-        document_id = reset_document(engine, backend)
-    batch.models.append({"source": str(source), "document_id": document_id})
-    authored_start = len(backend.trace)
-    with phase("load_model"):
-        model = engine.load_file_model(source)
-        _write(commands.with_name("ir.json"), model.to_dict())
+    stage = "session"
     try:
-        with phase("execute_model"):
-            result = engine.execute(model)
-            if result.simulated:
-                raise RuntimeError("Native model execution must not be simulated")
-        if getattr(model, "drawings", ()):
-            with phase("drawing_artifacts"):
-                export_declared_drawings(engine, model, saved.parent)
-        with phase("measure_save"):
-            measurements = engine.measure()
-            engine.save(saved)
-    finally:
-        _write(commands.with_name("session.json"), list(backend.trace[trace_start:]))
-    measured = [asdict(body) for body in measurements]
-    _write(commands.with_name("measurements.json"), measured)
-    print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
-    try:
+        engine, backend = batch.session("build")
+        trace_start = len(backend.trace)
+        try:
+            stage = "document_reset"
+            with phase("build_document_reset"):
+                document_id = reset_document(engine, backend)
+            batch.models.append({"source": str(source), "document_id": document_id})
+            authored_start = len(backend.trace)
+            stage = "load_model"
+            with phase("load_model"):
+                model = engine.load_file_model(source)
+                _write(commands.with_name("ir.json"), model.to_dict())
+            stage = "execute_model"
+            with phase("execute_model"):
+                result = engine.execute(model)
+                if result.simulated:
+                    raise RuntimeError("Native model execution must not be simulated")
+            if getattr(model, "drawings", ()):
+                stage = "drawing_artifacts"
+                with phase("drawing_artifacts"):
+                    export_declared_drawings(engine, model, saved.parent)
+            stage = "measure_save"
+            with phase("measure_save"):
+                measurements = engine.measure()
+                engine.save(saved)
+        finally:
+            _write(commands.with_name("session.json"), list(backend.trace[trace_start:]))
+        stage = "measurements"
+        measured = [asdict(body) for body in measurements]
+        _write(commands.with_name("measurements.json"), measured)
+        print(f"Measured {len(measured)} bodies: {source.name} (measurements.json)", flush=True)
+        stage = "verification"
         observed = _verify_model(source, saved, commands, batch, backend, measured,
                                  authored_start, verification, model_tests, scope)
         _write(commands, {
@@ -67,6 +75,7 @@ def execute_model(*, source: Path, saved: Path, commands: Path,
         })
     except Exception as exc:
         scope["status"] = "failed"
+        scope["failure_stage"] = stage
         scope["error"] = {"type": type(exc).__name__, "message": str(exc)}
         raise
     else:

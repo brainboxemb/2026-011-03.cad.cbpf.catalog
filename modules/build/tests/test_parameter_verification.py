@@ -1,4 +1,9 @@
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
 from cad_model_build.parameter_verification import (
     _edit_request, _edited_reopen_flags, _verify_edit_result,
@@ -100,6 +105,83 @@ class ParameterVerificationTests(unittest.TestCase):
         for actual in ({}, {"color": "#FFFFFF"}, None):
             with self.assertRaisesRegex(RuntimeError, "Native appearance mismatch"):
                 verify_appearance(actual, expected)
+
+
+class SavedEditEvidenceTests(unittest.TestCase):
+    def run_edits(self, *, fail_second=False):
+        from cad_model_build.parameter_verification import verify_saved_parameters
+
+        @dataclass
+        class Measured:
+            name: str = "Body"
+            closed: bool = True
+            minimum: tuple = (0, 0, 0)
+            maximum: tuple = (1, 1, 1)
+            volume_mm3: float = 1
+
+        body = {"closed": True, "minimum": [0, 0, 0],
+                "maximum": [1, 1, 1], "volume_mm3": 1}
+        contract = {
+            "tolerance_mm": 0.0001, "tolerance_mm3": 0.01,
+            "bodies": [body], "parameters": {"size_mm": {"unit": "mm", "value": 50}},
+            "edits": [
+                {"name": "size_mm", "value": 60, "bodies": [body],
+                 "planar_faces": [{"axis": "x", "interval_mm": [0, 1],
+                                   "coordinates_mm": [0.5]}]},
+                {"name": "size_mm", "value": 70, "bodies": [body]},
+            ],
+        }
+        def table(value):
+            row = {"unit": "mm", "value": value, "error": None}
+            return {"user": {"size_mm": row}, "all": {"size_mm": row}}
+
+        def query(backend, command, arguments):
+            if command == "model.faces":
+                return {"faces": [{"plane_normal": [1, 0, 0], "point": [0.5, 0, 0]}]}
+            if command == "parameters.change":
+                if fail_second and arguments["expression"] == 70:
+                    raise RuntimeError("second edit failed")
+                return {"errors": [], "recomputed": 1}
+            return {}
+
+        engine, backend = Mock(), Mock(trace=[])
+        engine.measure.return_value = [Measured()]
+        batch = Mock()
+        batch.session.return_value = (engine, backend)
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = Path(tmp) / "parameter-verification.json"
+            with (patch("cad_model_build.parameter_verification.reset_document"),
+                  patch("cad_model_build.parameter_verification._query", side_effect=query),
+                  patch("cad_model_build.parameter_verification._parameter_table",
+                        side_effect=[table(50), table(60), table(70)])):
+                if fail_second:
+                    with self.assertRaisesRegex(RuntimeError, "second edit failed"):
+                        verify_saved_parameters(saved=Path(tmp) / "model.sc", batch=batch,
+                                                contract=contract, evidence=evidence)
+                else:
+                    verify_saved_parameters(saved=Path(tmp) / "model.sc", batch=batch,
+                                            contract=contract, evidence=evidence)
+            return json.loads(evidence.read_text())
+
+    def test_optional_face_evidence_is_not_carried_to_next_edit(self):
+        report = self.run_edits()
+        self.assertEqual(report["status"], "passed")
+        first, second = report["edits"]
+        self.assertEqual(first["after_planar_faces"],
+                         [{"axis": "x", "coordinates_mm": [0.5]}])
+        self.assertNotIn("after_planar_faces", second)
+        self.assertNotIn("after_planar_faces", report)
+        self.assertEqual(second["requested_changes"], {"size_mm": 70})
+
+    def test_failed_edit_does_not_inherit_previous_observations(self):
+        report = self.run_edits(fail_second=True)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["error"]["message"], "second edit failed")
+        self.assertEqual(report["requested_changes"], {"size_mm": 70})
+        self.assertEqual(len(report["edits"]), 1)
+        self.assertIn("after_planar_faces", report["edits"][0])
+        for key in ("change", "after", "after_geometry", "after_planar_faces"):
+            self.assertNotIn(key, report)
 
 
 class CompactAssemblyEditTests(unittest.TestCase):

@@ -37,6 +37,13 @@ limits are stored separately. For accessible bores the recorded rays and hits
 show the actual clearance or floor measurement. No extra CAD query is needed
 for these records.
 
+An incomplete build records the failing stage and error in
+`verification-scope.json`. Saved-parameter evidence retains each completed
+edit separately. Its top-level edit fields describe the current attempt only;
+an unmeasured optional feature is not reported using the previous edit's
+measurements. The requested parameter changes are retained even if the native
+edit fails.
+
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 
