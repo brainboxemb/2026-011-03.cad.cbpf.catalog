@@ -24,6 +24,6 @@ Check its rounded corners directly and add a short combined regression test.
 
 ## Status
 
-In progress.
+Accepted on DEV via PR #209 at 6297d2104ae1dfd21fad94c3981b19460e0603c1. Regression, full and both permanent gates passed. See the [final review](../history/reviews/step0009-sample-plate.md).
 
 Regression candidate 90419b8809e99c558c7b532329933ebed8d2a5a9 passed [48246696639](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48246696639): one model, one combined edit, direct corner and bore checks, independent STEP comparison and drawing export. CAD build and verification 4.09 s, total build pipeline 22.30 s. All 21 relative links resolve. Full verification uses identical geometry, drawing declaration, reference and test files.
