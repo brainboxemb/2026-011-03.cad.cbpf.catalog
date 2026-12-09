@@ -14,7 +14,7 @@ The Basic expected geometry is calculated from the rectangular envelope.
 The Detailed geometry and edited expectations use retained-source replay.
 See the [historical Detailed qualification](../../../../docs/dhf/history/design/models/components/hub75_panel/detailed/verification.md)
 and the [current specification](../verify/verification.md). The historical
-replay scripts are in [detailed/cbpf](../detailed/cbpf/). No independent STEP
+replay scripts are in [verify/detailed](../verify/detailed/). No independent STEP
 asset is retained here; candidate-generated STEP output is not a substitute.
 
 The retained independent numeric replay helpers are
