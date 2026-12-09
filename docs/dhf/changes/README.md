@@ -65,3 +65,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Frame tube public primitive review | [0059-step0032-frame-tube-primitive.md](0059-step0032-frame-tube-primitive.md) |
 | Free clamp source quality | [0060-step0033-clamp-source-quality.md](0060-step0033-clamp-source-quality.md) |
 | MFT physical model names | [0061-step0034-mft-model-names.md](0061-step0034-mft-model-names.md) |
+| M8 automatic pattern suppression | [0062-m8-auto-suppress.md](0062-m8-auto-suppress.md) |

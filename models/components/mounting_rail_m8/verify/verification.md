@@ -26,9 +26,12 @@ the far edge must lie at or before the selected stock end.
 | Longitudinal | 37.5 + 100i mm | 42.5 mm |
 | Transverse | 87.5 + 100i mm | 91.7 mm |
 
-The model is qualified at discrete lengths from 50 to 2000 mm, not
-below 50 mm. The first transverse cut is suppressed below 91.7 mm;
-its native feature identity must remain stable. An opening tangent
+The model is qualified at discrete edited lengths from 50 to 2000 mm,
+not below 50 mm. Construct it first at a length that fits all three
+patterns (the default is 250 mm); only then shorten it. The transverse
+cut is automatically suppressed below 91.7 mm and restored when its
+pattern count becomes positive. Its native feature identity must remain
+stable. An opening tangent
 to the stock edge has no manufacturing ligament.
 
 ## Requirements and inspection
@@ -54,9 +57,9 @@ checks both sides of the second-round threshold (68.75 mm), the first
 transverse threshold (91.7 mm) and second longitudinal threshold
 (142.5 mm), increasing and decreasing length. It also checks 50,
 100, 150, 350, 1000 and 2000 mm and restores 250 mm. Selected 50 and
-2000 mm states are saved and reopened. The independent 50 mm case
-starts with the transverse opening absent, changes 50 → 100 → 50 mm
-and reopens both edited states.
+2000 mm states are saved and reopened. The separate short-stock entry constructs the same 250 mm model and
+sets its length to 50 mm before saving. From that saved suppressed state,
+it changes 50 → 100 → 50 mm and reopens both edited states.
 
 Both actual consumer assemblies retain their independent rail profile,
 placement, fit and linked-definition checks. The structural bracket
