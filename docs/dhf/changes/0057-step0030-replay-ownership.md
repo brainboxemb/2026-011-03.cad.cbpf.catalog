@@ -32,3 +32,5 @@ references; relocate preserving content; validate exact tree; CI and
 policy integration, permanent gates and retrospective.
 
 Candidate: exact Git tree comparison confirms ten old paths removed, ten intended destination files added, no surviving cbpf/ geometry, expected YAML or STEP modified. Three JSON hashes preserved; two scripts identical and five scripts differ by one path-only line against current DEV. Current model docs and watches updated without reinstating superseded specifications. The original broad connector scan exceeded its call budget; targeted path and known evaluator references reviewed. Baseline/module CI pending, not historical replay.
+
+Accepted via #294. Exact baseline/module run 48323117926 passed at fa0ceda0b040c1b6b0e2edb1e4dd125c9231b3d7. Merged DEV 12b8c30968c9404aafaa1a183cb5ca5435ee7d8f has the identical tree. Permanent primary 48323515242, qualification 48323535852 and cleanup 48323520814 passed. See [final review](../history/reviews/step0030-replay-ownership.md).

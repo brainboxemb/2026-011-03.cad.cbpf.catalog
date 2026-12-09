@@ -35,3 +35,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0027 — Simple MFT assembly source quality](step0027-simple-mft-assembly-quality.md)
 - [step0028 — MFT corner subassembly quality](step0028-mft-corner-assembly-quality.md)
 - [step0029 — Guide Rail profile quality](step0029-guide-rail-quality.md)
+- [step0030 — Retained replay source ownership](step0030-replay-ownership.md)

@@ -132,8 +132,9 @@ two identical scripts) and three identical JSON blobs. No surviving
 active cbpf/ file, expected YAML, STEP or process flag changed. Updated
 current links and two evaluator watch paths; retained the newer
 verification documents rather than copying the old draft versions.
-Exact baseline/module qualification pending; no fresh native historical
-replay claimed. The initial broad file-scan call exceeded the connector
+Exact final baseline/module run 48323117926 passed all 15 cases and
+122 CI tests; PR #294 merged with permanent gates green. No fresh native
+historical replay claimed. The initial broad file-scan call exceeded the connector
 call limit; targeted checks cover the actual changed paths and known
 cross-owner evaluator users, not a new whole-catalog audit.
 
@@ -141,7 +142,7 @@ cross-owner evaluator users, not a new whole-catalog audit.
 
 | Finding | Current disposition |
 | --- | --- |
-| A01 | Relocated as described above; exact qualification pending. |
+| A01 | Accepted via step0030 / #294, final run 48323117926 and permanent gates green. |
 | A06 (M8 rail) | Step0025: fixed-direction native fold datum retained; all actual bend lengths independently follow stock length at tested 50–2000 mm. |
 | A09 (Guide Rail) | Step0029 #292: active profile ownership corrected, pinned historical independent inputs and complete edited boundaries; run 48320904882 passed. |
 | A12 (Latch) | Step0023: owning component methods, one signed rivet profile and derived bend stations; retain exact complex contours where equivalent seam-free mirror not proved. |
