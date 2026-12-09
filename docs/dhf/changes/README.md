@@ -68,3 +68,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | M8 automatic pattern suppression | [0062-m8-auto-suppress.md](0062-m8-auto-suppress.md) |
 | HUB75 coupler source quality | [0063-step0036-coupler-source-quality.md](0063-step0036-coupler-source-quality.md) |
 | Common HUB75 coupler source ownership | [0064-step0037-coupler-common-geometry.md](0064-step0037-coupler-common-geometry.md) |
+| Sheet-metal source quality | [0065-step0038-sheet-metal-source-quality.md](0065-step0038-sheet-metal-source-quality.md) |

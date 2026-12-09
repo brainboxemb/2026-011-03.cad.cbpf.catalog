@@ -25,4 +25,4 @@ its executable expressions. No other sheet-metal geometry or API change.
    tolerance, reference, process flag or publication change.
 5. Merge policy and permanent gates; report actual source changes.
 
-Status: reserved; implementation pending.
+Implemented cardinal top-edge selection in the actual bracket and source ASCII views in bracket and M8. M8 executable geometry is unchanged; only comments are added. Existing bracket verification text identifies the new selector contract, without changed tests or limits. Exact full qualification pending.
