@@ -16,4 +16,4 @@ Full PI-01–PI-06, all seven saved-model edits, nominal reopen, restored indepe
 
 ## Status
 
-Reserved; implementation pending.
+Implemented a short build sequence with model-local shell, mounting-post, front/right connector, floor vent and engraving operations. Named fixed geometry dimensions and kept the original face supports and direct pattern sources. The geometry class no longer accepts material or appearance; the standalone entrypoint selects PETG with the public immutable factory variant. The exact existing operation order and dimensions are retained. Full qualification pending.
