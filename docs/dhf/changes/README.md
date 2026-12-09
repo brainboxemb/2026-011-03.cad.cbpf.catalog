@@ -75,3 +75,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Wall Hook rounded window | [0069-step0042-wall-hook-rounded-window.md](0069-step0042-wall-hook-rounded-window.md) |
 | Hinge axis source | [0070-step0043-hinge-axis-source.md](0070-step0043-hinge-axis-source.md) |
 | Flex Bench Dog rounded cross | [0071-step0044-flex-rounded-cross.md](0071-step0044-flex-rounded-cross.md) |
+| Mandatory Forge model-authoring skill | [0073-forge-model-authoring-skill.md](0073-forge-model-authoring-skill.md) |
