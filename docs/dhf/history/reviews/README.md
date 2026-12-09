@@ -38,4 +38,5 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0030 — Retained replay source ownership](step0030-replay-ownership.md)
 - [step0031 — Curved slot investigation and clamp lip verification](step0031-curved-clamp-slot.md)
 - [step0032 — Frame tube primitive review](step0032-frame-tube-primitive.md)
+- [step0033 — Free tube clamp source quality](step0033-clamp-source-quality.md)
 - [step0034 — MFT physical model names](step0034-mft-model-names.md)

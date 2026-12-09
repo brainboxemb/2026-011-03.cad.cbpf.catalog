@@ -157,3 +157,10 @@ an intentional design change and not part of this ownership cleanup.
 A02 — Step0031 / #297: rejected on S128 after both rotation forms fail identical first native edit. Diagnostic 48327075153 proves wall width shrinks from 2 to 1.9 mm, outer radius held at 6.8; CBPF #791 owns correction. Original source restored, enhanced lip/bore checks pass both Free variants (48327586701). No geometry or pin change.
 
 A07 — Step0032 / #300: direct Tube geometry and edits pass; observed edit cost 0.71 s versus 0.04 s for annular extrusion on different CPUs. Retain simpler native history; CBPF #793 tracks controlled optimization. Source and expectations unchanged.
+
+A03/A11 — Step0033 / #308: female slide-back, stopped slot and entry
+chamfer and male dovetail/flank corrections are now separate owner methods.
+Full 48337787988 passed both Free variants (eight edits) and all five Display
+Frame cases. No reference or verification changes. Retain the three numeric
+entry picks until CBPF #752 is qualified; no new generic dovetail primitive
+or alternative geometry claimed.

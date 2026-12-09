@@ -1,0 +1,44 @@
+# Step0033 — Free tube clamp source quality
+
+Accepted on DEV on 2026-12-09; #302, #133 A03/A11, Change 0060, PR #308.
+
+The female clamp now builds the ring, rounded slide back, stopped receiving
+slot and entry chamfer as separate model-owned construction methods. The male
+clamp separates the full dovetail and lower/upper flank corrections. The
+existing dimensions, formulas, sketch and feature names, feature order, two
+public parameters and both independent reference contracts are unchanged.
+No new geometry helper or private API. The common four-arc ring remains
+pending CBPF #791; the three numeric entry picks remain pending CBPF #752.
+
+| Gate | Exact revision / run | Result |
+| --- | --- | --- |
+| Full PR | 6eb72b7593bcf1777b399d14a24c5b916648be51 / [48337787988](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48337787988) | Seven cases, eight clamp edits passed |
+| DEV primary | 85590db2fe0513e90e39fed978037a814a7e980e / 48338389841 | Passed; no model owners selected |
+| DEV impacted qualification | 48338418189 | Passed; no model owners selected |
+| Branch cleanup | 48338394273 | Passed |
+
+Compared both sets of changed paths relative to their common base
+10202fd6; all five changed blobs match the accepted squash. Pin:
+CBPF S128 / 18dfc7c33ce0191dc572619cb4c41fbc374efb17, SolidCraft 0.57.0.
+
+The full candidate explicitly selected both Free clamps and five declared
+Display Frame cases. It retained the two nominal STEP comparisons and
+the four saved parameter edits per clamp, including envelope, volume,
+bore and lip checks. CAD build and verification: 66.78 s; total build
+pipeline: 78.34 s; three workers; six SolidCraft process starts.
+The permanent gates did not repeat CAD because both owners remain
+process-disabled. Do not describe those gates as seven additional CAD runs.
+
+The PR opened at 15:33:15 UTC. The CI checkout was at 15:33:33 and CAD
+finished at 15:34:58; the merge request was issued at about 15:35:53.
+These are observed elapsed events, not measured active labor. The work
+was briefly interrupted by the maintainer's clarification of the separate
+M8 initialization rule. The original source was reviewed before refactoring;
+no failed clamp CAD candidate occurred. A separate M8 branch required
+reconciliation after the accepted step0034 review changed build.yml.
+Keep future integrations serial where branch-local selection/index changes
+would otherwise conflict.
+
+No activation, publication, reference or tolerance change. Physical elastic
+preload and alternate clamp geometry remain outside this acceptance.
+Continue actual M8 consumer qualification and the remaining #133 audit.
