@@ -1,7 +1,7 @@
 """Source-faithful loose tube clamp, shared by both Free interfaces."""
 from math import sqrt
 
-from cbpf import ArcTo, Close, Path2D, Plane, Sketch, Start
+from cbpf import *
 
 CLAMP_WALL_MM = 2
 CLAMP_WIDTH_MM = 12
