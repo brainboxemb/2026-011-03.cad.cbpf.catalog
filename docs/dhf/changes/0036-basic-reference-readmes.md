@@ -15,4 +15,4 @@ Audit all eleven basic model owners. Each existing reference directory must have
 
 ## Status
 
-Reserved; implementation pending.
+All eleven owners inspected at `03d5c7c0ea1fc3988f8245169ff2117acfe0e220`: six reference directories, five owners without reference directories. All 16 non-README files are listed with relative links and original blob IDs in the six candidate READMEs. The candidate changes documentation and work-branch build selection only. CI and integration remain pending.

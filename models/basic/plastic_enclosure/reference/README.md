@@ -1,4 +1,14 @@
-# Independent STEP reference
+# Reference files
+
+## Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [production-reference.step](production-reference.step) | Retained historical production geometry; see provenance below. | `6c3474b65b3d9c53359abd4927536806415b256d` |
+
+The blob IDs identify the retained bytes, not a fresh regeneration.
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |

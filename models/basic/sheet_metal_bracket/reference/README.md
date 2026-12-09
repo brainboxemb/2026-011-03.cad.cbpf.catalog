@@ -1,4 +1,17 @@
-# Independent STEP reference
+# Reference files
+
+## Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [SOURCE.md](SOURCE.md) | Original source provenance, checksums and design notes. | `4d1bba03aef60f85ab6a4b84ba4c346864f26ab1` |
+| [Sheet Metal Bracket.json](Sheet%20Metal%20Bracket.json) | Owner-supplied SolidCraft model JSON export, 2026-11-25. | `f587c469e3bd535336b5f9e8973791f6b6ce6080` |
+| [Sheet Metal Bracket.sc](Sheet%20Metal%20Bracket.sc) | Owner-supplied SolidCraft model document, 2026-11-25. | `e30985e53c7cdb43c6fee9bc2fb235cf49d7c9a9` |
+| [production-reference.step](production-reference.step) | Retained historical production geometry; see provenance below. | `c6323c6ebe53cfcdc5f5af10e0578235ab646326` |
+
+The blob IDs identify the retained bytes, not a fresh regeneration.
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |
