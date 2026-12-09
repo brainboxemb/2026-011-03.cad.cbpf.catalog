@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from math import isclose, pi
+from math import isclose, pi, sqrt
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -44,6 +44,27 @@ def test_thickness(model: NativeModelProbe) -> None:
     _check_grid(model.edit("thickness_mm", 6), thickness_mm=6)
 
 
+def test_length(model: NativeModelProbe) -> None:
+    """Check length and the resulting left-edge-based vent locations."""
+    _check_grid(model.edit("length_mm", 130), length_mm=130)
+
+
+def test_width(model: NativeModelProbe) -> None:
+    """Check width and the resulting front-edge-based vent locations."""
+    _check_grid(model.edit("width_mm", 90), width_mm=90)
+
+
+def test_fillet(model: NativeModelProbe) -> None:
+    """Check the four outer corner radii independently."""
+    _check_grid(model.edit("fillet_mm", 10), fillet_mm=10)
+
+
+def test_combined_parameters(model: NativeModelProbe) -> None:
+    """Change all twelve inputs together for the regression test."""
+    changes = {**dict(CHANGES), "length_mm": 130, "width_mm": 90, "fillet_mm": 10}
+    _check_grid(next(model.edit_sequence((changes,))), **changes)
+
+
 def _check_grid(body: Body, *, length_mm: float=120, width_mm: float=80, thickness_mm: float=4, fillet_mm: float=8, vent_length_mm: float=6, vent_width_mm: float=14, offset_x_mm: float=21, offset_y_mm: float=19, columns_count: int=6, rows_count: int=3, pitch_x_mm: float=16, pitch_y_mm: float=22) -> None:
     """Check VP-01–03 from the independent grid dimensions."""
     for actual, expected in (
@@ -55,6 +76,17 @@ def _check_grid(body: Body, *, length_mm: float=120, width_mm: float=80, thickne
     area = (length_mm * width_mm - (4 - pi) * fillet_mm**2
             - columns_count * rows_count * vent_length_mm * vent_width_mm)
     assert isclose(body.volume, area * thickness_mm, rel_tol=0, abs_tol=0.01)
+    body.require_cylindrical_walls([
+        {
+            "center_mm": [sx * (length_mm / 2 - fillet_mm),
+                          sy * (width_mm / 2 - fillet_mm)],
+            "radius_mm": fillet_mm,
+            "z_interval_mm": [0, thickness_mm],
+            "sweep_deg": 90,
+            "radial_direction": [sx / sqrt(2), sy / sqrt(2)],
+        }
+        for sx in (-1, 1) for sy in (-1, 1)
+    ])
     x_faces = [offset_x_mm - length_mm / 2 + col * pitch_x_mm + side
                for col in range(columns_count)
                for side in (-vent_length_mm / 2, vent_length_mm / 2)

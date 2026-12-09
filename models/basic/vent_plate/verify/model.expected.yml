@@ -55,6 +55,28 @@ native_commands:
   "solid.extrude": 1
   "solid.pattern.rectangular": 1
 
+cylindrical_walls:
+  - center_mm: [-52, -32]
+    radius_mm: 8
+    z_interval_mm: [0, 4]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, -0.7071067811865476]
+  - center_mm: [-52, 32]
+    radius_mm: 8
+    z_interval_mm: [0, 4]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, 0.7071067811865476]
+  - center_mm: [52, -32]
+    radius_mm: 8
+    z_interval_mm: [0, 4]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, -0.7071067811865476]
+  - center_mm: [52, 32]
+    radius_mm: 8
+    z_interval_mm: [0, 4]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, 0.7071067811865476]
+
 planar_faces:
   - axis: "x"
     interval_mm: [-59, 59]
