@@ -26,3 +26,5 @@ Exercise all twelve inputs and check the rounded corners directly.
 ## Status
 
 In progress.
+
+Regression candidate 2eefee5d76cffbc7de1579f759dc3665519d0cfa passed [48245784797](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48245784797): one model, one all-input combined edit, no failures, CAD build and verification 1.50 s, total build pipeline 21.40 s. All 19 relative specification links resolve. Independent geometric calculation confirms positive clearance between openings and rounded plate boundaries in every tested state. The full candidate retains identical CAD and executable test files.

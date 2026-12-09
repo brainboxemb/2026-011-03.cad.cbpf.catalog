@@ -69,7 +69,8 @@ including multiplicity, excluding the outside plate walls.
 | Quantity | Limit |
 | --- | --- |
 | Bounding coordinates, internal plane positions, radii, cylinder centres and axial centre | ±0.0001 mm |
-| Axis, plane-normal and corner direction components (axis/plane sign ignored) | ±0.0001 |
+| Cylinder axis and corner direction unit-vector components (axis sign ignored) | ±0.0001 |
+| Absolute X or Y component of selected plane normal compared with 1 | ±0.0001 |
 | Wall area | ±0.01 mm² or ±0.00001% of expected area, whichever is larger |
 | Volume | ±0.01 mm³ |
 | Parameter values | ±0.00000001 in the parameter's unit |
