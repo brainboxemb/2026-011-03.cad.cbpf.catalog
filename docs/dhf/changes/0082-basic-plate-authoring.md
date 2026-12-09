@@ -18,4 +18,7 @@ Full Sample Plate SP-01–SP-07 (three sketches, five edits, original STEP and d
 
 ## Status
 
-Implemented named Sample Plate mounting/boss dimensions and explicit Vent Plate cut pattern source. Both profiles, extents, seed placement and patterns remain equivalent; three Sample Plate sketches and the declared drawing are retained. The other reviewed owners are retained for the reasons above. Full qualification pending.
+Implemented named Sample Plate mounting/boss dimensions and explicit Vent Plate cut pattern source. Both profiles, extents, seed placement and patterns remain equivalent; three Sample Plate sketches and the declared drawing are retained. The other reviewed owners are retained for the reasons above. Full qualification passed.
+
+
+Accepted in #344 at DEV `d1130bcf65b8bdfc42d2936fd6a59b576dfe11c2`. Exact-head full run 48394683576: Two owners, 21 edits, nominal reopens, Sample Plate STEP and drawing checks. CAD build and verification 6.55 s; total build pipeline 19.79 s. Permanent DEV CI 48394918627, qualification 48394936470 and branch cleanup 48394924007 passed. The permanent gates respect the current restricted owner selection; they are not additional full CAD builds of these parked owners.
