@@ -90,4 +90,6 @@ def run_native_batch(
         container_plan,
     ]
     with phase("docker_run"):
-        subprocess.run(command, cwd=repo, check=True)
+        from ._hub75_paired import run_paired
+
+        run_paired(repo, output_root, plan_path, command)
