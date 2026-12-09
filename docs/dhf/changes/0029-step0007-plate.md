@@ -24,3 +24,5 @@ Check the corner fillets directly as well as by the volume formula.
 ## Status
 
 In progress.
+
+Regression candidate f56374be2ac62d978ef3bf366899a22ba324c12f passed [48244834766](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48244834766): one model, one combined edit, no failures, CAD build and verification 1.33 s, total build pipeline 24.39 s. The direct corner checks and the nominal/edited bore checks passed without adjusting the limits. All 18 relative specification links resolve. Full verification uses identical geometry and test files.
