@@ -11,4 +11,4 @@ Catalog step0017, [issue #248](https://github.com/brainboxemb/2026-011-04.cad.cb
 
 ## Status
 
-Reserved.
+Regression [48278829391](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48278829391) passed at `5072f6e4934d17b188ed80bc64290fbcd738173c`: one test, three length edits, wall/bore and presentation checks. CAD 1.51 s, pipeline 12.66 s, CI job 23 s. All ten relative links resolve; CAD, expected YAML and retained SOURCE.md unchanged. No construction change warranted. Full pending.
