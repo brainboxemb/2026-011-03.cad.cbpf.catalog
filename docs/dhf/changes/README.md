@@ -62,3 +62,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Guide Rail profile quality | [0056-step0029-guide-rail-quality.md](0056-step0029-guide-rail-quality.md) |
 | Retained replay source ownership | [0057-step0030-replay-ownership.md](0057-step0030-replay-ownership.md) |
 | Curved clamp slot qualification | [0058-step0031-curved-clamp-slot.md](0058-step0031-curved-clamp-slot.md) |
+| Frame tube public primitive review | [0059-step0032-frame-tube-primitive.md](0059-step0032-frame-tube-primitive.md) |
