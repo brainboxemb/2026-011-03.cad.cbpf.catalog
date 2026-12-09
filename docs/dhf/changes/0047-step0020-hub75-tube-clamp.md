@@ -23,4 +23,4 @@ Step0020, [issue #263](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catal
 
 ## Status
 
-Implemented documentation and provenance clarification. Audit confirms both Python tests run unchanged in full/regression, and that seat area, axial centroid and center-ray checks do not prove all edited opening geometry. No stronger claim made. Full qualification pending.
+Accepted on DEV through PR #264; exact full run 48286822972 and permanent DEV checks passed. See the [final review](../history/reviews/step0020-hub75-tube-clamp.md).
