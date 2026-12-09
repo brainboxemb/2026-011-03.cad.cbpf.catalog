@@ -294,7 +294,8 @@ ordinary unittest discovery. They require explicit immutable input checkouts:
 | Input | Commit |
 | --- | --- |
 | Generated catalog (MAIN, DEV, TEST) | `5f554ef8d68e93474c6663d71ea52815833115d1` |
-| Independent DEV source for plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
+| Independent DEV source for historical plan replay | `9856b5a3c880cb039850f149281fb6d3caf9dbe1` |
+| Independent DEV source for parked-owner plan replay | `2ddee79b05091d2bb91461cc24d6fbbff0084794` |
 
 With those separate checkouts at the paths below, run from EXP:
 
@@ -320,3 +321,16 @@ rolling TEST overlay. It retains review evidence under
 `build/compatibility/review-evidence`. None publishes to the real repository.
 Use these pinned fixtures for historical reproduction, not as evidence
 that the current independent DEV CAD models have been natively qualified.
+
+After an ordinary full EXP build at the current source, inspect its actual
+JSON evidence and exercise the shared full-bundle validator without rerunning
+CAD:
+
+```bash
+PYTHONPATH=modules/ci/src:modules/build/src \
+python -m unittest discover -s modules/ci/tests/integration -p test_exp_evidence.py -v
+```
+
+The test stages only a temporary EXP receipt, verifies the real build plan
+and complete model evidence, and rejects a deliberately mismatched completion
+digest. It does not create a release qualification or publish anything.

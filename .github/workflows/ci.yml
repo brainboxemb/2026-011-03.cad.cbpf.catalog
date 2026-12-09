@@ -44,6 +44,26 @@ jobs:
           --root build --summary "$GITHUB_STEP_SUMMARY"
           --github-output "$GITHUB_OUTPUT"
 
+      - name: Inspect actual EXP verification evidence
+        if: success() && hashFiles('build/exp/build-plan.json') != ''
+        env:
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_exp_evidence.py -v
+
+      - name: Check out immutable independent DEV for read-only replay
+        uses: actions/checkout@v7
+        with:
+          ref: 2ddee79b05091d2bb91461cc24d6fbbff0084794
+          path: build/compatibility/dev-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Replay latest DEV planning without CAD
+        env:
+          PYTHONPATH: modules/ci/src:modules/build/src
+          CAD_CI_SOURCE_CHECKOUT: build/compatibility/dev-source
+        run: python -m unittest discover -s modules/ci/tests/integration -p test_dev_replay.py -v
+
       - name: Set up Hugo for local Pages verification
         if: success() && hashFiles('build/exp/build-plan.json') != ''
         uses: peaceiris/actions-hugo@v3

@@ -260,3 +260,32 @@ The isolated test lane can now be reviewed with actual one-model rolling
 publication and actual historical website evidence; the next step is a
 separate authorized integration change, not further indiscriminate catalog
 rebuilding.
+
+## Runtime preparation and evidence follow-up — iterations 29–34
+
+Retain the one native container and the exact CBPF pin. Independent wheel
+creation and Docker image acquisition now overlap; the host report records
+preparation wall time as well as the child phase times. Iteration 30 measured
+8.13 s wall time versus 7.95 s wheel plus 8.13 s pull, a directly observed
+overlap of about 7.95 s, not a controlled catalog-wide speed benchmark.
+The local image ID resolved after pull is used for launch and retained with
+repository digests. The configured tag is unchanged and the remote pull and
+local inspect are not atomic. The existing CI performance summary displays
+that identity and the non-additive timing. No cache or new configuration key.
+
+The shared build plan completion check now protects both publication and
+full qualification reuse. Older reports without the exact plan digest remain
+historical; they cannot satisfy the proposed reuse contract. The production
+integration must keep its normal full fallback. The per-model verification
+reports retain measured cylinder faces and applied limits, requested bore
+rays and observed hits. Failed build stages and per-edit observations are
+reported without leaking a previous edit's optional checks into a later one.
+No design tolerance, geometry or test selection has been weakened.
+
+The independent DEV branch has advanced to `2ddee79b` (still S128), with
+six commits since the prior planning fixture and three reviewed basic owners
+remaining parked. Since `9856b5a3` the changed files are model/verification
+records, docs and build.yml; no new shared Python infrastructure conflict
+was found in that range. The production transfer still starts from the actual
+current DEV, not from either fixture. These follow-ups are isolated EXP work,
+not authorization to activate production publication or qualify all CAD owners.

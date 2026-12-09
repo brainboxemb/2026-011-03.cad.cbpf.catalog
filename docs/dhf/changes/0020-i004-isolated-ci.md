@@ -547,3 +547,25 @@ Older reports without the exact plan digest remain historical evidence but do
 not satisfy the proposed reuse contract. No production workflow is changed.
 Test the actual staging and reuse roundtrip, missing/failed report, wrong
 source, runtime, variant count and changed plan, plus existing publisher tests.
+
+Iteration 32 [48246876110](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48246876110) passed 116 CI, 280 build and 54 executed Pages tests. Full native batch 5.85 s, host pipeline 23.12 s on an Intel Xeon runner; preparation 10.37 s with wheel 8.90 s, pull 10.32 s and inspection 0.042 s. The actual resolved image ID and repo digest were retained in the host evidence and displayed in the job summary. The differing runner prevents attributing the total time difference to the new inspection.
+
+Iteration 33 [48247262486](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48247262486) passed 117 CI, 280 build and 54 executed Pages tests. Full native batch 7.04 s, host pipeline 17.78 s, preparation 7.90 s (wheel 7.78 s, pull 7.85 s, inspect 0.049 s). Exact completion guard and existing reuse roundtrip tests passed. No production publication.
+
+## Iteration 34 — Inspect real EXP evidence and replay current DEV planning
+
+Use the existing normal one-model full EXP build; inspect its actual JSON
+reports without extra CAD queries or another model build. Check the observed
+cylinder face records, area-weighted aggregates, limits, clear rays, nominal
+command counts and complete nine-function/16-edit inventory. Stage an
+experimental receipt in a temporary directory using the existing full-bundle
+validator; reject a modified plan digest. This is a fixture, not a release
+receipt. No new maintained model assertions or separate evidence schema.
+Replay independent DEV S128 at `2ddee79b05091d2bb91461cc24d6fbbff0084794`:
+its three newly reviewed basic owners remain parked; the explicit work-branch
+selection is now Vent Plate. The real diff since the earlier replay must select
+no automatic permanent-lane work while the explicit parked selection remains
+valid. Keep historical fixture support. The additional read-only checkout
+and integration test step are temporary; remove them after successful evidence
+and retain reproduction instructions. No additional native CAD build or writes
+to the independent DEV branch or generated refs.

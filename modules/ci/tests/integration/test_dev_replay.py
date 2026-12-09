@@ -111,8 +111,18 @@ class DevReplayTests(unittest.TestCase):
         print(f"DEV temporary replay: {branch}, selected {', '.join(data['models'])}, "
               f"{mode}; permanent active {', '.join(sorted(self.active))}", flush=True)
 
-    def test_real_docs_only_diff_and_qualification_impact(self):
-        baseline = "d6cece0de7fe4a679c63f0be88a093db72c8d299"
+    def test_real_diff_and_qualification_impact(self):
+        fixtures = {
+            "9856b5a3c880cb039850f149281fb6d3caf9dbe1": (
+                "d6cece0de7fe4a679c63f0be88a093db72c8d299", "docs-only"),
+            "2ddee79b05091d2bb91461cc24d6fbbff0084794": (
+                "9856b5a3c880cb039850f149281fb6d3caf9dbe1", "parked-owner changes"),
+        }
+        self.assertIn(self.sha, fixtures, "Use a documented immutable DEV replay fixture")
+        baseline, description = fixtures[self.sha]
+        if description == "parked-owner changes":
+            self.assertTrue({"csg-cube", "plate", "vent-plate"} <= self.raw.keys())
+            self.assertTrue({"csg-cube", "plate", "vent-plate"}.isdisjoint(self.active))
         context = {"GITHUB_EVENT_NAME": "push", "GH_TOKEN": "fixture",
                    "GITHUB_REPOSITORY": "fixture/catalog",
                    "GITHUB_SHA": self.sha, "GITHUB_RUN_ID": "1"}
@@ -136,8 +146,8 @@ class DevReplayTests(unittest.TestCase):
         shared = changed_selection(branch="dev", paths=("modules/build/src/cad_model_build/plan.py",),
                                    modules=self.modules, models=self.models)
         self.assertEqual(set(shared.models), self.active)
-        print("DEV impact replay: docs only = no work; site only = Pages tests; "
-              "shared build code = active models", flush=True)
+        print(f"DEV impact replay: {description} = no automatic work; "
+              "site only = Pages tests; shared build code = active models", flush=True)
 
 
 if __name__ == "__main__":
