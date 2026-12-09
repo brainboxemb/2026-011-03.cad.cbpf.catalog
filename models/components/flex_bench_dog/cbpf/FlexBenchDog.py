@@ -18,10 +18,7 @@ It is a geometric fit representation, not a mechanical simulation.
 
 from math import sqrt
 
-from cbpf import (
-    Anchor, Cone, Cylinder, Edges, Faces, Plane, Polygon2D, RegularPolygon2D,
-    Sketch, component, num,
-)
+from cbpf import *
 
 
 @component
@@ -89,34 +86,24 @@ class FlexBenchDog:
                     offset=-self.INSERTION_LENGTH_MM) as slots:
             Polygon2D((
                 (-half_span_mm, -half_width_mm),
-                (-half_width_mm, -half_width_mm),
+                (-half_width_mm, -half_width_mm, self.slot_corner_radius_mm),
                 (-half_width_mm, -half_span_mm),
                 (half_width_mm, -half_span_mm),
-                (half_width_mm, -half_width_mm),
+                (half_width_mm, -half_width_mm, self.slot_corner_radius_mm),
                 (half_span_mm, -half_width_mm),
                 (half_span_mm, half_width_mm),
-                (half_width_mm, half_width_mm),
+                (half_width_mm, half_width_mm, self.slot_corner_radius_mm),
                 (half_width_mm, half_span_mm),
                 (-half_width_mm, half_span_mm),
-                (-half_width_mm, half_width_mm),
+                (-half_width_mm, half_width_mm, self.slot_corner_radius_mm),
                 (-half_span_mm, half_width_mm),
             ))
         dog = dog - slots.extrude(self.SLOT_LENGTH_MM)
 
-        # The four intersection edges are cut-created. Numeric initial
-        # picks are limited to edge selection; saved edit persistence is
-        # still an explicit qualification requirement.
-        slot_half_mm = num(self.slot_width_mm / 2)
-        slot_edge_z_mm = -self.INSERTION_LENGTH_MM + self.SLOT_LENGTH_MM / 2
-        dog = dog.fillet(self.slot_corner_radius_mm, edges=[
-            (slot_half_mm, slot_half_mm, slot_edge_z_mm),
-            (-slot_half_mm, slot_half_mm, slot_edge_z_mm),
-            (-slot_half_mm, -slot_half_mm, slot_edge_z_mm),
-            (slot_half_mm, -slot_half_mm, slot_edge_z_mm),
-        ])
+        # The four concave corners are rounded in the cut profile itself.
+        # The roof remains flat at Z=-4 in this equivalent construction.
         dog = dog.chamfer(self.TOP_CHAMFER_MM,
-                          edges=[(num(self.hole_diameter_mm / 2), 0,
-                                  self.ABOVE_WORKTOP_MM)])
+                          edges=Edges.from_faces(Faces.TOP))
 
         # BrainBox isometric cube: one hexagonal outline, three uncut
         # rhombus faces. The 90 degree frame matches the supplied logo
