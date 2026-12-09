@@ -29,3 +29,5 @@ Reserve; standalone candidate; review geometry and performance;
 actual consumer qualification if accepted; integration and retrospective.
 
 Candidate A: direct Tube with one editable length and fixed 10 × 1 mm stock. Replace only the intentional command-count assertion; retain all independent geometry and edit checks. Full standalone gate first.
+
+Candidate A passed exact full 48329162206: one case, three edits, exact bore and material. CAD 2.56 s, pipeline 14.80 s, parameter changes 0.71 s. Prior accepted annular extrusion 48278998894: CAD 1.19 s, pipeline 15.11 s, parameter changes 0.04 s. Different EPYC CPUs (7763 versus 9V74) preclude causal benchmark claims. The current single extrusion is already simple and avoids shell recomputation; do not adopt Tube merely to shorten authoring. [CBPF #793](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/793) tracks efficient round Tube lowering or shell optimization and controlled qualification. Restore source and expected YAML byte-for-byte, repeat narrow full owner gate on current branch to confirm final state and gather current annular timing. No consumer expansion because no model change.
