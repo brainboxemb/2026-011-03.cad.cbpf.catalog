@@ -30,3 +30,5 @@ Source and verification review before launching the full exact owner
 qualification; policy integration, permanent gates and retrospective.
 
 Candidate: reuse the rail-owned width and named bracket/insert installation datums; keep the small assembly in one readable build method. Reuse the independent rail station enumeration already owned by the shared finished-profile verifier. Add full edited frame/envelope and interference checks to the original three transactions and the existing 85 mm reopen. Localize the historical bracket difference by R7 cylinder, axial centroid, area and two cap losses, retaining original sampled nonidentity and volume checks. Full qualification pending.
+
+Accepted via #289. Exact full 48317793778 passed. Merged DEV 6bad628b147be9e38d925ea92d3fc88fff580e64 has the identical tree. Permanent primary 48318089024, qualification 48318104716 and cleanup 48318093575 passed. See [final review](../history/reviews/step0028-mft-corner-assembly-quality.md).
