@@ -14,3 +14,4 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [step0006 — CSG Cube verification specification](step0006-csg-cube.md)
 - [step0007 — Plate verification specification and corner checks](step0007-plate.md)
 - [step0008 — Vent Plate verification specification and coverage](step0008-vent-plate.md)
+- [step0009 — Sample Plate verification specification and corner checks](step0009-sample-plate.md)
