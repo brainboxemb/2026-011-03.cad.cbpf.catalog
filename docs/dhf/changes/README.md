@@ -41,3 +41,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Sheet Metal Bracket verification specification and selection | [0035-step0013-sheet-metal-bracket.md](0035-step0013-sheet-metal-bracket.md) |
 | Basic reference documentation | [0036-basic-reference-readmes.md](0036-basic-reference-readmes.md) |
 | Corner Bracket verification specification | [0037-step0014-corner-bracket.md](0037-step0014-corner-bracket.md) |
+| Basic model YAML expectation reuse | [0038-basic-expected-reuse.md](0038-basic-expected-reuse.md) |

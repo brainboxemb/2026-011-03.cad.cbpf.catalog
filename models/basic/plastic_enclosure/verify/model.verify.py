@@ -8,15 +8,6 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from cad_model_build.model_probe import Body, NativeModelProbe
 
-DEFAULTS = {
-    "length_mm": 80, "width_mm": 50, "height_mm": 30, "wall_mm": 2,
-}
-CHANGES = (
-    ("height_mm", 32), ("height_mm", 30),
-    ("wall_mm", 3), ("wall_mm", 2),
-    ("length_mm", 84), ("length_mm", 80),
-    ("width_mm", 54), ("width_mm", 50),
-)
 COMBINED = {
     "length_mm": 84, "width_mm": 54, "height_mm": 32, "wall_mm": 3,
 }
@@ -24,18 +15,22 @@ COMBINED = {
 
 def test_parameter_sequence(model: NativeModelProbe) -> None:
     """Retain the eight original edit and restore states."""
-    p = DEFAULTS.copy()
-    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
+    nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    p = nominal.copy()
+    changes = tuple(row for name, value in (("height_mm", 32), ("wall_mm", 3),
+                    ("length_mm", 84), ("width_mm", 54))
+                    for row in ((name, value), (name, nominal[name])))
+    for (name, value), body in zip(changes, model.edit_sequence(changes), strict=True):
         p[name] = value
-        _check_enclosure(body, **p)
+        _check_enclosure(body, model.contract["tolerance_mm3"], **p)
 
 
 def test_combined_parameters(model: NativeModelProbe) -> None:
     """Change all four enclosure dimensions together for regression."""
-    _check_enclosure(next(model.edit_sequence((COMBINED,))), **COMBINED)
+    _check_enclosure(next(model.edit_sequence((COMBINED,))), model.contract["tolerance_mm3"], **COMBINED)
 
 
-def _check_enclosure(body: Body, *, length_mm: float, width_mm: float,
+def _check_enclosure(body: Body, volume_tolerance: float, *, length_mm: float, width_mm: float,
                      height_mm: float, wall_mm: float) -> None:
     """Check independent shell/feature geometry and fixed XY locations."""
     l, w, h, t = length_mm, width_mm, height_mm, wall_mm
@@ -43,7 +38,7 @@ def _check_enclosure(body: Body, *, length_mm: float, width_mm: float,
         (body.minimum, (-l / 2, -w / 2, 0)),
         (body.maximum, (l / 2, w / 2, h + 2)),
     ):
-        assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
+        assert all(isclose(a, b, rel_tol=0, abs_tol=body.tolerance)
                    for a, b in zip(actual, expected, strict=True))
     shell = l * w * h - (l - 2 * t) * (w - 2 * t) * (h - t)
     lip = 2 * ((l - 2 * t + 2) * (w - 2 * t + 2)
@@ -52,7 +47,7 @@ def _check_enclosure(body: Body, *, length_mm: float, width_mm: float,
     bosses = 2 * pi * (3.5**2 - 1.25**2) * 12
     rest = 16 * 24 * 3
     assert isclose(body.volume, shell + lip + snap + bosses + rest,
-                   rel_tol=0, abs_tol=0.05)
+                   rel_tol=0, abs_tol=volume_tolerance)
     centers = [[-30, -15], [30, 15]]
     body.require_cylindrical_walls(
         [{"center_mm": center, "radius_mm": radius,

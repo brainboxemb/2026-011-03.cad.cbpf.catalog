@@ -36,6 +36,30 @@ explicit types where available and useful failure diagnostics. See the
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
 
+## One source for nominal test values
+
+The runner loads the independent expected YAML before calling the model's
+Python tests. In these tests, `model.contract` is the loaded YAML; it is
+not the CAD model or the measured results. Read the nominal parameter
+values, independent nominal reference measurements and shared tolerances
+from it. For example:
+
+```python
+nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+changes = {"thickness_mm": 12}
+expected = {**nominal, **changes}
+body = next(model.edit_sequence((changes,)))
+```
+
+Calculate the expected changed geometry from `expected` and the
+independent design formulas. Use the existing contract limits for the
+same measured quantities. Keep special limits (such as angle tolerance
+in degrees) separate from the millimeter limit. Keep the requested
+edit values, formulas and independent changed-state reference values in
+Python. Do not copy nominal defaults into Python or obtain expectations
+from the actual model. The Verification Specification remains a readable
+description with numeric examples; it does not supply executable data.
+
 ## SMART requirements and verification scope
 
 Write the product requirement before selecting a verification method.
@@ -119,7 +143,7 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | `appearance`, `presentation` | Native color and, for presentation, material name and density. |
 | `assembly` | Named placements, definition ownership, frames, physical body geometry/material and allowed contacts. |
 | `joint_motion` | Actual design-required native joint travel, limits, poses and reopen/restore checks. |
-| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full only. |
+| `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full and regression. |
 | `model_checks` | Boolean requiring the matching Python test file. |
 | `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full only. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
 | `edited_reopen` | Existing explicit selection of changed parameter states that must be saved and reopened. |

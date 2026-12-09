@@ -202,8 +202,11 @@ Using the dimensions of section 3.1, the volume removed by four seats is
 
 S = 4π[b²(l−e)+(b+e)²e+h²(q−e)+(h+e)²e+(h−b)(b²+bh+h²)/3].
 
-Expected volume = sharp nominal volume + length delta + width delta +
-C − (S−S_nominal). The helper evaluates the unrounded formula.
+Expected volume = variant nominal volume + length delta + width delta +
+(C−C_nominal) − (S−S_nominal). The Python checks read the nominal
+parameters, volume and comparison limits from the matching expected YAML.
+The three nominal volumes satisfy the original sharp-baseline formula;
+this rearrangement retains the independent geometry calculation.
 
 See the [historical verification](../../../../docs/dhf/history/design/models/components/corner_bracket/verification.md)
 and [original requirements](../../../../docs/dhf/history/design/models/components/corner_bracket/requirements.md)
