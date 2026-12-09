@@ -37,3 +37,5 @@ qualification and review; policy merge, permanent checks and retrospective.
 
 Reserved on DEV 1b64829ce7b7f29d4df161ba58d5032742d421a9, S128
 18dfc7c33ce0191dc572619cb4c41fbc374efb17.
+
+Source candidate: fixed section and perforation constants name the physical pattern and derive all end thresholds; build delegates to blank, two cuts and fold methods. Rectangular primitive replaces the four-point rectangular polygon; its symbolic Y center keeps the fixed end at zero. Retain the proven fixed-direction public fold datum rather than add four dependent native sketch features solely for endpoint length. Existing native checks independently require all four actual bend lengths to follow stock length. Bracket imports the existing rail section interface; independent model contracts remain unchanged. Full qualification pending.

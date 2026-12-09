@@ -14,7 +14,12 @@ fabrication order. Owner `models/components/mounting_rail_m8`, public ID
 - Transverse slots 15 × 8.4, centres 87.5 + 100n mm.
 
 The developed flat blank uses BA = π/2 × (R + K × T) and projection =
-(R + T) − BA/2. All openings are physically cut before the folds.
+(R + T) − BA/2. The model calculates the flat width and two fold
+datums from the fixed section dimensions, then creates a rectangular
+sheet from Y=0 to the selected length. All openings are physically cut
+before the folds. The fixed-direction fold datums cover the full
+actual sheet; the independent checks measure each bend length after
+edits. The bracket imports the rail's fixed section dimensions.
 
 ## Length-only authoring
 
@@ -40,7 +45,8 @@ unchanged original STEP and independently enumerated physical opening axes.
 
 ## Verification scope
 
-See `verify/qualification.md` and `reference/README.md`. Generic geometry
+See [verification specification](verify/verification.md) and
+[retained reference](reference/README.md). Generic geometry
 comes from the published 27/18 reference section; the supplied retail source
 establishes 1000 mm length, galvanized steel, thickness and M8 application.
 Actual manufacturer dimensions, manufacturing minimum edge clearance and
