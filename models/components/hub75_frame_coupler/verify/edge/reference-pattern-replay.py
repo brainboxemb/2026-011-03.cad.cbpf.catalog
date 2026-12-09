@@ -22,7 +22,7 @@ FAMILIES = {"edge": (85, 148, 156, 4), "corner-left": (90, 150, 159, 2),
             "corner-right": (94, 152, 162, 2)}
 
 def load(name, owner):
-    spec = importlib.util.spec_from_file_location(name, ROOT / "cbpf" / owner / "reference-replay.py")
+    spec = importlib.util.spec_from_file_location(name, ROOT / "verify" / owner / "reference-replay.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
