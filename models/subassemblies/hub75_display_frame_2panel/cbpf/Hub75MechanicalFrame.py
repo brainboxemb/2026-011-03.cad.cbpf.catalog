@@ -8,8 +8,8 @@ from Hub75EdgeTubeComponents import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
 from Hub75CornerTubeComponents import CornerCouplerTubeRail, CornerCouplerTubeReceiver
 from Hub75FrameTube10mm import Hub75FrameTube10mm
 from Hub75FrameTubeMaterials import ALUMINIUM
-from Hub75TubeClampFree import Hub75TubeClampFree
-from Hub75TubeClampMaleFree import Hub75TubeClampMaleFree
+from Hub75TubeClampFemale import Hub75TubeClampFemale
+from Hub75TubeClampMale import Hub75TubeClampMale
 
 # Fixed Medium source datum; no unsupported size/configuration claims.
 # Frame viewed in XZ (tube axes along X, both at Y=-6):
@@ -92,7 +92,7 @@ class MechanicalFrame:
         tube.instance(name="Tube-Bottom").at(y=TUBE_Y_MM, z=TUBE_BOTTOM_Z_MM)
 
         # Each explicit instance starts at identity and shares compatible geometry.
-        clamp = Hub75TubeClampMaleFree if self.receiver else Hub75TubeClampFree
+        clamp = Hub75TubeClampMale if self.receiver else Hub75TubeClampFemale
         for x in CLAMP_STATIONS_MM:
             clamp.instance(name=f"Clamp-Top-{x:+g}").at(
                 x=x, y=TUBE_Y_MM, z=TUBE_TOP_Z_MM, rotation=TOP_ROTATION)
