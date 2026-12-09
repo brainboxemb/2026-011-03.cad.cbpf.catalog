@@ -11,4 +11,4 @@ Issue [#228](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/
 
 ## Status
 
-Reserved.
+Implemented for ten owners with Python tests; Hinge already uses YAML joint-motion checks and requires no Python changes. Reuse loaded model.contract and Body.tolerance rather than introducing new runner APIs. Python retains changed-state data and independent formulas. Nominal Sheet Metal Bracket volume now uses the existing YAML value 30855.259738563425 instead of the separately rounded 30855.259738561967 mm³ (difference 1.458e-9 mm³; existing 0.05 mm³ limit unchanged). Verification specifications retain their readable numeric examples. Candidate qualification pending.

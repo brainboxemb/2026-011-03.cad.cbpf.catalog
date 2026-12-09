@@ -8,16 +8,15 @@ and the four-bend K-factor/allowance contract. See verification.md.
 from __future__ import annotations
 
 from math import isclose, radians, tan
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from cad_model_build.model_probe import Body, NativeModelProbe
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 
 from cad_model_build.parameter_verification import verify_table
 from cad_model_build.snapshot_batch import query, reset_document
 
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
 
 
 def test_blank_width(model: NativeModelProbe) -> None:
@@ -37,7 +36,8 @@ def test_long_flange_height(model: NativeModelProbe) -> None:
     # horizontally by 5 / tan(60 degrees). Check this explicitly, not via a
     # looser tolerance or a replacement reference STEP.
     extended, restored = model.edit_sequence((
-        ("long_flange_height_mm", 35), ("long_flange_height_mm", model.contract["parameters"]["long_flange_height_mm"]["value"]),
+        ("long_flange_height_mm", 35),
+        ("long_flange_height_mm", model.contract["parameters"]["long_flange_height_mm"]["value"]),
     ))
     maximum = model.contract["bodies"][0]["maximum"]
     rise = 35 - model.contract["parameters"]["long_flange_height_mm"]["value"]
@@ -48,8 +48,7 @@ def test_long_flange_height(model: NativeModelProbe) -> None:
           f"restored max={restored.maximum}, volume={restored.volume}", flush=True)
     _check_bounds(model, extended, expected)
     assert extended.volume > model.contract["bodies"][0]["volume_mm3"]
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def test_hem_length(model: NativeModelProbe) -> None:
@@ -57,7 +56,8 @@ def test_hem_length(model: NativeModelProbe) -> None:
     # An inward return grows in material, without moving the external bend
     # or the other flanges. It must restore the original envelope and mass.
     extended, restored = model.edit_sequence((
-        ("hem_length_mm", 10), ("hem_length_mm", model.contract["parameters"]["hem_length_mm"]["value"]),
+        ("hem_length_mm", 10),
+        ("hem_length_mm", model.contract["parameters"]["hem_length_mm"]["value"]),
     ))
     print(f"Native bracket hem edit: min={extended.minimum}, "
           f"max={extended.maximum}, volume={extended.volume}", flush=True)
@@ -67,8 +67,7 @@ def test_hem_length(model: NativeModelProbe) -> None:
     added_volume = p["depth_mm"]["value"] * p["thickness_mm"]["value"] * (10 - p["hem_length_mm"]["value"])
     assert isclose(extended.volume, model.contract["bodies"][0]["volume_mm3"] + added_volume,
                    rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def test_end_flange_height(model: NativeModelProbe) -> None:
@@ -77,7 +76,8 @@ def test_end_flange_height(model: NativeModelProbe) -> None:
     # long flanges. A longer end flange must add material; the long-side
     # blank extent and the hem's outside bend remain fixed.
     extended, restored = model.edit_sequence((
-        ("end_flange_height_mm", 22), ("end_flange_height_mm", model.contract["parameters"]["end_flange_height_mm"]["value"]),
+        ("end_flange_height_mm", 22),
+        ("end_flange_height_mm", model.contract["parameters"]["end_flange_height_mm"]["value"]),
     ))
     print(f"Native bracket end flange edit: min={extended.minimum}, "
           f"max={extended.maximum}, volume={extended.volume}", flush=True)
@@ -85,8 +85,7 @@ def test_end_flange_height(model: NativeModelProbe) -> None:
         assert isclose(a, b, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
     assert isclose(extended.maximum[1], model.contract["bodies"][0]["maximum"][1], rel_tol=0, abs_tol=model.contract["tolerance_mm"])
     assert extended.volume > model.contract["bodies"][0]["volume_mm3"]
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def test_thickness(model: NativeModelProbe) -> None:
@@ -103,8 +102,7 @@ def test_thickness(model: NativeModelProbe) -> None:
     # rule/edge-flange/hem chain without repeating any parameter transaction.
     _check_edited_reopen(model, thicker, {"thickness_mm": 2.5})
     restored = next(states)
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def test_end_flange_angle(model: NativeModelProbe) -> None:
@@ -128,8 +126,7 @@ def test_bend_radius(model: NativeModelProbe) -> None:
         assert any(isclose(r, wanted, rel_tol=0, abs_tol=model.contract["tolerance_mm"]) for r in radii), radii
     model.edits[-1]["checks"].append({"kind": "bend_radii", "observed": radii})
     restored = next(states)
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def test_k_factor(model: NativeModelProbe) -> None:
@@ -158,18 +155,25 @@ def test_k_factor(model: NativeModelProbe) -> None:
         assert isclose(flat["k_factor"], wanted, rel_tol=0, abs_tol=1e-8)
         # Native source: two 90-degree upward bends, one 60-degree
         # upward bend, and the inherited 0.01 mm-gap downward hem.
-        for bend, (angle, radius, direction) in zip(
+        for bend, (angle, bend_radius, direction) in zip(
             flat["bends"], ((long_angle, radius, "up"), (long_angle, radius, "up"),
                             (end_angle, radius, "up"), (180, 0.005, "down")), strict=True,
         ):
             assert isclose(bend["angle_deg"], angle, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
-            assert isclose(bend["radius"], radius, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
+            assert isclose(bend["radius"], bend_radius, rel_tol=0, abs_tol=model.contract["tolerance_mm"])
             assert bend["direction"] == direction
-            assert isclose(bend["allowance"], radians(angle) * (radius + wanted * thickness),
+            assert isclose(bend["allowance"], radians(angle) * (bend_radius + wanted * thickness),
                            rel_tol=0, abs_tol=model.contract["tolerance_mm"]), bend
         model.edits[-1]["checks"].append({"kind": "flat_pattern", "observed": flat})
-    _check_bounds(model, body, model.contract["bodies"][0]["maximum"])
-    assert isclose(body.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, body)
+
+
+def _check_restored(model: NativeModelProbe, body: Body) -> None:
+    """Compare restored geometry with the independent nominal YAML values."""
+    nominal = model.contract["bodies"][0]
+    _check_bounds(model, body, nominal["maximum"])
+    assert isclose(body.volume, nominal["volume_mm3"],
+                   rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
 
 
 def _check_bounds(model: NativeModelProbe, body: Body, maximum: tuple[float, ...] | list[float]) -> None:
@@ -188,8 +192,7 @@ def _check_extension(model: NativeModelProbe, name: str, increased: float, axis:
     print(f"Native bracket edit {name}={increased}: min={extended.minimum}, max={extended.maximum}, volume={extended.volume}", flush=True)
     _check_bounds(model, extended, maximum)
     assert extended.volume > model.contract["bodies"][0]["volume_mm3"]
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
 
 
 def _check_edited_reopen(model: NativeModelProbe, body: Body, changes: dict[str, float]) -> None:
@@ -231,5 +234,4 @@ def _check_changed_flange(model: NativeModelProbe, name: str, changed: float) ->
     # A change in the flange angle must change the solid, not only the
     # parameter table. The original source fixes the restored envelope/mass.
     assert not isclose(edited.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
-    _check_bounds(model, restored, model.contract["bodies"][0]["maximum"])
-    assert isclose(restored.volume, model.contract["bodies"][0]["volume_mm3"], rel_tol=0, abs_tol=model.contract["tolerance_mm3"])
+    _check_restored(model, restored)
