@@ -146,7 +146,7 @@ jobs:
         if: steps.test-output.outputs.enabled == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: cad-test-output-${{ github.run_id }}-${{ github.run_attempt }}
+          name: cad-test-output-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/test/
           if-no-files-found: error
 

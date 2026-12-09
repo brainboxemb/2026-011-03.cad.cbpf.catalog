@@ -266,8 +266,11 @@ It must invoke the publisher from the separate exact stable checkout using
 `--repo <candidate-checkout> --publisher-repo .`. The current frozen proposal uses
 an explicit MAIN-only dispatch selecting the PR number, CI run ID, attempt and
 source SHA. It verifies the open same-repository DEV PR, successful CI job and
-build/output steps, resolves exactly one artifact ID, and stages the downloaded
-files from a separate directory after checking the matching committed build.yml.
+build/output steps, resolves exactly one PR-number/run/attempt artifact ID, and
+stages the downloaded files from a separate directory after checking the matching
+committed build.yml. It resolves the expected model plan from the committed
+configuration and compares it with the final artifact plan, including verified
+drawing records. This is a read-only check, not a second CAD build.
 The publisher checks both
 origins, routing configuration, clean relevant inputs, current source refs
 and regular artifact trees. This protects the Git write implementation from

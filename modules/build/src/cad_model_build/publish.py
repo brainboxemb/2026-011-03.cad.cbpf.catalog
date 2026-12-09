@@ -47,7 +47,7 @@ def _require_fresh_source(repo: Path, source_ref: str, source_sha: str) -> None:
         )
 
 
-def _require_regular_tree(root: Path) -> None:
+def require_regular_tree(root: Path) -> None:
     """Reject links, nested repositories and special files before copying artifacts."""
     if root.resolve() != root or not root.is_dir():
         raise PublishError(f"unsafe publication directory: {root}")
@@ -84,7 +84,7 @@ def _trusted_test_publisher(repo: Path, project, publisher_repo: Path | None):
                        "--", *inputs], cwd=path).stdout.strip()
         if status:
             raise PublishError(f"publication input checkout is dirty: {path}")
-    _require_regular_tree(repo / project.models_root)
+    require_regular_tree(repo / project.models_root)
     stable_sha = checked_out_sha(publisher)
     _require_fresh_source(publisher, trusted.stable_branch, stable_sha)
     return publisher, stable_sha
@@ -311,7 +311,7 @@ def _update_test_scope(
             f"rolling test output requires durable {baseline_namespace!r} baseline"
         )
 
-    _require_regular_tree(baseline_scope)
+    require_regular_tree(baseline_scope)
     baseline_plan = _read_plan(baseline_plan_path)
     if baseline_plan.get("namespace") != baseline_namespace:
         raise PublishError("rolling test baseline namespace is invalid")
@@ -433,7 +433,7 @@ def publish(
             )
 
     candidate_scope = repo / project.output_root / namespace
-    _require_regular_tree(candidate_scope)
+    require_regular_tree(candidate_scope)
     candidate_plan = _read_plan(candidate_scope / "build-plan.json")
     if candidate_plan.get("publication_previews", True) is not True:
         raise PublishError("Independent qualification output cannot be published")

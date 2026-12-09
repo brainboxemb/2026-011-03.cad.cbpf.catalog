@@ -59,7 +59,7 @@ class DevTransferIntegration(unittest.TestCase):
         upload = next(s for s in ci["verify"]["steps"]
                       if s.get("name") == "Upload rolling test candidate")
         download = next(s for s in steps if s.get("uses") == "actions/download-artifact@v7")
-        self.assertEqual(upload["with"]["name"], "cad-test-output-${{ github.run_id }}-${{ github.run_attempt }}")
+        self.assertEqual(upload["with"]["name"], "cad-test-output-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}")
         self.assertEqual(download["with"]["artifact-ids"], "${{ steps.review.outputs.artifact_id }}")
         self.assertEqual(download["with"]["run-id"], "${{ steps.review.outputs.run_id }}")
         self.assertEqual(download["with"]["path"], "review-artifact")

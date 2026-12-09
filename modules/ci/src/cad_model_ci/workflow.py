@@ -11,7 +11,12 @@ import subprocess
 
 from .config import load_build, load_project
 from .history import _json
-from cad_model_build.plan import source_sha
+from cad_model_build.drawing_artifacts import attach_drawing_artifacts
+from cad_model_build.plan import resolve_plan, source_sha
+from cad_model_build.publish import require_regular_tree
+
+from .items import discover_models, select
+from .selection import expand_model_dependents
 
 
 def _permanent_branches(project):
@@ -119,7 +124,7 @@ def review_request(*, project, repository: str, token: str, pr_number: int,
         if (len(matches) != 1 or matches[0].get("status") != "completed"
                 or matches[0].get("conclusion") != "success"):
             raise ValueError(f"TEST requires successful CI step: {step}")
-    name = f"cad-test-output-{run_id}-{attempt}"
+    name = f"cad-test-output-pr-{pr_number}-{run_id}-{attempt}"
     result = _json(f"{api}/actions/runs/{run_id}/artifacts?name={name}&per_page=100", token)
     artifacts = result.get("artifacts", [])
     if result.get("total_count") != 1 or len(artifacts) != 1:
@@ -156,8 +161,9 @@ def stage_review_candidate(*, publisher: Path, repo: Path, artifact: Path,
     if status or source_sha(repo) != sha:
         raise ValueError("TEST candidate configuration or source changed")
     trusted, project = load_project(publisher), load_project(repo)
-    if project.output_root != trusted.output_root:
-        raise ValueError("TEST candidate output root differs from stable configuration")
+    if (project.output_root != trusted.output_root
+            or project.models_root != trusted.models_root):
+        raise ValueError("TEST candidate paths differ from stable configuration")
     if branch in _permanent_branches(trusted):
         raise ValueError("TEST requires a temporary source branch")
     selection = load_build(repo, branch)
@@ -177,6 +183,29 @@ def stage_review_candidate(*, publisher: Path, repo: Path, artifact: Path,
     observed = rolling_source(plan, project)
     if observed != {"exists": "true", "source_ref": branch, "source_sha": sha}:
         raise ValueError("TEST artifact does not match the selected source")
+    require_regular_tree(artifact)
+    models_root = repo / project.models_root
+    require_regular_tree(models_root)
+    status = subprocess.check_output(
+        ["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all",
+         "--", str(project.models_root)], text=True).strip()
+    if status:
+        raise ValueError("TEST candidate model inputs are not clean")
+    # Use the same inventory, dependent expansion, and plan resolver as CI.
+    # TEST comes from a temporary DEV PR, whose default verification is baseline.
+    models = discover_models(repo, project)
+    expanded = expand_model_dependents(selection, models)
+    expected = resolve_plan(repo=repo, project=project, models=models,
+                            selected_ids=tuple(model.id for model in select(models, expanded.models)),
+                            namespace="test", source_ref=branch,
+                            verification=selection.verification or "baseline")
+    if not expected["models"]:
+        raise ValueError("TEST requires at least one selected model")
+    # The build adds only verified drawing records to its resolved plan.
+    # Recreate them from the downloaded files; do not execute candidate code.
+    attach_drawing_artifacts(artifact, expected)
+    if json.loads(plan.read_text(encoding="utf-8")) != expected:
+        raise ValueError("TEST artifact plan differs from the committed model selection")
     output.mkdir(parents=True)
     shutil.move(str(artifact), str(output / "test"))
     if test_output(repo, branch) != {"enabled": "true"}:

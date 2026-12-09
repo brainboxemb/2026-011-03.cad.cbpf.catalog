@@ -1,10 +1,15 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import subprocess
 from copy import deepcopy
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+
+from cad_model_build.config import load_project as read_project
+from cad_model_build.plan import resolve_plan, source_sha
+from cad_model_ci.items import discover_models
 
 from cad_model_ci.workflow import (pages_route, rolling_source, test_output, qualification_summary,
                                    review_request, stage_review_candidate)
@@ -85,7 +90,7 @@ class WorkflowAdapterTests(unittest.TestCase):
                        for step in ("Run selected project items", "Detect rolling test output",
                                     "Upload rolling test candidate")]}]}
         artifacts = {"total_count": 1, "artifacts": [
-            {"id": 13, "name": "cad-test-output-11-2", "expired": False, "size_in_bytes": 100,
+            {"id": 13, "name": "cad-test-output-pr-12-11-2", "expired": False, "size_in_bytes": 100,
              "workflow_run": {"id": 11, "head_branch": "issue/review", "head_sha": sha,
                               "repository_id": 20, "head_repository_id": 20}}]}
         args = dict(project=self.project, repository=repository, token="test-token",
@@ -96,7 +101,7 @@ class WorkflowAdapterTests(unittest.TestCase):
                 "run_id": "11", "run_number": "5", "run_attempt": "2", "artifact_id": "13"})
             self.assertEqual(api.call_count, 5)
             self.assertTrue(api.call_args_list[-1].args[0].endswith(
-                "/actions/runs/11/artifacts?name=cad-test-output-11-2&per_page=100"))
+                "/actions/runs/11/artifacts?name=cad-test-output-pr-12-11-2&per_page=100"))
         cases = [
             (0, {"id": 99}), (1, {"run_attempt": 1}), (1, {"conclusion": "failure"}),
             (1, {"status": "in_progress"}), (1, {"event": "workflow_dispatch"}),
@@ -123,7 +128,8 @@ class WorkflowAdapterTests(unittest.TestCase):
             with self.subTest(changes=changes), patch("cad_model_ci.workflow._json",
                      side_effect=responses), self.assertRaises(ValueError):
                 review_request(**args)
-        for changes in ({"expired": True}, {"name": "cad-test-output-11-1"},
+        for changes in ({"expired": True}, {"name": "cad-test-output-pr-12-11-1"},
+                        {"name": "cad-test-output-pr-99-11-2"},
                         {"workflow_run": {**artifacts["artifacts"][0]["workflow_run"], "id": 99}},
                         {"size_in_bytes": 0}):
             responses = deepcopy([workflow, run, pr, jobs, artifacts])
@@ -135,38 +141,83 @@ class WorkflowAdapterTests(unittest.TestCase):
             review_request(**{**args, "attempt": 0})
         api.assert_not_called()
 
-    def test_stage_review_requires_explicit_request_and_separate_output(self):
+    def test_stage_review_requires_committed_selection_and_exact_plan(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             publisher, repo, artifact = (root / name for name in ("stable", "candidate", "download"))
             for path in (publisher, repo, artifact):
                 path.mkdir()
-            (repo / "ci.yml").write_text("schema: 1")
+            project_config = (
+                "schema: 1\nbranches: {stable: main, development: dev}\n"
+                "generated: {build_branch: build}\n"
+                "dependencies:\n"
+                "  forge: {repository: brainboxemb/lib.py.cad.cbpf, version: "
+                + "a" * 40 + ", snapshot: step0121}\n"
+                "  solidcraft: {image: ghcr.io/brainboxemb/cad-solidcraft:v0.3.13, version: 0.57.0}\n"
+                "roots: {modules: modules, models: models, output: build}\n")
+            for path in (publisher, repo):
+                (path / "ci.yml").write_text(project_config)
+            model = repo / "models/box"
+            (model / "cbpf").mkdir(parents=True)
+            (model / "ci.yml").write_text(
+                "schema: 1\nid: box\nbuilder: forge\nsource: cbpf/model.py\n")
+            (model / "cbpf/model.py").write_text("raise AssertionError('Do not execute CAD')\n")
             config = repo / "build.yml"
             raw = ("schema: 1\nbranch: issue/review\nmodules: []\n"
-                   "models: all\ntasks: [build]\n")
+                   "models: [box]\ntasks: [build]\nverification: full\n")
             config.write_text(raw)
-            sha = "a" * 40
-            plan = {"schema": 1, "namespace": "test", "source_sha": sha,
-                    "source_ref": "issue/review"}
-            (artifact / "build-plan.json").write_text(json.dumps(plan))
+
+            def git(*args):
+                return subprocess.check_output(["git", "-C", str(repo), *args],
+                                               text=True, stderr=subprocess.STDOUT).strip()
+
+            git("init")
+            git("config", "user.name", "Local Test")
+            git("config", "user.email", "test@example.invalid")
+            git("add", ".")
+            git("commit", "-m", "candidate without review request")
             args = dict(publisher=publisher, repo=repo,
                         artifact=publisher / ".." / artifact.name,
-                        branch="issue/review", sha=sha)
-            with (patch("cad_model_ci.workflow.subprocess.check_output", return_value=""),
-                  patch("cad_model_ci.workflow.source_sha", return_value=sha)):
+                        branch="issue/review", sha=source_sha(repo))
+            with patch("cad_model_ci.workflow.load_project", side_effect=read_project):
                 with self.assertRaisesRegex(ValueError, "explicit output.scope"):
                     stage_review_candidate(**args)
                 self.assertTrue(artifact.exists())
                 config.write_text(raw + "output: {scope: test}\n")
+                with self.assertRaisesRegex(ValueError, "configuration or source changed"):
+                    stage_review_candidate(**args)
+                git("add", "build.yml")
+                git("commit", "-m", "request review")
+                sha = source_sha(repo)
+                args["sha"] = sha
+                project = read_project(repo)
+                plan = resolve_plan(repo=repo, project=project,
+                                    models=discover_models(repo, project),
+                                    selected_ids=("box",), namespace="test",
+                                    source_ref="issue/review", verification="full")
+                path = artifact / "build-plan.json"
+                path.write_text(json.dumps(plan))
                 (repo / "build").symlink_to(publisher, target_is_directory=True)
                 with self.assertRaisesRegex(ValueError, "must not exist"):
                     stage_review_candidate(**args)
                 (repo / "build").unlink()
-                (artifact / "build-plan.json").write_text(json.dumps({**plan, "source_sha": "b"*40}))
+                path.write_text(json.dumps({**plan, "source_sha": "b"*40}))
                 with self.assertRaisesRegex(ValueError, "does not match"):
                     stage_review_candidate(**args)
-                (artifact / "build-plan.json").write_text(json.dumps(plan))
+                for bad in ({**plan, "verification": "baseline"},
+                            {**plan, "models": []},
+                            {**plan, "forge": {**plan["forge"], "version": "c" * 40}},
+                            {**plan, "models": [{**plan["models"][0], "commands": "other.json"}]}):
+                    path.write_text(json.dumps(bad))
+                    with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "committed model selection"):
+                        stage_review_candidate(**args)
+                    self.assertFalse((repo / "build").exists())
+                    self.assertTrue(artifact.exists())
+                path.write_text(json.dumps(plan))
+                (artifact / "unsafe").symlink_to(repo / "ci.yml")
+                with self.assertRaisesRegex(RuntimeError, "unsafe publication entry"):
+                    stage_review_candidate(**args)
+                (artifact / "unsafe").unlink()
                 stage_review_candidate(**args)
                 self.assertFalse(artifact.exists())
                 self.assertEqual(json.loads((repo / "build/test/build-plan.json").read_text()), plan)
