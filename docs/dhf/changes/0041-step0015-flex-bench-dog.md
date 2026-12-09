@@ -12,4 +12,4 @@ Catalog step0015, [issue #242](https://github.com/brainboxemb/2026-011-04.cad.cb
 
 ## Status
 
-Reserved.
+Regression [48276389331](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48276389331) passed at `4469804c254921d1580d04b7d8b202d6d1a2b822`: two tests, ten dimensional edits, two configuration transitions, Installed reopen, 44 logo rays and independent STEP. CAD build and verification 5.90 s, pipeline 21.47 s, CI job 35 s. Parameter change RPCs total 1.59 s. No construction change warranted. All 13 relative links resolve; CAD, expected YAML and all three reference files unchanged. Full pending.
