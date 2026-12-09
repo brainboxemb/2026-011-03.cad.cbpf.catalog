@@ -69,3 +69,5 @@ build and verification took 101.14 s; total build pipeline 113.90 s.
 Merged DEV revision 5d20c88c3b7136f04d0c1d8e6057ad82f89643ce. No design,
 reference, pin, process or publication change. Male profile and flank
 construction remain a separate source-review target.
+Permanent DEV CI 48391388909, qualification 48391418877 and cleanup
+48391392253 passed; no additional parked-model CAD runs claimed.
