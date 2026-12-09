@@ -16,4 +16,4 @@ a radius correction would change the design and needs independent approval.
 Do not merge a failing radius experiment or replace independent references.
 No new generic CAD API, runtime path configuration, activation or publication.
 
-Status: reserved; implementation pending.
+Implemented import and naming candidate using existing configured roots. Corner rounded profile uses descriptive dimensions; existing exact arcs retained for separate radius diagnostic. Full qualification pending.

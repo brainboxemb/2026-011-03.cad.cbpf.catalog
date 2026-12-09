@@ -1,5 +1,5 @@
 """Plain Edge Coupler."""
-from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
-from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeCoupler
+from Hub75CouplerAppearance import SOURCE_RED
+from Hub75EdgeCoupler import EdgeCoupler
 
 model = EdgeCoupler().with_appearance(SOURCE_RED)

@@ -229,8 +229,13 @@ avoid duplication. Reuse an existing generic component only where it
 represents the same design intent. Do not introduce a shared screen or
 subassembly merely because two assemblies have similar geometry.
 
-Root `ci.yml` defines the CBPF S110 `execution.import_paths`. Use ordinary
-module imports and unique, recognizable reusable module filenames. Keep
+Root `ci.yml` defines `execution.import_paths: [models/**/cbpf]`. In CAD
+model authoring sources use `from cbpf import *` (the public API is limited
+by CBPF's `__all__`). Use short ordinary module imports from these configured
+roots and unique, recognizable reusable module filenames. Do not spell out
+repository-relative `models.components...cbpf` imports. For shared design
+dimensions use a module import and qualify the constants, rather than a
+long list of imported names. Verification/tooling imports remain explicit. Keep
 model entrypoints `model.py` and avoid importing them as libraries.
 Keep explicit owner dependencies in model-local `ci.yml`.
 

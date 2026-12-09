@@ -1,11 +1,11 @@
 """Reusable fixed-Medium coupler frame and optional tube/Free-clamp hardware."""
-from cbpf import assembly
-from models.components.hub75_frame_coupler.cbpf.center.component import CenterCoupler
-from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
-from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeCoupler
-from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerCoupler
-from models.components.hub75_frame_coupler.cbpf.edge.tube_components import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
-from models.components.hub75_frame_coupler.cbpf.corner.tube_components import CornerCouplerTubeRail, CornerCouplerTubeReceiver
+from cbpf import *
+from Hub75CenterCoupler import CenterCoupler
+from Hub75CouplerAppearance import SOURCE_RED
+from Hub75EdgeCoupler import EdgeCoupler
+from Hub75CornerCoupler import CornerCoupler
+from Hub75EdgeTubeComponents import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
+from Hub75CornerTubeComponents import CornerCouplerTubeRail, CornerCouplerTubeReceiver
 from models.components.hub75_frame_tube.cbpf.component import Hub75FrameTube10mm
 from models.components.hub75_frame_tube.cbpf.materials import ALUMINIUM
 from models.components.hub75_tube_clamp.cbpf.female_component import Hub75TubeClampFree
