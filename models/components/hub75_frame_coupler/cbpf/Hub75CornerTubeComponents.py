@@ -1,7 +1,7 @@
 """Corner couplers with an integrated tube-clamp interface."""
-from cbpf import Anchor, Axis, Cylinder, component
-from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerGeometry
-from models.components.hub75_frame_coupler.cbpf.tube_interfaces import (
+from cbpf import *
+from Hub75CornerCoupler import CornerGeometry
+from Hub75CouplerTubeInterfaces import (
     FOOT_REAR_Y_MM, FOOT_START_Z_MM, FOOT_WIDTH_MM,
     TUBE_AXIS_Y_MM, TUBE_AXIS_Z_MM, TUBE_CLEARANCE_D_MM,
     add_dovetail_receivers, add_slide_rails, chamfer_rail_entries, cut_boxes,

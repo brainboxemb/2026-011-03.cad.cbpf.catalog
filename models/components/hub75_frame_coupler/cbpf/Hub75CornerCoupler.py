@@ -1,26 +1,16 @@
 """Exact plain Corner geometry shared by both handed variants."""
 import math
 
-from cbpf import (
-    Anchor, ArcBy, ArcTo, Axis, Close, Cylinder, Direction, Hole,
-    LineTo, Loft, Path2D, Plane, Sketch, Start, Vector, cadmath, component,
-)
-from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
-    RIB_X_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM, INNER_RADIUS_MM,
-    GUIDE_MARGIN_MM, BUSHING_Z_MM, BUSHING_RADIUS_MM, BUSHING_GAP_MM,
-    RELIEF_RADIUS_MM, RELIEF_DEPTH_MM, TUBE_RADIUS_MM, TUBE_GAP_MM,
-    TUBE_DEPTH_MM, PAD_RADIUS_MM, PAD_HEIGHT_MM, PIN_RADIUS_MM,
-    PIN_HEIGHT_MM, SEAM_WIDTH_MM, TAPER_LENGTH_MM,
-    EDGE_END_REAR_MM, EDGE_END_INNER_MM, EDGE_SCREW_IN_MM, CLEARANCE_SPAN_MM,
-)
+from cbpf import *
+import Hub75CouplerDimensions as dims
 
-from models.components.hub75_frame_coupler.cbpf.reference_features import (
+from Hub75CouplerReferenceFeatures import (
     cut_reference_marks, cut_corner_reference_holes,
 )
 
 CORNER_OUT_MM = 19.5
 DIAGONAL = math.sqrt(0.5)
-# Proposed design margin from #12; diagnostic only, not approved for release.
+# Proposed straight tangent margin from #12; diagnostic only.
 MIN_TANGENT_MM = 0.25
 
 
@@ -39,50 +29,35 @@ class CornerGeometry:
 
     def build(self):
         """Form the stock, clear the panel ribs, fit fasteners and add the interface."""
-        # XZ outline, before rounding and the optional right-side reflection:
+        # XZ outline of the left blank before rounding (not to scale):
         #
         #                 +Z
-        #           a +---+ b     CORNER_OUT_MM
-        #             |   |
-        #     +-------+   +---------+  top
-        #     |                     |
-        #     +-------+   +---------+  bottom
-        #             |   |
-        #             +---+        -size_mm/2
-        #   -out      a   b       +size_mm/2  -> +X
+        #                 ^
+        #      outside_x  |  arm_x
+        #             +------+         Z=CORNER_OUT_MM
+        #             |      |
+        #     +-------+      +-------+ Z=top
+        #     |                      |
+        #     +-------+      +-------+ Z=bottom
+        #             |      |
+        #             +------+         Z=-half
+        # -CORNER_OUT_MM             +half  -> +X
         #
-        # a = outside_x, b = arm_x. Round outer and re-entrant
-        # corners separately; the fitted panel rib defines the inner limits.
+        # Round convex and concave corners separately. The fitted
+        # panel rib establishes the inner limits of the guide walls.
         half = self.size_mm / 2
-        inside_x = RIB_X_MM + self.fit_mm
-        inside_top = self.fit_mm - EDGE_END_REAR_MM
-        inside_bottom = -EDGE_END_INNER_MM - self.fit_mm
+        inside_x = dims.RIB_X_MM + self.fit_mm
+        inside_top = self.fit_mm - dims.EDGE_END_REAR_MM
+        inside_bottom = -dims.EDGE_END_INNER_MM - self.fit_mm
         arm_x = inside_x + self.wall_mm
-        outside_x = SEAM_WIDTH_MM/2 - self.fit_mm - self.wall_mm
+        outside_x = dims.SEAM_WIDTH_MM/2 - self.fit_mm - self.wall_mm
         top = inside_top + self.wall_mm
         bottom = inside_bottom - self.wall_mm
-        r = cadmath.min(OUTER_RADIUS_MM,
-                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
-        i = cadmath.min(INNER_RADIUS_MM,
-                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
-                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))
-                        - r - MIN_TANGENT_MM)
-        with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            Path2D(_rounded_corner_profile(
-                half_size_mm=half,
-                outside_x_mm=outside_x,
-                arm_x_mm=arm_x,
-                top_mm=top,
-                bottom_mm=bottom,
-                outer_radius_mm=r,
-                inner_radius_mm=i,
-            ))
-        stock_body = stock.extrude(self.base_depth_mm+self.guide_depth_mm,
-                             dir=Direction.NEGATIVE, name="Corner")
+        stock_body = self._build_rounded_blank(half, outside_x, arm_x, top, bottom)
         body = stock_body
         # Reinforce the screw/bushing station before cutting the fitted recess.
-        support_z = -EDGE_SCREW_IN_MM-BUSHING_Z_MM
-        support = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM+self.wall_mm,
+        support_z = -dims.EDGE_SCREW_IN_MM-dims.BUSHING_Z_MM
+        support = Cylinder(r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM+self.wall_mm,
                            h=self.base_depth_mm+self.guide_depth_mm,
                            axis=Axis.Y, anchor=Anchor.FRONT)
         body = body + support.at(x=self.screw_x_mm, y=-self.base_depth_mm, z=support_z)
@@ -103,42 +78,63 @@ class CornerGeometry:
             body = body.mirror(Plane.YZ)
         return body
 
+    def _build_rounded_blank(self, half, outside_x, arm_x, top, bottom):
+        """Extrude the rounded XZ outline through the base and guide depth."""
+        outer_radius_mm = cadmath.min(dims.OUTER_RADIUS_MM,
+                        cadmath.min((arm_x-outside_x)/2, (top-bottom)/2)-0.01)
+        inner_radius_mm = cadmath.min(dims.INNER_RADIUS_MM,
+                        cadmath.min(cadmath.min(half-arm_x, CORNER_OUT_MM+outside_x),
+                                    cadmath.min(CORNER_OUT_MM-top, half+bottom))
+                        - outer_radius_mm - MIN_TANGENT_MM)
+        with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
+            Path2D(_rounded_corner_profile(
+                half_size_mm=half,
+                outside_x_mm=outside_x,
+                arm_x_mm=arm_x,
+                top_mm=top,
+                bottom_mm=bottom,
+                outer_radius_mm=outer_radius_mm,
+                inner_radius_mm=inner_radius_mm,
+            ))
+        return stock.extrude(self.base_depth_mm+self.guide_depth_mm,
+                             dir=Direction.NEGATIVE, name="Corner")
+
     def _tube_interface(self, body):
         """Leave the standard coupler without tube hardware."""
         return body
 
     def _rib_clearance(self, inside_x, top, bottom):
         """Loft the rib recess with clearance and a tapered insertion tip."""
-        depth = self.guide_depth_mm+GUIDE_MARGIN_MM
-        taper = 0.1*cadmath.min(depth, TAPER_LENGTH_MM)
-        seam = SEAM_WIDTH_MM/2-self.fit_mm
-        r = BAY_RADIUS_MM-self.fit_mm
+        depth = self.guide_depth_mm+dims.GUIDE_MARGIN_MM
+        taper = 0.1*cadmath.min(depth, dims.TAPER_LENGTH_MM)
+        seam = dims.SEAM_WIDTH_MM/2-self.fit_mm
+        r = dims.BAY_RADIUS_MM-self.fit_mm
         with Sketch("Corner clearance foot", plane=Plane.XZ) as foot:
-            Path2D(_relief(seam, inside_x, top, bottom, r))
+            Path2D(_panel_rib_clearance_profile(seam, inside_x, top, bottom, r))
         with Sketch("Corner clearance tip", plane=Plane.XZ, offset=-depth) as tip:
-            Path2D(_relief(seam-taper, inside_x, top+taper, bottom, r))
+            Path2D(_panel_rib_clearance_profile(seam-taper, inside_x, top+taper, bottom, r))
         return Loft([foot, tip])
 
     def _mounting_features(self, body, support_z):
         """Cut the bushing and screw seats, then join the locating pad and pin."""
-        clearance = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM,
-                             h=self.guide_depth_mm+GUIDE_MARGIN_MM,
+        clearance = Cylinder(r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM,
+                             h=self.guide_depth_mm+dims.GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
         body = body - clearance.at(x=self.screw_x_mm, z=support_z)
         mount = (
-            Hole(r=TUBE_RADIUS_MM+TUBE_GAP_MM, depth=TUBE_DEPTH_MM,
+            Hole(r=dims.TUBE_RADIUS_MM+dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
                  direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm+2*RELIEF_RADIUS_MM, depth=RELIEF_DEPTH_MM,
+            + Hole(d=self.screw_d_mm+2*dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
                    direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -TUBE_DEPTH_MM, 0)
+            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-dims.TUBE_DEPTH_MM,
+                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
         )
-        body = body + mount.move(x=self.screw_x_mm, z=-EDGE_SCREW_IN_MM)
+        body = body + mount.move(x=self.screw_x_mm, z=-dims.EDGE_SCREW_IN_MM)
         locator = (
-            Cylinder(r=PAD_RADIUS_MM, h=PAD_HEIGHT_MM+GUIDE_MARGIN_MM,
-                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-GUIDE_MARGIN_MM)
-            + Cylinder(r=PIN_RADIUS_MM, h=PIN_HEIGHT_MM,
-                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=PAD_HEIGHT_MM)
+            Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
+                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)
+            + Cylinder(r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM,
+                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=dims.PAD_HEIGHT_MM)
         )
         return body + locator.move(x=self.screw_x_mm, z=support_z)
 
@@ -166,9 +162,10 @@ def _rounded_corner_profile(
     ]
 
 
-def _relief(seam, inside_x, top, bottom, r):
+def _panel_rib_clearance_profile(seam, inside_x, top, bottom, r):
+    """Return the oversized rib-clearance outline with its rounded bay."""
     d, q = DIAGONAL, 1-DIAGONAL
-    span = CLEARANCE_SPAN_MM
+    span = dims.CLEARANCE_SPAN_MM
     return [
         Start(seam, top), LineTo(span, top), LineTo(span, bottom),
         LineTo(inside_x+r, bottom),

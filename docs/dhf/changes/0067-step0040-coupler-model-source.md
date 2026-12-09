@@ -1,22 +1,23 @@
-# Change 0067 — Corner native-radius diagnostic
+# Change 0067 — Coupler model imports and Corner contour
 
-Separate experiment for step0040, #318 / #12. Base DEV ab3d2577; S128.
-Use public Path2D radius elements on the actual Corner coupler, with
-exactly the existing theoretical vertices and radius expressions. No
-changed dimensions, radius clamps, reference or acceptance limits.
+Step0040; #318, #133; related #11 and #12. Base DEV ab3d2577, CBPF S128.
 
-Full existing coupler and Display Frame qualification. The existing
-Small/Large tangent spans are negative (#12), so this experiment may fail
-saved edits. Compare real evidence rather than assuming an API defect.
-Do not merge this diagnostic; record the result on #318/#12. A corrected
-radius domain and changed geometry require a separately approved design.
+Use the existing execution.import_paths (models/**/cbpf), unique reusable
+module names, module-qualified dimensions and the public CBPF wildcard
+import in authoring sources. Preserve independent geometry, public variant
+IDs, parameters, materials and tolerances. Rename vague contour functions
+by their physical role, document the actual contour and separate build
+stages. Compare against Center's existing named construction.
 
-First exact diagnostic 6d7f075 / 48347987724 failed both handed Corner
-variants at Medium -> Small: native Rounded Corner stock sketch would
-flip. This confirms the known invalid tangent domain, not an import defect.
+First qualify the import and naming changes on the ten coupler and five
+frame cases. Separately evaluate public Path2D radius syntax with the
+existing radii. #12 documents negative tangent lengths in Small/Large:
+a radius correction would change the design and needs independent approval.
+Do not merge a failing radius experiment or replace independent references.
+No new generic CAD API, runtime path configuration, activation or publication.
 
-Second diagnostic: test the historical #12 candidate, reserving 0.25 mm
-of straight tangent length after the neighboring outer radius. Expected
-inner radii 8.8734375 / 10 / 8.395 mm (Small/Medium/Large). No changed
-reference/expectations; record whether the changed geometry matches the
-legacy contract. Not an acceptance candidate.
+Implemented import and naming candidate using existing configured roots. Corner rounded profile uses descriptive dimensions; existing exact arcs retained for separate radius diagnostic. Full qualification pending.
+
+## Separate diagnostic (not an acceptance candidate)
+
+Exact 6d7f075 / 48347987724 failed both handed Corner variants at Medium → Small: the native Rounded Corner stock sketch would flip. Current candidate uses the historical #12 provisional 0.25 mm straight tangent margin after the neighboring outer radius. Expected inner radii 8.8734375 / 10 / 8.395 mm at Small/Medium/Large. No changed expectations or references. Reconcile with accepted short imports at 8085e671; measure whether legacy geometry still matches. Do not merge this diagnostic.

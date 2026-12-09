@@ -70,3 +70,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Common HUB75 coupler source ownership | [0064-step0037-coupler-common-geometry.md](0064-step0037-coupler-common-geometry.md) |
 | Sheet-metal source quality | [0065-step0038-sheet-metal-source-quality.md](0065-step0038-sheet-metal-source-quality.md) |
 | Wood LED Display V2 source quality | [0066-step0039-wood-v2-source-quality.md](0066-step0039-wood-v2-source-quality.md) |
+| Coupler model imports and Corner contour | [0067-step0040-coupler-model-source.md](0067-step0040-coupler-model-source.md) |

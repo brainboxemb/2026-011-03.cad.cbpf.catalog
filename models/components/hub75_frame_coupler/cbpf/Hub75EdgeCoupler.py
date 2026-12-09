@@ -6,22 +6,10 @@ markings are deliberately outside this first geometry qualification.
 """
 import math
 
-from cbpf import (
-    Anchor, ArcBy, ArcTo, Axis, Box, Close, Cylinder, Direction, Hole,
-    LineTo, Loft, Path2D, Plane, RoundedRectangle2D, Sketch, Start,
-    Vector, cadmath, component,
-)
-from models.components.hub75_frame_coupler.cbpf.coupler_dimensions import (
-    RIB_X_MM, BAY_RADIUS_MM, OUTER_RADIUS_MM, INNER_RADIUS_MM,
-    GUIDE_RADIUS_MM, GUIDE_MARGIN_MM, BUSHING_Z_MM, BUSHING_RADIUS_MM,
-    BUSHING_GAP_MM, RELIEF_RADIUS_MM, RELIEF_DEPTH_MM, TUBE_RADIUS_MM,
-    TUBE_GAP_MM, TUBE_DEPTH_MM, PAD_RADIUS_MM, PAD_HEIGHT_MM,
-    PIN_RADIUS_MM, PIN_HEIGHT_MM, SEAM_WIDTH_MM, TAPER_LENGTH_MM,
-    TAPER_INSET_MM, KEY_END_RADIUS_MM, SEAM_OVERLAP_MM,
-    EDGE_END_REAR_MM, EDGE_END_INNER_MM, EDGE_SCREW_IN_MM, CLEARANCE_SPAN_MM,
-)
+from cbpf import *
+import Hub75CouplerDimensions as dims
 
-from models.components.hub75_frame_coupler.cbpf.reference_features import (
+from Hub75CouplerReferenceFeatures import (
     cut_reference_marks, cut_edge_reference_holes,
 )
 
@@ -58,22 +46,22 @@ class EdgeGeometry:
         # clearance is cut from the mating side, then the guide ends are
         # rounded without removing the retained rear base.
         half = self.size_mm / 2
-        inside_x = RIB_X_MM + self.fit_mm
-        inside_top = self.fit_mm - EDGE_END_REAR_MM
-        inside_bottom = -EDGE_END_INNER_MM - self.fit_mm
+        inside_x = dims.RIB_X_MM + self.fit_mm
+        inside_top = self.fit_mm - dims.EDGE_END_REAR_MM
+        inside_bottom = -dims.EDGE_END_INNER_MM - self.fit_mm
         arm_x = inside_x + self.wall_mm
         top = inside_top + self.wall_mm
         bottom = inside_bottom - self.wall_mm
         # The stock half-width is always greater than the half-height:
-        # RIB_X_MM > (EDGE_END_INNER_MM - EDGE_END_REAR_MM) / 2.
+        # dims.RIB_X_MM > (dims.EDGE_END_INNER_MM - dims.EDGE_END_REAR_MM) / 2.
         # Cancel the common fit and wall terms without freezing either.
         outer = cadmath.min(
-            OUTER_RADIUS_MM,
-            (EDGE_END_INNER_MM - EDGE_END_REAR_MM) / 2
+            dims.OUTER_RADIUS_MM,
+            (dims.EDGE_END_INNER_MM - dims.EDGE_END_REAR_MM) / 2
             + self.fit_mm + self.wall_mm - 0.01,
         )
         inner = cadmath.min(
-            INNER_RADIUS_MM,
+            dims.INNER_RADIUS_MM,
             cadmath.min(half-arm_x, half-cadmath.max(cadmath.abs(top), cadmath.abs(bottom)))-0.01,
         )
         stock_body = self._build_stock(half, arm_x, top, bottom, outer, inner)
@@ -82,7 +70,7 @@ class EdgeGeometry:
                    half-top, anchor=Anchor.BOTTOM).at(
                        y=(self.guide_depth_mm-self.base_depth_mm)/2, z=top+1)
         body = stock_body - clip
-        support_z = -EDGE_SCREW_IN_MM - BUSHING_Z_MM
+        support_z = -dims.EDGE_SCREW_IN_MM - dims.BUSHING_Z_MM
         body = self._add_screw_supports(body, support_z)
         body = body - self._rib_clearance(inside_x, inside_top, inside_bottom)
         body = self._mounting_features(body, support_z)
@@ -113,7 +101,7 @@ class EdgeGeometry:
     def _add_screw_supports(self, body, support_z):
         """Join two equal bushing support cylinders before cutting recesses."""
         support = Cylinder(
-            r=BUSHING_RADIUS_MM+BUSHING_GAP_MM+self.wall_mm,
+            r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM+self.wall_mm,
             h=self.base_depth_mm+self.guide_depth_mm,
             axis=Axis.Y, anchor=Anchor.FRONT,
         )
@@ -127,9 +115,9 @@ class EdgeGeometry:
 
     def _rib_clearance(self, inside_x, inside_top, inside_bottom):
         """Loft the rib recess with clearance and tapered insertion tip."""
-        depth = self.guide_depth_mm + GUIDE_MARGIN_MM
-        radius = BAY_RADIUS_MM - self.fit_mm
-        taper = 0.1 * cadmath.min(depth, TAPER_LENGTH_MM)
+        depth = self.guide_depth_mm + dims.GUIDE_MARGIN_MM
+        radius = dims.BAY_RADIUS_MM - self.fit_mm
+        taper = 0.1 * cadmath.min(depth, dims.TAPER_LENGTH_MM)
         with Sketch("Rib clearance foot", plane=Plane.XZ) as foot:
             Path2D(_rib_path(inside_x, inside_top, inside_bottom, radius))
         with Sketch("Rib clearance tip", plane=Plane.XZ, offset=-depth) as tip:
@@ -138,37 +126,37 @@ class EdgeGeometry:
 
     def _mounting_features(self, body, support_z):
         """Cut the two coaxial mounting seats and join the stepped locators."""
-        clearance = Cylinder(r=BUSHING_RADIUS_MM+BUSHING_GAP_MM,
-                             h=self.guide_depth_mm+GUIDE_MARGIN_MM,
+        clearance = Cylinder(r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM,
+                             h=self.guide_depth_mm+dims.GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
         mount = (
             # Native Hole measures from the material entry face, not the
             # source revolve's 0.025 mm air-side extension.
-            Hole(r=TUBE_RADIUS_MM+TUBE_GAP_MM, depth=TUBE_DEPTH_MM,
+            Hole(r=dims.TUBE_RADIUS_MM+dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
                  direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm+2*RELIEF_RADIUS_MM, depth=RELIEF_DEPTH_MM,
+            + Hole(d=self.screw_d_mm+2*dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
                    direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -TUBE_DEPTH_MM, 0)
+            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-dims.TUBE_DEPTH_MM,
+                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
         )
         locator = (
-            Cylinder(r=PAD_RADIUS_MM, h=PAD_HEIGHT_MM+GUIDE_MARGIN_MM,
-                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-GUIDE_MARGIN_MM)
-            + Cylinder(r=PIN_RADIUS_MM, h=PIN_HEIGHT_MM,
-                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=PAD_HEIGHT_MM)
+            Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
+                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)
+            + Cylinder(r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM,
+                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=dims.PAD_HEIGHT_MM)
         )
         for sign in (-1, 1):
             body = body - clearance.at(x=sign*self.screw_x_mm, z=support_z)
         for sign in (-1, 1):
             # Relative placement preserves the coaxial depth offsets.
-            body = body + mount.copy().move(x=sign*self.screw_x_mm, z=-EDGE_SCREW_IN_MM)
+            body = body + mount.copy().move(x=sign*self.screw_x_mm, z=-dims.EDGE_SCREW_IN_MM)
             placed = locator.copy() if sign < 0 else locator
             body = body + placed.move(x=sign*self.screw_x_mm, z=support_z)
         return body
 
     def _rounded_ends(self, body, stock_body, half, outer, inside_x, inside_top, inside_bottom):
         """Cut six exact tangent wedges in one applied native extrusion."""
-        radius = cadmath.min(GUIDE_RADIUS_MM, self.wall_mm/2-GUIDE_MARGIN_MM)
+        radius = cadmath.min(dims.GUIDE_RADIUS_MM, self.wall_mm/2-dims.GUIDE_MARGIN_MM)
         # Historical stock back datum is at +guide_depth in Y. Its local
         # vertical axis is -Z; cut inward to Y=0, not through the rear base.
         # This is the same interval as source feature 138, traversed in reverse.
@@ -185,13 +173,13 @@ class EdgeGeometry:
     def _seam_guide(self):
         """Loft the tapered lower-arm seam key from foot to tip."""
         half = self.size_mm/2
-        width = SEAM_WIDTH_MM-2*self.fit_mm
-        taper = 2*TAPER_INSET_MM*cadmath.min(self.key_height_mm, TAPER_LENGTH_MM)/TAPER_LENGTH_MM
+        width = dims.SEAM_WIDTH_MM-2*self.fit_mm
+        taper = 2*dims.TAPER_INSET_MM*cadmath.min(self.key_height_mm, dims.TAPER_LENGTH_MM)/dims.TAPER_LENGTH_MM
         tip_width = width-taper
-        with Sketch("Seam foot", plane=Plane.XZ, offset=SEAM_OVERLAP_MM) as foot:
-            RoundedRectangle2D(width, half, radius=cadmath.min(KEY_END_RADIUS_MM, width/2-0.01)).move(y=-half/2)
-        with Sketch("Seam tip", plane=Plane.XZ, offset=-self.key_height_mm-SEAM_OVERLAP_MM) as tip:
-            RoundedRectangle2D(tip_width, half, radius=cadmath.min(KEY_END_RADIUS_MM, tip_width/2-0.01)).move(y=-half/2)
+        with Sketch("Seam foot", plane=Plane.XZ, offset=dims.SEAM_OVERLAP_MM) as foot:
+            RoundedRectangle2D(width, half, radius=cadmath.min(dims.KEY_END_RADIUS_MM, width/2-0.01)).move(y=-half/2)
+        with Sketch("Seam tip", plane=Plane.XZ, offset=-self.key_height_mm-dims.SEAM_OVERLAP_MM) as tip:
+            RoundedRectangle2D(tip_width, half, radius=cadmath.min(dims.KEY_END_RADIUS_MM, tip_width/2-0.01)).move(y=-half/2)
         return Loft([foot, tip])
 
 
@@ -218,7 +206,7 @@ def _stock_half(half, arm, top, bottom, outer, inner):
 
 def _rib_path(inside_x, top, bottom, r):
     d, q = DIAGONAL, 1-DIAGONAL
-    extent = CLEARANCE_SPAN_MM
+    extent = dims.CLEARANCE_SPAN_MM
     return [
         Start(-extent, top), LineTo(extent, top),
         LineTo(extent, bottom), LineTo(inside_x+r, bottom),

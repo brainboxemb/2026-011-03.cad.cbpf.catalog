@@ -1,5 +1,5 @@
 """Standalone tube-interface Edge Coupler."""
-from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
-from models.components.hub75_frame_coupler.cbpf.edge.tube_components import EdgeCouplerTubeReceiver
+from Hub75CouplerAppearance import SOURCE_RED
+from Hub75EdgeTubeComponents import EdgeCouplerTubeReceiver
 
 model = EdgeCouplerTubeReceiver(reference_pattern=True).with_appearance(SOURCE_RED)

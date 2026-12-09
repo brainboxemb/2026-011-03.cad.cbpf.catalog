@@ -1,7 +1,7 @@
 """Edge couplers with an integrated tube-clamp interface."""
-from cbpf import component
-from models.components.hub75_frame_coupler.cbpf.edge.edge_geometry import EdgeGeometry
-from models.components.hub75_frame_coupler.cbpf.edge.tube_interfaces import (
+from cbpf import *
+from Hub75EdgeCoupler import EdgeGeometry
+from Hub75EdgeTubeInterfaces import (
     add_edge_receivers, add_edge_slide_rails,
 )
 
