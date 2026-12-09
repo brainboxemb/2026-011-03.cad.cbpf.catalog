@@ -38,3 +38,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Plastic Enclosure verification specification and selection | [0032-step0010-plastic-enclosure.md](0032-step0010-plastic-enclosure.md) |
 | Plastic Enclosure Pi verification specification | [0033-step0011-plastic-enclosure-pi.md](0033-step0011-plastic-enclosure-pi.md) |
 | Hinge verification specification | [0034-step0012-hinge.md](0034-step0012-hinge.md) |
+| Sheet Metal Bracket verification specification and selection | [0035-step0013-sheet-metal-bracket.md](0035-step0013-sheet-metal-bracket.md) |
