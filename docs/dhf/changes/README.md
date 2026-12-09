@@ -57,3 +57,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | MFT corner component quality | [0051-step0024-mft-corner-quality.md](0051-step0024-mft-corner-quality.md) |
 | Mounting Rail M8 source quality | [0052-step0025-m8-rail-quality.md](0052-step0025-m8-rail-quality.md) |
 | Simple MFT worktop source quality | [0053-step0026-simple-mft-quality.md](0053-step0026-simple-mft-quality.md) |
+| Simple MFT assembly source quality | [0054-step0027-simple-mft-assembly-quality.md](0054-step0027-simple-mft-assembly-quality.md) |
