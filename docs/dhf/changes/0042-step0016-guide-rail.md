@@ -11,4 +11,4 @@ Catalog step0016, [issue #245](https://github.com/brainboxemb/2026-011-04.cad.cb
 
 ## Status
 
-Reserved.
+Independent polygon arithmetic reproduced Festool 59 points / 446.7737 mm² / 184.2 × 10.5 mm and Makita 99 points / 461.2817955 mm² / 182.5 × 10.28 mm. Both stored nominal volumes match the independent areas multiplied by 600 mm. All 12 relative links resolve; CAD, source polygons, expected YAML and owner CI unchanged. Regression [48277671257](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48277671257) passed at `c55f5c23094c71e8dbb9cd455cd5bdce0fc69fe4`: two tests, six length edits and presentation checks. CAD 2.01 s, pipeline 19.35 s, CI job 36 s. No construction change warranted. Full pending.
