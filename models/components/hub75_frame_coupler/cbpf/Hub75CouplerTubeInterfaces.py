@@ -3,7 +3,7 @@
 Edge and Corner choose their own mounting stations and foot clearances.
 Both use the same Medium interface section and insertion axis.
 """
-from cbpf import Anchor, ArcTo, Box, Close, LineTo, Path2D, Plane, Sketch, Start
+from cbpf import *
 
 # Coupler-local axes: X across the stations, Y normal to the mounting
 # face, Z along the slide. Sections are in XY; extrude along +Z.

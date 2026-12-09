@@ -1,5 +1,5 @@
 """Plain left Corner Coupler."""
-from models.components.hub75_frame_coupler.cbpf.appearance import SOURCE_RED
-from models.components.hub75_frame_coupler.cbpf.corner.corner_geometry import CornerCoupler
+from Hub75CouplerAppearance import SOURCE_RED
+from Hub75CornerCoupler import CornerCoupler
 
 model = CornerCoupler(right=False).with_appearance(SOURCE_RED)
