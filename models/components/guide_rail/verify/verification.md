@@ -23,10 +23,10 @@ then a return to 600 mm.
 | Runner | CAD checks | [Verification guide](../../../../docs/verification.md) |
 | Expected results | Independent nominal measurements and material | [Festool YAML](festool.expected.yml), [Makita YAML](makita.expected.yml) |
 | Tests | Length changes | [Festool test](festool.verify.py), [Makita test](makita.verify.py), [shared calculation](verification.py) |
-| Profile coordinates | Retained source polygons | [Festool](../scpf/profiles/festool.py), [Makita](../scpf/profiles/makita.py) |
+| Profile coordinates | Pinned historical source polygons | [Festool](../scpf/profiles/festool.py), [Makita](../scpf/profiles/makita.py) |
 | Selection | Two variants | [Owner ci.yml](../ci.yml) |
 
-The coordinate sources identify the Festool FS 1400/2 and Makita 199141-8
+The active CBPF section definitions are in [profiles.py](../cbpf/profiles.py). The historical source files above are unchanged and parsed as literal independent design inputs; their Git blob hashes are checked. The coordinate sources identify the Festool FS 1400/2 and Makita 199141-8
 STEP profiles and their calibration to TSO Products comparison dimensions.
 Festool X is scaled from 183.60 to 184.20 mm; Makita X/Z from about
 183.00/10.40 to 182.50/10.28 mm. The original third-party CAD files are
@@ -40,6 +40,7 @@ manufacturer-certified reference.
 | --- | --- | --- |
 | GR-01 | Body and envelope | Exactly one closed solid; X spans 0 to profile width, Z spans 0 to profile height, Y spans −L/2 to L/2. Volume equals independent polygon area × length L. |
 | GR-02 | Length | Exactly one user parameter, length_mm (mm), nominal 600; requested values 400, 1000 and 600 are applied and read back. |
+| GR-04 | Complete extrusion boundary | Every profile line segment generates two end edges, one longitudinal edge per vertex and one side face. Require exactly 177 edges and 61 planar faces (Festool) or 297 edges and 101 planar faces (Makita), including end caps. Check positions, edge midpoints and lengths, face normals, planes and areas at every edited length. |
 | GR-03 | Presentation | Aluminium, density 2.7 g/cm³, colour #C4C8CB; nominal and changed states. |
 
 | Quantity | Limit |
@@ -48,6 +49,9 @@ manufacturer-certified reference.
 | Volume | ±0.05 mm³ |
 | Parameter values | Existing runner limit 1e-8 mm |
 | Body count, closure and parameter inventory | Exact |
+| Boundary positions and edge lengths | 0.00001 mm |
+| Face normal vector difference | 1e-8 |
+| Individual face area | 0.05 mm² |
 
 The nominal command trace checks one extrusion as a construction check.
 
@@ -57,7 +61,7 @@ The nominal command trace checks one extrusion as a construction check.
 | --- | --- | --- |
 | TC-01 | New model, each profile | Nominal GR-01–03 |
 | TC-02 | Saved nominal Festool | Length 400 → 1000 → 600 mm; GR-01–03 |
-| TC-03 | Saved nominal Makita | Same length changes and checks |
+| TC-03 | Saved nominal Makita | Same length changes and GR-01–04 |
 
 | Length (mm) | Y bounds (mm) | Festool volume (mm³) | Makita volume (mm³) |
 | ---: | --- | ---: | ---: |
@@ -90,10 +94,7 @@ PYTHONPATH=modules/build/src python -m cad_model_build \
 
 ## 6. Limitations
 
-Bounds and volume do not prove every vertex of an edited cross section.
-No edited-state save/reopen is asserted. The retained coordinates are
-used in model construction; the independent arithmetic validates their
-extrusion, not the original manufacturer's design or fit. There is no
+The complete boundary is checked after each native length edit, including the return to 600 mm. No individual edited-state save/reopen is asserted. The pinned historical coordinates validate the active model's extrusion, not the original manufacturer's design or fit. There is no
 original STEP comparison and no reference directory is needed.
 
 See the [historical verification](../../../../docs/dhf/history/design/models/components/guide_rail/verification.md)

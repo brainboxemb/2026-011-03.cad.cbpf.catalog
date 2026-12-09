@@ -12,4 +12,4 @@ if TYPE_CHECKING:
 
 def test_rail_length(model: NativeModelProbe) -> None:
     """Check Festool length changes against the retained independent profile area."""
-    verify_length(model)
+    verify_length(model, "festool")
