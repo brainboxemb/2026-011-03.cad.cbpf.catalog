@@ -31,3 +31,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Bolted Flange verification specification | [0025-step0003-bolted-flange-specification.md](0025-step0003-bolted-flange-specification.md) |
 | Wall Hook structure and verification | [0026-step0004-wall-hook.md](0026-step0004-wall-hook.md) |
 | Bracket verification specification and coverage | [0027-step0005-bracket.md](0027-step0005-bracket.md) |
+| CSG Cube verification specification | [0028-step0006-csg-cube.md](0028-step0006-csg-cube.md) |
