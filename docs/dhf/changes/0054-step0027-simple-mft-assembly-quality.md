@@ -33,3 +33,5 @@ policy integration, permanent gates and retrospective.
 ## Status
 
 Reserved on DEV 604053679c58f45f57b3a60130a3ed37788d0797; accepted S128.
+
+Candidate: source split into five installation methods, shared rail-section constants, explicit fixed worktop instance dimensions and bracket foot dimension. Named support, guide and corner datums preserve accepted poses. Documentation now states 40/40/21 actual openings and the 17-opening historical delta; guide X=414 is its center, not its local origin. Existing independent expectations and tests are unchanged. Full qualification pending.
