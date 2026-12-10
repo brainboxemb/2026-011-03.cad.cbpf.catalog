@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatchcase
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -348,43 +350,66 @@ def read_attempt(run, number, api, token):
     return attempt
 
 
-def retrieve(repository, branch, token, limit):
+def retrieve_run(run, repository, branch, token):
+    api = f"https://api.github.com/repos/{repository}"
+    records, notes = [], []
+    artifacts = None
+    current = run["run_attempt"]
+    for number in range(current, 0, -1):
+        label = f"Run {run['id']}, attempt {number}"
+        try:
+            attempt = read_attempt(run, number, api, token)
+            identity = run_identity(attempt, repository, branch, api, token)
+            if identity is None:
+                continue
+            if artifacts is None:
+                artifacts = _json(
+                    f"{api}/actions/runs/{run['id']}/artifacts?per_page=100", token)["artifacts"]
+            names = artifact_names(attempt, identity, artifacts, allow_legacy=current == 1)
+            if not names:
+                notes.append(f"{label}: no identifiable retained artifact.")
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                archives = []
+                for i, name in enumerate(names):
+                    folder = Path(tmp) / str(i)
+                    subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
+                                    "--name", name, "--dir", str(folder)], check=True,
+                                   capture_output=True, text=True)
+                    archives.append(folder)
+                result = collect_records(attempt, identity, branch, archives)
+                records.extend(result)
+                if not result:
+                    notes.append(f"{label}: no resolved CAD build plan.")
+        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+            notes.append(f"{label}: evidence unavailable ({type(exc).__name__}).")
+    return records, notes
+
+
+def retrieve_runs(runs, repository, branch, token, *, workers=4):
+    """Retrieve independent runs concurrently; preserve the input order."""
+    if not 1 <= workers <= 4:
+        raise ValueError("workers must be between 1 and 4")
+    retrieve_one = partial(retrieve_run, repository=repository, branch=branch, token=token)
+    records, notes = [], []
+    if workers == 1:
+        results = map(retrieve_one, runs)
+        for rows, messages in results:
+            records.extend(rows)
+            notes.extend(messages)
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            for rows, messages in executor.map(retrieve_one, runs):
+                records.extend(rows)
+                notes.extend(messages)
+    return records, len(runs), notes
+
+
+def retrieve(repository, branch, token, limit, *, workers=4):
     api = f"https://api.github.com/repos/{repository}"
     # One bounded page includes work-branch candidates as well as permanent runs.
     runs = _json(f"{api}/actions/workflows/ci.yml/runs?per_page={limit}", token)["workflow_runs"]
-    records, notes = [], []
-    for run in runs:
-        artifacts = None
-        current = run["run_attempt"]
-        for number in range(current, 0, -1):
-            label = f"Run {run['id']}, attempt {number}"
-            try:
-                attempt = read_attempt(run, number, api, token)
-                identity = run_identity(attempt, repository, branch, api, token)
-                if identity is None:
-                    continue
-                if artifacts is None:
-                    artifacts = _json(
-                        f"{api}/actions/runs/{run['id']}/artifacts?per_page=100", token)["artifacts"]
-                names = artifact_names(attempt, identity, artifacts, allow_legacy=current == 1)
-                if not names:
-                    notes.append(f"{label}: no identifiable retained artifact.")
-                    continue
-                with tempfile.TemporaryDirectory() as tmp:
-                    archives = []
-                    for i, name in enumerate(names):
-                        folder = Path(tmp) / str(i)
-                        subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
-                                        "--name", name, "--dir", str(folder)], check=True,
-                                       capture_output=True, text=True)
-                        archives.append(folder)
-                    result = collect_records(attempt, identity, branch, archives)
-                    records.extend(result)
-                    if not result:
-                        notes.append(f"{label}: no resolved CAD build plan.")
-            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-                notes.append(f"{label}: evidence unavailable ({type(exc).__name__}).")
-    return records, len(runs), notes
+    return retrieve_runs(runs, repository, branch, token, workers=workers)
 
 
 def main(argv=None):

@@ -282,7 +282,9 @@ PYTHONPATH=modules/ci/src:modules/build/src python -m cad_model_ci.verification_
 ```
 
 The command writes `build/verification-history-dev.md` without building CAD.
-It reads up to 100 recent workflow records and their retained artifacts. Each
+It reads up to 100 recent workflow records and their retained artifacts.
+Up to four independent workflow records are retrieved concurrently; attempts
+within a run remain sequential and results retain the original record order. Each
 configured variant appears, including parked variants and variants used only
 for qualification. The overview keeps the latest recorded attempt, latest
 successful full run and independent full qualification separate, with exact
