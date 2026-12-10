@@ -13,4 +13,4 @@ Restore the original automatic Pages dispatch on successful ordinary permanent b
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented the existing permanent-build dispatch condition and strengthened workflow boundary tests. Updated architecture, manual and agent guidance; no executable code outside the existing YAML/test changed. Candidate CI and Pages verification pending.

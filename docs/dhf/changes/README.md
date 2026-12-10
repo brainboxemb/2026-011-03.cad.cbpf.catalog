@@ -117,3 +117,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Exact merge dispatch and stable Pages restoration | [0112-exact-dispatch-stable-pages.md](0112-exact-dispatch-stable-pages.md) |
 | Repository and CI architecture | [0113-ci-architecture.md](0113-ci-architecture.md) |
 | Restore isolated EXP architecture | [0114-restore-exp-lane.md](0114-restore-exp-lane.md) |
+| Restore permanent Pages dispatch | [0115-restore-pages-dispatch.md](0115-restore-pages-dispatch.md) |

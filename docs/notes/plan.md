@@ -11,12 +11,10 @@ Infrastructure redesign i004 (#177, Change 0020) has completed its EXP checks. D
 The temporary reduced inventory (#178, Change 0021) ended with Change 0111.
 All 33 owners / 52 cases passed exact full qualification in #377 and #379.
 The complete inventory and ordinary DEV build publication are restored.
-Change 0112 addresses #378 with exact merge-result dispatch and permanent
-source validation, and restores stable publication and the trusted MAIN
-Pages workflow through normal promotion. Keep automatic DEV Pages dispatch
-disabled until that stable renderer is live. Rolling TEST authorization
-remains separate. Inspect permanent qualification and actual generated
-source provenance before closing #178 or #378.
+Promotion #385 restored the stable renderer and exact-source dispatcher.
+Change 0115 restores automatic permanent Pages dispatch. Verify actual
+merge-result dispatch and published source/build/renderer identities before
+closing #178 or #378. Rolling TEST authorization remains separate.
 The accepted S128 qualification and owner reviews are recorded in the
 [accepted reviews](../dhf/history/reviews/README.md) and numbered change records.
 Continue the source-first #133 review using the mandatory Forge model-authoring
@@ -25,9 +23,9 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
-- #383: restore the isolated EXP route with explicit root branch configuration, read-only experimental PRs, governed integration and isolated complete EXP publication (Change 0114). Preserve existing divergent EXP history. Activate the accepted stable dispatcher/renderer first and then reconcile EXP through a controlled change; no automatic experiment activation or merging EXP into DEV/MAIN.
+- #383: restore the isolated EXP route with explicit root branch configuration, read-only experimental PRs, governed integration and isolated complete EXP publication (Change 0114). Preserve existing divergent EXP history. The stable dispatcher/renderer is accepted; reconcile EXP through a controlled change; no automatic experiment activation or merging EXP into DEV/MAIN.
 
-- #381: maintain the single [Repository and CI Architecture](../../site/content/architecture.md) with workflow and selection diagrams, code/test links and performance rationale. Full work-branch requests use discovered `all`, not duplicated IDs. Change 0113 adds website navigation and documentation; verify Pages rendering and publish through normal stable renderer activation. Review finer CI impact only as a separate qualified change.
+- #381: maintain the single [Repository and CI Architecture](../../site/content/architecture.md) with workflow and selection diagrams, code/test links and performance rationale. Full work-branch requests use discovered `all`, not duplicated IDs. Change 0113 added website navigation and documentation, now present in the published gh-pages tree from #385. Review finer CI impact only as a separate qualified change.
 
 - Resume new CAD model authoring as the primary model work. #133 remains a separate owner-specific source review, not a catalog-wide development freeze. Initial screen covered all 98 model Python files; the Center guide, Edge rounded-end and tube interface profiles were corrected in Changes 0103–0104.
 - #372: targeted source screen of all 98 maintained CBPF Python files across 33 owners found 14 Polygon2D sites in eight files. Complete per-owner dispositions, including primitive choice, local frames, symmetry, patterns and consistent Stepdown Rule. Flex Bench Dog cross and construction sequence accepted (0107); independently editable heights accepted (0108, #373 closed). Sheet blank, Wall Hook and V2 glazing direct profiles accepted in 0109. Symmetric logo and panel trim accepted in 0110. Retain genuine point-defined contours. Continue remaining owner-specific review separately from new model delivery; distinguish actual geometry/qualification blockers from deferred design improvements.

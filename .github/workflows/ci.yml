@@ -347,10 +347,9 @@ jobs:
           --source-ref "$SOURCE_REF" --source-sha "$SOURCE_SHA"
           --permanent
 
-      # First activate the trusted MAIN renderer through normal promotion.
-      # DEV dispatch is restored only after the stable renderer is live.
+      # Only a successful ordinary permanent build can dispatch the stable renderer.
       - name: Dispatch Pages
-        if: github.ref_name == 'main'
+        if: success()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --ref main
