@@ -1,0 +1,127 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from cad_model_build.verification_report import render_report, write_report
+
+
+class VerificationReportTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.repo = Path(self.temp.name)
+        self.scope = self.repo / "build/dev"
+        self.owner = self.repo / "models/plate"
+        (self.owner / "cbpf").mkdir(parents=True)
+        (self.owner / "verify").mkdir()
+        (self.owner / "ci.yml").touch()
+        (self.owner / "cbpf/model.py").touch()
+        self.body = {"closed": True, "minimum": [0, 0, 0],
+                     "maximum": [10, 5, 2], "volume_mm3": 100}
+        contract = {
+            "tolerance_mm": 0.0001, "tolerance_mm3": 0.05,
+            "bodies": [self.body], "parameters": {},
+            "model_checks": True,
+            "reference_step": {"tolerance_mm": 0.05, "volume_tolerance_mm3": 0.05},
+        }
+        (self.owner / "verify/model.expected.yml").write_text(json.dumps(contract))
+        self.row = {"id": "plate", "source": "models/plate/cbpf/model.py",
+                    "commands": "models/plate/solidcraft.json", "verification": "full"}
+        self.plan = {"source_sha": "abc", "source_ref": "issue/report",
+                     "forge": {"version": "def", "snapshot": "step0128"},
+                     "solidcraft": {"version": "0.57.0"}, "models": [self.row]}
+        self.folder = self.scope / "models/plate"
+        self.folder.mkdir(parents=True)
+
+    def put(self, path, value):
+        path.write_text(json.dumps(value), encoding="utf-8")
+
+    def performance(self, status="passed", sha="abc"):
+        self.put(self.scope / "performance.json", {
+            "status": status, "source_sha": sha, "elapsed_seconds": 65,
+            "models": [{"id": "plate", "status": status, "elapsed_seconds": 64,
+                        "phases": {"parameter_verification": {
+                            "count": 1, "failures": 0, "elapsed_seconds": 50}},
+                        "direct_rpc": {"inspect.interference": {
+                            "count": 5, "elapsed_seconds": 40},
+                            "parameters.change": {"count": 1, "elapsed_seconds": 1}}}],
+        })
+
+    def test_full_report_contains_actual_geometry_results_and_individual_cost(self):
+        self.performance()
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "passed", "qualification": "performed", "model_checks": True})
+        self.put(self.folder / "measurements.json", [self.body])
+        self.put(self.folder / "parameter-verification.json",
+                 {"status": "passed", "edits": [{"after_persistence": "passed"}]})
+        self.put(self.folder / "model-checks.json",
+                 {"status": "passed", "tests": [{"name": "test_hole", "status": "passed", "edits": [{}]}]})
+        self.put(self.folder / "reference-comparison.json",
+                 {"status": "passed", "comparison": {"deviation": {"max_mm": 0.002},
+                                                       "difference": {"volume_mm3": -0.003}}})
+        path = write_report(self.repo, self.scope, self.plan, {"status": "passed", "elapsed_seconds": 75})
+        report = path.read_text()
+        self.assertIn("| plate | full | passed | passed | performed | 1 | 64.00 |", report)
+        self.assertIn("| Volume (mm³) | 100.000000 | 100.000000 |", report)
+        self.assertIn("Maximum sampled distance: 0.002 mm; limit 0.05 mm", report)
+        self.assertIn("edited reopens passed: 1", report)
+        self.assertIn("test_hole: **passed**", report)
+        self.assertIn("| inspect.interference | 5 | 40.00 | 8.00 |", report)
+        self.assertIn("| parameter_verification | 1 | 0 | 50.00 |", report)
+        self.assertIn("models/plate/verify/model.expected.yml", report)
+
+    def test_partial_run_keeps_unstarted_variant_and_failed_check_visible(self):
+        self.performance("failed")
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "failed", "qualification": "pending", "failure_stage": "verification",
+                  "error": {"type": "RuntimeError", "message": "geometry mismatch"}})
+        self.put(self.folder / "reference-comparison.json", {"status": "failed"})
+        self.plan["models"].append({**self.row, "id": "later", "commands": "models/later/solidcraft.json"})
+        report = render_report(self.repo, self.scope, self.plan, {"status": "failed"})
+        self.assertIn("| plate | full | failed | failed | pending |", report)
+        self.assertIn("| later | full | not started | not recorded | not recorded |", report)
+        self.assertIn("reference-comparison.json) | failed |", report)
+        self.assertIn("Failure: verification — RuntimeError: geometry mismatch", report)
+        self.assertIn("| Nominal geometry | not confirmed |", report)
+
+    def test_focused_run_does_not_claim_full_qualification_or_step_comparison(self):
+        self.row["verification"] = "focused"
+        self.performance()
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "passed", "qualification": "deferred", "model_checks": True})
+        report = render_report(self.repo, self.scope, self.plan, {"status": "passed"})
+        self.assertIn("| plate | focused | passed | passed | deferred |", report)
+        self.assertIn("| reference-comparison.json | not requested |", report)
+
+    def test_baseline_does_not_claim_missing_focused_checks_were_requested(self):
+        self.row["verification"] = "baseline"
+        self.performance()
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "passed", "qualification": "deferred", "model_checks": False})
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("| model-checks.json | not requested |", report)
+
+    def test_missing_contract_and_wrong_source_are_not_passes(self):
+        self.performance(sha="wrong")
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "passed", "qualification": "performed"})
+        self.put(self.folder / "measurements.json", [self.body])
+        (self.owner / "verify/model.expected.yml").unlink()
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("Evidence identity mismatch", report)
+        self.assertIn("No independent expectation file", report)
+        self.assertNotIn("| plate | full | passed | passed | performed |", report)
+        self.assertIn("| Nominal geometry | no contract |", report)
+
+    def test_failed_runtime_preparation_reports_planned_variants(self):
+        report = render_report(self.repo, self.scope, self.plan,
+                               {"status": "failed", "failure": {"stage": "prepare_runtime", "type": "RuntimeError"}})
+        self.assertIn("Pipeline failure: prepare_runtime (RuntimeError)", report)
+        self.assertIn("| plate | full | not started | not recorded | not recorded |", report)
+
+    def test_empty_selection_is_not_a_passing_cad_build(self):
+        self.plan["models"] = []
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("No CAD models selected", report)
+        self.assertIn("Build result: **not started**", report)
