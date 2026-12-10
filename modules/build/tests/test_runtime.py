@@ -1,5 +1,4 @@
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -45,7 +44,10 @@ class SnapshotRuntimeTests(unittest.TestCase):
             batch.native_snapshots = []
             execute.side_effect = lambda **kwargs: kwargs["saved"].write_bytes(b"sc")
             export.side_effect = lambda backend, target, **kwargs: target.write_bytes(b"data")
-            snapshot.side_effect = lambda saved, target, *args, **kwargs: target.write_bytes(b"png")
+            def capture(target, camera, **kwargs):
+                target.write_bytes(b"png")
+                return True
+            batch.snapshot.side_effect = capture
             row = {"id": "box", "source": "models/box/cbpf/model.py",
                    "commands": "models/box/solidcraft.json", "verification": "full",
                    "native": {"sc": "models/box/model.sc", "step": "models/box/model.step",
@@ -56,9 +58,9 @@ class SnapshotRuntimeTests(unittest.TestCase):
             self.assertEqual(execute.call_args.kwargs["verification"], "full")
             self.assertEqual([call.kwargs["format"] for call in export.call_args_list],
                              ["step", "stl"])
-            batch.snapshot.assert_not_called()
-            self.assertEqual(snapshot.call_args.args[2], {})
-            self.assertEqual(snapshot.call_args.args[3], "Review")
+            batch.snapshot.assert_called_once_with(root / "models/box/exploded.png", {},
+                                                   exploded_view="Review")
+            snapshot.assert_not_called()
             self.assertFalse((root / "models/box/model.png").exists())
             self.assertTrue((root / "models/box/exploded.png").exists())
 
@@ -113,72 +115,6 @@ class SnapshotRuntimeTests(unittest.TestCase):
             command = run.call_args.args[0]
             self.assertIn("--camera", command)
 
-
-    @patch("cad_model_build.runtime.subprocess.run")
-    def test_exploded_snapshot_uses_isolated_saved_design_checkpoint(self, run):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            saved = root / "model.sc"
-            saved.write_bytes(b"assembled")
-            target = root / "exploded.png"
-
-            def fake_run(command, **kwargs):
-                if command[1] == "run":
-                    script = Path(command[2])
-                    payload = __import__("json").loads(script.read_text())
-                    self.assertEqual(
-                        payload,
-                        {
-                            "commands": [{
-                                "command": "explode.show",
-                                "params": {"view": "Assembly review"},
-                            }]
-                        },
-                    )
-                    checkpoint = Path(command[command.index("--save") + 1])
-                    checkpoint.write_bytes(b"exploded")
-                elif command[1] == "snapshot":
-                    source = Path(command[2])
-                    self.assertNotEqual(source, saved)
-                    self.assertEqual(source.read_bytes(), b"exploded")
-                    Path(command[command.index("--out") + 1]).write_bytes(b"png")
-                else:
-                    self.fail(f"unexpected SolidCraft command: {command}")
-
-            run.side_effect = fake_run
-            _snapshot(
-                saved,
-                target,
-                {"yaw": -0.4},
-                exploded_view="Assembly review",
-            )
-
-            self.assertEqual(run.call_count, 2)
-            self.assertEqual(saved.read_bytes(), b"assembled")
-            self.assertEqual(target.read_bytes(), b"png")
-
-    @patch("cad_model_build.runtime.subprocess.run")
-    def test_missing_exploded_view_fails_clearly(self, run):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            saved = root / "model.sc"
-            saved.write_bytes(b"assembled")
-            target = root / "exploded.png"
-            run.side_effect = subprocess.CalledProcessError(
-                1,
-                ["solidcraft-cli", "run"],
-            )
-
-            with self.assertRaisesRegex(
-                RuntimeError,
-                "could not select exploded view 'Missing'",
-            ):
-                _snapshot(
-                    saved,
-                    target,
-                    None,
-                    exploded_view="Missing",
-                )
 
     def test_stl_options_reject_conflicts_and_invalid_native_range(self):
         self.assertEqual(_stl_options({}), (None, None))
