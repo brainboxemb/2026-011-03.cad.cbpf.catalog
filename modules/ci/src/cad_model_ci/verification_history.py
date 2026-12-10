@@ -9,7 +9,6 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
-from urllib import parse
 
 from cad_model_build.plan import plan_digest, require_completed_build
 
@@ -103,17 +102,19 @@ def collect_records(run, identity, branch, archives):
     if kind == "independent" and plan.get("publication_previews") is not False:
         raise ValueError("Independent qualification plan has publication previews")
 
+    # A legacy performance archive may have its common directory stripped
+    # by upload-artifact. Bind it by the host report's exact plan digest,
+    # not by a guessed directory name.
+    folders = {p.parent for p in plans}
+    hosts = [p for root in archives for p in root.rglob("host-performance.json")]
+    for path in hosts:
+        value = read_json(path)
+        if value.get("source_sha") == sha and value.get("plan_sha256") == plan_digest(plan):
+            folders.add(path.parent)
+
     def evidence(relative):
-        found = [read_json(p.parent / relative) for p in plans
-                 if (p.parent / relative).is_file()]
-        # Older PRs retained the performance and verification archives separately.
-        # Locate the matching namespace, never another build scope.
-        for root in archives:
-            for host in root.rglob("host-performance.json"):
-                if host.parent.name == plan["namespace"]:
-                    path = host.parent / relative
-                    if path.is_file() and host.parent not in [p.parent for p in plans]:
-                        found.append(read_json(path))
+        found = [read_json(folder / relative) for folder in folders
+                 if (folder / relative).is_file()]
         if not found:
             return {}
         if any(value != found[0] for value in found[1:]):
@@ -125,12 +126,18 @@ def collect_records(run, identity, branch, archives):
         raise ValueError("Host completion does not match build plan")
     complete = False
     if host and host.get("status") == "passed":
-        for root in archives:
-            for path in root.rglob("host-performance.json"):
-                if path.parent.name == plan["namespace"] and read_json(path) == host:
-                    require_completed_build(path.parent, plan)
-                    complete = True
-                    break
+        for folder in folders:
+            if read_json(folder / "host-performance.json") == host:
+                require_completed_build(folder, plan)
+                complete = True
+                break
+
+    independent_selection = False
+    if kind == "independent":
+        selections = [read_json(p) for root in archives
+                      for p in root.rglob("qualification-selection.json")]
+        independent_selection = (len(selections) == 1
+                                 and selections[0].get("source_sha") == sha)
 
     performance = evidence("performance.json")
     if performance and performance.get("source_sha") != sha:
@@ -164,7 +171,7 @@ def collect_records(run, identity, branch, archives):
             "result": scope.get("status", "not recorded"),
             "coverage": scope.get("qualification", "not recorded"),
             "seconds": timing.get("elapsed_seconds"), "full": full,
-            "independent_full": full and kind == "independent",
+            "independent_full": full and kind == "independent" and independent_selection,
         })
     return rows
 
