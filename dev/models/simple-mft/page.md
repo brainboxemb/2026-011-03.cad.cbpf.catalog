@@ -40,7 +40,9 @@ For each quadrant, the inner slot starts at diagonal grid ring 1
 (`±152, ±152`) are intentionally left without dog holes.
 
 The model therefore keeps a complete editable 9 × 7 sketch pattern but cuts
-only 59 of the 63 circle profiles.
+only 59 of the 63 circle profiles. Eight of these circles are completely
+absorbed by the slot ends at rings 1 and 3. The finished worktop therefore
+has 51 separate circular holes and eight slots.
 
 The 76 mm pitch, 20 mm corner cuts and slot dimensions remain photo-derived
 estimates.
@@ -48,4 +50,6 @@ estimates.
 ## Reuse
 
 The worktop is a standalone reusable CBPF component. Assemblies should import
-`SimpleMFT` from this owner rather than duplicating the worktop geometry.
+`SimpleMFT` from this owner rather than duplicating the worktop geometry. Select MDF or another material
+at the consumer using the public `with_material` interface; the geometry class
+has no material or appearance constructor fields.
