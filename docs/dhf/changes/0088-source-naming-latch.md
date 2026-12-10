@@ -33,4 +33,4 @@ Windows run from Git path inspection alone.
 
 ## Status
 
-Implemented the two module renames in one Git tree, preserving the original geometry blob IDs and updating the two entrypoints and Latch live source metadata/README. Static inspection of all 98 maintained CBPF Python files found only those two direct imports. Case-folded flat-root inventory has no conflicting destination module. Mandatory source guidance now defines lowercase snake_case module filenames. Full two-owner qualification pending. Historical paths and owner directory names are unchanged.
+Implemented the two module renames in one Git tree, preserving the original geometry blob IDs and updating the two entrypoints and Latch live source metadata/README. Static inspection of all 98 maintained CBPF Python files found only those two direct imports. Case-folded flat-root inventory has no conflicting destination module. Mandatory source guidance now defines lowercase snake_case module filenames. Full qualification passed (PR #353, run 48502237531); permanent DEV CI 48502439774, qualification 48502458670 and cleanup 48502443468 passed. Historical paths and owner directory names are unchanged.

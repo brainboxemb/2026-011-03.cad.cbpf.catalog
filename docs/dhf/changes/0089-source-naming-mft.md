@@ -36,4 +36,4 @@ qualification separately from Windows compatibility.
 
 ## Status
 
-Implemented the three exact blob renames and all seven direct import sites, three live source_files fields and Flex Bench Dog verification source link in one Git tree. No physical class, geometry, reference or parameter changes. Full seven-case qualification pending.
+Implemented the three exact blob renames and all seven direct import sites, three live source_files fields and Flex Bench Dog verification source link in one Git tree. No physical class, geometry, reference or parameter changes. Full seven-case qualification passed (PR #354, run 48503277951); permanent DEV CI 48503711324, qualification 48503724566 and cleanup 48503714842 passed.
