@@ -114,3 +114,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Direct dimensioned profiles | [0109-direct-dimensioned-profiles.md](0109-direct-dimensioned-profiles.md) |
 | Symmetric profiles and full catalog qualification | [0110-symmetric-profiles-full-qualification.md](0110-symmetric-profiles-full-qualification.md) |
 | Restore qualified DEV catalog | [0111-restore-qualified-catalog.md](0111-restore-qualified-catalog.md) |
+| Exact merge dispatch and stable Pages restoration | [0112-exact-dispatch-stable-pages.md](0112-exact-dispatch-stable-pages.md) |

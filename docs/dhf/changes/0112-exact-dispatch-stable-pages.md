@@ -18,4 +18,4 @@ Enable the already-reviewed i004 stable Pages assembler on MAIN and normal stabl
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented candidate: merge-result SHA is passed explicitly to CI after bounded ref propagation; ordinary CI checks event/checkout/remote revision, and independent schedule requires matching request/event. Existing tests extended. MAIN build publication and read-only durable Pages verification enabled; Pages publisher stays stable-only. DEV dispatch and rolling TEST remain frozen. Candidate and permanent qualification pending.

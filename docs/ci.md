@@ -2,7 +2,11 @@
 
 Root `ci.yml` defines branch roles, toolchain pins and execution settings. Root `build.yml` selects work for a matching branch; model-local `ci.yml` defines the model sources, variants, dependencies and verification groups. The same build pipeline serves CI and local use.
 
-During i004 integration, DEV has only Bolted Flange active. Publication, Pages jobs and stable promotion remain disabled under Change 0021. The TEST publication policy below is implemented but not enabled. MAIN still has its existing workflow; the administrative freeze limitation remains open in #178.
+The temporary reduced-catalog freeze ended with Change 0111 after complete
+catalog qualification. Change 0112 restores ordinary permanent publication
+and the trusted MAIN Pages workflow through normal promotion. DEV automatic
+Pages dispatch is enabled only after the stable renderer is live; rolling
+TEST publication remains separately disabled.
 
 ## Workflow responsibilities
 
@@ -22,7 +26,7 @@ on publication and never runs Pages. DEV builds can be superseded, but
 qualifications of different immutable SHAs remain independent. MAIN promotion
 can reuse only the exact complete independent qualification evidence; this is
 implemented and tested in `cad_model_ci.promotion`, not guessed from a
-successful build. The existing PR, build and qualification gates remain. The TEST authorization and Pages assembly jobs remain frozen until separate activation approval.
+successful build. The existing PR, build and qualification gates remain. The TEST authorization remains frozen. The trusted MAIN Pages assembly is activated through normal promotion.
 
 ## Read the code by responsibility
 
@@ -129,7 +133,7 @@ rerun the model's design assertions on the host.
 
 ## Publication boundaries
 
-DEV permanent build publication is enabled after the complete qualified inventory is restored. Automatic Pages dispatch remains frozen pending the stable workflow review. Direct publication of EXP output is disabled. The offline scope tests check that full replacements of
+Permanent build publication is enabled after the complete qualified inventory is restored. Ordinary builds must match the requested merge source, workflow event, checkout and current remote branch before selection. Independent qualification uses the same requested source; historical explicit qualification retains its immutable source. MAIN Pages dispatch is restored first, followed by DEV dispatch after the stable renderer is live. Direct publication of EXP output is disabled. The offline scope tests check that full replacements of
 main, dev or exp preserve all sibling scopes. A rolling test review candidate
 requires an explicit matching temporary-branch build selection and a build
 plan at the exact checked-out SHA. It never uses EXP as a temporary source.
@@ -192,7 +196,7 @@ the exact current stable source. The accepted MAIN model
 source must be an ancestor of that stable commit, but does not have to
 equal it. Historical CAD remains identified by its own source and generated
 build revision. This permits a website-only update without CAD rebuilding.
-The preflight was tested using local Git remotes; actual publication stays disabled until production activation. The stable workflow
+The preflight was tested using local Git remotes; Change 0112 restores production activation through normal promotion. The stable workflow
 must render from trusted source, not a PR checkout.
 
 ### Rolling review order (proposed)
