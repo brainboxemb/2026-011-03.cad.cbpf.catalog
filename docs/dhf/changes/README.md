@@ -86,3 +86,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Benchdog Clamp mechanical datums | [0081-benchdog-clamp-datums.md](0081-benchdog-clamp-datums.md) |
 | Basic plate source review | [0082-basic-plate-authoring.md](0082-basic-plate-authoring.md) |
 | Pi enclosure construction and material | [0083-pi-enclosure-construction.md](0083-pi-enclosure-construction.md) |
+| Wood LED Display V1 glazing and datums | [0084-wood-v1-glazing-datums.md](0084-wood-v1-glazing-datums.md) |

@@ -1,9 +1,11 @@
 """Local part geometry of Wood LED Display V1; no presentation policy."""
-from cbpf import Anchor, Box, Direction, Edges, Plane, Polygon2D, Sketch, component
+from cbpf import *
 
 
 @component
 class Board:
+    """Cabinet board, located at its front-bottom center datum."""
+
     width_mm = 100.0
     depth_mm = 100.0
     height_mm = 100.0
@@ -30,17 +32,28 @@ class Board:
 
 @component
 class GlassStrip:
+    """Glazing retainer with a 45-degree mitre at each end."""
+
     length_mm = 844.0
     width_mm = 12.0
     depth_mm = 12.0
 
     def build(self):
         half_length = self.length_mm / 2
+        # Front elevation in XZ; the strip extends from Y=0 into +Y.
+        #            <--- inner length --->
+        #             +------------------+  Z=width_mm
+        #            /                    \\
+        #           +----------------------+  Z=0
+        #           <----- length_mm ------>
+        # Each mitre runs inward by exactly one strip width.
         with Sketch("Profile", plane=Plane.XZ) as profile:
-            Polygon2D([
-                (-half_length, 0), (half_length, 0),
-                (half_length - self.width_mm, self.width_mm),
-                (-half_length + self.width_mm, self.width_mm),
+            Path2D([
+                Start(-half_length, 0),
+                Right(self.length_mm),
+                LineBy(-self.width_mm, self.width_mm),
+                Left(self.length_mm - 2 * self.width_mm),
+                Close(),
             ])
         # Forge XZ normal is -Y; the source strip occupies +Y.
         return profile.extrude(self.depth_mm, dir=Direction.NEGATIVE)
