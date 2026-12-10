@@ -1,9 +1,11 @@
 schema: 1
-branch: issue/39-v1-detailed-panel-integration
+branch: issue/39-compact-multi-body-edits
 
-modules: []
+modules:
+  - build
 models:
   - wood-leddisplay-v1
 tasks:
+  - test
   - build
 verification: full
