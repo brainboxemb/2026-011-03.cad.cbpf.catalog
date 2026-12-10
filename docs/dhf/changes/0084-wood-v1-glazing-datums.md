@@ -18,4 +18,4 @@ Read the mandatory Forge authoring skill, pinned S128 model-authoring guide, Pat
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the connected four-edge mitred profile and clarified the panel, bracket, board and glazing placement frames. Independent coordinate arithmetic agrees exactly at both horizontal and vertical nominal/edited lengths and widths (eight combinations). No occurrence placement, parameter, material or independent verification changes. Full qualification pending.
