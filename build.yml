@@ -1,10 +1,12 @@
 schema: 1
-branch: issue/39-v2-detailed-panel-integration
+branch: issue/39-detailed-assembly-review
 
-modules: []
+modules:
+  - build
 models:
   - wood-leddisplay-v1
   - wood-leddisplay-v2
 tasks:
+  - test
   - build
 verification: full
