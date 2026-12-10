@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict
-from math import isclose
+from math import isclose, isfinite
 from pathlib import Path
 from time import perf_counter
 
@@ -225,34 +225,82 @@ def expand_placement_edit(contract: dict, edit: dict) -> dict:
         raise RuntimeError("Invalid compact assembly edit")
     baseline = contract["assembly"]
     placements = baseline["placements"]
-    allowed = {"minimum", "maximum", "volume_mm3", "frame",
-               "origin", "local_cylinder_axes"}
     try:
-        baseline_bodies = assembly_body_expectations(placements, single_body=True)
+        baseline_bodies = assembly_body_expectations(placements)
     except ValueError as exc:
-        raise RuntimeError("Compact edits require complete unique single-body placements") from exc
-    labels = [p["label"] for p in placements]
+        raise RuntimeError("Compact edits require complete unique labelled placements") from exc
+    if any("label" not in p for p in placements):
+        raise RuntimeError("Compact edits require complete unique labelled placements")
     if baseline_bodies != contract["bodies"]:
         raise RuntimeError("Compact edit baseline body/placement mismatch")
-    if not changes.keys() <= set(labels):
+    if not changes.keys() <= {p["label"] for p in placements}:
         raise RuntimeError("Unknown compact edit placement")
-    expanded = []
-    for p in placements:
-        patch = changes.get(p["label"], {})
-        if (not isinstance(patch, dict) or not patch.keys() <= allowed
-                or ("origin" in patch and "frame" in patch)):
-            raise RuntimeError("Invalid compact placement fields")
-        row = {**p, **{k: v for k, v in patch.items() if k != "origin"}}
-        if "origin" in patch:
-            row["frame"] = {**p["frame"], "origin": patch["origin"]}
-        expanded.append(row)
+    expanded = [_expand_placement_patch(p, changes.get(p["label"], {})) for p in placements]
     result = {k: v for k, v in edit.items() if k != "placement_changes"}
     try:
-        result["bodies"] = assembly_body_expectations(expanded, single_body=True)
+        result["bodies"] = assembly_body_expectations(expanded)
     except ValueError as exc:
         raise RuntimeError("Invalid compact edited body geometry") from exc
     result["assembly"] = {**baseline, "placements": expanded}
     return result
+
+
+def _expand_placement_patch(placement: dict, patch: dict) -> dict:
+    """Apply one independent expected change, relative to nominal geometry."""
+    if not isinstance(patch, dict):
+        raise RuntimeError("Invalid compact placement fields")
+    if "bodies" in placement:
+        if not patch:
+            return dict(placement)
+        if set(patch) != {"translation_mm"}:
+            raise RuntimeError("Multi-body compact edit requires only translation_mm")
+        return _translate_multi_body_placement(placement, patch["translation_mm"])
+    allowed = {"minimum", "maximum", "volume_mm3", "frame",
+               "origin", "local_cylinder_axes"}
+    if not patch.keys() <= allowed or ("origin" in patch and "frame" in patch):
+        raise RuntimeError("Invalid compact placement fields")
+    row = {**placement, **{k: v for k, v in patch.items() if k != "origin"}}
+    if "origin" in patch:
+        row["frame"] = {**placement["frame"], "origin": patch["origin"]}
+    return row
+
+
+def _translate_multi_body_placement(placement: dict, delta: list) -> dict:
+    """Translate fixed world-space envelopes; never infer a shape or rotation."""
+    def vector(value):
+        return (isinstance(value, list) and len(value) == 3
+                and all(type(v) in (int, float) and isfinite(v) for v in value))
+
+    if not vector(delta):
+        raise RuntimeError("translation_mm requires three finite numbers")
+    # Only the existing ownership/frame and simple physical body fields
+    # can be carried through unchanged. A future geometric predicate
+    # must have explicit translation semantics before using this shortcut.
+    allowed_placement = {"label", "definition", "definition_key", "parent_definition",
+                         "no_children", "frame", "bodies"}
+    allowed_body = {"closed", "minimum", "maximum", "volume_mm3",
+                    "color", "material", "density_g_cm3"}
+    frame = placement.get("frame")
+    if (not placement.keys() <= allowed_placement
+            or placement.get("no_children") is not True
+            or not isinstance(frame, dict)
+            or set(frame) != {"origin", "x", "y", "z"}
+            or not all(vector(v) for v in frame.values())
+            or any(not body.keys() <= allowed_body for body in placement["bodies"])):
+        raise RuntimeError("Unsupported multi-body translation fields")
+
+    def shifted(point):
+        return [v + d for v, d in zip(point, delta, strict=True)]
+
+    return {
+        **placement,
+        "frame": {**frame, "origin": shifted(frame["origin"])},
+        "bodies": [
+            {**body, "minimum": shifted(body["minimum"]),
+             "maximum": shifted(body["maximum"])}
+            for body in placement["bodies"]
+        ],
+    }
 
 
 def verify_table(table: dict, expected: dict, forbidden: list[str]) -> None:

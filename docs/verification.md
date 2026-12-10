@@ -170,11 +170,40 @@ Both the global body inventory and the per-placement native assembly
 checks still execute. An explicit edited `assembly` can also omit its
 identical `bodies` list when the nominal contract is unordered and every
 edited placement supplies complete body geometry; the same projection
-validates the edited state. Compact parameter edits use the same projection but
-continue to require unique labelled single-body placements; omitted changes
-retain the nominal independent expectations. Explicit `bodies` remains
+validates the edited state. Compact parameter edits use the same projection and require unique labelled
+placements; omitted changes retain the nominal independent expectations. Explicit `bodies` remains
 supported unchanged for partial placement contracts or ordered matching.
 This is a single authored source of expected data, not reuse of measured CAD output.
+
+### Compact edits of a fixed multi-body placement
+
+Use the existing compact edit syntax for single-body changes. A multi-body
+placement with no children may instead declare an independent rigid world
+translation from its nominal state:
+
+```yaml
+edits:
+  - name: panel_recess_depth_mm
+    value: 27
+    placement_changes:
+      Panel-1:
+        translation_mm: [0, 2, 0]
+  - name: panel_recess_depth_mm
+    value: 25
+    placement_changes: {}
+```
+
+The displacement shifts the expected occurrence origin and every body
+minimum/maximum by the same vector, leaving axes, volumes, closure,
+appearance, and ownership unchanged. It is not inferred from observed CAD
+output or the parameter change. Other placements may use the existing
+single-body fields. Each edit is relative to the nominal state, including
+restores. Only simple multi-body geometry/appearance fields and a complete
+frame are supported by this shorthand. For rotations, shape changes, or
+world-coordinate geometric predicates (such as cylindrical walls), author
+an explicit edited assembly. Mixing translation with other fields for one
+placement is rejected. All expanded geometry, frame, identity, interference
+and persistence checks are unchanged.
 
 ### Cylindrical geometry of an assembly body
 

@@ -244,6 +244,93 @@ class CompactAssemblyEditTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 expand_placement_edit(contract, {**edit, "assembly": broken})
 
+    def _mixed_contract(self):
+        from cad_model_build.measurements import assembly_body_expectations
+
+        housing = {**self.body, "color": "#B8B8B8"}
+        connector = {**self.body, "minimum": [3, 0, 0], "maximum": [5, 3, 4],
+                     "material": "Plastic", "density_g_cm3": 1.2}
+        panel = {"label": "Panel", "definition": "Housing",
+                 "definition_key": "panel", "parent_definition": "Screen",
+                 "no_children": True, "frame": self.placement["frame"],
+                 "bodies": [housing, connector]}
+        placements = [self.placement, panel]
+        return {"unordered_bodies": True,
+                "bodies": assembly_body_expectations(placements),
+                "assembly": {"placements": placements, "contacts": []}}
+
+    def test_mixed_compact_edit_translates_all_panel_bodies_from_nominal(self):
+        from copy import deepcopy
+        from cad_model_build.parameter_verification import expand_placement_edit
+
+        contract = self._mixed_contract()
+        original = deepcopy(contract)
+        edit = {"name": "recess_mm", "value": 27, "placement_changes": {
+            "Board": {"maximum": [4, 3, 4], "volume_mm3": 48},
+            "Panel": {"translation_mm": [-1, 2, 0.5]},
+        }}
+        expanded = expand_placement_edit(contract, edit)
+        board, panel = expanded["assembly"]["placements"]
+        self.assertEqual(board["maximum"], [4, 3, 4])
+        self.assertEqual(board["volume_mm3"], 48)
+        self.assertEqual(panel["frame"], {**self.placement["frame"],
+                                          "origin": [-1, 2, 0.5]})
+        expected_panel = original["assembly"]["placements"][1]
+        self.assertEqual(panel, {
+            **expected_panel,
+            "frame": {**expected_panel["frame"], "origin": [-1, 2, 0.5]},
+            "bodies": [
+                {**expected_panel["bodies"][0], "minimum": [-1, 2, 0.5],
+                 "maximum": [1, 5, 4.5]},
+                {**expected_panel["bodies"][1], "minimum": [2, 2, 0.5],
+                 "maximum": [4, 5, 4.5]},
+            ],
+        })
+        self.assertEqual(expanded["bodies"], [
+            {**self.body, "maximum": [4, 3, 4], "volume_mm3": 48},
+            {**self.body, "minimum": [-1, 2, 0.5], "maximum": [1, 5, 4.5]},
+            {**self.body, "minimum": [2, 2, 0.5], "maximum": [4, 5, 4.5]},
+        ])
+        self.assertEqual(contract, original)
+        restore = expand_placement_edit(contract, {"placement_changes": {}})
+        self.assertEqual(restore["assembly"], original["assembly"])
+        self.assertEqual(restore["bodies"], original["bodies"])
+
+    def test_multi_body_translation_rejects_mixed_and_invalid_fields(self):
+        from cad_model_build.parameter_verification import expand_placement_edit
+
+        for label, patch in (
+            ("Panel", {"translation_mm": [0, 1]}),
+            ("Panel", {"translation_mm": [0, float("inf"), 0]}),
+            ("Panel", {"translation_mm": [0, True, 0]}),
+            ("Panel", {"translation_mm": [0, "2", 0]}),
+            ("Panel", {"translation_mm": [0, 1, 0], "frame": {}}),
+            ("Panel", {"origin": [0, 1, 0]}),
+            ("Panel", {"volume_mm3": 50}),
+            ("Board", {"translation_mm": [0, 1, 0]}),
+        ):
+            with self.subTest(label=label, patch=patch), self.assertRaises(RuntimeError):
+                expand_placement_edit(self._mixed_contract(),
+                                      {"placement_changes": {label: patch}})
+
+    def test_multi_body_translation_rejects_unhandled_geometric_predicates(self):
+        from cad_model_build.parameter_verification import expand_placement_edit
+
+        for field in ("cylindrical_walls", "local_cylinder_axes", "unknown"):
+            contract = self._mixed_contract()
+            panel = contract["assembly"]["placements"][1]
+            panel["bodies"][0][field] = []
+            with self.subTest(field=field), self.assertRaisesRegex(
+                    RuntimeError, "Unsupported multi-body translation fields"):
+                expand_placement_edit(contract, {
+                    "placement_changes": {"Panel": {"translation_mm": [0, 1, 0]}}})
+        for key in ("label", "no_children", "frame"):
+            contract = self._mixed_contract()
+            del contract["assembly"]["placements"][1][key]
+            with self.subTest(key=key), self.assertRaises(RuntimeError):
+                expand_placement_edit(contract, {
+                    "placement_changes": {"Panel": {"translation_mm": [0, 1, 0]}}})
+
     def test_legacy_and_explicit_telemetry_are_preserved(self):
         from cad_model_build.parameter_verification import expand_placement_edit
 
