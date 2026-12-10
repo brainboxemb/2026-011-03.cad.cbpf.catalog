@@ -1,8 +1,5 @@
 """Local part geometry of Wood LED Display V2; no presentation policy."""
-from cbpf import (
-    Anchor, Box, Direction, Edges, Plane, Polygon2D, RoundedRectangle2D,
-    Sketch, SlotCenterToCenter2D, component,
-)
+from cbpf import *
 
 # Fixed hand-access dimensions shared by the side and rear boards.
 HANDLE_SLOT_WIDTH_MM = 30.0
@@ -124,12 +121,13 @@ class GlassStrip:
         #        +--------------------+
         #        |<--- length_mm ---->|
         # Vertical section width is width_mm.
-        half_length = self.length_mm / 2
         with Sketch("Profile", plane=Plane.XZ) as profile:
-            Polygon2D([
-                (-half_length, 0), (half_length, 0),
-                (half_length - self.width_mm, self.width_mm),
-                (-half_length + self.width_mm, self.width_mm),
+            Path2D([
+                Start(-self.length_mm / 2, 0),
+                Right(self.length_mm),
+                LineBy(-self.width_mm, self.width_mm),
+                Left(self.length_mm - 2 * self.width_mm),
+                Close(),
             ])
         # Forge XZ normal is -Y; the source strip occupies +Y.
         return profile.extrude(self.depth_mm, dir=Direction.NEGATIVE)

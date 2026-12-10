@@ -222,3 +222,20 @@ reference bytes, process flags, toolchain or publication policy.
 All five source PRs passed their full candidate runs and permanent DEV gates. See Changes 0079–0083 for exact revisions, timings and limits. Restricted permanent-lane selection remains unchanged; no catalog-wide rebuild or closure of #133 is claimed.
 
 Module naming follow-up (#351, Change 0088): the recorded Latch and Latch Hook source locations refer to their original filenames. Current source paths after the proposed rename are `components/latch/cbpf/latch.py` and `components/latch_hook/cbpf/latch_hook.py`. The original audit line locations remain historical.
+
+### Dimension-driven sketch and Stepdown follow-up — 2026-12-10
+
+Issue #372, immutable screen baseline DEV 52c24755d434f4cda344d34ffb70b1d8664f9c66, S128. All 98 maintained CBPF Python files across 33 owners were fetched and screened. Fourteen direct Polygon2D sites across eight files were identified; see the line-specific inventory in #372. Distinguish point-defined reference/artwork from mechanical dimension-driven profiles. A short build() should show cohesive construction steps, including meaningful single-use methods; never extract a one-use element list to hide geometry.
+
+| Owner | Disposition | Evidence |
+| --- | --- | --- |
+| Flex Bench Dog | Changed: head, stem, rounded cross, engraving in owning methods, direction-based Path2D. Added two functional height inputs separately and removed fixed top-edge pick via a direct head chamfer. Root thickness remains 4 mm; physical root rounding still unapproved (#260). | Change 0107 / #374 / 48529153858; Change 0108 / #375 / 48530537592. Both exact full and permanent gates green. #373 closed. |
+| Sheet Metal Bracket | Candidate: fixed corner datum with a moved Rectangle2D, unchanged native forming sequence. | Change 0109, qualification pending |
+| Wall Hook | Candidate: nine-vertex directional outline and rounded triangular window Path2D. | Change 0109, qualification pending |
+| Wood LED Display V2 | Candidate: dimension-driven mitred glazing strip path. | Change 0109, qualification pending |
+| Guide Rail | Retain fixed point-defined manufacturer sections, accepted provenance #292. | No source change |
+| Corner Bracket | Retain exact common section until local-frame revolve and cut-pattern support is qualified (CBPF #840). | #331 |
+| HUB75 Panel | Fixed orientation-mark artwork may retain polygons; mirrored side trim and Stepdown review remain. | #372 |
+| Benchdog Clamp | Retained named rail section requires specific readability/identity disposition; no blanket replacement. | #372 |
+
+No full catalog qualification or activation is implied. Current model development remains restricted under #178. The 98-file screen is not complete owner-by-owner engineering review. Finish the bounded findings; do not make optional future design requests, isolated upstream improvements or performance targets implicit release blockers.

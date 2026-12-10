@@ -16,3 +16,5 @@ Head height controls the upper cylinder and engraving plane. Insertion length co
 ## Status
 
 Implemented candidate with two independent inputs, fixed 4 mm root, semantic head chamfer and new independent height edit/reopen/configuration checks. Original STEP and existing acceptance limits retained. Candidate qualification pending.
+
+Accepted: PR #375 exact head 5bd2b824b5b76bdb060e3f9d2921345b968dd9ac, full run 48530537592 passed both models, 10 original dimension edits, two original configuration transitions, five height transactions, combined edited reopen and two changed-height configuration transitions, nine height surface picks per observed state, original dog STEP and four MFT edits. CAD build and verification 65.00 s, total pipeline 82.85 s; dog 9.56 s, MFT assembly 64.50 s. Different runner and added checks; no controlled performance comparison. DEV c9aac5c7cffe9943e33630b67cbb3929bf3e5a92, permanent CI 48530945009, qualification 48530963808 and cleanup 48530950309 all passed. #373 closed. Necessary (not sufficient) design conditions: upper height >1.5+0.6 mm and insertion >4 mm. No continuous valid range, root rounding, activation or publication claim.

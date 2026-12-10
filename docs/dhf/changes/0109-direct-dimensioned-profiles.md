@@ -18,4 +18,4 @@ Issue #372, parent #133. Replace avoidable dimension-driven coordinate polygons 
 
 ## Status
 
-Reserved; implementation and full qualification pending.
+Implemented all four direct profiles and preserved original operations, parameter and verification sources. Full qualification pending.

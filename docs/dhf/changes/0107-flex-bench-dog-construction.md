@@ -16,3 +16,5 @@ Worktop datum Z=0, head and collar above it, tapered Free or nominal Installed s
 ## Status
 
 Implemented candidate: split head, stem, cross cut and engraving into cohesive methods; retain top chamfer in the original sequence. The four corner radii are assigned to the outgoing directional elements as confirmed by the pinned Path2D normalization. The path uses one arm length and one slot width; nominal and changed widths follow the same twelve theoretical vertices as the original. Existing reference and verification files remain unchanged. Candidate full qualification pending.
+
+Accepted: PR #374, exact head 6a279f6fd0d844d0bdc7836e1f886d6153bc0c74, full run 48529153858 passed both owners, 10 dimension edits, 2 configuration transitions with Installed reopen, original independent STEP and four MFT edits. CAD build and verification 52.59 s, total pipeline 70.39 s; dog 5.65 s and MFT assembly 52.09 s. DEV 7673e3e3ee232663c652f6389c0be58db51915bc, permanent CI 48529601850, qualification 48529618978 and cleanup 48529605477 all passed. No geometry/verification changes or activation.
