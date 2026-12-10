@@ -19,3 +19,5 @@ Enable the already-reviewed i004 stable Pages assembler on MAIN and normal stabl
 ## Status
 
 Implemented candidate: merge-result SHA is passed explicitly to CI after bounded ref propagation; ordinary CI checks event/checkout/remote revision, and independent schedule requires matching request/event. Existing tests extended. MAIN build publication and read-only durable Pages verification enabled; Pages publisher stays stable-only. DEV dispatch and rolling TEST remain frozen. Candidate and permanent qualification pending.
+
+Initial candidate run 48538566573: CI and merge-policy modules passed 141 and 21 tests, respectively; the Pages module retained an additional assertion of the temporary freeze in test_site_contract.py:330, so CI stopped before CAD. Actual read-only Pages run 48538566908 passed the DEV durable scope, using exact source f3ae18552119214230020b62634cf06d05142995 and renderer 52099c7ae4eaf57d5ab5693c01188e9427e25742. Correct the obsolete freeze assertion while retaining explicit MAIN dispatch and read-only PR permissions. Requalify exact head.
