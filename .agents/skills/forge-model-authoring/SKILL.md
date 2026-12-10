@@ -123,6 +123,12 @@ geometry wherever the existing model contract allows.
 
 Keep build() readable as a construction sequence. Extract cohesive
 model-local operations only when they clarify the engineering intent.
+Keep a sketch profile, its reflections and its extrusion in the owning
+construction method. Do not extract a Path2D element list into a separate
+function just to call it once. A genuinely reused profile (for example two
+loft sections) or a necessary mathematical calculation may justify a
+separate function; explain that purpose. The Stepdown Rule is about
+engineering operations, not the number of functions.
 Do not hide non-idiomatic modeling inside helper functions. Use the
 catalog public wildcard import convention and ordinary short model imports.
 No private CBPF API, raw SolidCraft commands, guessed topology IDs or

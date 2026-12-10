@@ -55,13 +55,15 @@ class CenterCoupler:
             outer_radius_mm, inner_radius_mm,
         ) = self._rounded_base_dimensions()
         with Sketch("Rounded cross base", plane=Plane.XZ) as sketch:
-            quadrant = Path2D(_rounded_cross_quadrant(
-                half_size_mm=half_size_mm,
-                arm_half_width_x_mm=arm_half_width_x_mm,
-                arm_half_width_z_mm=arm_half_width_z_mm,
-                outer_radius_mm=outer_radius_mm,
-                inner_radius_mm=inner_radius_mm,
-            ))
+            quadrant = Path2D([
+                Start(0, 0),
+                LineTo(0, half_size_mm),
+                LineTo(arm_half_width_x_mm, half_size_mm),
+                LineTo(arm_half_width_x_mm, arm_half_width_z_mm, radius=outer_radius_mm),
+                LineTo(half_size_mm, arm_half_width_z_mm, radius=inner_radius_mm),
+                LineTo(half_size_mm, 0, radius=outer_radius_mm),
+                Close(),
+            ])
             left = sketch.mirror(quadrant, Axis.Y)
             sketch.mirror(quadrant, Axis.X)
             sketch.mirror(left, Axis.X)
@@ -305,34 +307,6 @@ class _TipPoints(NamedTuple):
     outer_through: tuple
     outer_end: tuple
 
-
-def _rounded_cross_quadrant(
-    *,
-    half_size_mm,
-    arm_half_width_x_mm,
-    arm_half_width_z_mm,
-    outer_radius_mm,
-    inner_radius_mm,
-):
-    """Describe one rounded quadrant; mirror it into the other three.
-
-    Sketch-local +Z is up, +X is right:
-          A---------B  convex
-          |         |
-          |         C---------D  convex
-          |         concave   |
-          O-------------------E
-    Radius on an outgoing path element rounds its starting vertex.
-    """
-    return [
-        Start(0, 0),
-        LineTo(0, half_size_mm),
-        LineTo(arm_half_width_x_mm, half_size_mm),
-        LineTo(arm_half_width_x_mm, arm_half_width_z_mm, radius=outer_radius_mm),
-        LineTo(half_size_mm, arm_half_width_z_mm, radius=inner_radius_mm),
-        LineTo(half_size_mm, 0, radius=outer_radius_mm),
-        Close(),
-    ]
 
 
 def _guide_wall_path(

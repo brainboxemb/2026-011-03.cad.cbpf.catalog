@@ -38,4 +38,4 @@ retention and promotion receipts remain authoritative.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the current-attempt report, per-variant expected/observed aggregate geometry and individual phase/RPC tables. Existing pipeline writes the report at its completion boundary and CI exposes it with the original artifacts. Seven report fixture tests added. Exact-head test and full model qualification pending. Cross-run latest accepted evidence index remains open.

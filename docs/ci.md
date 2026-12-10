@@ -261,3 +261,14 @@ reuse remains the responsibility of publication, not the CAD build.
 
 
 Historical experiment fixtures and replay commands remain in [EXP CI documentation](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/ci.md). No EXP-only test harness is installed on DEV.
+
+### Build verification report
+
+Each resolved build writes `build/<scope>/verification-report.md`, including
+failed attempts and unstarted selected variants. The existing CI summary and
+artifact retention expose the same report. It links the measured evidence,
+shows the independent expected geometry and the observed results, records
+verification coverage and identifies expensive operations per variant. A
+focused run or an unselected model is not full qualification. The report
+covers only this build attempt; cross-run latest accepted results remain
+tracked by #348. No publication or qualification policy is changed.
