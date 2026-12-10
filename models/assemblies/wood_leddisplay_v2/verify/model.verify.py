@@ -9,6 +9,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 from math import isclose, pi
 
+from cad_model_build.snapshot_batch import query
+
 if TYPE_CHECKING:
     from cad_model_build.model_probe import NativeModelProbe
 
@@ -127,6 +129,84 @@ def test_panel_recess(model: NativeModelProbe) -> None:
         near(panel.origin[0], (i - 3) * 160, "panel pitch")
     near(state.part("Window").minimum[1], 12, "window stays fixed")
     display_stack(state)
+    _check_assembly_review(state)
+
+
+def _check_assembly_review(state):
+    """Verify all 26 displayed bodies and restore the physical assembly."""
+    backend = state.part("Window").backend
+    groups = (
+        (("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"), (0, -220, 0)),
+        (("Window",), (0, -150, 0)),
+        (tuple(f"Panel-{i}" for i in range(1, 6)), (0, -75, 0)),
+        (tuple(f"{corner}-{side}"
+               for corner in ("TopLeft", "TopRight", "BottomRight", "BottomLeft")
+               for side in ("Front", "Rear")), (0, 200, 0)),
+    )
+    stationary = {"Bottom", "Left", "Right", "Roof", "Rear",
+                  "Shelf", "DividerLeft", "DividerRight"}
+    offsets = {label: delta for labels, delta in groups for label in labels}
+    assert set(state.parts) == stationary | set(offsets)
+    assert len(state.parts) == 26
+
+    # Resolve parent IDs from the independently verified physical paths,
+    # not from the authored exploded-view intent.
+    wanted = {}
+    for labels, delta in groups:
+        parent_index = -1 if labels == ("Window",) else -2
+        identities = {state.part(label).placement["path"][parent_index]
+                      for label in labels}
+        (identity,) = identities
+        wanted[identity] = delta
+    assert len(wanted) == 4
+
+    def physical_transforms():
+        tree = query(backend, "component.list", {})
+        return {row["id"]: row["transform"]
+                for component in tree["components"]
+                for row in component.get("occurrences", [])}
+
+    def check_display(displacements):
+        measured = {body.name: body for body in backend.measure()}
+        assert len(measured) == 26
+        assert set(measured) == {part.body["name"] for part in state.parts.values()}
+        for label, part in state.parts.items():
+            body = measured[part.body["name"]]
+            delta = displacements.get(label, (0, 0, 0))
+            assert body.closed
+            near(body.volume_mm3, part.volume, label + " volume", 0.05)
+            for actual, nominal, shift in zip(body.minimum, part.minimum, delta, strict=True):
+                near(actual, nominal + shift, label + " minimum")
+            for actual, nominal, shift in zip(body.maximum, part.maximum, delta, strict=True):
+                near(actual, nominal + shift, label + " maximum")
+
+    (view,) = query(backend, "explode.list", {})["views"]
+    assert view["name"] == "Assembly review"
+    assert len(view["moves"]) == 4
+    assert {identity: tuple(delta) for identity, delta in view["moves"]} == wanted
+    transforms = physical_transforms()
+    bom = query(backend, "assembly.bom", {})
+    try:
+        query(backend, "explode.show", {"view": view["id"]})
+        check_display(offsets)
+        assert physical_transforms() == transforms
+        assert query(backend, "assembly.bom", {}) == bom
+    finally:
+        query(backend, "explode.show", {"view": None})
+
+    check_display({})
+    assert physical_transforms() == transforms
+    assert query(backend, "assembly.bom", {}) == bom
+    interference = query(backend, "inspect.interference", {"budget_s": 120})
+    assert interference["checked"] == 26
+    assert not interference["unchecked"] and not interference["budget_exceeded"]
+    assert not interference.get("truncated", False) and not interference["interferences"]
+    state.part("Window").observations.append({
+        "kind": "exploded_presentation", "view": view["name"],
+        "moves": [{"labels": list(labels), "offset_mm": delta} for labels, delta in groups],
+        "displayed_bodies": 26, "physical_transforms_unchanged": True,
+        "bom_unchanged": True, "assembled_state_restored": True,
+    })
 
 
 def test_glazing_depth(model: NativeModelProbe) -> None:
