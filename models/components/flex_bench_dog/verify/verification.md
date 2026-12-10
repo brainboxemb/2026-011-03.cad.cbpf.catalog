@@ -2,7 +2,7 @@
 
 ## 1. Model description
 
-The [Flex Bench Dog](../cbpf/FlexBenchDog.py) locates a workpiece on a
+The [Flex Bench Dog](../cbpf/flex_bench_dog.py) locates a workpiece on a
 20 mm worktop hole. Its stop collar rests at Z=0, with a working head
 20 mm above the worktop and a slotted stem extending 20 mm below it.
 The Free shape has diametral interference at the stem end. Installed

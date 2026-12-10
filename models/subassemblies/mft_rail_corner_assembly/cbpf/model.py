@@ -1,7 +1,7 @@
 """Native two-rail MFT corner with one length-driven linked rail definition."""
 from cbpf import Material, assembly
 
-from MountingRailM8 import MountingRailM8, PROFILE_WIDTH_MM
+from mounting_rail_m8 import MountingRailM8, PROFILE_WIDTH_MM
 from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
 
