@@ -44,21 +44,21 @@ not design parameters or physical occurrence positions.
 
 | Member | X | Y | Z |
 | --- | ---: | ---: | ---: |
-| Worktop | 0 | 0 | 110 |
-| Right extension | 100 | 0 | 110 |
-| Guide rail | 0 | 0 | 220 |
-| Bench dog | 0 | 0 | 240 |
-| Upper rail | 0 | 100 | 0 |
-| Lower rail | 0 | −100 | 0 |
-| Left rail | −100 | 0 | 0 |
-| Lower left bracket | −130 | −130 | −75 |
-| Upper left bracket | −130 | 130 | −75 |
-| Lower left insert | −70 | −70 | −30 |
-| Upper left insert | −70 | 70 | −30 |
+| Worktop | 0 | 0 | 140 |
+| Right extension | 150 | 0 | 140 |
+| Guide rail | 300 | 0 | 330 |
+| Bench dog | 0 | −180 | 300 |
+| Upper rail | 0 | 250 | 0 |
+| Lower rail | 0 | −220 | 0 |
+| Left rail | −170 | 0 | 0 |
+| Lower left bracket | −310 | −210 | −75 |
+| Upper left bracket | −310 | 210 | −75 |
+| Lower left insert | −230 | −145 | −30 |
+| Upper left insert | −230 | 145 | −30 |
 
-The saved assembly opens assembled. The view is selectable in SolidCraft;
-the generic exploded snapshot and Pages review remain separate work (#45).
-The model does not export physically displaced design geometry.
+The saved assembly opens assembled. The view is selectable in SolidCraft
+and its separate exploded PNG is generated through the existing snapshot
+mechanism. The model does not export physically displaced design geometry.
 
 ## Reference and limits
 
