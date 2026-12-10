@@ -12,4 +12,4 @@ Issue #348. Make the current report traceable to the owner specification and sho
 
 ## Status
 
-Reserved; implementation pending.
+Implemented owner-local specification and expectation links, local measurement links, declared edit/reopen coverage and resolved model-specific test coverage. Existing qualification rules unchanged. Candidate checks pending.
