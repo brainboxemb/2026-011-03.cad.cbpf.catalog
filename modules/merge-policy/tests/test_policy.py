@@ -101,9 +101,10 @@ class MergePolicyTests(unittest.TestCase):
     def test_main_to_dev_is_merge_commit(self):
         self.assertEqual(merge_method(head="main", base="dev"), "merge")
 
-    def test_obsolete_exp_integrations_are_rejected(self):
-        for head, base in (("issue/10-change", "exp"), ("dev", "exp"),
-                           ("exp", "dev"), ("exp", "main")):
+    def test_experimental_changes_integrate_only_into_exp(self):
+        self.assertEqual(merge_method(head="issue/10-change", base="exp"), "squash")
+        for head, base in (("main", "exp"), ("dev", "exp"),
+                           ("exp", "dev"), ("exp", "main"), ("exp", "exp")):
             with self.subTest(head=head, base=base), self.assertRaises(MergePolicyError):
                 merge_method(head=head, base=base)
 
@@ -174,6 +175,16 @@ class MergePolicyTests(unittest.TestCase):
         self.assertEqual(api.call_args_list[3].kwargs["body"], {"ref": "dev"})
         sleep.assert_called_once_with(1)
 
+    @patch("cad_model_merge_policy.__main__.api")
+    def test_experiment_dispatch_is_bound_to_exp(self, api):
+        sha = "a" * 40
+        api.side_effect = [{"object": {"sha": sha}}, None, None]
+        dispatch_merged_revision("owner/repo", "exp", sha, "token")
+        self.assertEqual(api.call_args_list[0].args[1], "git/ref/heads/exp")
+        self.assertEqual(api.call_args_list[1].kwargs["body"],
+                         {"ref": "exp", "inputs": {"source_sha": sha}})
+        self.assertEqual(api.call_args_list[2].kwargs["body"], {"ref": "exp"})
+
     @patch("cad_model_merge_policy.__main__.time.sleep")
     @patch("cad_model_merge_policy.__main__.api")
     def test_stale_merge_ref_never_dispatches_ci(self, api, sleep):
@@ -187,7 +198,7 @@ class MergePolicyTests(unittest.TestCase):
 
     @patch("cad_model_merge_policy.__main__.api")
     def test_invalid_merge_revision_is_not_dispatched(self, api):
-        for base, sha in (("dev", "bad"), ("exp", "a" * 40)):
+        for base, sha in (("dev", "bad"), ("topic", "a" * 40)):
             with self.assertRaises(MergePolicyError):
                 dispatch_merged_revision("owner/repo", base, sha, "token")
         api.assert_not_called()

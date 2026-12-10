@@ -410,8 +410,12 @@ def publish(
         project.stable_branch,
         project.development_branch,
     }
-    if source_ref == project.experimental_branch or namespace == project.experimental_branch:
-        raise PublishError("Experimental publication is disabled")
+    experimental = project.experimental_branch
+    if experimental in (source_ref, namespace):
+        if source_ref != experimental or namespace != experimental or not full:
+            raise PublishError("EXP publication requires matching EXP source and full scope replacement")
+        if publisher_repo is not None or review_run is not None:
+            raise PublishError("EXP publication cannot use rolling review authorization")
     publication_repo, stable_sha = repo, None
     if namespace == "test":
         if source_ref in permanent:
@@ -425,7 +429,7 @@ def publish(
             raise PublishError("separate publisher checkout is only valid for test publication")
         if review_run is not None:
             raise PublishError("workflow review identity is only valid for test publication")
-        if namespace not in permanent:
+        if namespace not in permanent | {experimental}:
             raise BuildConfigError(f"cannot publish namespace {namespace!r}")
         if source_ref != namespace:
             raise PublishError(
@@ -459,7 +463,13 @@ def publish(
         if "review_run" in candidate_plan:
             raise PublishError("candidate plan must not contain published review metadata")
         review_run = {**review_run, "candidate_plan_sha256": plan_digest(candidate_plan)}
-    active_ids = active_variant_ids(discover_models(repo, project))
+    owners = discover_models(repo, project)
+    if namespace == experimental:
+        if sum(owner.process for owner in owners) != 1:
+            raise PublishError("EXP publication requires exactly one active owner")
+        if candidate_plan.get("verification") not in {"full", "regression"}:
+            raise PublishError("EXP publication requires full or regression verification")
+    active_ids = active_variant_ids(owners)
 
     for attempt in range(1, attempts + 1):
         with tempfile.TemporaryDirectory(prefix="cad-build-publish-") as tmp:
@@ -533,7 +543,8 @@ def publish_permanent(*, repo: Path, namespace: str, source_ref: str,
                       source_sha: str) -> str | None:
     """Publish a permanent build if this CI run actually produced a plan."""
     project = load_project(repo)
-    if namespace not in (project.stable_branch, project.development_branch) or source_ref != namespace:
+    if namespace not in (project.stable_branch, project.development_branch,
+                         project.experimental_branch) or source_ref != namespace:
         raise PublishError("permanent publication needs a matching permanent source")
     output = repo / project.output_root
     scope = output / namespace
@@ -545,7 +556,7 @@ def publish_permanent(*, repo: Path, namespace: str, source_ref: str,
     if stable and decision.is_file():
         shutil.copy2(decision, scope / decision.name)
     return publish(repo=repo, namespace=namespace, source_ref=source_ref,
-                   source_sha=source_sha, full=stable)
+                   source_sha=source_sha, full=stable or namespace == project.experimental_branch)
 
 
 def main(argv=None) -> int:

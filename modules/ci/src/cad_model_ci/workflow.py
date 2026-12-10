@@ -27,8 +27,8 @@ def require_permanent_source(repo: Path, *, branch: str, event_sha: str,
                              requested_sha: str = "") -> None:
     """Reject stale dispatches before ordinary CI selects a baseline."""
     project = load_project(repo)
-    if branch not in {project.stable_branch, project.development_branch}:
-        raise ValueError("ordinary permanent CI requires main or dev")
+    if branch not in _permanent_branches(project):
+        raise ValueError("ordinary source CI requires a configured permanent branch")
     expected = requested_sha or event_sha
     if not re.fullmatch(r"[0-9a-f]{40}", expected) or expected != event_sha:
         raise ValueError("requested source does not match workflow event revision")

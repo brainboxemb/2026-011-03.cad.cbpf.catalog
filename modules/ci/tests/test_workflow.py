@@ -38,8 +38,10 @@ class WorkflowAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "event revision"):
                 require_permanent_source(repo, branch="dev", event_sha=sha,
                                          requested_sha="b" * 40)
-            with self.assertRaisesRegex(ValueError, "main or dev"):
-                require_permanent_source(repo, branch="exp", event_sha=sha)
+            remote.return_value = f"{sha}\trefs/heads/exp\n"
+            require_permanent_source(repo, branch="exp", event_sha=sha, requested_sha=sha)
+            with self.assertRaisesRegex(ValueError, "configured permanent"):
+                require_permanent_source(repo, branch="topic", event_sha=sha)
             remote.return_value = f"{'b' * 40}\trefs/heads/dev\n"
             with self.assertRaisesRegex(ValueError, "ref moved or is stale"):
                 require_permanent_source(repo, branch="dev", event_sha=sha)

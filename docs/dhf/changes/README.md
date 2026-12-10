@@ -116,3 +116,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Restore qualified DEV catalog | [0111-restore-qualified-catalog.md](0111-restore-qualified-catalog.md) |
 | Exact merge dispatch and stable Pages restoration | [0112-exact-dispatch-stable-pages.md](0112-exact-dispatch-stable-pages.md) |
 | Repository and CI architecture | [0113-ci-architecture.md](0113-ci-architecture.md) |
+| Restore isolated EXP architecture | [0114-restore-exp-lane.md](0114-restore-exp-lane.md) |
