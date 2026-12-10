@@ -122,3 +122,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Corner Bracket principal seat axis | [0118-corner-bracket-principal-axis.md](0118-corner-bracket-principal-axis.md) |
 | Simple MFT native assembly review view | [0119-mft-exploded-view.md](0119-mft-exploded-view.md) |
 | Live exploded snapshot selection | [0120-live-exploded-snapshot.md](0120-live-exploded-snapshot.md) |
+| Wood LED Display V1 assembly review | [0121-wood-v1-exploded-view.md](0121-wood-v1-exploded-view.md) |
