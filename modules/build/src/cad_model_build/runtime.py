@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-import tempfile
 from time import perf_counter
 
 from .performance import ModelProfile, phase, runtime_environment
@@ -37,7 +36,7 @@ def _camera_args(camera: dict | None) -> list[str]:
     return ["--camera", json.dumps(camera, separators=(",", ":"))]
 
 
-def _render_snapshot(
+def _snapshot(
     saved: Path,
     target: Path,
     camera: dict | None,
@@ -56,65 +55,6 @@ def _render_snapshot(
     (runner or subprocess.run)(command, check=True)
     if not target.is_file() or target.stat().st_size == 0:
         raise RuntimeError(f"SolidCraft produced no snapshot: {target}")
-
-
-def _snapshot(
-    saved: Path,
-    target: Path,
-    camera: dict | None,
-    exploded_view: str | None = None,
-    *, runner=None,
-) -> None:
-    if exploded_view is None:
-        _render_snapshot(saved, target, camera, runner=runner)
-        return
-
-    if not isinstance(exploded_view, str) or not exploded_view.strip():
-        raise RuntimeError("snapshot exploded view must be non-empty text")
-    exploded_view = exploded_view.strip()
-
-    # Presentation-only snapshots use a temporary saved-design checkpoint.
-    # The accepted model.sc remains assembled and is never mutated, so one
-    # exploded snapshot cannot leak presentation state into later outputs.
-    with tempfile.TemporaryDirectory(prefix="snapshot-presentation-") as tmp:
-        work = Path(tmp)
-        script = work / "show-exploded.json"
-        checkpoint = work / "model.sc"
-        script.write_text(
-            json.dumps(
-                {
-                    "commands": [{
-                        "command": "explode.show",
-                        "params": {"view": exploded_view},
-                    }]
-                },
-                indent=2,
-            ) + "\n",
-            encoding="utf-8",
-        )
-        try:
-            (runner or subprocess.run)(
-                [
-                    "solidcraft-cli",
-                    "run",
-                    str(script),
-                    "--in",
-                    str(saved),
-                    "--save",
-                    str(checkpoint),
-                    "--quiet",
-                ],
-                check=True,
-            )
-        except subprocess.CalledProcessError as exc:
-            raise RuntimeError(
-                f"SolidCraft could not select exploded view {exploded_view!r}"
-            ) from exc
-        if not checkpoint.is_file() or checkpoint.stat().st_size == 0:
-            raise RuntimeError(
-                f"SolidCraft produced no exploded snapshot checkpoint: {checkpoint}"
-            )
-        _render_snapshot(checkpoint, target, camera, runner=runner)
 
 
 def _stl_options(artifact_options: dict) -> tuple[str | None, float | None]:
@@ -180,8 +120,8 @@ def _build_snapshot_one(output_root: Path, row: dict, batch) -> None:
         camera = extra.get("camera")
         exploded_view = extra.get("exploded_view")
         with phase("snapshot"):
-            if exploded_view or not batch.snapshot(target, camera):
-                _snapshot(saved, target, camera, exploded_view, runner=batch.run_snapshot_cli)
+            if not batch.snapshot(target, camera, exploded_view=exploded_view):
+                _snapshot(saved, target, camera, runner=batch.run_snapshot_cli)
         required.append(target)
     for artifact in required:
         if not artifact.is_file() or artifact.stat().st_size == 0:

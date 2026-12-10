@@ -121,3 +121,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Exact EXP candidate plan routing | [0117-exp-candidate-plan.md](0117-exp-candidate-plan.md) |
 | Corner Bracket principal seat axis | [0118-corner-bracket-principal-axis.md](0118-corner-bracket-principal-axis.md) |
 | Simple MFT native assembly review view | [0119-mft-exploded-view.md](0119-mft-exploded-view.md) |
+| Live exploded snapshot selection | [0120-live-exploded-snapshot.md](0120-live-exploded-snapshot.md) |

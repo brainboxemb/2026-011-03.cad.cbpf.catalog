@@ -1,9 +1,11 @@
 schema: 1
-branch: issue/40-mft-exploded-view
+branch: issue/45-live-exploded-snapshot
 
-modules: []
+modules:
+  - build
 models:
   - simple-mft-assembly
 tasks:
+  - test
   - build
 verification: full
