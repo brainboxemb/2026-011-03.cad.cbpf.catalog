@@ -44,4 +44,4 @@ window and missing/expired/ambiguous evidence; do not claim exhaustive history.
 
 ## Status
 
-Implemented the read-only history command, exact archive/plan binding, per-variant latest attempt/full/independent evidence selection and conservative source-currency labels. Nine unit fixtures cover the core distinctions. The existing per-build report and qualification policy remain unchanged. Candidate CI pending; live history retrieval and automatic retention are not yet qualified.
+Implemented the read-only history command, exact archive/plan binding, per-variant latest attempt/full/independent evidence selection and conservative source-currency labels. Nine unit fixtures cover the core distinctions. The existing per-build report and qualification policy remain unchanged. PR #352 accepted; permanent DEV CI 48496350096, qualification 48496377797 and cleanup 48496355846 passed. Authenticated end-to-end live history retrieval and automatic retention are not yet qualified.

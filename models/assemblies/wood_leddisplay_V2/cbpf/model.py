@@ -1,9 +1,9 @@
 """Second-generation five-panel cabinet with a lower storage compartment."""
 from cbpf import assembly
 
-import WoodDisplayV2Assemblies
-import WoodDisplayV2Materials
-import WoodDisplayV2Parts
+import wood_display_v2_assemblies
+import wood_display_v2_materials
+import wood_display_v2_parts
 
 GLASS_WIDTH_MM = 840.0
 GLASS_HEIGHT_MM = 360.0
@@ -31,11 +31,11 @@ class Hub75DisplayCaseV2:
 
     def build(self):
         opening_bottom = 2 * self.frame_wood_thickness_mm + self.lower_compartment_height_mm
-        WoodDisplayV2Assemblies.HUB75Panels.instance(
+        wood_display_v2_assemblies.HUB75Panels.instance(
             opening_height_mm=self.opening_height_mm, opening_bottom_z_mm=opening_bottom,
             panel_recess_depth_mm=self.panel_recess_depth_mm,
         )
-        WoodDisplayV2Assemblies.WoodFrameV2.instance(
+        wood_display_v2_assemblies.WoodFrameV2.instance(
             opening_width_mm=self.opening_width_mm, opening_height_mm=self.opening_height_mm,
             lower_compartment_height_mm=self.lower_compartment_height_mm,
             frame_wood_thickness_mm=self.frame_wood_thickness_mm,
@@ -44,19 +44,19 @@ class Hub75DisplayCaseV2:
             roof_front_overhang_mm=self.roof_front_overhang_mm,
             roof_rear_overhang_mm=self.roof_rear_overhang_mm, corner_radius_mm=self.corner_radius_mm,
         )
-        WoodDisplayV2Assemblies.CornerBrackets.instance(
+        wood_display_v2_assemblies.CornerBrackets.instance(
             opening_width_mm=self.opening_width_mm, opening_height_mm=self.opening_height_mm,
             frame_wood_thickness_mm=self.frame_wood_thickness_mm,
             cabinet_depth_mm=self.cabinet_depth_mm, bracket_width_mm=self.bracket_width_mm,
             corner_radius_mm=self.corner_radius_mm,
             lower_compartment_height_mm=self.lower_compartment_height_mm,
         )
-        WoodDisplayV2Assemblies.GlassFrame.instance(
+        wood_display_v2_assemblies.GlassFrame.instance(
             opening_width_mm=self.opening_width_mm, opening_height_mm=self.opening_height_mm,
             opening_bottom_z_mm=opening_bottom, glazing_wood_width_mm=self.glazing_wood_width_mm,
             glazing_wood_depth_mm=self.glazing_wood_depth_mm,
         )
-        WoodDisplayV2Parts.Board.with_material(WoodDisplayV2Materials.PLEXIGLASS).instance(
+        wood_display_v2_parts.Board.with_material(wood_display_v2_materials.PLEXIGLASS).instance(
             name="Window", width_mm=GLASS_WIDTH_MM,
             depth_mm=GLASS_THICKNESS_MM, height_mm=GLASS_HEIGHT_MM,
         ).at(y=self.glazing_wood_depth_mm,

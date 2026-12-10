@@ -2,7 +2,7 @@
 
 ## 1. Model description
 
-The [Corner Bracket](../cbpf/CornerBracket.py) joins two perpendicular
+The [Corner Bracket](../cbpf/corner_bracket.py) joins two perpendicular
 members with two recessed screw seats per arm. Its L-shaped XZ profile
 extends along +X and −Z, centred about Y=0. The inner corner can be
 Sharp, Fillet or Chamfer. All three are actual product variants; the
