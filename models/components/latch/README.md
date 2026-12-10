@@ -98,7 +98,7 @@ See the [repository plan](../../../docs/notes/plan.md) for execution order.
 
 ## Current CBPF model layout
 
-[Latch.py](cbpf/Latch.py) defines the reusable Latch and its three rigid
+[latch.py](cbpf/latch.py) defines the reusable Latch and its three rigid
 functional groups, Base, Handle and Bail, with eight physical bodies.
 Each group owns its private body construction methods: Base contains the
 mounting foot, locking spring and rivet; Handle contains the folded handle
