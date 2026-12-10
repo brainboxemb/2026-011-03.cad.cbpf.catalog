@@ -73,6 +73,40 @@ class VerificationReportTests(unittest.TestCase):
         self.assertIn("| parameter_verification | 1 | 0 | 50.00 |", report)
         self.assertIn("models/plate/verify/model.expected.yml", report)
 
+    def test_individual_edit_latency_uses_each_returned_command_once(self):
+        self.performance()
+        self.put(self.folder / "parameter-verification.json", {
+            "status": "passed", "edits": [
+                {"requested_changes": {"width_mm": 20, "height_mm": 10},
+                 "change": {"recomputed": 4, "restored": 1},
+                 "change_elapsed_seconds": 1.25}]})
+        self.put(self.folder / "model-checks.json", {"status": "passed", "tests": [
+            {"name": "test_shared", "status": "passed", "edits": [
+                {"parameter": "width_mm", "value": 20, "native_response": {},
+                 "parameter_evidence": "parameter-verification.json", "edit_index": 0}]},
+            {"name": "test_edits", "status": "passed", "edits": [
+                {"parameter": "length_mm", "value": 820, "change_elapsed_seconds": 8.5,
+                 "native_response": {"recomputed": 95, "restored": 1}},
+                {"changes": {"length_mm": 800, "thickness_mm": 18},
+                 "native_response": {"recomputed": 0, "restored": 0}},
+                {"configuration_drive": "Installed", "enabled": True, "native_response": {}}]}]})
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("| Declared sequence | width_mm=20, height_mm=10 | 1.25 | 4 | 1 |", report)
+        self.assertIn("| test_edits | length_mm=820 | 8.50 | 95 | 1 |", report)
+        self.assertIn("| test_edits | length_mm=800, thickness_mm=18 | — | 0 | 0 |", report)
+        self.assertNotIn("| test_shared | width_mm=", report)
+        self.assertNotIn("| test_edits | Installed=", report)
+        self.assertIn("zero does not prove that geometry was unchanged", report)
+
+    def test_zero_recorded_calls_are_distinct_from_missing_performance(self):
+        self.performance()
+        path = self.scope / "performance.json"
+        performance = json.loads(path.read_text())
+        performance["models"][0]["direct_rpc"].pop("parameters.change")
+        self.put(path, performance)
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("| plate | full | passed | not recorded | not recorded | 0 | 64.00 |", report)
+
     def test_partial_run_keeps_unstarted_variant_and_failed_check_visible(self):
         self.performance("failed")
         self.put(self.folder / "verification-scope.json",

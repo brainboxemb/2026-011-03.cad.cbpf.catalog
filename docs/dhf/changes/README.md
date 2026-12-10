@@ -92,3 +92,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Catalog verification history | [0087-catalog-verification-history.md](0087-catalog-verification-history.md) |
 | Latch family module naming | [0088-source-naming-latch.md](0088-source-naming-latch.md) |
 | MFT module naming | [0089-source-naming-mft.md](0089-source-naming-mft.md) |
+| Individual parameter-change latency | [0090-edit-latency-report.md](0090-edit-latency-report.md) |

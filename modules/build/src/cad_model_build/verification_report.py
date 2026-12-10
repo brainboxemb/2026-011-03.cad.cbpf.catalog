@@ -93,7 +93,7 @@ def _variant(scope, repo, row, profile, *, use_evidence=True):
         "expectation_path": expectation_path, "note": note, "contract": expected,
         "measured": measured, "params": params or {}, "checks": checks or {},
         "reference": reference or {}, "folder": evidence_folder,
-        "changes": rpc.get("parameters.change", {}).get("count"),
+        "changes": rpc.get("parameters.change", {}).get("count", 0) if "direct_rpc" in profile else None,
         "statuses": {
             parameter_file: ("Parameter verification", parameter_status),
             "model-checks.json": ("Model-specific checks", checks_status),
@@ -146,6 +146,7 @@ def _variant_details(scope, item):
     for test in tests:
         lines.append(f"- {_cell(test['name'])}: **{_cell(test.get('status', 'not recorded'))}**; "
                      f"{len(test.get('edits', []))} recorded edits.")
+    lines += _parameter_change_details(item["params"], item["checks"])
     reference = item["reference"]
     comparisons = [reference.get("comparison")] + [p.get("comparison") for p in reference.get("pairs", [])]
     comparisons = [c for c in comparisons if isinstance(c, dict)]
@@ -180,6 +181,39 @@ def _variant_details(scope, item):
     return lines + [""]
 
 
+def _parameter_change_details(params, checks):
+    """Render returned parameter-change commands, without duplicating shared edits."""
+    rows = []
+    for edit in params.get("edits", []):
+        if "requested_changes" in edit and "change" in edit:
+            rows.append(("Declared sequence", edit["requested_changes"], edit["change"],
+                         edit.get("change_elapsed_seconds")))
+    for test in checks.get("tests", []):
+        for edit in test.get("edits", []):
+            if "parameter_evidence" in edit or "native_response" not in edit:
+                continue
+            if "parameter" in edit and "value" in edit:
+                requested = {edit["parameter"]: edit["value"]}
+            elif "changes" in edit:
+                requested = edit["changes"]
+            else:
+                # A configuration transition is not a parameters.change call.
+                continue
+            rows.append((test["name"], requested, edit["native_response"],
+                         edit.get("change_elapsed_seconds")))
+    if not rows:
+        return []
+    lines = ["", "Returned parameter-change commands (elapsed command time, not total verification).",
+             "Feature counts are reported by SolidCraft; zero does not prove that geometry was unchanged.",
+             "", "| Sequence or test | Requested values | Seconds | Recomputed | Restored |",
+             "|---|---|---:|---:|---:|"]
+    for source, values, response, elapsed in rows:
+        requested = ", ".join(f"{name}={value}" for name, value in values.items())
+        lines.append(f"| {_cell(source)} | {_cell(requested)} | {_seconds(elapsed)} | "
+                     f"{response.get('recomputed', '—')} | {response.get('restored', '—')} |")
+    return lines
+
+
 def render_report(repo: Path, scope: Path, plan: dict, host: dict | None = None) -> str:
     """Summarize the current attempt; never promote it into historical evidence."""
     host = host or {}
@@ -212,7 +246,7 @@ def render_report(repo: Path, scope: Path, plan: dict, host: dict | None = None)
         lines += ["No CAD models selected.", ""]
         return "\n".join(lines)
     lines += ["## Results by model variant", "",
-              "| Variant | Profile | Build | Verification | Coverage | Parameter changes | Seconds |",
+              "| Variant | Profile | Build | Verification | Coverage | Recorded parameter-change calls | Seconds |",
               "|---|---|---|---|---|---:|---:|"]
     for item in items:
         lines.append(f"| {item['id']} | {item['mode']} | {item['build']} | {item['verification']} | "

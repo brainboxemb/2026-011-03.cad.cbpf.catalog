@@ -294,3 +294,10 @@ unknown. Expired archives and ambiguous legacy reruns are reported, not
 inferred. The overview is read-only and does not authorize promotion.
 It is an on-demand report, not a durable historical index; automatic refresh
 and broader historical retention remain open in #348.
+
+The build verification report lists individual returned parameter-change
+commands with requested values, elapsed command time and SolidCraft-reported
+recomputed/restored feature counts. These are command latencies, not total
+verification times or proof of the physical recomputation scope. Shared
+edit observations are not counted twice. Historical evidence without a
+per-command duration remains unknown; configuration transitions are separate.
