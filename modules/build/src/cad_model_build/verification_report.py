@@ -57,24 +57,26 @@ def _geometry_summary(bodies):
     return len(bodies), sum(body["closed"] is True for body in bodies), f"{volume:.6f}", bounds
 
 
-def _variant(scope, repo, row, profile):
+def _variant(scope, repo, row, profile, *, use_evidence=True):
     folder = (scope / row.get("commands", f"models/{row['id']}/solidcraft.json")).parent
+    evidence_folder = folder if use_evidence else scope / ".untrusted-evidence"
     mode = row.get("verification", "full")
     contract, expectation_path, note = _expectations(repo, row)
     expected = contract or {}
-    record = _read(folder / "verification-scope.json") or {}
-    measured = _read(folder / "measurements.json")
+    record = (_read(folder / "verification-scope.json") or {}) if use_evidence else {}
+    measured = _read(folder / "measurements.json") if use_evidence else None
     full_geometry = mode in ("full", "regression")
     parameter_file = "parameter-verification.json" if full_geometry else "parameter-baseline.json"
-    params, parameter_status = _evidence(folder, parameter_file, "parameters" in expected)
-    checks, checks_status = _evidence(
-        folder, "model-checks.json", bool(record.get("model_checks") or expected.get("model_checks")))
+    params, parameter_status = _evidence(evidence_folder, parameter_file, "parameters" in expected)
+    checks_requested = record.get("model_checks", mode == "focused" or
+                                  (full_geometry and expected.get("model_checks", False)))
+    checks, checks_status = _evidence(evidence_folder, "model-checks.json", checks_requested)
     reference, reference_status = _evidence(
-        folder, "reference-comparison.json", full_geometry and "reference_step" in expected)
-    assembly, assembly_status = _evidence(folder, "assembly-verification.json", "assembly" in expected)
+        evidence_folder, "reference-comparison.json", full_geometry and "reference_step" in expected)
+    assembly, assembly_status = _evidence(evidence_folder, "assembly-verification.json", "assembly" in expected)
     joint_file = "joint-verification.json" if full_geometry else "joint-baseline.json"
-    joint, joint_status = _evidence(folder, joint_file, "joint_motion" in expected)
-    drawings, drawing_status = _evidence(folder, "drawing-artifacts.json", bool(row.get("drawings")))
+    joint, joint_status = _evidence(evidence_folder, joint_file, "joint_motion" in expected)
+    drawings, drawing_status = _evidence(evidence_folder, "drawing-artifacts.json", bool(row.get("drawings")))
     rpc = profile.get("direct_rpc", {})
     return {
         "id": row["id"], "mode": mode, "profile": profile, "record": record,
@@ -83,7 +85,7 @@ def _variant(scope, repo, row, profile):
         "qualification": record.get("qualification", "not recorded"),
         "expectation_path": expectation_path, "note": note, "contract": expected,
         "measured": measured, "params": params or {}, "checks": checks or {},
-        "reference": reference or {}, "folder": folder,
+        "reference": reference or {}, "folder": evidence_folder,
         "changes": rpc.get("parameters.change", {}).get("count"),
         "statuses": {
             parameter_file: parameter_status, "model-checks.json": checks_status,
@@ -182,14 +184,15 @@ def render_report(repo: Path, scope: Path, plan: dict, host: dict | None = None)
     if run:
         lines += [f"GitHub Actions run {run}, attempt {os.environ.get('GITHUB_RUN_ATTEMPT', 'unknown')}.", ""]
     if not identity_matches:
-        lines += ["**Evidence identity mismatch.** Performance results are not used.", ""]
+        lines += ["**Evidence identity mismatch.** Model evidence and performance results are not used.", ""]
     if host.get("failure"):
         lines += [f"Pipeline failure: {_cell(host['failure']['stage'])} "
                   f"({_cell(host['failure']['type'])}).", ""]
     lines += ["This report covers only the selected variants in this attempt. "
               "A previous run or an unselected model is not current qualification. "
               "Phase and RPC durations are inclusive and can overlap.", ""]
-    items = [_variant(scope, repo, row, profiles.get(row["id"], {})) for row in plan.get("models", [])]
+    items = [_variant(scope, repo, row, profiles.get(row["id"], {}), use_evidence=identity_matches)
+             for row in plan.get("models", [])]
     if not items:
         lines += ["No CAD models selected.", ""]
         return "\n".join(lines)
