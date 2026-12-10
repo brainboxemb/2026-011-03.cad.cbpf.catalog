@@ -50,7 +50,7 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-S128 is the current MAIN and DEV source pin. MAIN retains 52 SolidCraft cases / 49 public variants; DEV adds the two Detailed cabinet variants for 54 cases / 51 public variants. EXP separately retains S121 and one active case. TEST is retained historical output.
+MAIN retains S128, with 54 SolidCraft cases / 51 public variants after #407. DEV is qualifying S137 under #408 / Change 0132 with the same inventory; permanent acceptance is pending. EXP separately retains S121 and one active case. TEST is retained historical output.
 Three real internal geometry variants remain (short M8 stock and two patterned HUB75 representations).
 Latch diagnostic roots and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](../migration-history.md) for exact acceptance evidence. Issue #72 remains open for

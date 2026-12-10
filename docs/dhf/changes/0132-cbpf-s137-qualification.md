@@ -15,4 +15,4 @@ Update the exact immutable CBPF dependency from S128 to S137, the latest archive
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Pin and explicit full catalog selection implemented. Candidate and permanent qualification pending.
