@@ -15,4 +15,4 @@ Use ordinary engineering titles with spaces and consistent capitalization: CSG C
 
 ## Status
 
-Eight presentation files updated; no CAD identity or source edits. Existing Pages metadata test now includes parked public variants and checks titles for concatenated Python-style words; exact-head tests pending.
+Eight presentation files updated; no CAD identity or source edits. Existing Pages metadata test now includes parked public variants and checks titles for concatenated Python-style words; PR #367 exact head e4aa339b01023df28c98391838feaf77ef89f98d, run 48520612867 passed 59 Pages tests and 138 CI tests. Integrated DEV d48842865b64afcd0fb32c2aac2b9aa40b0c8a6f; permanent CI 48520915747, independent qualification 48520933152, cleanup 48520919123 passed. Pages rendering remained frozen. No CAD source changed.
