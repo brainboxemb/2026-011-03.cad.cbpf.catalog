@@ -119,3 +119,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Restore isolated EXP architecture | [0114-restore-exp-lane.md](0114-restore-exp-lane.md) |
 | Restore permanent Pages dispatch | [0115-restore-pages-dispatch.md](0115-restore-pages-dispatch.md) |
 | Exact EXP candidate plan routing | [0117-exp-candidate-plan.md](0117-exp-candidate-plan.md) |
+| Corner Bracket principal seat axis | [0118-corner-bracket-principal-axis.md](0118-corner-bracket-principal-axis.md) |

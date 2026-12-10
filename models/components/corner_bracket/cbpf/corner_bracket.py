@@ -4,7 +4,7 @@ from enum import Enum
 
 from cbpf import (
     Axis, AxisLine, Close, Direction, Down, Edges, Faces, Left,
-    Path2D, Plane, Polygon2D, Right, Sketch, Start, Up, Vector, component,
+    Path2D, Plane, Polygon2D, Right, Sketch, Start, Up, component,
 )
 
 
@@ -151,8 +151,10 @@ class CornerBracket:
 
         with Sketch("Vertical seat", plane=Plane.XZ, offset=offset) as vertical_seat:
             Polygon2D([(-axial, -first + radius) for radius, axial in section])
+        # The full turn uses the X-axis direction through the offset seat centre.
+        # Reversing the axis direction is unnecessary for a 360-degree cut.
         vertical_tool = vertical_seat.revolve(
-            axis=AxisLine(Vector(-1, 0, 0), origin=(0, -offset, -first))
+            axis=AxisLine(Axis.X, origin=(0, -offset, -first))
         )
         body = body - vertical_tool
         body = body.linear_pattern(vertical_tool, count=2, spacing=spacing,
