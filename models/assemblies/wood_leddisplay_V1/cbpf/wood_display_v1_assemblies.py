@@ -4,7 +4,7 @@ from cbpf import *
 import wood_display_v1_parts
 import wood_display_v1_materials
 import corner_bracket
-import HubPanel
+import hub75_panel
 
 PANEL_COUNT = 5
 PANEL_PITCH_MM = 160.0
@@ -25,10 +25,10 @@ class HUB75Panels:
         # the retained recess plane to recess + panel depth.
         panel_origin_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
-        panel = HubPanel.Hub75Panel.with_material(wood_display_v1_materials.PANEL_ENVELOPE)
+        panel = hub75_panel.Hub75Panel.with_material(wood_display_v1_materials.PANEL_ENVELOPE)
         for column in range(PANEL_COUNT):
             panel.instance(
-                name=f"Panel-{column + 1}", render_detail=HubPanel.RenderDetail.BASIC
+                name=f"Panel-{column + 1}", render_detail=hub75_panel.RenderDetail.BASIC
             ).at(
                 x=(column - PANEL_COUNT // 2) * PANEL_PITCH_MM,
                 y=panel_origin_y, z=panel_center_z, rotation=(90, 0, 0),

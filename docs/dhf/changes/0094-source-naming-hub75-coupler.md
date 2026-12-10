@@ -15,4 +15,4 @@ Rename the ten mixed-case Hub75 coupler Python modules to lowercase snake_case, 
 
 ## Status
 
-Ten reusable modules renamed atomically, three retain their exact Git blobs. Twenty plain/patterned entrypoints and one direct frame consumer updated; seven renamed modules change import tokens only. Live source_files metadata updated. No case-folded flat-root destination collision. Full fifteen-case qualification pending.
+Ten reusable modules renamed atomically, three retain their exact Git blobs. Twenty plain/patterned entrypoints and one direct frame consumer updated; seven renamed modules change import tokens only. Live source_files metadata updated. No case-folded flat-root destination collision. PR #359 full fifteen-case qualification passed (run 48509613977; 21 coupler edits, nine independent STEP comparisons; CAD 122.83 s, pipeline 139.25 s). Integrated at DEV 20f3efa7a567e9cdeede3357b0a89f5ea5d90d6b; CI 48510145377, qualification 48510162525 and cleanup 48510149741 all passed. Windows execution not verified.
