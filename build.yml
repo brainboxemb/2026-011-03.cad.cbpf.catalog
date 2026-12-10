@@ -1,6 +1,6 @@
 schema: 1
-branch: issue/372-symmetric-profiles-full-qualification
-modules: []
+branch: issue/178-restore-qualified-catalog
+modules: [branch-cleanup, build, ci, merge-policy, pages]
 models:
   - simple-mft-assembly
   - wood-leddisplay-v1
@@ -35,5 +35,5 @@ models:
   - hub75-screen-2panel
   - mft-rail-corner-assembly
   - simple-box
-tasks: [build]
+tasks: [test, build]
 verification: full
