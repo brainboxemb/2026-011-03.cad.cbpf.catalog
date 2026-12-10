@@ -1,0 +1,33 @@
+[
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 744,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "file.export",
+          "params": {
+            "path": "/output/models/wood-leddisplay-v2-detailed/model.step",
+            "format": "step"
+          }
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 744,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bytes\": 693193,\n  \"format\": \"Step\",\n  \"path\": \"/output/models/wood-leddisplay-v2-detailed/model.step\"\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  }
+]
