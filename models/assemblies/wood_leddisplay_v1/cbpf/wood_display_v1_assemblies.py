@@ -21,7 +21,7 @@ class HUB75Panels:
     panel_recess_depth_mm = 25.0
 
     def build(self):
-        # The LED face (local Z=0) faces the window at Y=0.
+        # The LED face (local Z=0) faces the cabinet front (Y=0).
         # Panel depth (+local Z) points into the cabinet (+world Y).
         # Alternate upright/inverted panels as in the five-panel screen:
         # front elevation, world X increasing:
