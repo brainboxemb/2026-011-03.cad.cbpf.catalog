@@ -65,7 +65,7 @@ class BuildPlanTests(unittest.TestCase):
         self.assertEqual(plan["namespace"], "exp")
         self.assertEqual(plan["source_ref"], "issue/383-experiment")
         self.assertEqual(plan["source_sha"], "b" * 40)
-        self.assertEqual(plan["models"][0]["built_source_sha"], "b" * 40")
+        self.assertEqual(plan["models"][0]["built_source_sha"], "b" * 40)
         for override in (
             {}, {"source_base_ref": "dev"}, {"source_base_ref": "main"},
             {"source_base_ref": "exp", "source_ref": "dev"},

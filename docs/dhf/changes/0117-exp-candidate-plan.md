@@ -12,3 +12,5 @@ Issue #383; actual EXP PR #387, run 48554462058. All five module suites passed a
 ## Status
 
 Implemented shared optional PR base identity in the existing runner, pipeline and plan guard. Source identity remains the actual candidate, and publisher is unchanged. Existing module tests extended for valid EXP PR, missing/wrong base, permanent sources and cross-scope rejection. Candidate qualification pending.
+
+Initial CI 48555171935 failed importing the new test due to an extra quote on the built_source_sha assertion; corrected before any merge, and made the runner's event selection explicit. Requalify exact head.
