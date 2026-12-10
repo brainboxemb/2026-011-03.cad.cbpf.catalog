@@ -4,4 +4,4 @@ Issue #372, parent #133. Use the supported public reflection operation for the H
 
 ## Status
 
-Reserved; implementation and full qualification pending.
+Implemented candidate: right-hand trim path expressed as base station, diagonal inset/rise, overrun and return; left-hand trim uses Axis.Y reflection in local XZ coordinates. Retain the two separate cuts and order. The logo's lower-left face is the public Axis.X reflection of the upper-left face. Point definitions are retained for actual artwork. All 33 owner IDs read from their ci.yml files and explicitly selected for full qualification, including qualification-only variants. No reference, verification limits, process flags, pin or publication changes. Full qualification pending.

@@ -1,6 +1,39 @@
 schema: 1
-branch: issue/372-direct-dimensioned-profiles
+branch: issue/372-symmetric-profiles-full-qualification
 modules: []
-models: [sheet-metal-bracket, wall-hook, wood-leddisplay-v2]
+models:
+  - simple-mft-assembly
+  - wood-leddisplay-v1
+  - wood-leddisplay-v2
+  - bolted-flange
+  - bracket
+  - csg-cube
+  - hinge
+  - plastic-enclosure
+  - plastic-enclosure-pi
+  - plate
+  - sample-plate
+  - sheet-metal-bracket
+  - vent-plate
+  - wall-hook
+  - corner-bracket
+  - flex-bench-dog
+  - guide-rail
+  - hub75-frame-coupler
+  - hub75-frame-tube-10mm
+  - hub75-panel
+  - hub75-tube-clamp
+  - latch
+  - latch-hook
+  - mft-rail-corner-bracket
+  - mft-rail-corner-insert
+  - mounting-rail-m8
+  - simple-mft
+  - benchdog-clamp
+  - hub75-display-frame-2panel
+  - hub75-screen
+  - hub75-screen-2panel
+  - mft-rail-corner-assembly
+  - simple-box
 tasks: [build]
 verification: full

@@ -149,11 +149,11 @@ class FlexBenchDog:
                 (radius_mm - inset_mm, 0), (radius_mm / 2, -apothem_mm + width_mm),
             ))
             # Upper-left and lower-left diamonds are mirrored faces.
-            for sign in (1, -1):
-                Polygon2D((
-                    (-inset_mm / 2, sign * width_mm / 2),
-                    (radius_mm / 2 - 3 * inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
-                    (-radius_mm / 2 + inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
-                    (-radius_mm + 3 * inset_mm / 2, sign * width_mm / 2),
-                ))
+            upper_left = Polygon2D((
+                (-inset_mm / 2, width_mm / 2),
+                (radius_mm / 2 - 3 * inset_mm / 2, apothem_mm - width_mm / 2),
+                (-radius_mm / 2 + inset_mm / 2, apothem_mm - width_mm / 2),
+                (-radius_mm + 3 * inset_mm / 2, width_mm / 2),
+            ))
+            upper_left.copy().mirror(Axis.X)
         return dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 0)])
