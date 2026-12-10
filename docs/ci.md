@@ -1,5 +1,7 @@
 # CI and GitHub Actions
 
+Start with [Repository and CI Architecture](../site/content/architecture.md) for the architecture, flowcharts, selection decisions, rationale and implementation/test map. This manual explains operation, local commands and evidence details.
+
 Root `ci.yml` defines branch roles, toolchain pins and execution settings. Root `build.yml` selects work for a matching branch; model-local `ci.yml` defines the model sources, variants, dependencies and verification groups. The same build pipeline serves CI and local use.
 
 The temporary reduced-catalog freeze ended with Change 0111 after complete

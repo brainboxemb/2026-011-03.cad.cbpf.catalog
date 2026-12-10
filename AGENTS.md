@@ -33,11 +33,11 @@ development and qualification policy.
 
 Before changing anything:
 
-1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); reserve the numbered change before implementation;
+1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); for CI, build or Pages work also read [Repository and CI Architecture](site/content/architecture.md); reserve the numbered change before implementation;
 2. create/switch to a short-lived branch from `dev`; never target the former
    SCPF repository's `exp` lane;
 3. update root `build.yml.branch` to the exact branch name;
-4. select only the modules/models this branch changes;
+4. select only the required modules/models; use `modules: all` and `models: all` for the whole discovered active inventory, not a duplicate list of IDs;
 5. select only the required tasks;
 6. keep generated output below `build/`.
 
@@ -293,7 +293,7 @@ and verified results, recording unknown provenance honestly.
 GitHub Actions YAML files describe orchestration only: triggers, permissions,
 checkout, module commands and artifacts. Keep executable policy in the existing
 Python modules with unit tests; do not embed Python programs in workflow YAML.
-See [CI manual](docs/ci.md). Qualification never publishes or dispatches Pages.
+Read [Repository and CI Architecture](site/content/architecture.md) for workflow steps, selection decisions, evidence reuse and implementation/tests. See the [CI manual](docs/ci.md) for local commands and reports. Qualification never publishes or dispatches Pages.
 
 ## CI selection modes
 
@@ -353,68 +353,20 @@ for missing or defective public CAD capabilities; address the owner of the
 defect. Verification requirements and tolerances may evolve for documented
 design reasons, never merely to make CI green or meet a timing target.
 
-Ordinary dev and dev-targeted work-branch CI build and verify the native
-baseline. A work branch may explicitly use `verification: focused` for
-model-owned Python checks, `verification: regression` for named regression
-cases, or `verification: full` in matching `build.yml` for model qualification
-(required for activation and new native capability).
-Explicit focused/regression/full selections on temporary dev-targeted work branches
-are exact; select additional consumers when the change affects their design.
-Baseline work selections and rolling test output expand downstream
-dependencies. Automatic permanent integration and regression propagate source
-and configuration changes to consumers; an owner-local `verify/` change selects only that owner. Historical sidecar
-deletions retain verification-only classification. These files are verification-only and must not be inputs to model
-geometry. Explicit external watches and all unclassified paths remain
-conservative.
+Use baseline, focused, regression or full according to the
+[selection and verification policy](site/content/architecture.md#4-selection-decisions-and-verification-profiles).
+Full model qualification is required for activation and new SolidCraft
+capability. Explicit focused/regression/full work-branch selections are
+exact; include affected consumers deliberately. Keep verification-only
+files out of model geometry imports. Do not block unrelated work on an
+independent qualification, but inspect the actual evidence before promotion.
 
-A separate catalog regression is dispatched after dev integration. It uses
-full tests for directly changed owners and regression tests for unchanged
-affected downstream consumers since a successful qualified ancestor.
-A single-source, single-body model may declare its full and shorter regression
-sets in its owner-local `ci.yml` under `verification.model` and
-`verification.regression`. Full verification includes every model test; models
-without separate regression cases and assemblies keep their full coverage.
-A pure CBPF/SolidCraft pin update (no other project settings, model or test
-changes) selects all active models for regression. Other root configuration
-or CI changes select the full catalog; shared build changes select all active
-models for full testing. Missing or unsafe qualification
-history falls back to full. An explicit manual qualification defaults to
-full. A successful build alone is never regression evidence.
-The job does not publish artifacts or advance the incremental build baseline.
-It qualifies the exact immutable requested dev source and retains the selection
-and baseline SHA, even if dev advances. Different source SHAs do not cancel
-each other. Do not block unrelated work on this job; inspect its actual outcome
-and retain independent reference evidence. Dev-to-main promotion requires full
-qualification evidence: an exact successful independent DEV full bundle may
-be reused with a primary baseline build and all module tests; otherwise run full
-verification. An impacted run can supply this proof only when its mode is full and it
-covers every active owner and all declared cases at the exact source.
-A mixed or explicitly shortened regression cannot supply promotion proof. Its actual
-module-test subset is preserved in the origin, not relabeled as all modules.
-Partial model evidence cannot qualify a release. Main publication builds all
-active owners and may use baseline verification only when the successful
-promotion PR's receipt matches the exact merged tree, pin and owner selection.
-A missing or mismatched receipt forces full main verification.
+### dev and main
 
-### dev
-
-Ignore `build.yml`.
-
-Use the last successful dev **push/workflow_dispatch** CI SHA as baseline and
-the current dev SHA as target. Build/test the changed items in that Git range,
-plus item-declared impact.
-
-A cancelled dev run never advances the successful baseline. If two squash
-merges arrive quickly, the newer run therefore includes changes not completed
-by the cancelled run.
-
-If no safe successful baseline exists, run full.
-
-### main
-
-Ignore `build.yml` and build all active owners. Reuse an exact successful
-dev-to-main full qualification receipt only for a matching merge tree;
-otherwise run full verification. Retain the publication decision.
+Permanent lanes ignore work-branch `build.yml`. Follow the independent
+ordinary-build and qualification baselines and exact promotion-evidence
+rules in the architecture. Missing or unsafe evidence falls back to full.
+Never treat a successful ordinary build as independent qualification.
 
 ## Build output
 
@@ -452,18 +404,14 @@ The page data boundary is explicit:
 Shared layouts must not branch on model names. Model-specific content belongs in
 model-owned metadata/resources. Pages never runs Forge or SolidCraft.
 
-Pages runs separately from CAD CI. After successful permanent build
-publication, CI dispatches `pages.yml` and finishes without waiting. That
+Pages runs separately from CAD CI. The accepted stable renderer is activated through normal promotion; DEV automatic dispatch remains disabled until that renderer is active. When enabled, CI dispatches `pages.yml` after publication and finishes without waiting. That
 workflow assembles the stable root, `/dev/` and any committed TEST or EXP scopes from exact recorded source and generated revisions, then publishes the complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
 
 ## Item impact
 
 Impact is declared by the item that owns it, not by a central model catalog.
 
-- `modules/ci`: `impact: full`;
-- `modules/build`: `impact: models`;
-- other modules default to self;
-- models default to self.
+Use the existing module-local and model-local watches and impact settings; see the [selection decisions](site/content/architecture.md#4-selection-decisions-and-verification-profiles) for the exact policy.
 
 An item may add extra watched paths, for example its thin workflow YAML.
 
