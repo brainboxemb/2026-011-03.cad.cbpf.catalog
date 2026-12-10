@@ -64,3 +64,15 @@ class Hub75DisplayCaseV2:
 
 
 model = Hub75DisplayCaseV2()
+
+# Keep the wood frame and storage compartment at their physical datum.
+# Separate the display layers along the cabinet depth axis for review.
+model.with_exploded_view(
+    "Assembly review",
+    moves=[
+        (model.child("GlassFrame"), (0, -220, 0)),
+        (model.child("Window"), (0, -150, 0)),
+        (model.child("HUB75Panels"), (0, -75, 0)),
+        (model.child("CornerBrackets"), (0, 200, 0)),
+    ],
+)
