@@ -8,10 +8,13 @@ and exact CI/PR records remain the source of acceptance evidence.
 
 
 Infrastructure redesign i004 (#177, Change 0020) has completed its EXP checks. DEV acceptance is authorized and tracked by [Change 0039](../dhf/changes/0039-i004-dev-acceptance.md).
-DEV remains restricted to Bolted Flange (#178, Change 0021). The previously active catalog passed temporary full S128 qualification (#186, Change 0024); all temporary flags were restored before integration.
-DEV publication and promotion are frozen until the complete model inventory
-and publication gates are restored. MAIN publication freeze requires an
-administrative action or an authorized MAIN-only policy change.
+The temporary reduced inventory (#178, Change 0021) ends with Change 0111.
+All 33 owners / 52 cases passed exact full qualification in #377. The
+complete inventory and ordinary DEV publication are being restored.
+The MAIN workflow still uses the previous Pages assembly architecture;
+automatic Pages dispatch, TEST publication and MAIN promotion remain
+frozen pending separate stable workflow review. #378 tracks exact
+post-merge dispatch; the current accepted merge was independently verified.
 The accepted S128 qualification and owner reviews are recorded in the
 [accepted reviews](../dhf/history/reviews/README.md) and numbered change records.
 Continue the source-first #133 review using the mandatory Forge model-authoring
@@ -21,13 +24,13 @@ readable source ownership/documentation, and independent efficient verification.
 Current review priorities:
 
 - #133: repository-wide CAD source ownership audit. Initial screen covered all 98 model Python files; resolve the findings owner by owner, starting with the three one-use coupler profile lists (Change 0085). Review the real source, not only helper counts. Center guide and Edge rounded-end profile ownership accepted (Change 0103). Tube interface tuple-based profile interpreter removed (Change 0104).
-- #372: targeted source screen of all 98 maintained CBPF Python files across 33 owners found 14 Polygon2D sites in eight files. Complete per-owner dispositions, including primitive choice, local frames, symmetry, patterns and consistent Stepdown Rule. Flex Bench Dog cross and construction sequence accepted (0107); independently editable heights accepted (0108, #373 closed). Sheet blank, Wall Hook and V2 glazing direct profiles under 0109. Retain genuine point-defined contours. Finish bounded review; distinguish release blockers from deferred design improvements.
-- Return to productive model development: finish the concrete source-quality findings in #133/#372, disposition genuine retained or upstream-blocked constructions without rewriting them, then perform one current full-catalog qualification with explicit selection and existing independent requirements. Keep process flags and publication frozen during qualification. Ask for explicit maintainer approval to restore the accepted inventory and publication under #178; optional separate performance, historical reproduction and design-enhancement issues must not silently prevent new model work. Record exact coverage and any correctness blockers, not just a count of closed PRs.
+- #372: targeted source screen of all 98 maintained CBPF Python files across 33 owners found 14 Polygon2D sites in eight files. Complete per-owner dispositions, including primitive choice, local frames, symmetry, patterns and consistent Stepdown Rule. Flex Bench Dog cross and construction sequence accepted (0107); independently editable heights accepted (0108, #373 closed). Sheet blank, Wall Hook and V2 glazing direct profiles accepted in 0109. Symmetric logo and panel trim accepted in 0110. Retain genuine point-defined contours. Finish bounded review; distinguish release blockers from deferred design improvements.
+- Return to productive model development: exact full #377 qualification passed 52/52 cases; maintainer approved resumption and DEV publication restoration. Change 0111 restores the inventory. Treat the remaining owner-specific source review, historical replay and performance work as separate tasks, not a blanket model-development freeze. Complete publication verification and stable workflow review under #178; keep #378 open until the active dispatcher is corrected.
 - #348: per-build report (Change 0086) and read-only cross-run catalog overview (Change 0087) accepted. Direct RPC scope corrected (Change 0096). Latest attempts per profile and exact run provenance accepted (Change 0098). Exact workflow attempts retained and recovered (Change 0099). Authenticated 30-record CLI scan demonstrated (Change 0100, 39.5 s, 58 recovered variant results). Planned/recorded check coverage and source links (Change 0101). Controlled retrieval research (Change 0105) demonstrated 42.38 to 11.33 s mean retrieval time with identical evidence; bounded retrieval adopted (Change 0106). Automatic refresh, durable retention and complete historical coverage remain open; keep the history scan off the normal PR critical path. Keep evidence scoped to exact revisions and verification profiles.
 - #351: lowercase reusable module naming rule, Latch and MFT groups accepted (Changes 0088–0089). Wood-display/Corner Bracket accepted (Change 0091). HUB75 frame tube accepted (Change 0092). Clamp/display frame accepted (Change 0093). Coupler accepted (Change 0094). Panel accepted (Change 0095); all 98 maintained CBPF Python filenames now match lowercase snake_case. All three remaining owner directories normalized and current selection test paths updated (Change 0097, full candidate and permanent gates passed). Human-readable catalog display titles normalized (Change 0102); physical acronym policy and Windows execution remain open. Preserve physical names, public IDs and independent verification.
 - #10: profile and reduce individual model build and verification cost. Investigate long-running variants instead of accepting elapsed time as an explanation; retain independent checks and use controlled comparisons.
 
-Outstanding decisions and blockers:
+Separate follow-up decisions and owner-specific limitations:
 
 - HUB75 Panel mounting-bore investigation (#254): construction approval pending.
 - Clamp curved ring and entry-edge selection: CBPF #791/#752.
