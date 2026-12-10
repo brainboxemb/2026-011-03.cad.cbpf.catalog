@@ -1,0 +1,213 @@
+"""Readable results for the current resolved CAD build, from existing evidence."""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+
+from .verification_paths import load_expectations, verification_path
+
+
+REPORT = "verification-report.md"
+
+
+def _read(path: Path):
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _cell(value) -> str:
+    return str(value).replace("|", "&#124;").replace("\n", " ")
+
+
+def _seconds(value) -> str:
+    return "—" if value is None else f"{value:.2f}"
+
+
+def _expectations(repo, row):
+    if not row.get("source"):
+        return None, None, "Source path unavailable."
+    try:
+        path = verification_path(repo / row["source"], ".expected.yml")
+        if not path.is_file():
+            return None, None, "No independent expectation file."
+        return load_expectations(path), path.relative_to(repo).as_posix(), None
+    except (OSError, RuntimeError, ValueError) as exc:
+        return None, None, f"Expectation file unavailable: {exc}"
+
+
+def _evidence(folder, filename, requested):
+    data = _read(folder / filename)
+    if data is not None:
+        status = data.get("status", "recorded") if isinstance(data, dict) else "recorded"
+    else:
+        status = "not recorded" if requested else "not requested"
+    return data, status
+
+
+def _geometry_summary(bodies):
+    if not bodies:
+        return "—", "—", "—", "—"
+    volume = sum(body["volume_mm3"] for body in bodies)
+    lower = [min(body["minimum"][i] for body in bodies) for i in range(3)]
+    upper = [max(body["maximum"][i] for body in bodies) for i in range(3)]
+    bounds = " to ".join("(" + ", ".join(f"{v:.9g}" for v in point) + ")" for point in (lower, upper))
+    return len(bodies), sum(body["closed"] is True for body in bodies), f"{volume:.6f}", bounds
+
+
+def _variant(scope, repo, row, profile):
+    folder = (scope / row.get("commands", f"models/{row['id']}/solidcraft.json")).parent
+    mode = row.get("verification", "full")
+    contract, expectation_path, note = _expectations(repo, row)
+    expected = contract or {}
+    record = _read(folder / "verification-scope.json") or {}
+    measured = _read(folder / "measurements.json")
+    full_geometry = mode in ("full", "regression")
+    parameter_file = "parameter-verification.json" if full_geometry else "parameter-baseline.json"
+    params, parameter_status = _evidence(folder, parameter_file, "parameters" in expected)
+    checks, checks_status = _evidence(
+        folder, "model-checks.json", bool(record.get("model_checks") or expected.get("model_checks")))
+    reference, reference_status = _evidence(
+        folder, "reference-comparison.json", full_geometry and "reference_step" in expected)
+    assembly, assembly_status = _evidence(folder, "assembly-verification.json", "assembly" in expected)
+    joint_file = "joint-verification.json" if full_geometry else "joint-baseline.json"
+    joint, joint_status = _evidence(folder, joint_file, "joint_motion" in expected)
+    drawings, drawing_status = _evidence(folder, "drawing-artifacts.json", bool(row.get("drawings")))
+    rpc = profile.get("direct_rpc", {})
+    return {
+        "id": row["id"], "mode": mode, "profile": profile, "record": record,
+        "build": profile.get("status", "not recorded" if record else "not started"),
+        "verification": record.get("status", "not recorded"),
+        "qualification": record.get("qualification", "not recorded"),
+        "expectation_path": expectation_path, "note": note, "contract": expected,
+        "measured": measured, "params": params or {}, "checks": checks or {},
+        "reference": reference or {}, "folder": folder,
+        "changes": rpc.get("parameters.change", {}).get("count"),
+        "statuses": {
+            parameter_file: parameter_status, "model-checks.json": checks_status,
+            "reference-comparison.json": reference_status,
+            "assembly-verification.json": assembly_status,
+            joint_file: joint_status, "drawing-artifacts.json": drawing_status,
+        },
+    }
+
+
+def _variant_details(scope, item):
+    lines = [f"### {item['id']}", "",
+             f"Build: **{item['build']}**. Verification: **{item['verification']}**. "
+             f"Profile: **{item['mode']}**. Coverage: **{item['qualification']}**.", ""]
+    if item["expectation_path"]:
+        lines += [f"Independent expectations: `{item['expectation_path']}`.", ""]
+    if item["note"]:
+        lines += [_cell(item["note"]), ""]
+    contract = item["contract"]
+    if contract or item["measured"] is not None:
+        wanted = _geometry_summary(contract.get("bodies"))
+        observed = _geometry_summary(item["measured"])
+        lines += ["Nominal geometry (aggregate overview; individual body checks remain authoritative).", "",
+                  "| Quantity | Expected | Observed |", "|---|---:|---:|"]
+        for label, exp, obs in zip(("Bodies", "Closed bodies", "Volume (mm³)", "Bounds (mm)"),
+                                   wanted, observed, strict=True):
+            lines.append(f"| {label} | {exp} | {obs} |")
+        if contract:
+            lines += ["", f"Individual body limits: {contract['tolerance_mm']} mm; "
+                      f"{contract['tolerance_mm3']} mm³.", ""]
+    lines += ["", "| Verification evidence | Result |", "|---|---|"]
+    nominal = ("passed" if contract and item["verification"] == "passed" else
+               "not confirmed" if contract else "no contract")
+    lines.append(f"| Nominal geometry | {nominal} |")
+    for filename, status in item["statuses"].items():
+        path = item["folder"] / filename
+        label = f"[{filename}]({path.relative_to(scope).as_posix()})" if path.is_file() else filename
+        lines.append(f"| {label} | {_cell(status)} |")
+    edits = item["params"].get("edits", [])
+    reopens = sum(edit.get("after_persistence") == "passed" for edit in edits)
+    if edits or item["params"].get("status"):
+        lines += ["", f"Completed saved-model edits: {len(edits)}; edited reopens passed: {reopens}."]
+    for test in item["checks"].get("tests", []):
+        lines.append(f"- {_cell(test['name'])}: **{_cell(test.get('status', 'not recorded'))}**; "
+                     f"{len(test.get('edits', []))} recorded edits.")
+    reference = item["reference"]
+    comparisons = [reference.get("comparison")] + [p.get("comparison") for p in reference.get("pairs", [])]
+    comparisons = [c for c in comparisons if isinstance(c, dict)]
+    if comparisons:
+        distance = [c["deviation"]["max_mm"] for c in comparisons if "max_mm" in c.get("deviation", {})]
+        volume = [abs(c["difference"]["volume_mm3"]) for c in comparisons
+                  if "volume_mm3" in c.get("difference", {})]
+        limits = contract.get("reference_step", {})
+        lines += ["", "Recorded STEP comparison results (available comparisons only):",
+                  f"- Maximum sampled distance: {max(distance) if distance else '—'} mm; "
+                  f"limit {limits.get('tolerance_mm', '—')} mm.",
+                  f"- Maximum absolute volume difference: {max(volume) if volume else '—'} mm³; "
+                  f"limit {limits.get('volume_tolerance_mm3', '—')} mm³."]
+    failure = item["record"].get("error")
+    if failure:
+        lines += ["", f"Failure: {_cell(item['record'].get('failure_stage', 'unknown'))} — "
+                  f"{_cell(failure.get('type', ''))}: {_cell(failure.get('message', ''))}"]
+    phases = item["profile"].get("phases", {})
+    rpc = item["profile"].get("direct_rpc", {})
+    if phases:
+        lines += ["", "| CAD phase | Calls | Failed | Total (s) |", "|---|---:|---:|---:|"]
+        for name, phase in sorted(phases.items(), key=lambda p: -p[1]["elapsed_seconds"]):
+            lines.append(f"| {name} | {phase['count']} | {phase['failures']} | "
+                         f"{_seconds(phase['elapsed_seconds'])} |")
+    if rpc:
+        lines += ["", "| Most expensive SolidCraft operations | Calls | Total (s) | Mean (s) |",
+                  "|---|---:|---:|---:|"]
+        for name, operation in sorted(rpc.items(), key=lambda p: -p[1]["elapsed_seconds"])[:5]:
+            count, elapsed = operation["count"], operation["elapsed_seconds"]
+            lines.append(f"| {name} | {count} | {_seconds(elapsed)} | "
+                         f"{_seconds(elapsed / count if count else None)} |")
+    return lines + [""]
+
+
+def render_report(repo: Path, scope: Path, plan: dict, host: dict | None = None) -> str:
+    """Summarize the current attempt; never promote it into historical evidence."""
+    host = host or {}
+    performance = _read(scope / "performance.json") or {}
+    identity_matches = not performance or performance.get("source_sha") == plan.get("source_sha")
+    profiles = {row["id"]: row for row in performance.get("models", [])} if identity_matches else {}
+    lines = ["# CAD build verification report", "",
+             f"Recorded: {datetime.now(timezone.utc).isoformat(timespec='seconds')}",
+             f"Source: `{plan.get('source_ref', 'unknown')}` / `{plan.get('source_sha', 'unknown')}`",
+             f"CBPF: `{plan.get('forge', {}).get('version', 'unknown')}` "
+             f"({plan.get('forge', {}).get('snapshot', 'unknown')})",
+             f"SolidCraft: {plan.get('solidcraft', {}).get('version', 'unknown')}",
+             f"Build result: **{host.get('status', 'not started')}**",
+             f"Total build pipeline: {_seconds(host.get('elapsed_seconds'))} s",
+             f"CAD build and verification: {_seconds(performance.get('elapsed_seconds') if identity_matches else None)} s", ""]
+    run = os.environ.get("GITHUB_RUN_ID")
+    if run:
+        lines += [f"GitHub Actions run {run}, attempt {os.environ.get('GITHUB_RUN_ATTEMPT', 'unknown')}.", ""]
+    if not identity_matches:
+        lines += ["**Evidence identity mismatch.** Performance results are not used.", ""]
+    if host.get("failure"):
+        lines += [f"Pipeline failure: {_cell(host['failure']['stage'])} "
+                  f"({_cell(host['failure']['type'])}).", ""]
+    lines += ["This report covers only the selected variants in this attempt. "
+              "A previous run or an unselected model is not current qualification. "
+              "Phase and RPC durations are inclusive and can overlap.", ""]
+    items = [_variant(scope, repo, row, profiles.get(row["id"], {})) for row in plan.get("models", [])]
+    if not items:
+        lines += ["No CAD models selected.", ""]
+        return "\n".join(lines)
+    lines += ["## Results by model variant", "",
+              "| Variant | Profile | Build | Verification | Coverage | Parameter changes | Seconds |",
+              "|---|---|---|---|---|---:|---:|"]
+    for item in items:
+        lines.append(f"| {item['id']} | {item['mode']} | {item['build']} | {item['verification']} | "
+                     f"{item['qualification']} | {item['changes'] if item['changes'] is not None else '—'} | "
+                     f"{_seconds(item['profile'].get('elapsed_seconds'))} |")
+    lines += [""]
+    for item in items:
+        lines += _variant_details(scope, item)
+    return "\n".join(lines) + "\n"
+
+
+def write_report(repo: Path, scope: Path, plan: dict, host: dict | None = None) -> Path:
+    scope.mkdir(parents=True, exist_ok=True)
+    target = scope / REPORT
+    target.write_text(render_report(repo, scope, plan, host), encoding="utf-8")
+    return target
