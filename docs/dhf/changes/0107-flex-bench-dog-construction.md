@@ -15,4 +15,4 @@ Worktop datum Z=0, head and collar above it, tapered Free or nominal Installed s
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented candidate: split head, stem, cross cut and engraving into cohesive methods; retain top chamfer in the original sequence. The four corner radii are assigned to the outgoing directional elements as confirmed by the pinned Path2D normalization. The path uses one arm length and one slot width; nominal and changed widths follow the same twelve theoretical vertices as the original. Existing reference and verification files remain unchanged. Candidate full qualification pending.
