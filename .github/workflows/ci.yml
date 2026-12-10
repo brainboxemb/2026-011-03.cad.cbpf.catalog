@@ -97,7 +97,7 @@ jobs:
           path: build/promotion-evidence/
           if-no-files-found: error
 
-      - name: Summarize CAD performance
+      - name: Summarize CAD verification and performance
         id: native-performance
         if: always() && steps.source.outcome == 'success'
         env:
@@ -116,6 +116,15 @@ jobs:
             build/*/performance.json
             build/*/host-performance.json
             build/*/native-batch-sessions.json
+            build/*/verification-report.md
+            build/*/build-plan.json
+            build/*/models/*/*verification*.json
+            build/*/models/*/measurements.json
+            build/*/models/*/parameter-baseline.json
+            build/*/models/*/model-checks.json
+            build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
+            build/*/models/*/drawing-artifacts.json
           if-no-files-found: error
 
       - name: Retain current PR verification evidence
@@ -125,7 +134,10 @@ jobs:
           name: cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}
           path: |
             build/*/build-plan.json
+            build/*/verification-report.md
             build/*/models/*/*verification*.json
+            build/*/models/*/measurements.json
+            build/*/models/*/parameter-baseline.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
             build/*/models/*/joint-baseline.json
@@ -284,7 +296,7 @@ jobs:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
 
-      - name: Summarize CAD performance
+      - name: Summarize CAD verification and performance
         id: native-performance
         if: always() && steps.source.outcome == 'success'
         env:
@@ -303,6 +315,15 @@ jobs:
             build/*/performance.json
             build/*/host-performance.json
             build/*/native-batch-sessions.json
+            build/*/verification-report.md
+            build/*/build-plan.json
+            build/*/models/*/*verification*.json
+            build/*/models/*/measurements.json
+            build/*/models/*/parameter-baseline.json
+            build/*/models/*/model-checks.json
+            build/*/models/*/reference-comparison.json
+            build/*/models/*/joint-baseline.json
+            build/*/models/*/drawing-artifacts.json
           if-no-files-found: error
 
       - name: Retain stable publication verification decision
@@ -401,7 +422,7 @@ jobs:
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci.workflow qualification-summary >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Summarize CAD performance
+      - name: Summarize CAD verification and performance
         if: always()
         env:
           PYTHONPATH: modules/build/src
@@ -420,7 +441,10 @@ jobs:
             build/*/performance.json
             build/*/host-performance.json
             build/*/native-batch-sessions.json
+            build/*/verification-report.md
             build/*/models/*/*verification*.json
+            build/*/models/*/measurements.json
+            build/*/models/*/parameter-baseline.json
             build/*/models/*/model-checks.json
             build/*/models/*/reference-comparison.json
             build/*/models/*/joint-baseline.json

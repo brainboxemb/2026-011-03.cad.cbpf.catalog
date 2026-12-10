@@ -120,6 +120,9 @@ def main(argv=None):
     parser.add_argument("--github-output", type=Path, required=True)
     args = parser.parse_args(argv)
     text = render(args.root)
+    reports = sorted(args.root.glob("*/verification-report.md"))
+    if reports:
+        text += "\n" + "\n".join(path.read_text(encoding="utf-8") for path in reports)
     with args.github_output.open("a", encoding="utf-8") as output:
         output.write(f"available={'true' if text else 'false'}\n")
     if text:
