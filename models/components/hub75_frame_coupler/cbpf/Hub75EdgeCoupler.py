@@ -96,10 +96,21 @@ class EdgeGeometry:
     def _build_rounded_blank(self, half, arm_x, top, bottom, outer, inner):
         """Extrude the complete rounded outline through the base and guide depth."""
         with Sketch("Rounded stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            Path2D(_rounded_edge_profile(
-                half_size_mm=half, arm_x_mm=arm_x, top_mm=top, bottom_mm=bottom,
-                outer_radius_mm=outer, inner_radius_mm=inner,
-            ))
+            Path2D([
+                Start(-arm_x, half, radius=outer),
+                LineTo(arm_x, half),
+                LineTo(arm_x, top, radius=outer),
+                LineTo(half, top, radius=inner),
+                LineTo(half, bottom, radius=outer),
+                LineTo(arm_x, bottom, radius=outer),
+                LineTo(arm_x, -half, radius=inner),
+                LineTo(-arm_x, -half, radius=outer),
+                LineTo(-arm_x, bottom, radius=outer),
+                LineTo(-half, bottom, radius=inner),
+                LineTo(-half, top, radius=outer),
+                LineTo(-arm_x, top, radius=outer),
+                Close(radius=inner),
+            ])
         return stock.extrude(
             self.base_depth_mm + self.guide_depth_mm,
             dir=Direction.NEGATIVE, name="Edge",
@@ -189,31 +200,6 @@ class EdgeGeometry:
             RoundedRectangle2D(tip_width, half, radius=cadmath.min(dims.KEY_END_RADIUS_MM, tip_width/2-0.01)).move(y=-half/2)
         return Loft([foot, tip])
 
-
-def _rounded_edge_profile(
-    *, half_size_mm, arm_x_mm, top_mm, bottom_mm,
-    outer_radius_mm, inner_radius_mm,
-):
-    """Describe the twelve physical corners of the blank before clipping to a T.
-
-    A single closed contour avoids a sketch seam at X=0. Both sides use
-    the same symbolic arm widths and radii, so symmetry is retained.
-    """
-    return [
-        Start(-arm_x_mm, half_size_mm, radius=outer_radius_mm),
-        LineTo(arm_x_mm, half_size_mm),
-        LineTo(arm_x_mm, top_mm, radius=outer_radius_mm),
-        LineTo(half_size_mm, top_mm, radius=inner_radius_mm),
-        LineTo(half_size_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(arm_x_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(arm_x_mm, -half_size_mm, radius=inner_radius_mm),
-        LineTo(-arm_x_mm, -half_size_mm, radius=outer_radius_mm),
-        LineTo(-arm_x_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(-half_size_mm, bottom_mm, radius=inner_radius_mm),
-        LineTo(-half_size_mm, top_mm, radius=outer_radius_mm),
-        LineTo(-arm_x_mm, top_mm, radius=outer_radius_mm),
-        Close(radius=inner_radius_mm),
-    ]
 
 
 def _rib_path(inside_x, top, bottom, r):

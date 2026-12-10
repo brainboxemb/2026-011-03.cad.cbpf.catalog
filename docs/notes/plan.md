@@ -18,6 +18,12 @@ Continue the source-first #133 review using the mandatory Forge model-authoring
 skill and four distinct aspects: geometry, idiomatic public CBPF construction,
 readable source ownership/documentation, and independent efficient verification.
 
+Current review priorities:
+
+- #133: repository-wide CAD source ownership audit. Initial screen covered all 98 model Python files; resolve the findings owner by owner, starting with the three one-use coupler profile lists (Change 0085). Review the real source, not only helper counts.
+- #348: generate one readable verification report for each build and retain the latest attempt and latest accepted full result per model variant. Keep evidence scoped to its exact revisions and verification profile.
+- #10: profile and reduce individual model build and verification cost. Investigate long-running variants instead of accepting elapsed time as an explanation; retain independent checks and use controlled comparisons.
+
 Outstanding decisions and blockers:
 
 - HUB75 Panel mounting-bore investigation (#254): construction approval pending.
