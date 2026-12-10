@@ -110,3 +110,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Bounded history retrieval diagnostic | [0105-history-retrieval-diagnostic.md](0105-history-retrieval-diagnostic.md) |
 | Bounded history retrieval | [0106-bounded-history-retrieval.md](0106-bounded-history-retrieval.md) |
 | Flex Bench Dog construction | [0107-flex-bench-dog-construction.md](0107-flex-bench-dog-construction.md) |
+| Flex Bench Dog independent heights | [0108-flex-bench-dog-heights.md](0108-flex-bench-dog-heights.md) |

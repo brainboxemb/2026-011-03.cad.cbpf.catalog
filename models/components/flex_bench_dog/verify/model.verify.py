@@ -116,3 +116,112 @@ def test_installed_checkbox(model: NativeModelProbe) -> None:
         model.edits.append({"configuration_drive": "Installed",
                             "enabled": enabled, "native_response": result,
                             **state})
+
+def test_height_sequence(model: NativeModelProbe) -> None:
+    """Check independent heights, combined edits, fit configuration and persistence."""
+    nominal = model.contract["bodies"][0]["volume_mm3"]
+    # Independent CadQuery reconstruction (reference/reference_calculation.py).
+    cases = (
+        (("above_worktop_mm", 25), 25, 20, 13282.203137416764),
+        (("above_worktop_mm", 20), 20, 20, nominal),
+        (("insertion_length_mm", 15), 20, 15, 10415.975172082803),
+        (("above_worktop_mm", 25), 25, 15, 11986.771498877701),
+        ({"above_worktop_mm": 20, "insertion_length_mm": 20}, 20, 20, nominal),
+    )
+    states = model.edit_sequence(tuple(change for change, *_ in cases))
+    for (_, above, insertion, volume), state in zip(cases, states, strict=True):
+        report = check_height_geometry(model, state.body, above, insertion, volume)
+        model.edits[-1]["checks"].append(report)
+        if (above, insertion) == (25, 15):
+            check_combined_height_reopen(model, volume)
+
+
+def check_combined_height_reopen(model: NativeModelProbe, free_volume: float) -> None:
+    """Reopen changed dimensions, toggle Installed, then restore Free."""
+    backend, engine = model.backend, model.engine
+    evidence = model.edits[-1]["checks"]
+    with TemporaryDirectory(dir=model.saved.parent) as temp:
+        path = Path(temp) / "changed-heights.sc"
+        engine.save(path)
+        reset_document(engine, backend)
+        query(backend, "doc.open", {"path": str(path.resolve())})
+        table = query(backend, "config.table", {})
+        (rule,) = table["rules"]
+        assert table["active"] == "Normal" and table["matches"]
+        assert rule["name"] == "Installed" and not rule["enabled"]
+        evidence.append({**measure_combined_height(model, free_volume, False),
+                         "kind": "edited_reopen"})
+        for enabled, volume in ((True, 11943.981054346315), (False, free_volume)):
+            query(backend, "config.rule", {"rule": {**rule, "enabled": enabled}})
+            result = query(backend, "config.activate", {"row": "Normal"})
+            assert result["errors"] == [] and result["matches"]
+            state = measure_combined_height(model, volume, enabled)
+            evidence.append({**state, "kind": "height_configuration",
+                             "native_response": result})
+
+
+def measure_combined_height(model: NativeModelProbe, volume: float, installed: bool) -> dict:
+    """Check the actual saved/activated combined-height document."""
+    table = query(model.backend, "config.table", {})
+    assert table["active"] == "Normal" and table["matches"]
+    assert table["rules"][0]["enabled"] is installed
+    parameters = query(model.backend, "parameters.list", {"filter": "user"})
+    values = {row["name"]: row for row in parameters["parameters"]}
+    expected = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    expected.update(above_worktop_mm=25, insertion_length_mm=15, installed=int(installed))
+    assert set(values) == set(expected)
+    assert all(not values[name].get("error") and isclose(values[name]["value"], value,
+               rel_tol=0, abs_tol=1e-8) for name, value in expected.items())
+    (body,) = model.engine.measure()
+    return {**check_height_geometry(model, asdict(body), 25, 15, volume, installed),
+            "configuration": table, "parameters": parameters}
+
+
+def check_height_geometry(model: NativeModelProbe, body: dict, above: float,
+                          insertion: float, volume: float, installed: bool = False) -> dict:
+    """Verify the physical datum, end bevels, flat slot root and engraving height."""
+    tolerance = model.contract["tolerance_mm"]
+    assert body["closed"]
+    assert isclose(body["volume_mm3"], volume, rel_tol=0,
+                   abs_tol=model.contract["tolerance_mm3"])
+    bounds = body["minimum"] + body["maximum"]
+    assert all(isclose(a, b, rel_tol=0, abs_tol=tolerance)
+               for a, b in zip(bounds, (-11, -11, -insertion, 11, 11, above), strict=True))
+    # Independent nominal radii: head r=10, collar r=11, Free stem r=10.1
+    # at its lower end. Chamfer setbacks are measured along adjacent faces.
+    interference_radius = 0 if installed else 0.1
+    slope = interference_radius / insertion
+    bevel_radius = (10 + interference_radius - 1
+                    + 0.5 * (sqrt(1 + slope * slope) - slope))
+    diagonal = bevel_radius / sqrt(2)
+    rays = [
+        # Slot roof and a material leg, viewed from below.
+        ((0, 0, -insertion - 5), (0, 0, 1), (0, 0, -4)),
+        ((3, 3, -insertion - 5), (0, 0, 1), (3, 3, -insertion)),
+        # Fixed collar seat and outside wall, viewed along -X.
+        ((20, 0, 0.5), (-1, 0, 0), (10.5, 0, 0.5)),
+        ((20, 0, 1.25), (-1, 0, 0), (11, 0, 1.25)),
+        # Top and bottom bevels.
+        ((20, 0, above - 0.3), (-1, 0, 0), (9.7, 0, above - 0.3)),
+        ((20, 20, -insertion + 0.5), (-1 / sqrt(2), -1 / sqrt(2), 0),
+         (diagonal, diagonal, -insertion + 0.5)),
+        # One uncut island, the engraved centre and the exterior top.
+        ((0, 2, above + 5), (0, 0, -1), (0, 2, above)),
+        ((0, 0, above + 5), (0, 0, -1), (0, 0, above - 0.6)),
+        ((5, 0, above + 5), (0, 0, -1), (5, 0, above)),
+    ]
+    hits = query(model.backend, "view.pick", {
+        "rays": [{"origin": list(origin), "dir": list(direction)}
+                 for origin, direction, _ in rays],
+        "bodies": [body["name"]], "clouds": False,
+    })
+    assert hits["frame"] == "rays" and not hits.get("warnings"), hits
+    assert len(hits["hits"]) == len(rays) and all(hits["hits"]), hits
+    for hit, (_, _, expected) in zip(hits["hits"], rays, strict=True):
+        assert all(isclose(a, b, rel_tol=0, abs_tol=tolerance)
+                   for a, b in zip(hit["point"], expected, strict=True)), (hit, expected)
+    return {"kind": "height_geometry", "above_worktop_mm": above,
+            "insertion_length_mm": insertion, "installed": installed,
+            "expected_volume_mm3": volume, "geometry": body,
+            "expected_points_mm": [point for _, _, point in rays],
+            "surface_picks": hits}

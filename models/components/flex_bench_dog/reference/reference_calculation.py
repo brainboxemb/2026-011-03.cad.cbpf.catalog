@@ -23,31 +23,36 @@ def edge_at(shape, point, kind=None):
     return edge
 
 
-def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5, installed=0, regular_logo=False, export=None):
+def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5,
+            installed=0, regular_logo=False, export=None, *,
+            above_worktop=20, insertion_length=20):
     collar = cq.Solid.makeCylinder(rim / 2, 1.5)
     collar = collar.chamfer(
         1, 1, [edge_at(collar, (rim / 2, 0, 0), "CIRCLE")]
     )
-    head = cq.Solid.makeCylinder(hole / 2, 18.5, cq.Vector(0, 0, 1.5))
+    head = cq.Solid.makeCylinder(hole / 2, above_worktop - 1.5, cq.Vector(0, 0, 1.5))
     stem_d = hole + interference * (1 - installed)
     if installed:
-        taper = cq.Solid.makeCylinder(hole / 2, 20, cq.Vector(0, 0, -20))
+        taper = cq.Solid.makeCylinder(hole / 2, insertion_length, cq.Vector(0, 0, -insertion_length))
     else:
-        taper = cq.Solid.makeCone(stem_d / 2, hole / 2, 20, cq.Vector(0, 0, -20))
+        taper = cq.Solid.makeCone(stem_d / 2, hole / 2, insertion_length,
+                                     cq.Vector(0, 0, -insertion_length))
     dog = collar.fuse(head).fuse(taper).clean()
     dog = dog.chamfer(
-        1, 1, [edge_at(dog, (stem_d / 2, 0, -20), "CIRCLE")]
+        1, 1, [edge_at(dog, (stem_d / 2, 0, -insertion_length), "CIRCLE")]
     )
     span = hole + interference + 2
+    slot_depth = insertion_length - 4.0
     for width, depth in ((span, slot), (slot, span)):
         cut = cq.Solid.makeBox(
-            width, depth, 16, cq.Vector(-width / 2, -depth / 2, -20)
+            width, depth, slot_depth,
+            cq.Vector(-width / 2, -depth / 2, -insertion_length)
         )
         dog = dog.cut(cut).clean()
     half = slot / 2
     corners = ((half, half), (-half, half), (-half, -half), (half, -half))
-    dog = dog.fillet(radius, [edge_at(dog, (x, y, -12)) for x, y in corners])
-    dog = dog.chamfer(0.6, 0.6, [edge_at(dog, (hole / 2, 0, 20), "CIRCLE")])
+    dog = dog.fillet(radius, [edge_at(dog, (x, y, -4.0 - slot_depth / 2)) for x, y in corners])
+    dog = dog.chamfer(0.6, 0.6, [edge_at(dog, (hole / 2, 0, above_worktop), "CIRCLE")])
     if regular_logo:
         # Independent construction: two concentric hexagons and three
         # radial bars clipped to the outer hexagon, not the CBPF islands.
@@ -58,13 +63,13 @@ def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5, installed=0
             radius = apothem / cos(radians(30))
             points = [(radius * cos(radians(a)), radius * sin(radians(a)))
                       for a in range(30, 390, 60)]
-            return cq.Workplane("XY", origin=(0, 0, 20)).polyline(points).close().extrude(-depth).val()
+            return cq.Workplane("XY", origin=(0, 0, above_worktop)).polyline(points).close().extrude(-depth).val()
 
         outer = hex_prism(r * cos(radians(30)) + w / 2)
         inner = hex_prism(r * cos(radians(30)) - w / 2)
         engraving = outer.cut(inner)
         for angle in (-90, 30, 150):
-            bar = cq.Workplane("XY", origin=(0, 0, 20)).center(r / 2, 0).rect(r, w).extrude(-depth).val()
+            bar = cq.Workplane("XY", origin=(0, 0, above_worktop)).center(r / 2, 0).rect(r, w).extrude(-depth).val()
             bar = bar.rotate((0, 0, 0), (0, 0, 1), angle)
             engraving = engraving.fuse(bar.intersect(outer)).clean()
         dog = dog.cut(engraving).clean()
@@ -88,7 +93,7 @@ def measure(hole=20, interference=0.2, rim=22, slot=1.5, radius=0.5, installed=0
                 (x0 - ex + px, y0 - ey + py), (x1 + ex + px, y1 + ey + py),
                 (x1 + ex - px, y1 + ey - py), (x0 - ex - px, y0 - ey - py),
             )
-            cut = cq.Workplane("XY", origin=(0, 0, 20)).polyline(points).close().extrude(-0.6)
+            cut = cq.Workplane("XY", origin=(0, 0, above_worktop)).polyline(points).close().extrude(-0.6)
             dog = dog.cut(cut.val()).clean()
     assert dog.isValid() and len(dog.Solids()) == 1
     if export is not None:
@@ -127,5 +132,10 @@ if __name__ == "__main__":
             params = [20, 0.2, 22, 1.5, 0.5]
             params[index] = value
             print(index, json.dumps(measure(*params, regular_logo=True)))
+        for installed in (0, 1):
+            for above, insertion in ((25, 20), (20, 15), (25, 15)):
+                print(f"height {installed=} {above=} {insertion=}", json.dumps(measure(
+                    installed=installed, regular_logo=True, above_worktop=above,
+                    insertion_length=insertion)))
     else:
         main()
