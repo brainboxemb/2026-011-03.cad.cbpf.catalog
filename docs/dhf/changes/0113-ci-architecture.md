@@ -1,0 +1,15 @@
+# Change 0113 — Repository and CI architecture
+
+Issue #381. Maintainer requested a readable repository and CI architecture, flow diagrams, step-level rationale and correction of redundant model registration. Base DEV 6187830da642ed6c44842d65dfe490dba298cf17. Compare the original SCPF catalog and template.cad.model-project, and read current AGENTS, development policy, CI manual, workflow YAML, selection, inventory, qualification, promotion, publishing and tests.
+
+## Scope and acceptance
+
+- One maintained architecture page, in the existing website content tree so the same source is readable on GitHub and rendered by Hugo. Link from README, design-history index, CI manual and agent guidance; keep commands and operational detail in the existing manual. No duplicate architecture document or new logbook.
+- Explain configuration ownership, discovery, branch rules, exact SHA, five modules, job responsibilities, end-to-end flow, independent qualification, selection decision flow, evidence reuse, publication and failure handling, with source/test links. Explain why 0112 selected all owners and distinguish measured cost from design rationale.
+- Full work-branch selection uses existing `modules: all` and `models: all`; explicit lists are for genuine subsets or parked owners. This documentation/website change selects only CI and Pages software tests and no models. Permanent selection remains unchanged. No model source, toolchain, acceptance limit, workflow or runtime implementation changes.
+- EXP was deliberately omitted in PR #3 when CBPF became the standalone catalog; current parser defaults to exp and current experimental tooling supports it. Document the effective default; don't change root ci.yml merely for cosmetic parity (that would select full catalog under current policy). No EXP activation.
+- Verify source/test links and actual read-only Pages rendering; inspect exact candidate CI and ensure no CAD models selected. Integrate only via /merge. Website publication still depends on normal stable renderer activation #178/#378; do not claim live publication from a preview.
+
+## Status
+
+Reserved; implementation and qualification pending.
