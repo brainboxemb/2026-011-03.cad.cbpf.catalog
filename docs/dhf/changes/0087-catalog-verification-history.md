@@ -44,4 +44,4 @@ window and missing/expired/ambiguous evidence; do not claim exhaustive history.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the read-only history command, exact archive/plan binding, per-variant latest attempt/full/independent evidence selection and conservative source-currency labels. Nine unit fixtures cover the core distinctions. The existing per-build report and qualification policy remain unchanged. Candidate CI pending; live history retrieval and automatic retention are not yet qualified.
