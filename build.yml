@@ -1,6 +1,9 @@
 schema: 1
-branch: issue/165-i001-stabilization
+branch: issue/383-restore-exp-lane
+
 modules: all
 models: all
-tasks: [test, build]
+tasks:
+  - test
+  - build
 verification: full

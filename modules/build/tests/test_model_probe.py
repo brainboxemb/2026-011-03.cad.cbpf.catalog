@@ -1,5 +1,6 @@
 import unittest
 import json
+import runpy
 from pathlib import Path
 import tempfile
 from unittest.mock import Mock, patch
@@ -7,6 +8,7 @@ from unittest.mock import Mock, patch
 from cad_model_build.performance import ModelProfile
 from cad_model_build.model_probe import (
     AssemblyState, NativeModelProbe, SharedAssemblyEditChecks, single_body, verify_model_checks,
+    select_model_tests,
 )
 
 
@@ -20,6 +22,93 @@ class ModelProbeTests(unittest.TestCase):
                      "bodies": [{"name": "B"}]}]}
         self.labels = {"Board": {"path": [1], "component": 2}}
 
+    def test_explicit_groups_and_unconfigured_full_coverage(self):
+        def regular(model):
+            pass
+
+        def combined(model):
+            pass
+
+        namespace = {"test_individual": regular, "test_combined": combined}
+        groups = {"model": ["test_individual", "test_combined"],
+                  "regression": ["test_combined"]}
+        self.assertEqual(select_model_tests(namespace, model_tests=groups),
+                         list(namespace.items()))
+        self.assertEqual(select_model_tests(namespace, regression=True, model_tests=groups),
+                         [("test_combined", combined)])
+        self.assertEqual(select_model_tests(namespace, regression=True),
+                         sorted(namespace.items()))
+        self.assertEqual(select_model_tests({"test_regression_name": combined,
+                                             "test_individual": regular}, regression=True),
+                         [("test_individual", regular), ("test_regression_name", combined)])
+        with self.assertRaises(RuntimeError):
+            select_model_tests({}, regression=True)
+        for invalid in (
+            {"model": ["test_individual"], "regression": ["test_individual"]},
+            {"model": groups["model"], "regression": ["test_missing"]},
+            {"model": groups["model"], "regression": ["test_combined", "test_combined"]},
+            {"model": groups["model"], "regression": []},
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):
+                select_model_tests(namespace, regression=True, model_tests=invalid)
+
+    @patch("cad_model_build.model_probe.NativeModelProbe")
+    def test_regression_runner_records_only_selected_test(self, probe_class):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf/model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify/model.verify.py").write_text(
+                "def test_individual(model): raise AssertionError('not selected')\n"
+                "def test_combined(model): model.edits.append({'changes': {'a': 3}})\n")
+            probe_class.return_value.edits = []
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            tests = select_model_tests(runpy.run_path(str(root / "verify/model.verify.py")),
+                                       regression=True,
+                                       model_tests={"model": ["test_individual", "test_combined"],
+                                                    "regression": ["test_combined"]})
+            verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="regression",
+                                batch=batch, contract={"parameters": {}, "bodies": [{}]},
+                                assembly_before=None, evidence=evidence, verification="regression")
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["profile"], "regression")
+            self.assertEqual(report["test_selection"], "regression")
+            self.assertEqual(report["status"], "passed")
+            self.assertEqual(report["selected_tests"], ["test_combined"])
+            self.assertEqual([row["name"] for row in report["tests"]],
+                             ["test_combined"])
+            self.assertEqual(len(report["tests"][0]["edits"]), 1)
+
+    @patch("cad_model_build.model_probe.NativeModelProbe")
+    def test_assembly_regression_keeps_all_tests(self, probe_class):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "cbpf/model.py"
+            (root / "ci.yml").touch()
+            source.parent.mkdir()
+            (root / "verify").mkdir()
+            (root / "verify/model.verify.py").write_text(
+                "def test_individual(model): model.edits.append({'a': 1})\n"
+                "def test_regression_combined(model): model.edits.append({'a': 2})\n")
+            probe_class.return_value.edits = []
+            batch = Mock()
+            batch.session.return_value = (Mock(), Mock())
+            evidence = root / "model-checks.json"
+            tests = select_model_tests(runpy.run_path(str(root / "verify/model.verify.py")),
+                                       regression=True)
+            verify_model_checks(saved=root / "model.sc", tests=tests, test_selection="all",
+                                batch=batch, contract={"parameters": {}, "assembly": {}},
+                                assembly_before={"placement_labels": self.labels},
+                                evidence=evidence, verification="regression")
+            report = json.loads(evidence.read_text())
+            self.assertEqual(report["test_selection"], "all")
+            self.assertEqual([row["name"] for row in report["tests"]],
+                             ["test_individual", "test_regression_combined"])
+
     def state(self):
         return AssemblyState(self.measured, self.mass, self.labels, object(), 1e-4)
 
@@ -28,7 +117,9 @@ class ModelProbeTests(unittest.TestCase):
                      {"test_board": ("width", 2)} if mapping is None else mapping}
         contract = {"tolerance_mm": 1e-4, "edits":
                     [{"name": "width", "value": 2}] if edits is None else edits}
-        return SharedAssemblyEditChecks(namespace, contract, self.labels, Mock())
+        return SharedAssemblyEditChecks(select_model_tests(namespace),
+                                        namespace["REUSE_ASSEMBLY_EDITS"], contract, self.labels, Mock(),
+                                        verification="full")
 
     def observe_shared(self, checks):
         checks.observe({"width": 2}, {"errors": []}, {}, self.measured,
@@ -180,7 +271,9 @@ class ModelProbeTests(unittest.TestCase):
                                  {"parameters": rows(1, 2)["user"], "tolerance_mm": 1e-4},
                                  None)
         profile = ModelProfile()
-        with profile.activate(), patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row):
+        with (profile.activate(),
+              patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row),
+              patch("cad_model_build.model_probe.perf_counter", side_effect=[10, 10.25, 20, 20.5])):
             states = list(probe.edit_sequence((("a", 3), ("b", 4))))
         phases = profile.report()["phases"]
         self.assertEqual(phases["verify_document_reset_open"]["count"], 1)
@@ -193,6 +286,7 @@ class ModelProbeTests(unittest.TestCase):
         self.assertEqual(probe.edits[1]["parameters"]["user"], rows(3, 4)["user"])
         self.assertEqual(probe.edits[0]["geometry"], self.measured)
         self.assertIs(states[1].observations, probe.edits[1]["checks"])
+        self.assertEqual([row["change_elapsed_seconds"] for row in probe.edits], [0.25, 0.5])
 
     @patch("cad_model_build.model_probe._parameter_table")
     @patch("cad_model_build.model_probe.query")
@@ -237,8 +331,10 @@ class ModelProbeTests(unittest.TestCase):
             batch.session.return_value = (Mock(), Mock())
             evidence = root / "model-checks.json"
             with self.assertRaisesRegex(RuntimeError, "at least one native edit"):
-                verify_model_checks(saved=root / "model.sc", source=source,
-                                    batch=batch, contract={"parameters": {}, "bodies": [{}]},
+                verify_model_checks(saved=root / "model.sc",
+                                    tests=select_model_tests(runpy.run_path(str(root / "verify/model.verify.py"))),
+                                    test_selection="all", verification="full", batch=batch,
+                                    contract={"parameters": {}, "bodies": [{}]},
                                     assembly_before=None, evidence=evidence)
             report = json.loads(evidence.read_text())
             self.assertEqual(report["status"], "failed")

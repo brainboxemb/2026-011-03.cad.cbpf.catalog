@@ -12,12 +12,45 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("lib.py.solidcraft.forge", text)
         self.assertNotIn("python -m scpf", text)
 
+    def test_stable_pages_activation_keeps_test_publication_frozen(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        self.assertIn("false &&", jobs["publish-test"]["if"])
+        dispatch = next(s for s in jobs["publish-test"]["steps"] if s.get("name") == "Dispatch Pages")
+        self.assertEqual(dispatch["if"], "${{ false }}")
+        dispatch = next(s for s in jobs["build"]["steps"] if s.get("name") == "Dispatch Pages")
+        self.assertEqual(dispatch["if"], "github.ref_name == 'main'")
+        publish = next(s for s in jobs["build"]["steps"] if s.get("name") == "Publish build scope")
+        self.assertEqual(publish["if"], "success()")
+        self.assertFalse(any(s.get("name", "").startswith("Refuse stable promotion")
+                             for s in jobs["verify"]["steps"]))
+        pages = yaml.safe_load(Path(".github/workflows/pages.yml").read_text())
+        self.assertEqual(pages["jobs"]["assemble"]["if"],
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
+        self.assertEqual(pages["jobs"]["verify"]["if"], "github.event_name == 'pull_request'")
+        self.assertEqual(pages["jobs"]["verify"].get("permissions", pages["permissions"]),
+                         {"contents": "read"})
+
+    def test_permanent_source_is_checked_before_work_and_dispatch(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        steps = jobs["build"]["steps"]
+        guard = next(s for s in steps if s.get("name") == "Require exact permanent source")
+        run = next(s for s in steps if s.get("name") == "Run selected project items")
+        self.assertLess(steps.index(guard), steps.index(run))
+        self.assertEqual(guard["env"]["REQUESTED_SOURCE_SHA"], "${{ inputs.source_sha }}")
+        self.assertIn("permanent-source", guard["run"])
+        schedule = jobs["schedule-qualification"]["steps"]
+        self.assertEqual(schedule[0]["env"]["SOURCE_SHA"], "${{ inputs.source_sha || github.sha }}")
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', schedule[0]["run"])
+        self.assertEqual(schedule[1]["env"]["SOURCE_SHA"], schedule[0]["env"]["SOURCE_SHA"])
+
     def test_pr_verify_is_read_only_and_publish_jobs_are_explicit(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn("if: github.event_name == 'pull_request'", text)
         self.assertIn("contents: read", text)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
             text,
         )
         self.assertIn("publish-test:", text)
@@ -35,6 +68,35 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("actions-hugo", text)
         self.assertNotIn("deploy-pages", text)
 
+    def test_test_publication_is_separate_from_pr_execution(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        job = jobs["publish-test"]
+        self.assertIn("false &&", job["if"])
+        self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
+        self.assertIn("github.ref == 'refs/heads/main'", job["if"])
+        self.assertIn("inputs.mode == 'publish-test'", job["if"])
+        self.assertNotIn("needs", job)
+        self.assertEqual(jobs["verify"]["permissions"], {"contents": "read", "actions": "read"})
+        for name in ("build", "schedule-qualification"):
+            self.assertIn("inputs.mode != 'publish-test'", jobs[name]["if"])
+        steps = job["steps"]
+        checkouts = [s["with"] for s in steps if s.get("uses") == "actions/checkout@v7"]
+        self.assertEqual(checkouts[0]["ref"], "${{ github.sha }}")
+        self.assertEqual(checkouts[1]["ref"], "${{ steps.review.outputs.source_sha }}")
+        self.assertFalse(checkouts[1]["persist-credentials"])
+        for name in ("Resolve approved TEST request", "Validate and stage the candidate",
+                     "Publish rolling test scope"):
+            self.assertEqual(next(s for s in steps if s.get("name") == name)["working-directory"],
+                             "source-main")
+        upload = next(s for s in jobs["verify"]["steps"]
+                      if s.get("name") == "Upload rolling test candidate")
+        self.assertEqual(upload["with"]["name"],
+                         "cad-test-output-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}")
+        download = next(s for s in steps if s.get("uses") == "actions/download-artifact@v7")
+        self.assertEqual(download["with"]["artifact-ids"], "${{ steps.review.outputs.artifact_id }}")
+        self.assertEqual(download["with"]["path"], "review-artifact")
+
     def test_pr_exact_head_checkout_does_not_fetch_unused_history(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         verify, remainder = text.split("  publish-test:", 1)
@@ -46,9 +108,9 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_pages_are_dispatched_after_build_without_blocking_ci(self):
         ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn("push:\n    branches: [dev, main]", ci)
+        self.assertIn("push:\n    branches: [dev, main, exp]", ci)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
             ci,
         )
         self.assertIn("actions: write", ci)
@@ -70,6 +132,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         qualify = jobs["qualification"]
         self.assertNotIn("needs", schedule)
         self.assertIn("github.ref_name == 'dev'", schedule["if"])
+        self.assertNotIn("github.ref_name == 'exp'", schedule["if"])
+        self.assertIn("github.ref_name == 'exp'", jobs["build"]["if"])
         self.assertIn("--ref dev", str(schedule["steps"]))
         self.assertIn("qualification_scope=impacted", str(schedule["steps"]))
         self.assertEqual(workflow[True]["workflow_dispatch"]["inputs"]
@@ -139,11 +203,27 @@ class WorkflowBoundaryTests(unittest.TestCase):
         step = next(s for s in steps if s["name"] == "Retain current PR verification evidence")
         self.assertIn("always()", step["if"])
         self.assertIn("steps.source.outputs.sha", step["with"]["name"])
+        self.assertEqual(step["with"]["name"],
+                         "cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}")
         for path in ("build/*/build-plan.json", "build/*/models/*/*verification*.json",
                      "build/*/models/*/model-checks.json",
                      "build/*/models/*/reference-comparison.json"):
             self.assertIn(path, step["with"]["path"])
         self.assertEqual(step["with"]["if-no-files-found"], "warn")
+
+    def test_report_artifact_names_identify_exact_attempt(self):
+        import yaml
+
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        for job in ("verify", "build"):
+            step = next(s for s in jobs[job]["steps"]
+                        if s.get("name") == "Upload current performance evidence")
+            self.assertEqual(step["with"]["name"],
+                             "cad-performance-${{ github.run_id }}-${{ github.run_attempt }}")
+        step = next(s for s in jobs["qualification"]["steps"]
+                    if s.get("name") == "Retain immutable qualification evidence")
+        self.assertEqual(step["with"]["name"],
+                         "catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}")
 
     def test_workflow_actions_use_readable_release_tags(self):
         for path in Path(".github/workflows").glob("*.yml"):

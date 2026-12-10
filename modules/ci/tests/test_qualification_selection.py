@@ -3,15 +3,15 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import qualification_selection, model_selection
-from cad_model_ci.config import ForgeDependency, ProjectConfig
+from cad_model_ci.__main__ import qualification_selection, model_selection, verification_mode
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_ci.history import successful_qualification_shas
 from test_selection import MODULES, MODELS
 
 
 class QualificationSelectionTests(unittest.TestCase):
-    project = ProjectConfig("main", "dev", ForgeDependency("owner/repo", "pin", "step0107"),
-                            Path("modules"), Path("models"), Path("build"))
+    project = ProjectConfig("main", "dev", "build", ForgePin("owner/repo", "pin", "step0107"),
+                            SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
     context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo", "GITHUB_RUN_ID": "9"}
 
     def choose(self, scope="impacted"):
@@ -25,6 +25,9 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_selects_affected_consumers_from_valid_ancestor(self, diff, history):
         selection, baseline, reason = self.choose()
         self.assertEqual(selection.models, ("box", "screen", "case"))
+        self.assertEqual(selection.full_models, ("box",))
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "regression")
         self.assertEqual(baseline, "a" * 40)
         self.assertEqual(reason, "changed-impact")
         self.assertEqual(diff.call_args.args[-1], "c" * 40)
@@ -35,15 +38,33 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_model_test_only_qualifies_owner_not_consumers(self, diff, history):
         selection, baseline, _ = self.choose()
         self.assertEqual(selection.models, ("box",))
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
         self.assertEqual(baseline, "a" * 40)
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
     @patch("cad_model_ci.__main__.changed_paths", return_value=("ci.yml",))
-    def test_toolchain_change_qualifies_all(self, diff, history):
+    @patch("cad_model_ci.__main__.toolchain_pin_update", return_value=False)
+    def test_other_project_config_changes_qualify_all(self, pins, diff, history):
         selection, baseline, _ = self.choose()
         self.assertIsNone(selection.models)
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
         self.assertEqual(baseline, "a" * 40)
+
+    @patch.dict(os.environ, context, clear=True)
+    @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
+    @patch("cad_model_ci.__main__.changed_paths", return_value=("ci.yml", "docs/change.md"))
+    @patch("cad_model_ci.__main__.toolchain_pin_update", return_value=True)
+    def test_pin_only_update_runs_catalog_regression(self, pins, diff, history):
+        selection, baseline, reason = self.choose()
+        self.assertIsNone(selection.models)
+        self.assertEqual(selection.full_models, ())
+        self.assertEqual(reason, "toolchain-regression")
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "regression")
+        self.assertEqual(self.choose("full")[0].verification, None)
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))
@@ -51,6 +72,8 @@ class QualificationSelectionTests(unittest.TestCase):
     def test_shared_build_qualifies_all_active_models(self, diff, history):
         selection, _, _ = self.choose()
         self.assertEqual(set(selection.models), {"box", "screen", "case", "plate"})
+        self.assertEqual(verification_mode(self.project, "dev", selection, qualification=True),
+                         "full")
 
     @patch.dict(os.environ, context, clear=True)
     @patch("cad_model_ci.__main__.successful_qualification_shas", return_value=("a" * 40,))

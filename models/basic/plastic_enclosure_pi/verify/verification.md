@@ -1,128 +1,197 @@
-# Plastic Enclosure Pi — staged native qualification
+# Plastic Enclosure Pi — Verification Specification
 
-## First slice (not a complete enclosure)
+## 1. Model description
 
-S74 pin 37344ae8490c8d6da484f87a92f6954171767d55, SolidCraft 0.54.1.
-Use one Box, native vertical fillet R5, native open-top shell t=2,
-and five 5 x 28 floor vent rectangles at X=-22,-15,-8,-1,6,
-Y=-16.5. Use the actual underside face for the finite native vent cut
-and reverse local Y to preserve the production placement. This changes
-the order and reference side of the vent cut, not its intended geometry.
-Check one native sketch pattern rather than repeating cuts. PETG remains
-an optional consumer material with density 1.27 g/cm³.
+The [Plastic Enclosure Pi](../cbpf/model.py) is an open-top Raspberry Pi 4
+case with a rounded rim, four mounting posts, connector openings, five
+floor vents and a recessed Pi 4 label. It is centred in XY, with the
+bottom at Z=0. The board dimensions determine the outer case size by
+adding 10 mm in each horizontal direction.
 
-Independent rounded rectangle area A(w,d,r)=w*d-(4-pi)*r².
-Volume = A(w,d,r)*h - A(w-2t,d-2t,r-t)*(h-t) - 5*5*28*t.
-Five cumulative saved edits of width, depth, height, wall and radius
-verify the native shell and vent dependency. The entire historical STEP
-is retained, but is deliberately not compared to this incomplete slice.
+| Symbol | Meaning | Model parameter | Nominal | Changed |
+| --- | --- | --- | ---: | ---: |
+| w | Board width | `board_width_mm` | 85 mm | 87 mm |
+| d | Board depth | `board_depth_mm` | 56 mm | 58 mm |
+| H | Case height | `height_mm` | 24 mm | 26 mm |
+| t | Wall and bottom thickness | `wall_mm` | 2 mm | 2.2 mm |
+| R | Outer corner radius | `corner_radius_mm` | 5 mm | 6 mm |
 
-## Remaining full-model operations
+Fixed nominal design features:
 
-- One R1 rear outer rim edge (not a fillet of the entire open rim).
-- Four native plastic.boss features, Ø6, height 4, Ø2.5 hole,
-  centers (-39,-24.5), (19,-24.5), (-39,24.5), (19,24.5).
-  S74 public Boss is absent. Restore the actual native feature rather than
-  silently substitute a different geometry/history.
-- Three front port rectangles, one right-end window, and Pi 4 engraving
-  on the actual inner floor. S74 Face selects unique cardinal normals;
-  after shell, multiple outward faces share those normals. Need explicit
-  shell-generated and retained exterior face identity. No largest-area
-  or guessed-coordinate fallback.
-- Full independent STEP and saved-design qualification, then enable owner.
+| Feature | Dimensions and location |
+| --- | --- |
+| Upper rim | 1 mm fillet |
+| Mounting posts | Ø6 mm, height 4 mm, Ø2.5 mm bores; seed (−39,−24.5) mm and 58 × 49 mm pitch |
+| Front openings | 10 × 4, 8 × 4, 8 × 4 mm; sketch centres (−31.3,9.5), (−16.5,9.5), (−3,9.5) mm |
+| Right opening | 50 × 14 mm, centred on Y=0, Z=15 mm |
+| Floor vents | Five 28 × 3 mm slots, X from −22 to 6 mm; Y centres −14, −7, 0, 7, 14 mm |
+| Recessed label | Pi 4, 6 mm text height, 0.6 mm nominal recess |
+| Material | PETG, 1.27 g/cm³, colour #2A8696 |
 
-Source authority: scpf/model.py and actual historical native replay
-build:main/models/plastic-enclosure-pi/solidcraft.json blob
-3e40bc2825ac499647a3d8f7c9ecd5664da498ec. Actual replay rectangle centers
-are front (-36.3,7.5), (-20.5,7.5), (-7,7.5) on XZ,
-and end (-25,8) on YZ. Preserve those values, not the misleading
-legacy offsets/comments. Full STEP blob f87bd1aee2550576a062562db10febfcb99bf8fd.
-Do not declare the incomplete staging model qualified as the full enclosure.
+The [restoration record](restoration.md) describes the independently
+corrected connector and vent geometry. The [restored STEP provenance](../reference/README.md)
+identifies the accepted reference and the historical comparison evidence.
+The earlier production STEP is not the acceptance target.
+[model.yml](../model.yml) describes the model for presentation.
 
-## Full enclosure qualification (supersedes first slice)
+## 2. Test environment
 
-Full S94 default geometry: run 47504387081. The R1 source point pick propagated
-along the tangent outer rim; the public semantic edge selector uses explicit
-`tangent_chain=True`. All nine independent operation-stage measurements match.
-Run 47511134828 at commit 906bb689ef9229aef4f18df007292ac2a5276a25 then passed five cumulative
-native saved parameter edits and the atomic restore, with independent freshly
-replayed source geometry at every state and six reopened STEP comparisons.
-The original STEP volume is 23821.895358879872 mm³; default max surface deviation
-0.011689172961470913 mm. All edited STEP comparisons <=0.011689173 mm and
-volume deltas below 0.000000001 mm³. Reference replay blob
-3e40bc2825ac499647a3d8f7c9ecd5664da498ec preserved. The independent edit oracle
-repositions only source support planes, boss floor positions and fillet picks
-according to the edited envelope/wall; fixed profile stations are unchanged.
-The exact measured source-derived bounds and volumes are stored in the normal
-model.expected.json contract, with native history and material checks.
-Diagnostic source and trace remain available at 906bb689ef9229aef4f18df007292ac2a5276a25;
-no temporary CI/runtime hooks in the production candidate. Verify the complete
-active catalog on S95 before enabling this existing owner in exp.
+| Component | Role | Defined in |
+| --- | --- | --- |
+| SolidCraft / CBPF Forge | Build and measure the CAD model | [Root ci.yml](../../../../ci.yml) |
+| Test runner | `cad_model_build`, Python 3.12 | [Verification guide](../../../../docs/verification.md) |
+| CI | Selects model and mode | [CI description](../../../../docs/ci.md) |
+| Test selection | Model and regression groups | [Model ci.yml](../ci.yml) |
+| Nominal expectations | TC-01 and restored STEP | [model.expected.yml](model.expected.yml) |
+| Parameter change tests | TC-02 and TC-03 | [model.verify.py](model.verify.py) |
 
-## Superseding geometry restoration (#448)
+See the [verification strategy](../../../../docs/dhf/architecture/verification-strategy.md)
+for the choice of inspection method.
 
-The preceding qualification proved migration parity with the already-regressed
-SCPF output, not the original design intent. See restoration.md for the
-approved corrections and new independent native reference.
+## 3. Verification checks
 
-## Restored geometry qualification — 2026-12-05
+PI identifies the Pi enclosure checks.
 
-Independent native diagnostic run 47521106617, exact source 1ca133af,
-passed all seven STEP comparisons (default, five cumulative edits, atomic
-restore), native material, command counts and saved parameters. Default
-max surface deviation 0.0000018093083182 mm; all edited states <=
-0.010657222249 mm (unchanged 0.05 mm tolerance); absolute volume delta
-< 0.00000000005 mm³. Nominal solid volume 23844.172022030103 mm³.
-New independent STEP blob f4da31253e08aed2ce2bd698beef67992d97cc4b
-was exported from corrected source replay before Forge execution; retained
-verbatim, verified by blob digest. Previous production STEP/replay remain
-historical evidence, not the current acceptance target. No diagnostic runner
-or workflow hooks remain in the integration candidate.
+| ID | Subject | Pass criterion |
+| --- | --- | --- |
+| PI-01 | Solid and dimensions | One closed body, minimum (−(w+10)/2, −(d+10)/2, 0), maximum ((w+10)/2, (d+10)/2, H). |
+| PI-02 | Material volume | Match the independent source-replay values in Section 4. |
+| PI-03 | Parameters | Exactly five named mm inputs with requested values, no parameter errors; each change reports successful recomputation or restoration. |
+| PI-04 | Material and appearance | Final body assigned PETG, density 1.27 g/cm³, colour #2A8696. Reported mass equals measured geometric volume × density / 1,000,000 in kg. |
+| PI-05 | Nominal STEP comparison | Pinned restored reference blob `f4da31253e08aed2ce2bd698beef67992d97cc4b`. Comparator reports identical, maximum sampled deviation ≤0.05 mm, absolute volume difference ≤0.05 mm³; sample spacing 0.25 mm. |
+| PI-06 | Modeling operations | Nominal counts: box 1, fillet 2, shell 1, extrude 5, sketch rectangular pattern 1, text 1, material creation 1, material assignment 1, solid rectangular pattern 1, plastic boss 0. Implementation check, not a geometric requirement. |
 
-## Sketch-based mounting posts (#452; qualified)
+The nominal STEP comparison checks the combined shape, including
+the mounting posts, ports, vents, rim and label. The edited-state
+tests check envelope, volume and presentation, not each feature separately.
 
-Use a sketch pattern before extrusion, not a feature pattern after extrusion
-(as in the recording). One inner-floor sketch, two concentric seed circles,
-two 2 x 2 sketch patterns and one 4 mm join. Default extrusion of the
-patterned concentric circles filled all four bores: run 47542385656 built
-successfully but measured 23922.71183836985 rather than 23844.172022030103
-mm³, a difference of exactly 4 × π × 1.25² × 4 mm³. Retain explicit annular
-profile selection until the generic default-selection gap is resolved.
-Preserve the floor below each bore. The first attempt (ba10afdc, run
-47539609184) failed on ambiguous inner-floor shell lineage, plausibly at the
-later engraving after the post bores split the floor into separate faces.
-Detached XY text at wall_mm (60b4e025, run 47542239982) is rejected:
-Text requires finite attached extrusion of one text entity. Try the unique
-opening rim plane with an inward cut ending 0.6 mm below the floor, retaining
-symbolic height and thickness. The letter outlines are within the opening
-and away from posts; qualify against the same source geometry and saved edits.
-The restored STEP, nominal and cumulative saved-edit expectations, material
-and tolerances remain unchanged. Require zero plastic.boss, five extrusions
-and three rectangular sketch patterns including ventilation. Qualification passed; no Forge pin change. Historical sections above retain provenance.
+### 3.1 Comparison limits
 
-Final model source e348a923, CI run 47542648261: all 103 module tests,
-one closed body, volume 23844.172022030103 mm³, nominal STEP maximum surface
-deviation 0.0000018093083182089582 mm against the unchanged restored reference,
-all six saved parameter edits including restore, and native command-count
-contract passed. Native wall time 21.38 s (execute 2.16 s). The three fixed
-connector rectangles are explicitly authored without a Python loop. The
-engraving uses the unique rim face with depth height_mm - wall_mm + 0.6;
-all saved geometry checks passed. Explicit annular profile selection remains
-a known limitation of patterned concentric circles, not an API redesign.
+| Quantity | Limit |
+| --- | --- |
+| Bounding coordinates | ±0.0001 mm |
+| Volume against independent expectation | ±0.05 mm³ |
+| Parameter values | ±0.00000001 mm |
+| Density | ±0.000000001 g/cm³ |
+| Material-report volume against measured body | ±0.01 mm³ |
+| Mass | ±0.000000001 kg or ±0.00001% relative, whichever is larger |
+| Body count, closure, parameter names/units, material name, colour and command counts | Exact (colour case-insensitive) |
+| STEP comparison | Limits stated in PI-05 |
 
-## Native applied extrusion pattern — S98 candidate
+These are numerical CAD comparison limits, not manufacturing tolerances.
 
-The accepted upstream S98 #490 adds applied annular extrusion patterns.
-Use the recorded source sequence (sketch one annular post, join once, pattern
-that applied extrusion). No Boss, coordinate profile selection or new API.
-Only the history contract changes: one rectangular solid feature pattern and
-one sketch pattern for the floor vents instead of three sketch patterns.
-All reference geometry, original five parameters, six saved edits, material
-and acceptance tolerances remain unchanged. The S97 sketch-pattern version
-above remains qualified until the complete new candidate passes.
+### 3.2 Test functions and CAD operations
 
-## S100 consumer requalification
+| Check | Test function and implementation | CAD interface |
+| --- | --- | --- |
+| PI-01–02 | [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) for nominal bounds and volume; `single_body()` and [`_check_enclosure()`](model.verify.py) after edits. | CBPF `engine.measure()` |
+| PI-03 | [`NativeModelProbe.edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py), [`verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py). | `doc.open`, `parameters.change`, `parameters.list` |
+| PI-04 | [`_verify_presentation()` / `verify_presentation()`](../../../../modules/build/src/cad_model_build/parameter_verification.py); edited states use [`Body.require_presentation()`](../../../../modules/build/src/cad_model_build/model_probe.py). | `assembly.mass_properties`, `material.inspect`, `appearance.list` |
+| PI-05 | [`verify_saved_reference()` / `verify_comparison()`](../../../../modules/build/src/cad_model_build/reference_verification.py). | `file.insert_step`, `inspect.compare` |
+| PI-06 | [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py) counts commands. | SolidCraft command trace |
 
-Accepted S100 a9668ebd contains the bounded #493 shell lineage repair. Requalify the actual Pi model (including subsequent OUTER_FRONT, OUTER_RIGHT, OUTER_BOTTOM and RIM_TOP operations) with the existing independent STEP and six saved-edit contracts. No tolerance or geometry changes; no new Forge dependency beyond the approved S100 pin migration #464.
+## 4. Test cases
 
-Focused exact S100 run 47558756535 passed: five parameters, six saved edits, independent restored STEP (same bounds and volume 23844.172022030103 mm³), one native solid.pattern.rectangular and one sketch.pattern.rectangular. Native 13.67 s, host 31.30 s. Reconcile accepted pin-only squash 6f1f881d; re-run focused gate on this head before merge.
+| Case | Starting point | Changes | Test |
+| --- | --- | ---: | --- |
+| TC-01 Nominal | New document | 0 | YAML expectations |
+| TC-02 Cumulative and restore | Saved nominal model | 6 | `test_parameter_sequence` |
+| TC-03 Combined | Saved nominal model | 1 | `test_combined_parameters` |
+
+### TC-01 — Nominal geometry
+
+Build and save the nominal model. Apply PI-01, PI-02 and PI-06.
+Check PI-03 and PI-04 in the open document in baseline and focused
+mode. In full and regression mode, reopen the saved model, check
+PI-01 to PI-04 and compare against the restored STEP (PI-05).
+
+Expected: 95 × 66 × 24 mm, volume 23,844.172022030103 mm³.
+
+### TC-02 — Cumulative changes and restore
+
+Open the saved nominal model once. Change one input per row, retaining
+earlier values. Restore all five inputs together in the final row.
+Apply PI-01 to PI-04 after each change.
+
+| Step | Change (mm) | Overall size (mm) | Independent volume (mm³) |
+| --- | --- | --- | ---: |
+| TC-02.01 | w → 87 | 97 × 66 × 24 | 24,283.313614683684 |
+| TC-02.02 | d → 58 | 97 × 68 × 24 | 24,846.455207337298 |
+| TC-02.03 | H → 26 | 97 × 68 × 26 | 26,106.986172252247 |
+| TC-02.04 | t → 2.2 | 97 × 68 × 26 | 28,518.17412900899 |
+| TC-02.05 | R → 6 | 97 × 68 × 26 | 28,407.87668549596 |
+| TC-02.06 | Restore nominal inputs | 95 × 66 × 24 | 23,844.172022030103 |
+
+The source-replay volumes are retained independent expectations, not
+an analytic formula or values fitted to the current model.
+
+### TC-03 — Combined change
+
+Open the saved nominal model. Change all five inputs to the Changed
+column of Section 1 in one request. Apply PI-01 to PI-04.
+
+Expected: the same final dimensions and independent volume as
+TC-02.05, namely 97 × 68 × 26 mm and 28,407.87668549596 mm³.
+
+This is the regression edit test. Edited states are checked in memory;
+the saved nominal document is not overwritten.
+
+## 5. Test execution
+
+| Mode | Cases | Parameter changes | Nominal reopen and STEP comparison |
+| --- | --- | ---: | --- |
+| baseline | TC-01 | 0 | No |
+| focused | TC-01 to TC-03 | 7 | No |
+| full | TC-01 to TC-03 | 7 | Yes |
+| regression | TC-01, TC-03 | 1 | Yes |
+
+The model's ci.yml lists both Python tests in the model group and the
+combined edit in the regression group. Plastic Enclosure Pi is excluded
+from ordinary DEV builds but can be selected explicitly.
+
+To run locally with Python 3.12, PyYAML and Docker:
+
+```bash
+PYTHONPATH=modules/build/src python -m cad_model_build \
+  --repo . --namespace dev --model plastic-enclosure-pi --verification full
+```
+
+All required checks must pass. Local evidence is under
+`build/<namespace>/models/plastic-enclosure-pi/`.
+
+| File | Content |
+| --- | --- |
+| `measurements.json` | Nominal body measurements |
+| `parameter-baseline.json` / `parameter-verification.json` | Nominal parameter and presentation checks |
+| `model-checks.json` | Selected Python tests and edited geometry |
+| `reference-comparison.json` | Nominal STEP comparison |
+| `solidcraft.json` | Observed CAD commands |
+| `verification-scope.json` | Selected mode |
+
+CI retains selected verification files and the build plan, not every local file.
+
+## 6. Limitations
+
+- Edited-state envelope and volume do not prove the individual wall,
+  mounting-post, port, vent, fillet or engraving dimensions.
+- Only nominal geometry receives a full STEP comparison in this test
+  suite. The historical restoration diagnostic compared seven saved
+  states; that result is historical evidence, not a current test gate.
+- Input ranges, individual isolated edits other than the first width
+  change, edited-state save/reopen and Raspberry Pi fit are not qualified.
+- Generic evidence limitations are tracked in [i004](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/177).
+
+## Appendix A — Independent reference basis
+
+The corrected source replay in [restoration.md](restoration.md) predates
+the acceptance candidate. Run 47521106617 qualified the nominal and
+five cumulative edits plus the restore against independently produced
+STEP files. The retained nominal reference is immutable. The earlier
+production STEP represents regressed geometry and must not replace it.
+
+The expected mass for a specified volume V in mm³ is
+`m = V × 1.27 / 1,000,000` kg. In the actual material test the mass is
+compared with the independently checked measured body volume.
+
+See the [original qualification note](../../../../docs/dhf/history/design/models/basic/plastic_enclosure_pi/verification.md)
+for historical development evidence.

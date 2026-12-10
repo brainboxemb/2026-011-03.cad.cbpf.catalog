@@ -9,7 +9,7 @@ unordered_bodies: true
 assembly:
   placements:
     - label: "X rail"
-      definition: "MountingRailLengthDriven"
+      definition: "MountingRailM8"
       definition_key: "rail"
       frame:
         origin: [0, 0, -13.5]
@@ -23,10 +23,10 @@ assembly:
       density_g_cm3: 7.85
       color: "#9EA6AA"
       closed: true
-      parent_definition: "MFTRailCornerLengthDriven"
+      parent_definition: "MFTRailCornerAssembly"
       no_children: true
     - label: "Y rail"
-      definition: "MountingRailLengthDriven"
+      definition: "MountingRailM8"
       definition_key: "rail"
       frame:
         origin: [0, 0, -13.5]
@@ -40,7 +40,7 @@ assembly:
       density_g_cm3: 7.85
       color: "#9EA6AA"
       closed: true
-      parent_definition: "MFTRailCornerLengthDriven"
+      parent_definition: "MFTRailCornerAssembly"
       no_children: true
     - label: "Corner bracket"
       definition: "MFTRailCornerBracket"
@@ -57,7 +57,7 @@ assembly:
       density_g_cm3: 1.27
       color: "#30343B"
       closed: true
-      parent_definition: "MFTRailCornerLengthDriven"
+      parent_definition: "MFTRailCornerAssembly"
       no_children: true
     - label: "Corner insert"
       definition: "MFTRailCornerInsert"
@@ -74,7 +74,7 @@ assembly:
       density_g_cm3: 1.27
       color: "#30343B"
       closed: true
-      parent_definition: "MFTRailCornerLengthDriven"
+      parent_definition: "MFTRailCornerAssembly"
       no_children: true
   contacts: []
 

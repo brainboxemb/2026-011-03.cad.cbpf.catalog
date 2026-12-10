@@ -1,102 +1,94 @@
-# HUB75 single-component representation (CAD #462)
+# HUB75 Panel — Verification Specification
 
-Maintainer-approved: one component class, ordinary Python RenderDetail enum
-(as in CornerBracket.CornerType), thin Basic/Detailed creation wrappers, no
-artificial material model. Uses existing accepted Forge S99 without any
-upstream API changes. Both representations share a local XY/Z datum. Basic
-wrapper retains the historical upright fixed cabinet-facing artifact datum.
-No changes to canonical IDs or existing snapshot cameras.
+## Model and dimensions
 
-The expected geometry and six edit/restore states are copied from the accepted
-independent #460 source-derived oracle. All numerical tolerances, geometry,
-parameter edits, colors and interference checks remain. Ownership is now one
-physical component with eight directly owned bodies for Detailed, one for Basic,
-without child components. Artificial density/mass checks are removed on explicit
-maintainer direction. Retain the independent source replay under detailed/forge/.
+The HUB75 panel represents a purchased display module. Basic is the fixed
+clearance envelope used for cabinet layout. Detailed represents the housing,
+two data connectors, a power connector and four printed direction marks.
+The representations share the same component-local panel datum. Basic is
+rotated into the established upright cabinet frame; Detailed lies in XY with
+depth along +Z from the front.
 
-Exact accepted S99 focused CI 47556795246 at 385ddb925 passed both variants,
-120 build tests and 28 Pages tests. Basic retains zero native user parameters;
-Detailed retains eleven and all six saved edits/reopens. The native component
-tree has exactly one physical panel component and no children in either
-representation. No unchecked bodies or unexpected interferences.
-All six edits report nonzero recomputation/restoration counters, including the
-two former #494 exceptions. Remove those two allowances from this model's
-contract; require the ordinary strict counter gate for every edit again.
-This does not prove upstream #494 is resolved in other models.
-Native wall 26.88 s; host pipeline 45.64 s.
+| Detailed input | Nominal (mm) |
+| --- | ---: |
+| Width (`width_mm`) | 159.7 |
+| Height (`height_mm`) | 319.71 |
+| Depth (`depth_mm`) | 14.5 |
+| Front depth (`front_depth_mm`) | 2 |
+| Rear inset (`rear_inset_mm`) | 1.25 |
+| Rear side rail (`rear_side_rail_mm`) | 12.5 |
+| Rear crossbar (`rear_crossbar_mm`) | 20 |
+| Rear end rail (`rear_end_rail_mm`) | 10.75 |
+| Mount X offset (`mount_x_mm`) | 72 |
+| Mount Y offset (`mount_y_mm`) | 152 |
+| Hole diameter (`hole_diameter_mm`) | 3 |
 
-Final full active catalog qualification required before governed squash into exp.
-PR #461 must be reconciled with the new panel ownership, not the old hierarchy.
+## Independent expected geometry
 
-## Representative persistence (#10)
+The Basic envelope volume is width × height × depth = 740336.4615 mm³.
+Detailed values come from the [corrected v2 SolidCraft source](../reference/README.md)
+and independent source replay, not the current CBPF output.
 
-Retain all six independently verified native edit/restore states and strict
-counter, component, color and interference checks. Reopen only depth 15 mm
-(linked body geometry and placement), hole diameter 3.2 mm (feature edit),
-and hole diameter 3 mm (final restored design). Other states are verified in
-memory. The saved baseline is still independently reopened. This separates
-serialization coverage from design coverage; no expected geometry is changed.
+| Detailed body | Count | Nominal volume per body (mm³) |
+| --- | ---: | ---: |
+| Housing | 1 | 321824.066089855 |
+| Data connector | 2 | 2768.860728 |
+| Power connector | 1 | 1820 |
+| Down mark | 2 | 5.53896 |
+| Right mark | 2 | 7.85 |
 
-Accepted native evidence: focused PR #57 run 47654410735 and independent
-permanent regression 47655477141 at 26a72d8e. Detailed panel retained all
-6 edit/restore states and 3 explicitly selected edited reopens;
-all required independent geometry checks passed. The source and reference
-geometry are unchanged. Since #58 these model-local verification notes and
-contracts do not propagate native regression to consumers; changes to the
-shared model source still do.
+All eight bodies belong directly to the single Hub75Panel component.
+The housing bounds are (−79.85, −159.855, 0) to (79.85, 159.855, 17.5) mm,
+including the locator pins. Each body has its own independent bounds in the
+[Detailed expected YAML](detailed.expected.yml).
 
-## Six finite rear mounting bores — independent acceptance (#10 / #124)
+## Requirements and inspection
 
-Source: retained [v2 native source](../reference/SOURCE.md) and original
-[detailed SCPF design](../detailed/scpf/model.py), not candidate output.
-In the local/world frame of the standalone Detailed panel, exactly the
-six specified axes at X=−72/+72 and Y=−152/0/+152 must have cylindrical
-wall radius 1.5 mm, interval Z=2..15 mm, and an accessible flat floor
-at Z=2 mm (nominal 13 mm depth). For the existing depth edit to 15 mm,
-the interval is Z=2..15.5 mm (13.5 mm depth). For the existing diameter
-edit to 3.2 mm, radius becomes 1.6 mm with nominal axial interval.
-Rail edits and restores retain the nominal bore contract.
+| ID | Expected result | Inspection and limit |
+| --- | --- | --- |
+| HP-01 | Basic: one closed rectangular body; bounds (−79.85, −7.25, 0) to (79.85, 7.25, 319.71) mm; volume 740336.4615 mm³; color #242B32; no editable parameters. | Measure bounds, volume, all six planes, appearance and component pose using [Basic expected YAML](basic.expected.yml). Position ±0.0001 mm; volume ±0.01 mm³. |
+| HP-02 | Detailed: eight closed bodies, one component and no child components; exact body positions and volumes, housing #B8B8B8 and marks #FFFFFF; no unintended interference. | Match bodies against independent YAML, check component pose and ownership and appearance; position ±0.0001 mm, volume ±0.05 mm³. |
+| HP-03 | Six blind mounting bores at X = ±72 mm, Y = −152, 0, +152 mm; nominal radius 1.5 mm, Z interval 2–15 mm, accessible from +Z with flat floors at Z=2 mm. | Measure cylindrical axis, radius, axial centroid and area, and use center rays to check the accessible floor. Geometry ±0.0001 mm; cylinder area limit 0.01 mm² absolute / 1e−7 relative. Repeat on edited and reopened states. |
+| HP-04 | All eleven Detailed inputs have the stated nominal value and unit; each requested edit and restore recomputes the required geometry with correct body ownership and no unintended interference. | Check parameter table, recomputation and independent assembly expectations for all ten states, including the four saved-document reopens below. Same limits as HP-02 and HP-03. |
 
-Use the existing geometric acceptance tolerance of 0.0001 mm and
-the existing cylindrical-wall area tolerance (0.01 mm² absolute,
-1e-7 relative). Native wall radius, axis, area, axial centroid and a
-center ray from the rear verify these requirements on the independently
-matched housing body. The nominal, six edit/restore states and three
-selected edited reopens carry the requirement; no extra parameter
-transaction is introduced. Existing volume, bounds, all eight bodies,
-appearance, identity and interference checks remain. No continuous
-parameter range or new product geometry is claimed.
+The retained construction checks require one box in Basic and no loft in
+Detailed. These are separate from the product geometry requirements.
 
-First qualify the existing ungrouped design; only then compare the
-six-profile sketch candidate from #124 against the same expectations
-and all actual affected consumer models. No candidate-derived oracle.
+## Parameter changes
 
-## Additional positional qualification from retained source
+Full qualification performs the following five edit/restore pairs, in the
+listed order. The expected housing volumes are independent source-replay
+values. Every restoration returns to the complete nominal assembly contract.
 
-The original v2 features 40–45 explicitly use the independent expressions
-`±mount_x`, `−mount_y/0/+mount_y`, `depth + 0.5 mm`, and
-`(depth + 0.5 mm) − front_depth`. Existing depth/rail/diameter changes did
-not exercise relocation along either axis. As additional discrete design
-states, evaluate each coordinate independently, then restore nominal before
-the next change. These do not assert a continuous allowed range.
+| Input | Changed / restored (mm) | Changed housing volume (mm³) | Other changed geometry |
+| --- | --- | ---: | --- |
+| Depth | 15 / 14.5 | 330626.9383475326 | Housing top Z=18; bore upper Z=15.5 |
+| Rear side rail | 13 / 12.5 | 324489.64252365474 | Both right marks shift −0.4990625 mm in X |
+| Mount X | 71 / 72 | 322523.2158809519 | Bore X=±71 |
+| Mount Y | 151 / 152 | 321834.8236726178 | Bore Y=−151, 0, +151 |
+| Hole diameter | 3.2 / 3 | 321748.10237949115 | Bore radius=1.6 |
 
-[Diagnostic #162, run 48046407599](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48046407599)
-reused the unchanged owner-local reference-replay.py, on the immutable
-retained v2 JSON (Git blob 0f6421023ee2089e9c4b44746376222f28b275fd) and
-S121 / SolidCraft 0.57.0. The independent housing results are:
+All other body geometry and bore expectations follow the corresponding YAML
+state. Four edited SolidCraft documents are saved and reopened: depth=15,
+mount X=71, diameter=3.2 and restored diameter=3. The other edit states are
+checked in memory. The two positional housing volumes are backed by
+[independent replay run 48046407599](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48046407599).
 
-| State | Housing volume mm³ | Generated STEP Git blob |
-|---|---:|---|
-| Nominal | 321824.066089855 | 9ed15b4883e6452016d7a73b25e664373a86faa0 |
-| mount_x = 71 | 322523.2158809519 | 23c89c91d7df7ea7370eb62cf2bb4991fc86d602 |
-| mount_y = 151 | 321834.8236726178 | 7ec3c8d23adc37da8a096e17fc25c1bf14a481cd |
+## Execution and limitations
 
-All housing bounds remain [-79.85,-159.855,0]..[79.85,159.855,17.5].
-Artifact 16161365998 retains actual generated independent STEP and numeric
-replay evidence. Features 48–57 (connectors and marks) have no mount_x/y
-expression dependency, so their independently accepted geometry is unchanged.
-Both new states check all eight bodies and all six relocated finite bores;
-restore to nominal and retain the prior final diameter restore checkpoint.
-The changed X state is an additional representative persisted position.
-The resulting contract has ten edits, four edited reopens, no new model
-or geometry tolerance. Native candidate evidence must still pass.
+Run both variants with full verification. The existing YAML edit and
+edited-reopen tables run in full mode, not regression mode. Baseline checks
+cover the nominal geometry; they do not prove the edited states.
+
+The tolerances above are CAD verification limits, not manufacturing
+tolerances. Six other Detailed inputs have nominal evidence only. No
+continuous parameter-range, electrical, material or physical fit claim is
+made. No independent STEP file is retained for these variants. The previous
+grouped-bore optimization is not accepted; see the technical history.
+
+## References
+
+- [Reference provenance](../reference/README.md)
+- [Verification guide](../../../../docs/verification.md)
+- [Historical panel qualification](../../../../docs/dhf/history/design/models/components/hub75_panel/verification.md)
+- [Historical Detailed qualification](../../../../docs/dhf/history/design/models/components/hub75_panel/detailed/verification.md)

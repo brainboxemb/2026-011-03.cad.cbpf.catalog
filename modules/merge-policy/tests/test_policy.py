@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from cad_model_merge_policy.__main__ import (
     dispatch_workflow,
+    dispatch_merged_revision,
     merge_required,
     pull_request_files,
     require_green_ci,
@@ -100,9 +101,10 @@ class MergePolicyTests(unittest.TestCase):
     def test_main_to_dev_is_merge_commit(self):
         self.assertEqual(merge_method(head="main", base="dev"), "merge")
 
-    def test_obsolete_exp_integrations_are_rejected(self):
-        for head, base in (("issue/10-change", "exp"), ("dev", "exp"),
-                           ("exp", "dev"), ("exp", "main")):
+    def test_experimental_changes_integrate_only_into_exp(self):
+        self.assertEqual(merge_method(head="issue/10-change", base="exp"), "squash")
+        for head, base in (("main", "exp"), ("dev", "exp"),
+                           ("exp", "dev"), ("exp", "main"), ("exp", "exp")):
             with self.subTest(head=head, base=base), self.assertRaises(MergePolicyError):
                 merge_method(head=head, base=base)
 
@@ -149,15 +151,57 @@ class MergePolicyTests(unittest.TestCase):
             require_green_ci("owner/repo", "sha", 25, "token")
 
     @patch("cad_model_merge_policy.__main__.api")
-    def test_dispatch_workflow_targets_local_workflow_and_base_ref(self, api):
-        dispatch_workflow("owner/repo", "ci.yml", "dev", "token")
+    def test_dispatch_workflow_targets_exact_revision(self, api):
+        dispatch_workflow("owner/repo", "ci.yml", "dev", "token", source_sha="a" * 40)
         api.assert_called_once_with(
             "owner/repo",
             "actions/workflows/ci.yml/dispatches",
             "token",
             method="POST",
-            body={"ref": "dev"},
+            body={"ref": "dev", "inputs": {"source_sha": "a" * 40}},
         )
+
+    @patch("cad_model_merge_policy.__main__.time.sleep")
+    @patch("cad_model_merge_policy.__main__.api")
+    def test_dispatch_waits_for_exact_merge_revision(self, api, sleep):
+        sha = "a" * 40
+        api.side_effect = [{"object": {"sha": "b" * 40}},
+                           {"object": {"sha": sha}}, None, None]
+        dispatch_merged_revision("owner/repo", "dev", sha, "token")
+        self.assertEqual(api.call_count, 4)
+        self.assertEqual(api.call_args_list[0].args[1], "git/ref/heads/dev")
+        self.assertEqual(api.call_args_list[2].kwargs["body"],
+                         {"ref": "dev", "inputs": {"source_sha": sha}})
+        self.assertEqual(api.call_args_list[3].kwargs["body"], {"ref": "dev"})
+        sleep.assert_called_once_with(1)
+
+    @patch("cad_model_merge_policy.__main__.api")
+    def test_experiment_dispatch_is_bound_to_exp(self, api):
+        sha = "a" * 40
+        api.side_effect = [{"object": {"sha": sha}}, None, None]
+        dispatch_merged_revision("owner/repo", "exp", sha, "token")
+        self.assertEqual(api.call_args_list[0].args[1], "git/ref/heads/exp")
+        self.assertEqual(api.call_args_list[1].kwargs["body"],
+                         {"ref": "exp", "inputs": {"source_sha": sha}})
+        self.assertEqual(api.call_args_list[2].kwargs["body"], {"ref": "exp"})
+
+    @patch("cad_model_merge_policy.__main__.time.sleep")
+    @patch("cad_model_merge_policy.__main__.api")
+    def test_stale_merge_ref_never_dispatches_ci(self, api, sleep):
+        api.return_value = {"object": {"sha": "b" * 40}}
+        with self.assertRaisesRegex(MergePolicyError, "did not advertise"):
+            dispatch_merged_revision("owner/repo", "main", "a" * 40, "token")
+        self.assertEqual(api.call_count, 10)
+        self.assertEqual(sleep.call_count, 9)
+        self.assertTrue(all(call.args[1] == "git/ref/heads/main" for call in api.call_args_list))
+        self.assertTrue(all("method" not in call.kwargs for call in api.call_args_list))
+
+    @patch("cad_model_merge_policy.__main__.api")
+    def test_invalid_merge_revision_is_not_dispatched(self, api):
+        for base, sha in (("dev", "bad"), ("topic", "a" * 40)):
+            with self.assertRaises(MergePolicyError):
+                dispatch_merged_revision("owner/repo", base, sha, "token")
+        api.assert_not_called()
 
     @patch("cad_model_merge_policy.__main__.api")
     def test_cleanup_workflow_uses_same_target_ref(self, api):

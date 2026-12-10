@@ -20,9 +20,11 @@ The base body is taken directly from the source:
 - the two 12 mm C-profile lugs are centered on the same body height
   (7.3 mm above the base at default dimensions).
 
-The legacy scpf model remains in the historical assembly frame. A future
-Forge DEV assembly must place the local-origin insert at Z=-26.8 mm in that
-frame; do not apply this placement to the independently authored component.
+The local-origin insert is placed at Z=-26.8 mm in the current MFT corner
+assembly. The legacy SCPF source remains in the historical assembly frame.
+The two clip pairs are built by reflecting one retaining lip and one lug
+across the same diagonal x=y plane. The lip roots are rounded after the
+four features are joined. No material is selected in the geometry class.
 
 The complete `hoek_assembly.sc` and `hoek_assembly.json` are retained by
 the owning subassembly under

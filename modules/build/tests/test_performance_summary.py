@@ -27,11 +27,16 @@ class PerformanceSummaryTests(unittest.TestCase):
                                  ("native-batch-sessions.json", {"process_starts": [{}, {}]})):
                 (scope / name).write_text(json.dumps(report), encoding="utf-8")
             text = render(root)
-            self.assertIn("wall time: **4.00 s**", text)
+            self.assertIn("CAD build and verification time: **4.00 s**", text)
+            self.assertIn("Total build pipeline time: **10.00 s**", text)
+            self.assertIn("SolidCraft process starts: **2**", text)
+            self.assertNotIn("Native status", text)
             self.assertIn("workers: **2**", text)
             self.assertIn("| box | 5.00 | 0 | 2 | 8 | 0 |", text)
             self.assertIn("| docker_pull | 2.00 |", text)
             self.assertIn("| view.pick | 2 | 0.50 |", text)
+            self.assertIn("| Direct SolidCraft RPC | Calls | Total seconds |", text)
+            self.assertIn("Individual commands inside model generation (execute_model) are not measured here.", text)
             self.assertNotIn("| Model phase |", text)
 
     def test_model_phases_separate_reference_import_comparison_and_edit_cost(self):
@@ -55,7 +60,7 @@ class PerformanceSummaryTests(unittest.TestCase):
                 ],
             }))
             text = render(root)
-            self.assertIn("wall time: **8.00 s**", text)
+            self.assertIn("CAD build and verification time: **8.00 s**", text)
             self.assertIn("inclusive worker seconds; not additive wall time", text)
             self.assertIn("| reference_import | 2 | 0 | 0.50 |", text)
             self.assertIn("| reference_compare | 3 | 1 | 9.00 |", text)
@@ -85,11 +90,33 @@ class PerformanceSummaryTests(unittest.TestCase):
             self.assertIn("| 1 | 1 | 3.50 | 4.25 | passed |", text)
             self.assertIn("| 2 | 1 | 1.00 | — | failed |", text)
 
+    def test_runtime_identity_and_overlapping_preparation_are_visible(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = root / "exp"
+            scope.mkdir()
+            image_id = "sha256:" + "a" * 64
+            digest = "example/runtime@sha256:" + "b" * 64
+            (scope / "host-performance.json").write_text(json.dumps({
+                "status": "passed", "elapsed_seconds": 10,
+                "runtime_image": {"id": image_id, "repo_digests": [digest]},
+                "phases": {"prepare_runtime": {"elapsed_seconds": 4},
+                           "forge_wheel": {"elapsed_seconds": 3},
+                           "docker_pull": {"elapsed_seconds": 4}}}))
+            summary = render(root)
+            self.assertIn(image_id, summary)
+            self.assertIn(digest, summary)
+            self.assertIn("may overlap", summary)
+            self.assertIn("| prepare_runtime | 4.00 |", summary)
+
     def test_host_failure_without_native_report_is_visible(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             scope = root / "exp"
             scope.mkdir()
             (scope / "host-performance.json").write_text(json.dumps({
-                "status": "failed", "elapsed_seconds": 1, "phases": {}}))
-            self.assertIn("Host status: **failed**", render(root))
+                "status": "failed", "elapsed_seconds": 1, "phases": {},
+                "failure": {"stage": "finalize_plan", "type": "RuntimeError"}}))
+            self.assertIn("Total build pipeline time: **1.00 s**; status: **failed**", render(root))
+            self.assertIn("Failed build pipeline stage: `finalize_plan` (`RuntimeError`)", render(root))
+            self.assertNotIn("CAD build and verification time:", render(root))

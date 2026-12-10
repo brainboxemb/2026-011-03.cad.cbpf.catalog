@@ -125,6 +125,16 @@ class SnapshotBatchTests(unittest.TestCase):
                 "path": str(target.resolve()), "format": "stl", "quality": "fine"})
 
     @patch("cad_model_build.snapshot_batch.query")
+    def test_export_without_quality_uses_native_default(self, query):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "model.stl"
+            backend = Mock()
+            query.side_effect = lambda *args: target.write_bytes(b"stl")
+            export_model(backend, target, format="stl")
+            query.assert_called_once_with(backend, "file.export", {
+                "path": str(target.resolve()), "format": "stl"})
+
+    @patch("cad_model_build.snapshot_batch.query")
     def test_export_maps_chord_mm_to_native_chord(self, query):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "model.stl"

@@ -13,15 +13,31 @@ behavior.
 Models and Python capabilities use the same ownership pattern: each item has
 its own directory, configuration and tests/verification.
 
+## Mandatory Forge model-authoring skill
+
+Before designing, writing, modifying or reviewing any CAD model source,
+read [Forge model authoring](.agents/skills/forge-model-authoring/SKILL.md)
+and follow its five-step workflow. Read the file explicitly even when the
+agent environment does not automatically discover repository skills.
+Read the pinned CBPF model-authoring guide, applicable public API records
+and examples as instructed by the skill before proposing code.
+
+Treat CBPF as a declarative parametric CAD language hosted in Python,
+not as an ordinary Python geometry problem. Source quality is a separate
+acceptance criterion; a successful geometry build is not sufficient.
+Identify missing API capabilities upstream rather than hiding workarounds
+in model code. The skill complements, and does not replace, the existing
+development and qualification policy.
+
 ## Start work
 
 Before changing anything:
 
-1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); reserve the numbered change before implementation;
+1. read `docs/notes/plan.md` and the [development policy](docs/dhf/architecture/development-policy.md); for CI, build or Pages work also read [Repository and CI Architecture](site/content/architecture.md); reserve the numbered change before implementation;
 2. create/switch to a short-lived branch from `dev`; never target the former
    SCPF repository's `exp` lane;
 3. update root `build.yml.branch` to the exact branch name;
-4. select only the modules/models this branch changes;
+4. select only the required modules/models; use `modules: all` and `models: all` for the whole discovered active inventory, not a duplicate list of IDs;
 5. select only the required tasks;
 6. keep generated output below `build/`.
 
@@ -33,6 +49,82 @@ stepNNNN for functional delivery, and iNNN for infrastructure. Follow
 scope, checkpoints, and [post-acceptance reviews](docs/dhf/history/reviews/README.md).
 The upstream dependency step in ci.yml is not a catalog step. No new milestone
 or snapshot is created for a retrospective.
+
+## Engineering quality
+
+Follow the shared [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md)
+and [engineering principles](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/engineering-principles.md).
+For maintained verification, use the Stepdown Rule, document the independent
+design contract and test purpose, and keep historical evidence separate from
+current model requirements. See [verification](docs/verification.md).
+Do not introduce a second specification or test framework just for cleanup.
+
+## Model source readability
+
+Review actual model code, not just its verification. Use physical product
+names, clear dependency ownership and the Stepdown Rule. Write concise
+English docstrings and inline comments that explain construction intent.
+Include compact ASCII diagrams in model sources where the coordinate frame,
+profile section, pattern stations, clearances or assembly layout are otherwise
+hard to understand. Label the real dimensions or parameter names, and keep
+the drawing consistent with the code. Straightforward operations do not need
+redundant comments. Keep single-use sketch profiles in their owning
+construction method; do not extract lists of Path2D elements merely to
+call them once. Keep build() readable as the top-level mechanical construction sequence.
+Extract cohesive component-local methods for meaningful engineering steps even
+when called only once. Keep each step's sketch, symmetry and material operation
+together. Keep simple CAD calls inline; avoid both oversized build() methods
+and fragmented one-use element lists. Use separate functions for actual reuse
+or necessary mathematical calculations. External verification documents cannot substitute for
+readable model source. Record concrete source improvements or justified
+retention separately from verification results.
+
+## Documentation for users
+
+Write user-facing documentation in plain, accessible engineering English.
+Address the engineer who wants to use or understand the product, not an
+architecture review board. Use familiar engineering terms, short direct
+sentences, concrete dimensions, examples and tables where they help.
+Explain technical terms only when needed. Avoid inflated language,
+abstract architecture jargon, bureaucratic wording and unnecessary detail.
+
+A model verification specification must begin with a model description and tell
+the reader what is checked, the
+independently expected result, how to check it, and the pass/fail limit.
+It must be usable without reading the test code or the development history.
+Explain why the selected method is appropriate where that helps the reader.
+Keep research, benchmarking, test-framework analysis, implementation
+discussions and verification results in their own technical records,
+not in the user-facing verification specification. Link those records when useful
+instead of repeating them. Do not turn a verification specification into a
+verification of the verification process.
+
+Use the same plain engineering language in code comments and docstrings.
+When introducing a project-specific class or helper, briefly explain what
+it does, what it works on and what it returns when that is not obvious
+from its name. Do not expect the reader to know internal terminology.
+
+Before submitting documentation, read it as an engineer unfamiliar with
+the implementation. Prefer a short, useful document over an exhaustive
+account of the work performed.
+
+### Timing terminology
+
+Use concrete engineering terms in documentation, CI summaries and user reports.
+Do not use the expressions "native execution", "native time", or the Dutch
+"native uitvoering" as timing labels. They do not identify the measured work.
+
+- **CAD build and verification time**: elapsed time of the CAD batch inside
+  the container, including model generation, applicable checks and exports.
+- **Total build pipeline time**: elapsed time of the build pipeline, including
+  dependency preparation, container image retrieval and container execution.
+- **CI job time**: elapsed time of the complete GitHub Actions job.
+- Name individual operation timings explicitly, for example parameter-change
+  time, STEP comparison time or drawing export time.
+
+State the scope of each measurement. Do not equate CAD batch time with pure
+SolidCraft kernel calculation time or imply that the program runs directly on
+the host OS. Machine-readable field names and historical logs remain unchanged.
 
 ## Continuous work and reporting
 
@@ -62,14 +154,24 @@ duration. Maintain the normal qualification and merge gates throughout.
 
 ## Branch model
 
-Permanent source branches are `main` and `dev`. The imported S107 tree is the
-initial baseline; there is no active `exp` branch in this repository. All
-unqualified model owners stay process-disabled. The former exp verification
-policy is now owned by the normal CBPF dev lane.
+Catalog restoration (#178, Changes 0111–0112): the complete qualified
+owner inventory is restored to DEV. Ordinary permanent build publication
+and exact stable promotion checks are enabled. Restore the trusted MAIN
+Pages renderer through normal promotion before enabling automatic DEV
+Pages dispatch. Rolling TEST publication remains disabled pending its
+separate authorization policy. Qualification never publishes. No
+unqualified owner is activated.
+
+Permanent source branches are `main`, `dev` and `exp`. MAIN and DEV retain
+their ordinary verification policy. EXP is an isolated experiment lane;
+its current historical source must be reconciled with accepted infrastructure
+before activating it. Do not reset or force-push EXP. Keep exactly one active
+model owner on an experimental CAD request, with full or regression
+verification; other owners stay process-disabled.
 
 Required integration:
 
-- short-lived branch -> `dev`: squash;
+- short-lived branch -> `dev` or `exp`: squash;
 - `dev` -> `main`: merge commit when promoting accepted development;
 - `main` -> `dev`: merge commit only when `main` contains actual content
   that is not already present on `dev`, for example a stable-branch hotfix.
@@ -93,14 +195,16 @@ Never bypass the policy. This rule exists specifically to prevent an agent from
 selecting the wrong merge method.
 
 Do not create a `main` -> `dev` PR merely to copy the promotion merge
-commit back into `dev`.
+commit back into `dev`. Never merge EXP into DEV or MAIN, or merge an entire
+permanent source lane into EXP. Deliver proven experimental changes as a fresh,
+DEV-based change, with its normal independent qualification.
 
 Temporary branches use only configured prefixes from root `ci.yml`.
 
-After a successful same-repository short-lived PR is merged into `dev`, its
+After a successful same-repository short-lived PR is merged into `dev` or `exp`, its
 source branch is removed by `modules/branch-cleanup`.
 
-`main` and `dev` are never cleanup candidates.
+`main`, `dev` and `exp` are never cleanup candidates.
 
 The generated `build` branch is not a source branch. It stores generated
 technical output for the permanent source scopes and is never a cleanup
@@ -128,16 +232,22 @@ original issue/PR links. Do not copy changes back to the SCPF catalog.
 
 Use directory groups for ordering: basic 10, components 20, subassemblies 30,
 assemblies 40. Priority is ordering only, not a dependency mechanism.
-Presentation stays in model-local `model.yml`; source/build identity stays in
+Presentation stays in model-local `model.yml`. Use human-readable model
+and variant titles with spaces and consistent capitalization (for example,
+`Corner Bracket`, `Basic HUB75 Screen (2-Panel)`). Keep Python identifiers
+and physical CAD definition names distinct from these labels; preserve real
+product names and established acronyms. Source/build identity stays in
 model-local `ci.yml`. Add verification or dependencies through explicit
 supported contracts, not repository-local exceptions.
 
 ## Completed model migration report
 
 After each model migration is accepted (including the permanent dev gate),
-write a retrospective in its model-local `verify/qualification.md`. This is
-separate from the pre-acceptance verification contract. Record exact PR,
-commit, upstream pin and CI evidence, actual native and host time per run,
+record the retrospective under the numbered delivery in
+`docs/dhf/history/reviews/`. Keep the model-local `verify/verification.md`
+as the current design contract; link historical model evidence rather than
+maintaining a second active qualification document. Record exact PR,
+commit, upstream pin and CI evidence, CAD build and verification time and total build pipeline time per run,
 elapsed timestamps where available, changes required, errors and avoidable
 work, unresolved limitations, and concrete improvements for the next model.
 Never infer active labor from elapsed time or count overlapping tasks twice.
@@ -153,8 +263,22 @@ avoid duplication. Reuse an existing generic component only where it
 represents the same design intent. Do not introduce a shared screen or
 subassembly merely because two assemblies have similar geometry.
 
-Root `ci.yml` defines the CBPF S110 `execution.import_paths`. Use ordinary
-module imports and unique, recognizable reusable module filenames. Keep
+Root `ci.yml` defines `execution.import_paths: [models/**/cbpf]`. In CAD
+model authoring sources use `from cbpf import *` (the public API is limited
+by CBPF's `__all__`). Use short ordinary module imports from these configured
+roots. Reusable Python module filenames use unique, recognizable lowercase
+snake_case (e.g. latch_hook.py). Classes use PascalCase; preserve established
+physical names and acronym spelling. Functions and variables use snake_case;
+fixed constants use UPPER_SNAKE_CASE. Check case-folded reusable module names
+across all flat import roots. Do not retain duplicate aliases for a renamed
+module. Model owner and group directory names also use lowercase snake_case (e.g.
+wood_leddisplay_v1). Keep public model IDs, URLs and physical display labels
+unchanged when renaming source paths. Preserve established acronym and version
+spelling in physical classes and labels, such as HUB75, MFT and V1/V2;
+filenames and directory names use their lowercase equivalents. Do not spell out
+repository-relative `models.components...cbpf` imports. For shared design
+dimensions use a module import and qualify the constants, rather than a
+long list of imported names. Verification/tooling imports remain explicit. Keep
 model entrypoints `model.py` and avoid importing them as libraries.
 Keep explicit owner dependencies in model-local `ci.yml`.
 
@@ -173,7 +297,7 @@ and verified results, recording unknown provenance honestly.
 GitHub Actions YAML files describe orchestration only: triggers, permissions,
 checkout, module commands and artifacts. Keep executable policy in the existing
 Python modules with unit tests; do not embed Python programs in workflow YAML.
-See [CI manual](docs/ci.md). Qualification never publishes or dispatches Pages.
+Read [Repository and CI Architecture](site/content/architecture.md) for workflow steps, selection decisions, evidence reuse and implementation/tests. See the [CI manual](docs/ci.md) for local commands and reports. Qualification never publishes or dispatches Pages.
 
 ## CI selection modes
 
@@ -233,59 +357,23 @@ for missing or defective public CAD capabilities; address the owner of the
 defect. Verification requirements and tolerances may evolve for documented
 design reasons, never merely to make CI green or meet a timing target.
 
-Ordinary dev and dev-targeted work-branch CI build and verify the native
-baseline. A work branch may explicitly use `verification: focused` for
-model-owned Python checks, or `verification: full` in matching `build.yml`
-for model qualification (required for activation and new native capability).
-Explicit focused/full selections on temporary dev-targeted work branches
-are exact; select additional consumers when the change affects their design.
-Baseline work selections and rolling test output expand downstream
-dependencies. Automatic permanent integration and regression propagate source
-and configuration changes to consumers; an owner-local `verify/` change selects only that owner. Historical sidecar
-deletions retain verification-only classification. These files are verification-only and must not be inputs to model
-geometry. Explicit external watches and all unclassified paths remain
-conservative.
+Use baseline, focused, regression or full according to the
+[selection and verification policy](site/content/architecture.md#4-selection-decisions-and-verification-profiles).
+Full model qualification is required for activation and new SolidCraft
+capability. Explicit focused/regression/full work-branch selections are
+exact; include affected consumers deliberately. Keep verification-only
+files out of model geometry imports. Do not block unrelated work on an
+independent qualification, but inspect the actual evidence before promotion.
 
-A separate catalog regression is dispatched after dev integration; it uses
-full model verification only for changed owners and their declared consumers
-since a successful qualified ancestor. Root toolchain/CI changes select the
-full catalog; shared build changes select all active models. Missing or unsafe
-qualification history falls back to full. An explicit manual qualification
-defaults to full. A successful build alone is never regression evidence.
-The job does not publish artifacts or advance the incremental build baseline.
-It qualifies the exact immutable requested dev source and retains the selection
-and baseline SHA, even if dev advances. Different source SHAs do not cancel
-each other. Do not block unrelated work on this job; inspect its actual outcome
-and retain independent reference evidence. Dev-to-main promotion requires full
-qualification evidence: an exact successful independent DEV full bundle may
-be reused with a primary baseline build and all module tests; otherwise run full
-verification. An impacted regression can supply this proof only when it covers
-every active owner and all declared cases at the exact source. Its actual
-module-test subset is preserved in the origin, not relabeled as all modules.
-Partial model evidence cannot qualify a release. Main publication builds all
-active owners and may use baseline verification only when the successful
-promotion PR's receipt matches the exact merged tree, pin and owner selection.
-A missing or mismatched receipt forces full main verification.
+### dev and main
 
-### dev
-
-Ignore `build.yml`.
-
-Use the last successful dev **push/workflow_dispatch** CI SHA as baseline and
-the current dev SHA as target. Build/test the changed items in that Git range,
-plus item-declared impact.
-
-A cancelled dev run never advances the successful baseline. If two squash
-merges arrive quickly, the newer run therefore includes changes not completed
-by the cancelled run.
-
-If no safe successful baseline exists, run full.
-
-### main
-
-Ignore `build.yml` and build all active owners. Reuse an exact successful
-dev-to-main full qualification receipt only for a matching merge tree;
-otherwise run full verification. Retain the publication decision.
+DEV and MAIN ignore work-branch `build.yml`. EXP and its temporary PRs
+instead use the persistent matching `branch: exp` request, with explicit
+module/model selection and one active owner for CAD. EXP never participates
+in independent DEV qualification. Follow the independent
+ordinary-build and qualification baselines and exact promotion-evidence
+rules in the architecture. Missing or unsafe evidence falls back to full.
+Never treat a successful ordinary build as independent qualification.
 
 ## Build output
 
@@ -303,7 +391,7 @@ main/
   models/
 ```
 
-PR/work-branch output is verification-only and is never published. Incremental
+PR/work-branch output is verification-only. A same-repository DEV PR may request rolling TEST output; publication requires a separate authorized MAIN dispatch, currently disabled. Incremental
 `dev` publication replaces only rebuilt model directories and preserves other
 active model output. `main` is full and replaces its complete scope.
 
@@ -323,19 +411,14 @@ The page data boundary is explicit:
 Shared layouts must not branch on model names. Model-specific content belongs in
 model-owned metadata/resources. Pages never runs Forge or SolidCraft.
 
-Pages runs separately from CAD CI. After successful permanent build
-publication, CI dispatches `pages.yml` and finishes without waiting. That
-workflow rebuilds both the stable root and `/dev/`, then publishes the
-complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
+Pages runs separately from CAD CI. The accepted stable renderer is activated through normal promotion; DEV automatic dispatch remains disabled until that renderer is active. When enabled, CI dispatches `pages.yml` after publication and finishes without waiting. That
+workflow assembles the stable root, `/dev/` and any committed TEST or EXP scopes from exact recorded source and generated revisions, then publishes the complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
 
 ## Item impact
 
 Impact is declared by the item that owns it, not by a central model catalog.
 
-- `modules/ci`: `impact: full`;
-- `modules/build`: `impact: models`;
-- other modules default to self;
-- models default to self.
+Use the existing module-local and model-local watches and impact settings; see the [selection decisions](site/content/architecture.md#4-selection-decisions-and-verification-profiles) for the exact policy.
 
 An item may add extra watched paths, for example its thin workflow YAML.
 
@@ -412,3 +495,7 @@ other internal implementation modules, even for typing or temporary fixes.
 A missing public capability is an upstream issue, not permission to bypass
 it. Keep the affected model or variant unqualified or defer it; never merge
 an internal API workaround just to obtain green CI.
+
+## i004 acceptance and temporary publication freeze
+
+The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. The historical Change 0021 freeze was superseded by the maintainer-approved Changes 0111–0112 after full catalog qualification. Keep rolling TEST publication separately authorized; follow the current branch and publication rules above. See [CI](docs/ci.md).

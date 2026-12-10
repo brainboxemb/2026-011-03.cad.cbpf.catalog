@@ -3,132 +3,83 @@ import os
 import unittest
 from unittest.mock import patch
 
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig
-from cad_model_ci.items import CadModel, PythonModule
-from cad_model_ci.runner import build_models, execute, test_module
+from cad_model_build.config import ForgePin, ModelConfig, ProjectConfig, SolidCraftPin
+from cad_model_ci.config import BuildSelection
+from cad_model_ci.items import PythonModule
+from cad_model_ci.runner import execute, test_module
 
 
 class RunnerTests(unittest.TestCase):
-    def project(self):
-        return ProjectConfig(
-            stable_branch="main",
-            development_branch="dev",
-            forge=ForgeDependency(
-                "brainboxemb/lib.py.solidcraft.forge",
-                "v0.14.0",
-            ),
-            modules_root=Path("modules"),
-            models_root=Path("models"),
-            output_root=Path("build"),
+    def setUp(self):
+        self.project = ProjectConfig(
+            stable_branch="main", development_branch="dev", build_branch="build",
+            forge=ForgePin("brainboxemb/lib.py.solidcraft.forge", "v0.14.0"),
+            solidcraft=SolidCraftPin("example/runtime:v1", "0.57.0"),
+            models_root=Path("models"), output_root=Path("build"),
         )
+        self.box = ModelConfig("box", Path("models/box"), (), (), ())
+        self.assembly = ModelConfig("assembly", Path("models/assembly"), (), (), ())
 
     @patch("cad_model_ci.runner._run")
     def test_module_runs_from_source_without_installing_package(self, run):
         module = PythonModule("build", Path("modules/build"))
         test_module(module)
-
         command = run.call_args.args[0]
         env = run.call_args.kwargs["env"]
         self.assertEqual(command[:3], [os.sys.executable, "-m", "unittest"])
         self.assertIn(str(Path("modules/build/src").resolve()), env["PYTHONPATH"])
 
     @patch("cad_model_ci.runner._run")
-    def test_model_batch_runs_build_module_from_source(self, run):
-        model = CadModel(
-            id="box",
-            root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
-        )
-        build_models(
-            repo=Path("."),
-            build_module_root=Path("modules/build"),
-            namespace="dev",
-            models=(model,),
-        )
+    @patch("cad_model_ci.runner.execute_build")
+    def test_build_uses_selected_inventory_without_another_process(self, build, run):
+        models = (self.box,)
+        execute(repo=Path("."), project=self.project,
+                selection=BuildSelection("dev", (), ("box",), ("build",)),
+                namespace="dev", modules=(), models=models)
+        run.assert_not_called()
+        build.assert_called_once_with(
+            repo=Path("."), project=self.project, models=models, selected_ids=("box",),
+            namespace="dev", source_ref="dev", verification="full",
+            qualification=False, full_models=())
 
-        command = run.call_args.args[0]
-        env = run.call_args.kwargs["env"]
-        self.assertEqual(command[:3], [os.sys.executable, "-m", "cad_model_build"])
-        self.assertIn(str(Path("modules/build/src").resolve()), env["PYTHONPATH"])
-        self.assertIn("--model", command)
-        self.assertIn("box", command)
-        self.assertIn("--source-ref", command)
-        self.assertEqual(command[command.index("--source-ref") + 1], "dev")
-        self.assertNotIn("--qualification", command)
-
-    @patch("cad_model_ci.runner._run")
-    def test_independent_qualification_uses_existing_runner_without_publication_previews(self, run):
-        model = CadModel("box", Path("models/box"), "forge", Path("cbpf/model.py"))
-        execute(repo=Path("."), project=self.project(),
+    @patch("cad_model_ci.runner.execute_build")
+    def test_independent_qualification_uses_existing_runner_without_publication_previews(self, build):
+        execute(repo=Path("."), project=self.project,
                 selection=BuildSelection("dev", (), ("box",), ("build",), verification="full"),
-                namespace="dev", modules=(), models=(model,), qualification=True)
-        command = run.call_args.args[0]
-        self.assertIn("--qualification", command)
-        self.assertEqual(command[command.index("--verification") + 1], "full")
+                namespace="dev", modules=(), models=(self.box,), qualification=True)
+        self.assertTrue(build.call_args.kwargs["qualification"])
+        self.assertEqual(build.call_args.kwargs["verification"], "full")
 
-    @patch("cad_model_ci.runner._run")
-    def test_model_batch_passes_forge_qualification_ref(self, run):
-        model = CadModel(
-            id="box",
-            root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
-        )
-        ref = "c" * 40
+    @patch("cad_model_ci.runner.execute_build")
+    def test_impacted_regression_passes_full_owner_override(self, build):
+        execute(repo=Path("."), project=self.project,
+                selection=BuildSelection("dev", (), ("box", "assembly"), ("build",),
+                                         verification="regression", full_models=("box",)),
+                namespace="dev", modules=(), models=(self.box, self.assembly), qualification=True)
+        self.assertTrue(build.call_args.kwargs["qualification"])
+        self.assertEqual(build.call_args.kwargs["verification"], "regression")
+        self.assertEqual(build.call_args.kwargs["full_models"], ("box",))
+        self.assertEqual(build.call_args.kwargs["selected_ids"], ("box", "assembly"))
 
-        build_models(
-            repo=Path("."),
-            build_module_root=Path("modules/build"),
-            namespace="dev",
-            models=(model,),
-            forge_ref=ref,
-        )
-
-        command = run.call_args.args[0]
-        self.assertIn("--forge-ref", command)
-        self.assertEqual(command[command.index("--forge-ref") + 1], ref)
-
-    @patch("cad_model_ci.runner.build_models")
+    @patch("cad_model_ci.runner.execute_build")
     @patch("cad_model_ci.runner.test_module")
-    def test_execute_tests_modules_and_builds_models_only(
-        self,
-        test_module_mock,
-        build_models_mock,
-    ):
+    def test_execute_tests_modules_and_builds_models_only(self, test, build):
         module = PythonModule("ci", Path("modules/ci"))
-        model = CadModel(
-            id="box",
-            root=Path("models/box"),
-            builder="forge",
-            source=Path("scpf/model.py"),
-        )
-        execute(
-            repo=Path("."),
-            project=self.project(),
-            selection=BuildSelection(
-                "issue/36",
-                ("ci",),
-                ("box",),
-                ("test", "build"),
-                forge_ref="d" * 40,
-            ),
-            namespace="dev",
-            modules=(module,),
-            models=(model,),
-        )
-        test_module_mock.assert_called_once_with(module)
-        build_models_mock.assert_called_once()
-        self.assertEqual(build_models_mock.call_args.kwargs["namespace"], "dev")
-        self.assertEqual(build_models_mock.call_args.kwargs["models"], (model,))
-        self.assertEqual(
-            build_models_mock.call_args.kwargs["source_ref"],
-            "issue/36",
-        )
-        self.assertEqual(
-            build_models_mock.call_args.kwargs["forge_ref"],
-            "d" * 40,
-        )
+        execute(repo=Path("."), project=self.project,
+                selection=BuildSelection("issue/36", ("ci",), ("box",), ("test", "build")),
+                namespace="dev", modules=(module,), models=(self.box,))
+        test.assert_called_once_with(module)
+        build.assert_called_once()
+        self.assertEqual(build.call_args.kwargs["namespace"], "dev")
+        self.assertEqual(build.call_args.kwargs["models"], (self.box,))
+        self.assertEqual(build.call_args.kwargs["source_ref"], "issue/36")
+
+    @patch("cad_model_ci.runner.execute_build")
+    def test_no_model_selection_does_not_start_a_native_build(self, build):
+        execute(repo=Path("."), project=self.project,
+                selection=BuildSelection("dev", (), (), ("build",)),
+                namespace="dev", modules=(), models=())
+        build.assert_not_called()
 
 
 if __name__ == "__main__":

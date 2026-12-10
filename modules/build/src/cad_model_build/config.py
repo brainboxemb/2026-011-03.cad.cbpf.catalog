@@ -17,7 +17,6 @@ class BuildConfigError(ValueError):
 
 _ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 _REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-_VERSION = re.compile(r"^v\d+\.\d+\.\d+$")
 _PNG = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*\.png$")
 _SUPPORTED_ARTIFACTS = frozenset({"stl"})
 _ARTIFACT_QUALITY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
@@ -68,6 +67,8 @@ class ModelConfig:
     dependencies: tuple[str, ...] = ()
     process: bool = True
     execution_dependencies: tuple[str, ...] | None = None
+    verification: dict[str, tuple[str, ...]] | None = None
+    watch: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,8 @@ class ProjectConfig:
     output_root: Path
     native_workers: int = 1
     import_paths: tuple[str, ...] = ()
+    experimental_branch: str = "exp"
+    modules_root: Path = Path("modules")
 
 
 def _mapping(path: Path) -> dict[str, Any]:
@@ -409,14 +412,19 @@ def load_project(repo: Path) -> ProjectConfig:
 
     stable = branches.get("stable")
     development = branches.get("development")
+    experimental = branches.get("experimental", "exp")
     if not all(
         isinstance(value, str)
-        for value in (stable, development)
+        for value in (stable, development, experimental)
     ):
         raise BuildConfigError(f"branch names must be strings: {path}")
+    if (not all(_ID.fullmatch(value) for value in (stable, development, experimental))
+            or len({stable, development, experimental, "test"}) != 4):
+        raise BuildConfigError(f"branch names must be distinct valid output scopes: {path}")
     build_branch = generated.get("build_branch")
-    if not isinstance(build_branch, str) or not _ID.fullmatch(build_branch):
-        raise BuildConfigError(f"generated.build_branch is invalid: {path}")
+    if (not isinstance(build_branch, str) or not _ID.fullmatch(build_branch)
+            or build_branch in {stable, development, experimental, "test"}):
+        raise BuildConfigError(f"generated.build_branch must be a distinct generated branch: {path}")
 
     forge = dependencies.get("forge")
     solidcraft = dependencies.get("solidcraft")
@@ -430,17 +438,14 @@ def load_project(repo: Path) -> ProjectConfig:
     if not isinstance(repository, str) or not _REPOSITORY.fullmatch(repository):
         raise BuildConfigError(f"invalid Forge repository: {path}")
     snapshot = forge.get("snapshot")
-    if snapshot is None:
-        if not isinstance(version, str) or not _VERSION.fullmatch(version):
-            raise BuildConfigError(f"Forge version must be a v-prefixed release tag: {path}")
-    elif (
+    if (
         repository != "brainboxemb/lib.py.cad.cbpf"
         or not isinstance(snapshot, str)
         or not re.fullmatch(r"step[0-9]{4}", snapshot)
         or not isinstance(version, str)
         or not re.fullmatch(r"[0-9a-f]{40}", version)
     ):
-        raise BuildConfigError(f"Forge DEV requires an exact snapshot and commit SHA: {path}")
+        raise BuildConfigError(f"CBPF requires an exact snapshot and commit SHA: {path}")
 
     image = solidcraft.get("image")
     solidcraft_version = solidcraft.get("version")
@@ -457,7 +462,7 @@ def load_project(repo: Path) -> ProjectConfig:
     allowed_paths = solidcraft.get("allowed_paths", [])
     if allowed_paths not in ([], ["/usr/share/fonts"]):
         raise BuildConfigError(f"invalid SolidCraft allowed_paths: {path}")
-    if allowed_paths and (snapshot is None or int(snapshot[4:]) < 115):
+    if allowed_paths and int(snapshot[4:]) < 115:
         raise BuildConfigError(f"SolidCraft allowed_paths requires CBPF S115 or later: {path}")
 
     execution = data.get("execution", {})
@@ -466,8 +471,6 @@ def load_project(repo: Path) -> ProjectConfig:
     workers = execution.get("native_workers", 1)
     if type(workers) is not int or not 1 <= workers <= 4:
         raise BuildConfigError(f"execution.native_workers must be an integer from 1 to 4: {path}")
-    if workers != 1 and snapshot is None:
-        raise BuildConfigError(f"parallel native execution requires Forge DEV: {path}")
 
     import_paths = execution.get("import_paths", [])
     if not isinstance(import_paths, list) or not all(
@@ -477,26 +480,27 @@ def load_project(repo: Path) -> ProjectConfig:
         for value in import_paths
     ):
         raise BuildConfigError(f"execution.import_paths must be repository-relative directory patterns: {path}")
-    if import_paths and (snapshot is None or int(snapshot[4:]) < 110):
+    if import_paths and int(snapshot[4:]) < 110:
         raise BuildConfigError(f"execution.import_paths requires CBPF S110 or later: {path}")
 
     return ProjectConfig(
         stable_branch=stable,
         development_branch=development,
+        experimental_branch=experimental,
         native_workers=workers,
         import_paths=tuple(import_paths),
         build_branch=build_branch,
         forge=ForgePin(repository, version, snapshot),
         solidcraft=SolidCraftPin(image, solidcraft_version, tuple(allowed_paths)),
+        modules_root=_relative(roots.get("modules"), "roots.modules", path),
         models_root=_relative(roots.get("models"), "roots.models", path),
         output_root=_relative(roots.get("output"), "roots.output", path),
     )
 
 
-def _group_priorities(root: Path) -> dict[Path, int]:
+def _group_priorities(configs: dict[Path, dict]) -> dict[Path, int]:
     groups: dict[Path, int] = {}
-    for path in sorted(root.rglob("ci.yml")):
-        data = _mapping(path)
+    for path, data in configs.items():
         if data.get("kind") != "group":
             continue
         if set(data) != {"schema", "kind", "priority"}:
@@ -512,35 +516,62 @@ def _group_priorities(root: Path) -> dict[Path, int]:
     return groups
 
 
-def _resolved_priority(
-    *,
-    model_root: Path,
-    models_root: Path,
-    groups: dict[Path, int],
-) -> int:
+def _resolved_group(
+    *, model_root: Path, models_root: Path, groups: dict[Path, int]
+) -> tuple[int, Path | None]:
+    """Use the nearest ancestor group's priority and watch its configuration."""
     current = model_root.parent
-    while True:
+    while current == models_root or models_root in current.parents:
         if current in groups:
-            return groups[current]
+            return groups[current], current / "ci.yml"
         if current == models_root:
             break
-        if models_root not in current.parents:
-            break
         current = current.parent
-    return groups.get(models_root, _DEFAULT_MODEL_PRIORITY)
+    if models_root in groups:
+        return groups[models_root], models_root / "ci.yml"
+    return _DEFAULT_MODEL_PRIORITY, None
 
 
-def discover_models(
-    repo: Path, project: ProjectConfig, *, include_disabled: bool = False
-) -> tuple[ModelConfig, ...]:
-    root = repo / project.models_root
-    groups = _group_priorities(root)
+def _model_watch(repo: Path, root: Path, data: dict, group: Path | None) -> tuple[str, ...]:
+    extra = data.get("watch", [])
+    if not isinstance(extra, list) or not all(isinstance(value, str) and value for value in extra):
+        raise BuildConfigError(f"watch must be a string list: {root / 'ci.yml'}")
+    watch = (f"{root.relative_to(repo).as_posix()}/**", *extra)
+    return watch + ((group.relative_to(repo).as_posix(),) if group is not None else ())
+
+
+def _verification(data: dict, path: Path) -> dict[str, tuple[str, ...]] | None:
+    """Read explicit model test groups; both lists must contain unique names."""
+    if "verification" not in data:
+        return None
+    raw = data["verification"]
+    if not isinstance(raw, dict) or set(raw) != {"model", "regression"}:
+        raise BuildConfigError(f"verification requires model and regression lists: {path}")
+    if "source" not in data or "qualifications" in data:
+        raise BuildConfigError(f"explicit verification requires one model source: {path}")
+    groups = {}
+    for group, names in raw.items():
+        if (not isinstance(names, list) or not names
+                or not all(isinstance(name, str) and re.fullmatch(r"test_[A-Za-z0-9_]+", name)
+                           for name in names)
+                or len(set(names)) != len(names)):
+            raise BuildConfigError(f"verification.{group} requires unique test names: {path}")
+        groups[group] = tuple(names)
+    if not set(groups["regression"]) <= set(groups["model"]):
+        raise BuildConfigError(f"verification.regression must be a subset of model: {path}")
+    return groups
+
+
+def read_models(repo: Path, models_root: Path) -> tuple[ModelConfig, ...]:
+    """Read each owner and group configuration once; validate the complete inventory."""
+    root = repo / models_root
+    configs = {path: _mapping(path) for path in sorted(root.rglob("ci.yml"))}
+    groups = _group_priorities(configs)
     result: list[ModelConfig] = []
     owner_ids: set[str] = set()
     variant_ids: set[str] = set()
 
-    for path in sorted(root.rglob("ci.yml")):
-        data = _mapping(path)
+    for path, data in configs.items():
         if data.get("kind") == "group":
             continue
         if data.get("schema") != 1:
@@ -572,6 +603,7 @@ def discover_models(
             variant_ids.add(variant.id)
 
         artifacts, stl_quality, stl_chord_mm = _artifacts(data, path)
+        priority, group = _resolved_group(model_root=model_root, models_root=root, groups=groups)
 
         result.append(
             ModelConfig(
@@ -583,12 +615,10 @@ def discover_models(
                 stl_quality=stl_quality,
                 stl_chord_mm=stl_chord_mm,
                 snapshot_camera=_primary_snapshot_camera(data, path),
-                priority=_resolved_priority(
-                    model_root=model_root,
-                    models_root=root,
-                    groups=groups,
-                ),
+                priority=priority,
+                watch=_model_watch(repo, model_root, data, group),
                 process=process,
+                verification=_verification(data, path),
                 dependencies=_dependencies(
                     data,
                     owner_id=owner_id,
@@ -602,10 +632,14 @@ def discover_models(
         )
 
     _validate_dependencies(result)
-    return tuple(sorted(
-        (model for model in result if include_disabled or model.process),
-        key=lambda model: (model.priority, model.id),
-    ))
+    return tuple(sorted(result, key=lambda model: (model.priority, model.id)))
+
+
+def discover_models(
+    repo: Path, project: ProjectConfig, *, include_disabled: bool = False
+) -> tuple[ModelConfig, ...]:
+    models = read_models(repo, project.models_root)
+    return models if include_disabled else tuple(model for model in models if model.process)
 
 
 def active_variant_ids(models: tuple[ModelConfig, ...]) -> set[str]:

@@ -2,7 +2,8 @@ from dataclasses import replace
 from pathlib import Path
 import unittest
 
-from cad_model_ci.items import CadModel, PythonModule, discover_models, discover_modules
+from cad_model_build.config import ModelConfig
+from cad_model_ci.items import PythonModule, discover_models, discover_modules
 from cad_model_ci.config import BuildSelection, ConfigError, load_project
 from cad_model_ci.selection import changed_selection, expand_model_dependents
 
@@ -13,49 +14,43 @@ MODULES = (
     PythonModule("merge-policy", Path("modules/merge-policy"), watch=("modules/merge-policy/**",)),
 )
 MODELS = (
-    CadModel(
+    ModelConfig(
         "box",
         Path("models/box"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/box/**", "models/components/ci.yml"),
     ),
-    CadModel(
+    ModelConfig(
         "plate",
         Path("models/plate"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/plate/**",),
     ),
-    CadModel(
+    ModelConfig(
         "screen",
         Path("models/screen"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/screen/**",),
         dependencies=("box",),
     ),
-    CadModel(
+    ModelConfig(
         "case",
         Path("models/case"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/case/**",),
         dependencies=("screen",),
     ),
-    CadModel(
+    ModelConfig(
         "parked",
         Path("models/parked"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/parked/**",),
         process=False,
     ),
-    CadModel(
+    ModelConfig(
         "parked-dependent",
         Path("models/parked-dependent"),
-        "forge",
-        Path("scpf/model.py"),
+        (), (), (),
         watch=("models/parked-dependent/**",),
         dependencies=("box",),
         process=False,
@@ -121,7 +116,13 @@ class SelectionTests(unittest.TestCase):
         repo = Path(__file__).resolve().parents[3]
         project = load_project(repo)
         modules = discover_modules(repo, project)
-        models = discover_models(repo, project)
+        # Replay against the real dependency graph with the production
+        # participants enabled, regardless of the experiment's process flags.
+        replay_owners = {"hub75-panel", "benchdog-clamp", "wood-leddisplay-v1",
+                         "wood-leddisplay-v2", "hub75-display-frame-2panel",
+                         "hub75-screen", "hub75-screen-2panel"}
+        models = tuple(replace(model, process=True) if model.id in replay_owners
+                       else model for model in discover_models(repo, project))
         paths = (
             "models/components/hub75_panel/cbpf/detailed.expected.json",
             "models/components/hub75_panel/cbpf/verification.md",
@@ -134,11 +135,14 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(set(result.models), {"hub75-panel", "benchdog-clamp"})
         self.assertEqual(result.modules, ())
         source_change = expand_model_dependents(changed_selection(
-            branch="dev", paths=("models/components/hub75_panel/cbpf/HubPanel.py",),
+            branch="dev", paths=("models/components/hub75_panel/cbpf/hub75_panel.py",),
             modules=modules, models=models), models)
-        self.assertTrue({"hub75-panel", "wood-leddisplay-v1", "wood-leddisplay-v2"} <= set(source_change.models))
+        self.assertEqual(set(source_change.models), {
+            "hub75-panel", "wood-leddisplay-v1", "wood-leddisplay-v2",
+            "hub75-display-frame-2panel", "hub75-screen", "hub75-screen-2panel",
+        })
         local_change = expand_model_dependents(changed_selection(
-            branch="dev", paths=("models/assemblies/wood_leddisplay_V1/cbpf/WoodDisplayV1Assemblies.py",),
+            branch="dev", paths=("models/assemblies/wood_leddisplay_v1/cbpf/wood_display_v1_assemblies.py",),
             modules=modules, models=models), models)
         self.assertIn("wood-leddisplay-v1", local_change.models)
         self.assertNotIn("wood-leddisplay-v2", local_change.models)
@@ -164,12 +168,12 @@ class SelectionTests(unittest.TestCase):
             modules=(),
             models=("box",),
             tasks=("test", "build"),
-            forge_ref="a" * 40,
+            verification="regression",
             output_scope="test",
         )
         result = expand_model_dependents(selection, MODELS)
 
-        self.assertEqual(result.forge_ref, "a" * 40)
+        self.assertEqual(result.verification, "regression")
         self.assertEqual(result.output_scope, "test")
         self.assertEqual(result.models, ("box", "screen", "case"))
 

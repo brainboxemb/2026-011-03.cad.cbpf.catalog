@@ -22,7 +22,14 @@ These are repository-relative directory patterns, resolved by CBPF S110 in
 the existing native worker (repository working directory). `*` and `**`
 are supported. The build plan retains the patterns; each existing Forge
 session receives them once. Do not modify PYTHONPATH or add package wrappers.
-Reusable modules must have recognizable unique filenames. Ordinary model
+Reusable modules must have recognizable unique lowercase snake_case filenames.
+Model owner and group directories use the same convention. Keep public IDs and
+physical labels unchanged. Name model classes and reusable modules after the
+physical component or assembly (for example, `MountingRailM8` in
+`mounting_rail_m8.py`), not an implementation strategy
+such as `LengthDriven`. Parametric behavior belongs in the model's parameters
+and documentation. Use a distinguishing suffix only for a genuinely distinct
+supported representation or physical variant. Ordinary model
 entrypoints remain `model.py` and are not imported as a library.
 For local CLI use from the repository root, pass
 `--import-path "models/**/cbpf"`. Keep dependency IDs in the model-local
@@ -555,7 +562,7 @@ groups are allocated longest estimated duration first. Output paths remain
 exclusive to each variant, and incomplete or failed batches cannot publish.
 
 Every native run provides a CI job summary and a downloadable
-`cad-performance-<run-id>` artifact containing current reports when available:
+`cad-performance-<run-id>-<attempt>` artifact containing current reports when available:
 
 - `performance.json`: native elapsed time, requested/effective workers,
   CPU metadata, model phases and direct RPC counts/timing;

@@ -7,8 +7,12 @@ from pathlib import Path
 import subprocess
 import sys
 
-from .config import BuildSelection, ProjectConfig
-from .items import CadModel, PythonModule
+from cad_model_build.config import ModelConfig, ProjectConfig
+from cad_model_build.pipeline import execute as execute_build
+
+from .config import BuildSelection
+
+from .items import PythonModule
 
 
 def _run(command: list[str], *, env: dict[str, str] | None = None) -> None:
@@ -38,43 +42,6 @@ def test_module(module: PythonModule) -> None:
     )
 
 
-def build_models(
-    *,
-    repo: Path,
-    build_module_root: Path,
-    namespace: str,
-    models: tuple[CadModel, ...],
-    source_ref: str = "dev",
-    forge_ref: str | None = None,
-    verification: str = "full",
-    qualification: bool = False,
-) -> None:
-    if not models:
-        return
-
-    command = [
-        sys.executable,
-        "-m",
-        "cad_model_build",
-        "--repo",
-        str(repo),
-        "--namespace",
-        namespace,
-        "--source-ref",
-        source_ref,
-    ]
-    command.extend(["--verification", verification])
-    if qualification:
-        command.append("--qualification")
-    if forge_ref is not None:
-        command.extend(["--forge-ref", forge_ref])
-
-    for model in models:
-        command.extend(["--model", model.id])
-
-    _run(command, env=_source_env(build_module_root))
-
-
 def execute(
     *,
     repo: Path,
@@ -82,21 +49,23 @@ def execute(
     selection: BuildSelection,
     namespace: str,
     modules: tuple[PythonModule, ...],
-    models: tuple[CadModel, ...],
+    models: tuple[ModelConfig, ...],
     qualification: bool = False,
 ) -> None:
     if "test" in selection.tasks:
         for module in modules:
             test_module(module)
 
-    if "build" in selection.tasks:
-        build_models(
+    if "build" in selection.tasks and models:
+        plan = execute_build(
             repo=repo,
-            build_module_root=repo / project.modules_root / "build",
-            namespace=namespace,
+            project=project,
             models=models,
+            selected_ids=tuple(model.id for model in models),
+            namespace=namespace,
             source_ref=selection.branch,
-            forge_ref=selection.forge_ref,
             verification=selection.verification or "full",
             qualification=qualification,
+            full_models=selection.full_models,
         )
+        print(f"CAD build plan: {plan}", flush=True)

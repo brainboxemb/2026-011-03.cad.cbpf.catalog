@@ -1,12 +1,21 @@
-"""S116: linked length-driven corner rails and independent source delta."""
-from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, verify_corner_rail
+"""Verify the linked corner installation and independent source differences."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+from dataclasses import asdict
+
+from models.subassemblies.mft_rail_corner_assembly.verify.corner_rail_profiles import RAIL_PLACEMENTS, length_stations, verify_corner_rail
 from hashlib import sha256
 from math import isclose, pi
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from cad_model_build.model_probe import AssemblyState
 from cad_model_build.reference_verification import reference_bytes, verify_comparison
-from cad_model_build.snapshot_batch import query
+from cad_model_build.snapshot_batch import query, reset_document
+
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
 
 CROSS_SECTION_MM2 = 55 * 1.25 + pi * (2.5**2 - 1.25**2)
 REPEAT_AREA_MM2 = (2 * pi * 6.25**2 + 3.6 * 6.4 + pi * 3.2**2
@@ -18,38 +27,8 @@ REFERENCE = {
 }
 
 
-def near(actual, expected, tolerance=0.0001):
-    assert isclose(actual, expected, abs_tol=tolerance, rel_tol=0), (actual, expected)
-
-
-def openings(length):
-    rounds = [12.5 + 50 * i for i in range(41)
-              if 12.5 + 50 * i + 6.25 <= length]
-    longitudinal = [37.5 + 100 * i for i in range(21)
-                    if 37.5 + 100 * i + 5 <= length]
-    transverse = [87.5 + 100 * i for i in range(21)
-                  if 87.5 + 100 * i + 4.2 <= length]
-    area = (len(rounds) * pi * 6.25**2
-            + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
-            + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
-    stations = ([(0, y, 6.25) for y in rounds]
-                + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
-                + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
-    return area, stations, bool(transverse)
-
-
-def switch_state(model, present, identity=None):
-    table = query(model.backend, "config.table", {})
-    (switch,) = [row["target"]["suppress"] for row in table["targets"]
-                 if "suppress" in row["target"]]
-    if identity is not None:
-        assert switch == identity
-    feature = query(model.backend, "timeline.inspect", {"feature": switch})
-    assert feature["error"] is None and feature["suppressed"] == (not present)
-    return switch
-
-
-def test_rail_length_and_fit(model):
+def test_rail_length_and_fit(model: NativeModelProbe) -> None:
+    """Verify linked rail length, fit, suppression and selected edited reopen."""
     # The 85 mm stock is long enough for the 75 mm bracket but has no
     # transverse slot. Both linked occurrences must share one switch.
     identity = switch_state(model, True)
@@ -83,10 +62,11 @@ def test_rail_length_and_fit(model):
             for axis, point in (("x", [0, p, 19.5]), ("y", [p, 0, 19.5]))
         ])
         switch_state(model, present, identity)
+        _check_placements(state, model.contract, length)
+        _check_clearance(model)
         model.edits[-1]["checks"].append({"kind": "linked_length_driven_rail",
                                         "length_mm": length, "axes": len(stations)})
         if length == 85:
-            from cad_model_build.snapshot_batch import reset_document
             before = sorted((b.minimum, b.maximum, b.volume_mm3)
                             for b in model.engine.measure())
             with TemporaryDirectory(prefix="corner-reopen-", dir=model.saved.parent) as tmp:
@@ -101,11 +81,89 @@ def test_rail_length_and_fit(model):
                     for av, bv in zip((*a[0], *a[1], a[2]), (*b[0], *b[1], b[2]), strict=True):
                         near(av, bv, 0.0001)
                 switch_state(model, False, identity)
+                reopened = AssemblyState(
+                    [asdict(b) for b in model.engine.measure()],
+                    query(model.backend, "assembly.mass_properties", {"every_placement": True}),
+                    model.labels, model.backend, model.contract["tolerance_mm"],
+                )
+                for part in reopened.parts.values():
+                    part.observations = model.edits[-1]["checks"]
+                _check_placements(reopened, model.contract, length)
+                _check_clearance(model)
                 model.edits[-1]["checks"].append({"kind": "absent_linked_reopen"})
     _check_original_assembly_reference(model)
 
 
-def _check_original_assembly_reference(model):
+def _check_placements(state, contract, length):
+    """Check all four independent frames and envelopes after each edit."""
+    tolerance = contract["tolerance_mm"]
+    for expected in contract["assembly"]["placements"]:
+        label = expected["label"]
+        part = state.part(label)
+        maximum = list(expected["maximum"])
+        if label == "X rail":
+            maximum[0] = length
+        elif label == "Y rail":
+            maximum[1] = length
+        for actual, wanted in (
+            (part.minimum, expected["minimum"]),
+            (part.maximum, maximum),
+            (part.origin, expected["frame"]["origin"]),
+        ):
+            for measured, value in zip(actual, wanted, strict=True):
+                near(measured, value, tolerance)
+        for axis in ("x", "y", "z"):
+            for actual, wanted in zip(part.placement["frame"][axis],
+                                      expected["frame"][axis], strict=True):
+                near(actual, wanted, 1e-8)
+        part.observations.append({
+            "kind": "edited_placement", "label": label,
+            "frame": part.placement["frame"],
+            "minimum": part.minimum, "maximum": part.maximum,
+        })
+
+
+def _check_clearance(model):
+    """Require a complete native interference observation, including reopen."""
+    result = query(model.backend, "inspect.interference", {"budget_s": 120})
+    assert result["checked"] == len(model.contract["assembly"]["placements"])
+    assert not result["unchecked"] and not result["budget_exceeded"]
+    assert not result.get("truncated", False) and not result["interferences"]
+    model.edits[-1]["checks"].append({"kind": "edited_interference", "result": result})
+
+
+
+def near(actual, expected, tolerance=0.0001):
+    """Assert an independently derived numerical relationship."""
+    assert isclose(actual, expected, abs_tol=tolerance, rel_tol=0), (actual, expected)
+
+
+def openings(length):
+    """Enumerate complete opening area and local cylindrical stations."""
+    rounds, longitudinal, transverse = length_stations(length)
+    area = (len(rounds) * pi * 6.25**2
+            + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+            + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+    stations = ([(0, y, 6.25) for y in rounds]
+                + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+    return area, stations, bool(transverse)
+
+
+def switch_state(model, present, identity=None):
+    """Verify suppression and stable native feature identity."""
+    table = query(model.backend, "config.table", {})
+    (switch,) = [row["target"]["suppress"] for row in table["targets"]
+                 if "suppress" in row["target"]]
+    if identity is not None:
+        assert switch == identity
+    feature = query(model.backend, "timeline.inspect", {"feature": switch})
+    assert feature["error"] is None and feature["suppressed"] == (not present)
+    return switch
+
+
+def _check_original_assembly_reference(model: NativeModelProbe) -> None:
+    """Verify unchanged reference geometry and approved differences."""
     # Original SCPF assembly has no lower gusset screwdriver clearance
     # (catalog #28 is the intentional subsequent design change).
     # Both rails now contain two additional source-intended complete openings.
@@ -148,6 +206,9 @@ def _check_original_assembly_reference(model):
                 # no historical-identical assertion for that changed design.
                 near(reference.volume_mm3 - candidate.volume_mm3, pi * 7**2 * 5, 0.05)
                 assert comparison["identical"] is False
+                model.edits[-1]["checks"].append(
+                    _check_driver_access(model.backend, candidate, reference),
+                )
                 kind = "approved_bracket_driver_access_delta"
             else:
                 verify_comparison(comparison, REFERENCE)
@@ -157,3 +218,45 @@ def _check_original_assembly_reference(model):
 
         assert used_rails == set(RAIL_PLACEMENTS)
         assert not remaining
+
+
+def _check_driver_access(backend, candidate, reference):
+    """Locate the additional cylindrical wall and its two cap-area losses."""
+    radius = 7
+    depth = 5
+    tolerance = 0.0001
+    current = query(backend, "model.faces", {"body": candidate.name})["faces"]
+    original = query(backend, "model.faces", {"body": reference.name})["faces"]
+
+    def driver_walls(faces):
+        return [
+            face for face in faces if (cylinder := face.get("cylinder"))
+            and isclose(cylinder["radius"], radius, rel_tol=0, abs_tol=tolerance)
+            and all(isclose(a, b, rel_tol=0, abs_tol=tolerance)
+                    for a, b in zip(cylinder["origin"][:2], (20, 20), strict=True))
+            and isclose(abs(cylinder["axis"][2]), 1, rel_tol=0, abs_tol=tolerance)
+        ]
+
+    walls = driver_walls(current)
+    assert walls and not driver_walls(original)
+    area = sum(face["area"] for face in walls)
+    near(area, 2 * pi * radius * depth, 0.05)
+    # The lower gusset extends from world Z=-27 to -22. The
+    # weighted axial centroid must be at its midpoint.
+    center_z = sum(face["area"] * face["centroid"][2] for face in walls) / area
+    near(center_z, -24.5, 0.01)
+
+    def planar_area(faces, z, sign):
+        return sum(
+            face["area"] for face in faces if face.get("plane_normal") is not None
+            and isclose(face["plane_normal"][2], sign, rel_tol=0, abs_tol=tolerance)
+            and isclose(face["centroid"][2], z, rel_tol=0, abs_tol=tolerance)
+        )
+
+    losses = []
+    for z, sign in ((-27, -1), (-22, 1)):
+        loss = planar_area(original, z, sign) - planar_area(current, z, sign)
+        near(loss, pi * radius**2, 0.05)
+        losses.append({"z_mm": z, "normal_z": sign, "removed_area_mm2": loss})
+    return {"kind": "localized_driver_access", "center_mm": [20, 20, center_z],
+            "radius_mm": radius, "wall_area_mm2": area, "cap_losses": losses}

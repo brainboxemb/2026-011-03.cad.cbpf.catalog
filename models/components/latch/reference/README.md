@@ -1,12 +1,17 @@
 # Latch — retained independent source and production references
 
-Native original source already retained: `latch.sc` (Git blob
-`2abc16a624e0ff51e95b38e3bbdcc349524df5c1`) and `latch.json` (Git blob
-`623acb728e90b3632f91bf32dfd9b046832afc1a`). The historical draft
-issue #30 predates this committed source.
+The original SolidCraft source and independent production export are retained.
 
-Production STEP blob `e0e1f05b2071a966fbcdfdae24a2d72f7726f58f`, commands blob `134279c5482e8dc42c4e045e82d3847db144a5dd`,
-from [historical build e510a554](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/tree/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/latch),
+| File | Git blob | Bytes |
+| --- | --- | ---: |
+| [latch.sc](latch.sc) | `2abc16a624e0ff51e95b38e3bbdcc349524df5c1` | 498569 |
+| [latch.json](latch.json) | `623acb728e90b3632f91bf32dfd9b046832afc1a` | 23162 |
+| [production-commands.json](production-commands.json) | `134279c5482e8dc42c4e045e82d3847db144a5dd` | 48949 |
+| [production-reference.step](production-reference.step) | `e0e1f05b2071a966fbcdfdae24a2d72f7726f58f` | 473249 |
+
+The historical draft issue #30 predates this committed source.
+
+The production STEP and command export are from [historical build e510a554](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/tree/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/latch),
 published 2026-11-28 10:13:07 UTC. Source
 `f11194fff7f49c36d2eeecdca1a41e2384bd6cbe`, model
 `models/components/latch/scpf/model.py`. Forge v0.26.0
@@ -30,3 +35,5 @@ PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main
 ```
 Never publish or overwrite the retained fixture. Fresh historical replay
 not yet executed.
+
+Current verification: [specification](../verify/verification.md). The historical source has not been freshly regenerated in this review.

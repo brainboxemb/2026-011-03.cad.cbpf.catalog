@@ -17,8 +17,8 @@ class SiteContractTests(unittest.TestCase):
         )
         self.assertIn('source = "../models"', mounts)
         self.assertIn('target = "assets/cad-source"', mounts)
-        self.assertIn('source = "../prepared-build/main"', mounts)
-        self.assertIn('target = "assets/build"', mounts)
+        self.assertNotIn('prepared-build', mounts)
+        self.assertNotIn('pages-input', mounts)
 
     def test_adapter_joins_model_ci_build_plan_and_catalog_without_model_names(self):
         adapter = (SITE / "content/models/_content.gotmpl").read_text(
@@ -58,7 +58,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn('.Resources.Get "cbpf-source.py"', page)
         self.assertIn('resources.Get (printf "build/%s" $commandsPath)', page)
         self.assertIn("raw.githubusercontent.com", page)
-        self.assertIn("blob/build/%s/", page)
+        self.assertIn("blob/%s/%s/", page)
+        self.assertIn("site.Params.buildRef", page)
         self.assertIn("View STL on GitHub", page)
         self.assertIn("cad-drawings-panel", page)
         self.assertIn("Drawing sheet", page)
@@ -67,12 +68,12 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("simple-box", page)
         self.assertNotIn("simple-mft", page)
 
-    def test_active_catalog_metadata_and_supplementary_sources(self):
-        # Catch a broken published variant before the full site is assembled.
+    def test_catalog_metadata_and_supplementary_sources(self):
+        # Parked owners retain public presentation metadata for later activation.
+        # Internal qualification cases never need public metadata.
         for ci_path in sorted((ROOT / "models").rglob("ci.yml")):
             ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
-            if (not isinstance(ci, dict) or ci.get("kind") == "group"
-                    or ci.get("process", True) is False):
+            if not isinstance(ci, dict) or ci.get("kind") == "group":
                 continue
             model_path = ci_path.with_name("model.yml")
             root = yaml.safe_load(model_path.read_text(encoding="utf-8"))
@@ -83,6 +84,8 @@ class SiteContractTests(unittest.TestCase):
                     for key in ("title", "parameters"):
                         self.assertIsInstance(variant.get(key), str)
                         self.assertTrue(variant[key].strip(), f"missing {key}")
+                    # Titles are engineering labels, not Python class identifiers.
+                    self.assertNotRegex(variant["title"], r"[a-z][A-Z]")
                     _extra_source_files(model_path, root, variant, variant_id)
 
     def test_variant_presentation_adapter_preserves_explicit_values(self):
@@ -224,6 +227,8 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn('index $plan "namespace"', adapter)
         self.assertIn("Source branch", page)
         self.assertIn("Source SHA", page)
+        self.assertIn("Displayed source", page)
+        self.assertIn("Build revision", page)
         self.assertIn("CBPF baseline", page)
         self.assertIn("CBPF qualification", page)
         self.assertIn('index $forge "qualification_ref"', page)
@@ -233,6 +238,9 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn('env["HUGO_PARAMS_BUILDSCOPE"] = build_namespace', build)
+        self.assertIn("_build_inputs(build_scope, plan)", build)
+        self.assertIn('{"source": str(build_scope), "target": "assets/build", "files": paths}', build)
+        self.assertIn("build_scope=build_scope,", build)
         self.assertIn(
             'env["HUGO_PARAMS_CADSOURCEREPOSITORY"] = source_repository',
             build,
@@ -241,23 +249,36 @@ class SiteContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "source_repository or _repository_name(repo)",
+            "source_repository or _repository_name(renderer_root)",
             verify,
         )
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_builds_main_dev_and_test_scopes(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
-        self.assertIn("--build-scope prepared-build/main", workflow)
-        self.assertIn("--destination generated-site", workflow)
-        self.assertIn("--build-scope prepared-build/dev", workflow)
-        self.assertIn("--destination generated-site/dev", workflow)
-        self.assertNotIn("--build-scope prepared-build/exp", workflow)
-        self.assertNotIn("--destination generated-site/exp", workflow)
-        self.assertIn("--build-scope prepared-build/test", workflow)
-        self.assertIn("--destination generated-site/test", workflow)
-        self.assertIn("cad_model_ci.workflow rolling-source", workflow)
+        jobs = yaml.safe_load(workflow)["jobs"]
+        steps = jobs["assemble"]["steps"]
+        checkouts = [s for s in steps if s.get("uses") == "actions/checkout@v7"]
+        self.assertEqual(len(checkouts), 2)
+        self.assertEqual(checkouts[0]["with"]["ref"], "${{ github.sha }}")
+        self.assertEqual(checkouts[0]["with"]["path"], "source-main")
+        self.assertEqual(checkouts[0]["with"]["fetch-depth"], 0)
+        self.assertEqual(checkouts[1]["with"]["path"], "build/generated")
+        self.assertEqual(checkouts[1]["with"]["ref"], "build")
+        self.assertNotIn("sparse-checkout", checkouts[1]["with"])
+        commands = [s.get("run", "") for s in steps]
+        assembly = [run for run in commands if "cad_model_pages.assemble" in run]
+        self.assertEqual(len(assembly), 1)
+        self.assertIn("--repo source-main", assembly[0])
+        self.assertIn("--build-root build/generated", assembly[0])
+        self.assertIn("--destination build/pages/site", assembly[0])
+        self.assertNotIn("--scope", assembly[0])
+        self.assertNotIn("source-dev", workflow)
+        self.assertNotIn("source-test", workflow)
+        self.assertNotIn("cad_model_pages.build", workflow)
+        self.assertNotIn("cad_model_ci.workflow rolling-source", workflow)
         self.assertNotIn("python - <<", workflow)
         self.assertIn("github.repository_owner", workflow)
         self.assertIn("github.event.repository.name", workflow)
@@ -267,6 +288,7 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("simple-mft", workflow)
         self.assertIn("fetch-depth: 0", workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_pr_verifies_matching_durable_scope(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -274,10 +296,19 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn('"${{ github.base_ref }}" = "exp"', workflow)
         self.assertNotIn("prepared-build/exp/build-plan.json", workflow)
         self.assertIn("cad_model_ci.workflow pages-route", workflow)
-        self.assertIn("prepared-build/${{ steps.candidate.outputs.scope }}", workflow)
+        self.assertIn(' --scope "${{ steps.candidate.outputs.scope }}"', 
+                      next(s["run"] for s in yaml.safe_load(workflow)["jobs"]["verify"]["steps"]
+                           if s.get("name") == "Verify matching durable scope"))
+        self.assertIn("--destination build/pages/preview", workflow)
+        self.assertIn("PYTHONPATH: modules/ci/src:modules/build/src", workflow)
+        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", workflow)
+        self.assertEqual(yaml.safe_load(workflow)["permissions"], {"contents": "read"})
+        self.assertNotIn("cad_model_pages.publish",
+                         str(yaml.safe_load(workflow)["jobs"]["verify"]["steps"]))
         self.assertNotIn('"models/**/model.yml"', workflow)
         self.assertNotIn('"models/**/page.md"', workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_rolling_candidate_uses_exact_published_pages_scope(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -285,16 +316,25 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("cad_model_ci.workflow pages-route", workflow)
         self.assertIn("PR_HEAD_REPO:", workflow)
         self.assertIn("if: steps.candidate.outputs.rolling != 'true'", workflow)
-        self.assertIn("steps.test.outputs.source_sha", workflow)
+        self.assertIn("Rolling TEST is verified by stable assembly after successful CI publication.", workflow)
+        self.assertNotIn("steps.test.outputs.source_sha", workflow)
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_publish_jobs_run_only_from_explicit_dispatch(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
         )
         self.assertIn("workflow_dispatch:", workflow)
         self.assertNotIn("workflow_run:", workflow)
-        self.assertIn("if: github.event_name == 'workflow_dispatch'", workflow)
+        jobs = yaml.safe_load(workflow)["jobs"]
+        self.assertEqual(jobs["assemble"]["if"],
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
+        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request'")
+        self.assertEqual(jobs["assemble"]["permissions"], {"contents": "write"})
+        self.assertEqual(yaml.safe_load(workflow)["permissions"], {"contents": "read"})
+        self.assertNotIn("cad_model_pages.publish", str(jobs["verify"]["steps"]))
 
+    @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_publishes_configured_gh_pages_branch(self):
         workflow = (ROOT / ".github/workflows/pages.yml").read_text(
             encoding="utf-8"
@@ -303,11 +343,27 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("pages_branch: gh-pages", config)
         self.assertIn("cad_model_pages.publish", workflow)
         self.assertIn("--repo source-main", workflow)
+        self.assertIn("--site build/pages/site", workflow)
+        self.assertIn("--build-root build/generated", workflow)
+        self.assertIn('--source-sha "${{ github.sha }}"', workflow)
         self.assertIn("contents: write", workflow)
         self.assertNotIn("actions/configure-pages", workflow)
         self.assertNotIn("actions/upload-pages-artifact", workflow)
         self.assertNotIn("actions/deploy-pages", workflow)
         self.assertNotIn("github-pages", workflow)
+
+    @unittest.skipIf((ROOT / ".github/workflows/pages.yml").exists(), "EXP only")
+    def test_experiment_pages_render_without_publishing(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        self.assertEqual(workflow["permissions"], {"contents": "read"})
+        self.assertEqual(set(workflow["jobs"]), {"verify"})
+        steps = workflow["jobs"]["verify"]["steps"]
+        render = next(step for step in steps if step.get("name") == "Verify local EXP Pages")
+        self.assertIn("python -m cad_model_pages.build", render["run"])
+        self.assertIn("--build-scope build/exp", render["run"])
+        self.assertIn("--destination build/pages/exp", render["run"])
+        self.assertIn("--source-ref", render["run"])
+        self.assertFalse(any("cad_model_pages.publish" in step.get("run", "") for step in steps))
 
     def test_site_defaults_use_canonical_repository_name(self):
         config = (SITE / "config/_default/hugo.toml").read_text(

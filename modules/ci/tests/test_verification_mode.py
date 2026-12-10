@@ -4,19 +4,97 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from cad_model_ci.__main__ import model_selection, verification_mode
-from cad_model_ci.config import BuildSelection, ForgeDependency, ProjectConfig, load_build
+from cad_model_ci.__main__ import _output_namespace, _selection, main, model_selection, verification_mode
+from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_ci.config import BuildSelection, load_build
 from cad_model_ci.history import last_successful_dev_sha
-from cad_model_ci.items import CadModel
+from cad_model_build.config import ModelConfig
 
 
 class VerificationModeTests(unittest.TestCase):
     def project(self, snapshot="step0100"):
-        return ProjectConfig("main", "dev", ForgeDependency("owner/forge", "pin", snapshot),
-                             Path("modules"), Path("models"), Path("build"))
+        return ProjectConfig("main", "dev", "build", ForgePin("owner/forge", "pin", snapshot),
+                             SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
 
     def selection(self, mode=None):
         return BuildSelection("feature/test", None, None, ("build",), verification=mode)
+
+    @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_exp_uses_its_own_output_namespace(self):
+        self.assertEqual(_output_namespace(self.project(), "exp", self.selection("full")), "exp")
+        self.assertEqual(_output_namespace(self.project(), "feature/test", self.selection()), "dev")
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_exp_requires_explicit_active_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            models = (ModelConfig("part", Path("models/part"), (), (), ()),
+                      ModelConfig("parked", Path("models/parked"), (), (), (), process=False))
+            with self.assertRaisesRegex(ValueError, "explicit"):
+                _selection(repo, self.project(), "exp", (), models)
+            raw = ("schema: 1\nbranch: exp\nmodules: [ci]\nmodels: [part]\n"
+                   "tasks: [test, build]\nverification: regression\n")
+            path = repo / "build.yml"
+            path.write_text(raw)
+            self.assertEqual(_selection(repo, self.project(), "exp", (), models).models, ("part",))
+            for invalid in (raw.replace("[part]", "all"), raw.replace("[part]", "[parked]"),
+                            raw.replace("regression", "baseline"), raw + "output: {scope: test}\n"):
+                path.write_text(invalid)
+                with self.assertRaises(ValueError):
+                    _selection(repo, self.project(), "exp", (), models)
+
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "exp"}, clear=True)
+    def test_exp_pr_uses_persistent_request_without_dev_impact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "build.yml").write_text(
+                "schema: 1\nbranch: exp\nmodules: []\nmodels: [part]\n"
+                "tasks: [build]\nverification: full\n")
+            part = ModelConfig("part", Path("models/part"), (), (), ())
+            parked = ModelConfig("other", Path("models/other"), (), (), (), process=False)
+            selection = _selection(repo, self.project(), "issue/1-exp", (), (part, parked))
+            self.assertEqual(selection.branch, "issue/1-exp")
+            self.assertEqual(selection.models, ("part",))
+            self.assertEqual(_output_namespace(self.project(), selection.branch, selection), "exp")
+            self.assertIs(model_selection(self.project(), selection.branch, selection, (part, parked)), selection)
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                _selection(repo, self.project(), "issue/1-exp", (), (part, ModelConfig(
+                    "other", Path("models/other"), (), (), ())))
+            with self.assertRaisesRegex(ValueError, "temporary branch"):
+                _selection(repo, self.project(), "dev", (), (part,))
+
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_exp_cannot_be_promoted_to_dev(self):
+        with self.assertRaisesRegex(ValueError, "cannot be promoted"):
+            _selection(Path("."), self.project(), "exp", (), ())
+
+    @patch("cad_model_ci.__main__.discover_modules")
+    @patch("cad_model_ci.__main__.current_branch", return_value="exp")
+    @patch("cad_model_ci.__main__.load_project")
+    def test_exp_cannot_start_independent_dev_qualification(self, load, branch, discover):
+        load.return_value = self.project()
+        with self.assertRaises(SystemExit) as failure:
+            main(["--qualification"])
+        self.assertEqual(failure.exception.code, 2)
+        discover.assert_not_called()
+
+    @patch.dict(os.environ, {}, clear=True)
+    def test_exp_can_run_only_software_tests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            path = repo / "build.yml"
+            raw = "schema: 1\nbranch: exp\nmodules: [ci]\nmodels: []\ntasks: [test]\n"
+            path.write_text(raw)
+            selection = _selection(repo, self.project(), "exp", (), ())
+            self.assertEqual(selection.tasks, ("test",))
+            self.assertEqual(selection.models, ())
+            self.assertIsNone(selection.verification)
+            for bad in (raw.replace("[ci]", "[]"), raw.replace("models: []", "models: all"),
+                        raw.replace("models: []", "models: [part]"),
+                        raw.replace("tasks: [test]", "tasks: [test, build]")):
+                path.write_text(bad)
+                with self.assertRaises(ValueError):
+                    _selection(repo, self.project(), "exp", (), ())
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_dev_defaults_to_baseline_but_can_explicitly_request_full(self):
@@ -37,11 +115,13 @@ class VerificationModeTests(unittest.TestCase):
         self.assertEqual(verification_mode(self.project(), "dev", self.selection()), "full")
         with self.assertRaises(ValueError):
             verification_mode(self.project(), "feature/test", self.selection("focused"))
+        with self.assertRaises(ValueError):
+            verification_mode(self.project(), "feature/test", self.selection("regression"))
 
     def test_explicit_work_branch_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
-            for mode in ("baseline", "full", "unknown"):
+            for mode in ("baseline", "regression", "full", "unknown"):
                 (repo / "build.yml").write_text(
                     "schema: 1\nbranch: feature/test\nmodules: []\nmodels: all\ntasks: [build]\n"
                     f"verification: {mode}\n",
@@ -68,11 +148,11 @@ class VerificationModeTests(unittest.TestCase):
 class DevelopmentModelScopeTests(unittest.TestCase):
     def setUp(self):
         self.project = ProjectConfig(
-            "main", "dev", ForgeDependency("owner/forge", "pin", "step0100"),
-            Path("modules"), Path("models"), Path("build"))
+            "main", "dev", "build", ForgePin("owner/forge", "pin", "step0100"),
+            SolidCraftPin("example/runtime:v1", "0.57.0"), Path("models"), Path("build"))
         self.models = (
-            CadModel("part", Path("models/part"), "forge"),
-            CadModel("assembly", Path("models/assembly"), "forge",
+            ModelConfig("part", Path("models/part"), (), (), ()),
+            ModelConfig("assembly", Path("models/assembly"), (), (), (),
                      dependencies=("part",)),
         )
 
@@ -82,7 +162,7 @@ class DevelopmentModelScopeTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}, clear=True)
     def test_explicit_focused_and_full_development_work_scope_is_exact(self):
-        for mode in ("focused", "full"):
+        for mode in ("focused", "regression", "full"):
             with self.subTest(mode=mode):
                 selection = self.scope(mode)
                 self.assertIs(model_selection(self.project, selection.branch,

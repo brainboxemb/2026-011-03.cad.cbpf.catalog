@@ -10,6 +10,9 @@
     <a class="cad-button cad-button-secondary" href="https://brainboxemb.github.io/lib.py.solidcraft.cmd/" target="_blank" rel="noopener noreferrer">SCPC Commands</a>
   </div>
 </section>
+{{ if and (eq site.Params.buildScope "exp") (eq site.Params.buildRef "build") }}
+  <aside class="cad-warning"><strong>Local EXP verification</strong><p>This site is a build check, not a published catalog. The CAD files have not been published.</p></aside>
+{{ end }}
 
 {{ $models := where site.RegularPages "Params.catalogEntry" true }}
 {{ $recent := first 8 $models.ByLastmod.Reverse }}

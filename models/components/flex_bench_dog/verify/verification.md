@@ -1,99 +1,165 @@
-# FlexBenchDog — S100 first native candidate
+# Flex Bench Dog — Verification Specification
 
-The production source and camera metadata remain authoritative. The existing
-main STEP blob `cc7f2b938d999d4d460faeb823d158f07a5512b9` is retained
-byte-for-byte as an independent geometric reference, not generated from the
-candidate.
+## 1. Model description
 
-Preserve the worktop datum Z=0, 20 mm insertion and working heights,
-native joined cone, three chamfers, two intersecting flex slots, four
-material-side fillets and nine independently recessed logo strips. Five
-editable dimensions retain the original nominal values and use the mm suffix.
-No physical material or fit claim is added.
+The [Flex Bench Dog](../cbpf/flex_bench_dog.py) locates a workpiece on a
+20 mm worktop hole. Its stop collar rests at Z=0, with a working head
+a nominal 20 mm above the worktop and a slotted stem extending nominally
+20 mm below it. Both heights are independently editable.
+The Free shape has diametral interference at the stem end. Installed
+represents the nominal bore fit; it is not an elastic deformation model.
 
-This is a focused execution probe only: `process: false` remains. Before
-activation, require independent STEP comparison, closed-body measurements
-and saved edit/reopen/restoration checks for the five input dimensions,
-including slot edge persistence. Derive volume from the retained production
-reference, not the candidate. Keep physical elastic preload/print behavior
-outside geometric parity. No new upstream issue or private API workaround.
+| Parameter | Nominal | Changed test value |
+| --- | ---: | ---: |
+| `hole_diameter_mm` | 20 | 19.9 |
+| `interference_mm` | 0.2 | 0.3 |
+| `rim_diameter_mm` | 22 | 22.2 |
+| `above_worktop_mm` | 20 | 25 |
+| `insertion_length_mm` | 20 | 15 |
+| `slot_width_mm` | 1.5 | 1.6 |
+| `slot_corner_radius_mm` | 0.5 | 0.6 |
+| `installed` | 0 (Free) | 1 (Installed) |
 
-## First probe and independent edit oracle
+The slot is 16 mm long at nominal insertion depth. It changes with the
+insertion length, leaving a fixed 4 mm solid root below the worktop. Four concave XY corners are rounded in the cut sketch; the upper termination remains flat. The engraved cube
+logo uses a regular hexagon of centreline radius 4 mm and 0.6 mm wide
+and deep strokes.
 
-Run 47562930385 failed during native execution: the composite TOP selector
-requires one exact top face. Restore the original public point selection for
-that circular chamfer; no geometry substitution. The initial cross fillet
-uses the original four coordinate picks. Parameter persistence remains to be
-proven, especially the slot width and head diameter edits.
+## 2. Test environment
 
-The expected default and ten single-edit/restoration states are derived
-independently from the production source using CadQuery 2.8.0 / OCCT, not
-from the Forge candidate. The source reconstruction gives one valid closed
-solid, bounds ±11 mm in X/Y and ±20 mm in Z, and default volume
-11711.202666879943 mm³. Reference STEP comparison is a separate strict
-requirement (0.05 mm / 0.05 mm³). If this source-derived oracle disagrees
-with the original STEP, investigate the source chamfer/fillet semantics;
-do not relax the tolerance. The candidate remains process-disabled.
+| Component | Role | Defined in |
+| --- | --- | --- |
+| CBPF / SolidCraft | Build, measure, edit and reopen | [Root ci.yml](../../../../ci.yml) |
+| Runner | CAD checks and comparison | [Verification guide](../../../../docs/verification.md) |
+| Independent expectations | Nominal dimensions, volume, parameters and command counts | [model.expected.yml](model.expected.yml) |
+| Behaviour checks | Dimension changes, Installed rule and logo | [model.verify.py](model.verify.py) |
+| Reference | Independent CadQuery 2.8.0 reconstruction | [Reference files](../reference/README.md) |
+| Selection | Three named tests | [Owner ci.yml](../ci.yml) |
 
-Focused run 47563235919 passed on 9d4032f4: all five native inputs,
-ten edit/restore states, two cylinders, native cone, three chamfers,
-one fillet and eleven extrusions. Native volume 11711.202666878050 mm³;
-independent production STEP volume 11711.202666878047 mm³. Local
-CadQuery source oracle differs by less than 0.000000002 mm³. Native
-9.27 s; host 28.05 s. The exact source STEP comparison passed without
-a relaxed tolerance. Enable only in the candidate and run the complete
-active catalog after reconciling the Wall Hook integration. Preserve STL
-and underside camera requirements. Name the initial body FlexBenchDog
-rather than the generic primitive name Cylinder; no geometry change.
+## 3. Verification checks
 
-The independent source reconstruction is reproducible with optional
-CadQuery 2.8.0 via `python reference/reference_calculation.py` from the model
-owner directory. It is not imported by the Forge model or required by CI.
+| ID | Subject | Pass criterion |
+| --- | --- | --- |
+| FB-01 | Body and envelope | One closed solid, nominal bounds (−11,−11,−20) to (11,11,20) mm, volume 11711.40681062187 mm³. |
+| FB-02 | Editable dimensions | All eight nominal parameter names, units and values match YAML. Five original independent dimension changes match the bounds and volumes in section 4. Each restores to nominal. |
+| FB-03 | Free / Installed | One configuration row Normal and one Installed rule driving installed. Unchecked value 0; checked value 1, same envelope, volume 11654.439532946024 mm³. Save and reopen Installed, then restore Free. No configuration errors. |
+| FB-04 | Logo | Eleven surface points match section 4.2; three distinct island faces and a single recessed face for the seven recessed points. |
+| FB-05 | Reference | Compare nominal Free with [regular-logo-reference.step](../reference/regular-logo-reference.step), blob 0b334add2ff25a4fab778487885b8f5c8bbaecf1. Surface deviation ≤0.05 mm, volume difference ≤0.05 mm³, sampling spacing 0.25 mm. |
+| FB-06 | Independent heights | Edit upper and lower height separately and together. Match the independent volume and Z bounds in section 4.3; collar, slot root, both chamfers and engraving retain the specified geometry. Reopen the combined edited state, check Installed and restore Free and both heights. |
 
-## Issue #74 — Installed checkbox qualification, isolated from logo
+| Quantity | Limit |
+| --- | --- |
+| Body bounds and logo height | ±0.0001 mm |
+| Volume | ±0.05 mm³ |
+| Parameter values | Existing runner limit 1e-8 |
+| Body count, closure, parameter names/units, rule state and face counts | Exact |
 
-The maintainer selected a simple assembly-fit representation, not an elastic
-simulation. A single native Installed checkbox drives the cone base
-diameter; unchecked is the original Free geometry. No new CBPF feature is
-required. This isolated branch intentionally retains the original qualified
-logo and two original slots so the checkbox is not confounded by the
-unqualified logo/cross refactor in PR #75.
+These are comparison limits, not manufacturing tolerances. The command
+trace separately checks two cylinders, one cone, three chamfers, four
+sketch fillets, two extrusions and one each of configure, rule and activate.
 
-Independent CadQuery 2.8.0 local execution (the source oracle with a cylindrical
-stem for Installed): Free 11711.202666879943 mm³; Installed
-11654.235389204101 mm³; both one valid solid and bounds ±11 mm in X/Y,
-±20 mm in Z. The STEP reference remains Free and byte-identical.
-The new model-owned test checks the actual configuration drive, geometry,
-parameter, Installed save/reopen and restored Free state; native CI pending.
+## 4. Test cases
 
-## Issue #74 — regular cube artwork candidate
+| Case | Starting point | Action |
+| --- | --- | --- |
+| TC-01 | New model | Nominal geometry, inputs and construction; independent STEP in full/regression |
+| TC-02 | Saved Free | Five dimension change/restore pairs |
+| TC-03 | Saved Free | Switch Installed on, save/reopen, then switch off; measure four states |
+| TC-04 | Saved Free | Independent and combined height edits, changed-state reopen, Installed/Free at combined heights, restore nominal |
 
-The supplied logo shows a point-up regular hexagon and three spokes toward
-upper-left, upper-right and bottom. The proposed CBPF sketch uses one
-RegularPolygon2D and three uncut diamond profiles; no circular pattern,
-precomputed union contour or upstream API change. Existing width and depth
-remain 0.6 mm and the centreline circumradius is 4 mm. The prior single
-cross contour is retained. Installed is the already-qualified independent
-checkbox, unchanged from #79.
+### 4.1 Independent dimensional changes (TC-02)
 
-This intentionally regularizes the old, slightly irregular square-ended
-logo. Independent CadQuery 2.8.0 / cadquery-ocp 7.9.3.1.1 calculation from
-2026-12-06 using a concentric hexagonal ring and three clipped radial bars:
-engraved area 20.66469256391279 mm² (old 21.004932133794284 mm²), new
-Free volume 11711.40681062187 mm³, Installed 11654.439532946024 mm³.
-The retained historical production STEP is untouched. Native run
-47695045886 (d4d611dc) built the regular logo and single cross, passed all
-ten dimensional edits and the Installed checkbox switch/reopen/restore.
-Measured three island centres at Z=20 and centre/downward spoke at Z=19.4.
-The original STEP gate correctly failed: the intentional logo change adds
-0.2041437419 mm³ of material, outside the unchanged 0.05 mm³ tolerance.
-Native elapsed 7.67 s, host pipeline 22.34 s.
+Change one input at a time; restore it before the next change. Use the
+independent volume in the table, not a result measured from the candidate.
+Each restored state has the nominal volume in FB-01.
 
-A separate, independently regenerated regular-logo STEP is now pinned
-in the active expectation, with the original historical reference preserved.
-The source is reference_calculation.py blob 6f8d629f1a42beb5359c5eced60afd25f3fbe623
-at d4d611dc; generated 2026-12-06T20:04:45 UTC with CadQuery 2.8.0.
-See reference/README.md for exact command, toolchain and blob.
-The final native comparison retains the original tolerances; strengthened
-ray assertions check all three spokes, three islands and outer rim in both
-representations. Full qualification on this new reference is pending.
+| Input | Changed value (mm) | Changed volume (mm³) | Restored value (mm) |
+| --- | ---: | ---: | ---: |
+| Hole diameter | 19.9 | 11595.461849569434 | 20 |
+| Diametral interference | 0.3 | 11740.047820955848 | 0.2 |
+| Rim diameter | 22.2 | 11721.507031003151 | 22 |
+| Slot width | 1.6 | 11652.374848217261 | 1.5 |
+| Slot corner radius | 0.6 | 11709.896013692185 | 0.5 |
+
+The bounds remain nominal except for the rim change: X and Y extend to
+±11.1 mm. The independent [reference calculation](../reference/reference_calculation.py)
+generates these volumes. The test reads the nominal values and limits
+from YAML and keeps changed-state volumes independent.
+
+### 4.2 Configuration and logo (TC-03)
+
+Open saved Free. Confirm the Normal row and unchecked Installed rule.
+Enable the rule and activate Normal; check the parameter, volume, body
+and logo. Save this Installed document and reopen it. Repeat the checks
+before disabling the rule and activating Normal again. Restored Free
+must match FB-01. In all four checked states, cast rays along −Z
+from Z=25 mm at these XY points:
+
+| Points (mm) | Expected Z (mm) |
+| --- | ---: |
+| (0,2), (−√3,−1), (√3,−1) | 20 |
+| (0,0), (0,−2), (−√3,1), (√3,1) | 19.4 |
+| (0,4), (2√3,0), (−2√3,0) | 19.4 |
+| (5,0) | 20 |
+
+The first three points must hit distinct faces; the seven recessed
+points must hit the same engraved face. The outside point checks the
+unengraved top surface.
+
+### 4.3 Independent height changes (TC-04)
+
+Keep the collar datum Z=0, the slot roof Z=-4 and all other inputs nominal.
+Change the upper height to 25 mm and restore it; change insertion to 15 mm,
+then upper height to 25 mm. Reopen the combined Free document, enable and
+disable Installed, then restore both heights to 20 mm. Every state is one
+closed body with XY bounds ±11 mm and the following independent geometry
+from the reference calculation:
+
+| Above (mm) | Insertion (mm) | State | Z bounds (mm) | Volume (mm³) |
+| ---: | ---: | --- | --- | ---: |
+| 20 | 20 | Free | -20 to 20 | 11711.406810621869 |
+| 25 | 20 | Free | -20 to 25 | 13282.203137416764 |
+| 20 | 15 | Free | -15 to 20 | 10415.975172082803 |
+| 25 | 15 | Free | -15 to 25 | 11986.771498877701 |
+| 25 | 15 | Installed | -15 to 25 | 11943.981054346315 |
+
+Cast rays from below at (0,0) and (3,3) to check the roof and bottom;
+from +X at Z=0.5 and 1.25 to check radii 10.5 and 11 mm at the fixed
+collar; from +X at 0.3 mm below the head to check radius 9.7 mm.
+At 0.5 mm above the lower end cast a diagonal horizontal ray: the radius
+is `10 + e - 1 + 0.5*(sqrt(1 + (e/insertion)^2) - e/insertion)` mm,
+where e=0.1 mm Free and 0 Installed. At the top, check the island at
+(0,2), recessed centre and outside artwork at (5,0) for heights
+above, above-0.6 and above. Apply the existing position and volume limits.
+Verify the eight saved user parameters and Installed rule after reopen
+and both configuration transitions. These sampled states are not a
+continuous valid-range or mechanical strength qualification.
+
+## 5. Execution
+
+| Mode | Cases | Dimension edits | Configuration transitions | STEP |
+| --- | --- | ---: | ---: | --- |
+| baseline | TC-01 | 0 | 0 | No |
+| focused | TC-01–04 | 15 | 4 | No |
+| full | TC-01–04 | 15 | 4 | Yes |
+| regression | TC-01–04 | 15 | 4 | Yes |
+
+All three behavioural tests are required: the original dimension and
+configuration checks and the independent height relationships.
+
+```bash
+PYTHONPATH=modules/build/src python -m cad_model_build \
+  --repo . --namespace dev --model flex-bench-dog --verification full
+```
+
+## 6. Limitations
+
+The sampled changes do not prove continuous parameter ranges or every
+combination. The nominal Installed and combined-height Free edited states are reopened. The STEP
+comparison covers nominal Free, not Installed. Surface sampling does
+not prove every point on the engraving. No elastic fit, force,
+fatigue or material simulation is implied.
+
+The [historical verification](../../../../docs/dhf/history/design/models/components/flex_bench_dog/verification.md)
+records the earlier design work. The current reference is separate
+from the older production STEP.

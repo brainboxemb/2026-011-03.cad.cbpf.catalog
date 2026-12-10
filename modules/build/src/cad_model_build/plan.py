@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -59,17 +60,23 @@ def resolve_plan(
     selected_ids: tuple[str, ...],
     namespace: str,
     source_ref: str | None = None,
-    forge_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
+    full_models: tuple[str, ...] = (),
 ) -> dict:
-    if verification not in ("baseline", "focused", "full"):
+    if verification not in ("baseline", "focused", "regression", "full"):
         raise BuildConfigError("invalid verification mode")
     allowed = {
         project.stable_branch,
         project.development_branch,
         "test",
+        project.experimental_branch,
     }
+    experimental = project.experimental_branch
+    if namespace == experimental and source_ref != experimental:
+        raise BuildConfigError(f"experiment output requires source ref {experimental}")
+    if source_ref == experimental and namespace != experimental:
+        raise BuildConfigError(f"experiment source requires output namespace {experimental}")
     if namespace not in allowed:
         raise BuildConfigError(
             f"output namespace must be one of {', '.join(sorted(allowed))}"
@@ -77,13 +84,22 @@ def resolve_plan(
     if len(set(selected_ids)) != len(selected_ids):
         raise BuildConfigError("selected model ids must be unique")
 
-    if qualification and (not project.forge.snapshot or verification != "full"
+    if qualification and (not project.forge.snapshot or verification not in ("full", "regression")
                           or namespace != project.development_branch
                           or source_ref not in (None, project.development_branch)):
-        raise BuildConfigError("Preview-free qualification requires full CBPF DEV verification")
+        raise BuildConfigError("Preview-free qualification requires full CBPF DEV verification or regression")
     built_source_sha = source_sha(repo)
     rows = []
     selected = _selected_in_build_order(models, selected_ids)
+    if namespace == experimental and any(not model.process for model in selected):
+        raise BuildConfigError("experiment selection must contain only active models")
+    if (len(set(full_models)) != len(full_models)
+            or (full_models and verification != "regression")
+            or not set(full_models) <= {model.id for model in selected}):
+        raise BuildConfigError("full-model overrides require selected regression owners")
+    if verification == "regression" and (not project.forge.snapshot
+            or namespace not in (project.development_branch, experimental)):
+        raise BuildConfigError("regression requires CBPF development or experiment")
     # Retain previews for owners that supply generated artifacts to consumers.
     execution_inputs = {dep for model in selected for dep in
                         (model.dependencies if model.execution_dependencies is None
@@ -97,7 +113,9 @@ def resolve_plan(
                 {
                     "id": variant.id,
                     "owner": model.id,
-                    "verification": verification,
+                    "verification": "full" if model.id in full_models else verification,
+                    **({"model_tests": {group: list(names) for group, names in model.verification.items()}}
+                       if model.verification is not None else {}),
                     **({"qualification_only": True} if variant.qualification_only else {}),
                     "priority": model.priority,
                     "dependencies": list(model.dependencies),
@@ -161,11 +179,6 @@ def resolve_plan(
             "repository": project.forge.repository,
             "version": project.forge.version,
             **({"snapshot": project.forge.snapshot} if project.forge.snapshot else {}),
-            **(
-                {"qualification_ref": forge_ref}
-                if forge_ref is not None
-                else {}
-            ),
         },
         "solidcraft": {
             "image": project.solidcraft.image,
@@ -175,6 +188,29 @@ def resolve_plan(
         },
         "models": rows,
     }
+
+
+def plan_digest(plan: dict) -> str:
+    """Identify the exact resolved plan regardless of JSON formatting."""
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def require_completed_build(scope: Path, plan: dict) -> None:
+    """Require the successful host report for this exact completed plan."""
+    try:
+        report = json.loads((scope / "host-performance.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("candidate has no valid build completion report") from exc
+    if (not isinstance(report, dict) or report.get("schema") != 1
+            or report.get("status") != "passed"
+            or report.get("source_sha") != plan.get("source_sha")
+            or report.get("verification") != plan.get("verification")
+            or report.get("forge") != plan.get("forge")
+            or report.get("solidcraft") != plan.get("solidcraft")
+            or type(report.get("variant_count")) is not int
+            or report["variant_count"] != len(plan["models"])
+            or report.get("plan_sha256") != plan_digest(plan)):
+        raise ValueError("candidate build completion report is failed or does not match the plan")
 
 
 def write_plan(output_root: Path, plan: dict) -> Path:

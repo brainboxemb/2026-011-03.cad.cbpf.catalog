@@ -1,176 +1,239 @@
-# CornerBracket — independent exp qualification
+# Corner Bracket — Verification Specification
 
-Candidate on Step0070 at 2fe9ed89f56c48c2efeeef854a9750df6a4a4465 / SolidCraft 0.54.1. Preserve the production scpf/model.py and assembly consumers on their original lanes. This is the ordinary HUB75 CornerBracket, not the MFT Rail Corner Bracket.
+## 1. Model description
 
-The byte-pinned production STEP (blob cb81b2c38c4b41e1f157286b97285809602c8407) is the same independent reference used by the S68 upstream fixture. S68 permanent CI 47109618903 and build/dev step0068/examples/corner_bracket_named_operations/production-comparison.json establish reference volume 35136.38448349045 mm³, one closed body, nominal bounds (-12,-12,-60) to (60,12,12), 66 faces, 144 edges and 88 vertices; the upstream fixture passed 0.05 mm comparison (max 0.010313716250066083 mm). These results do not qualify this new class-based source.
+The [Corner Bracket](../cbpf/corner_bracket.py) joins two perpendicular
+members with two recessed screw seats per arm. Its L-shaped XZ profile
+extends along +X and −Z, centred about Y=0. The inner corner can be
+Sharp, Fillet or Chamfer. All three are actual product variants; the
+Fillet variant has the retained [production STEP](../reference/README.md).
 
-Candidate retains six named outline segments, native corner fillet, five chamfers (including generated edge selectors), four exact local wedge cutters, and 16 native hole operations. Use symbolic class fields including material_thickness_mm in place of plywood_thickness; keep plain Enum for create-time corner type. Wedge offsets, lengths and seat coordinates now use those dimensions rather than the upstream fixture's nominal constants. Signed directions use Vector because S70 Axis has no unary negation. Polygon2D is intentionally retained for initial parity with the upstream fixture; Path2D and face-relative hole readability can be reviewed after parity. Do not silently replace exact features or freeze editable dimensions.
+| Parameter | Nominal (mm) | Changed (mm) |
+| --- | ---: | ---: |
+| `arm_width_mm` | 24 | 26 |
+| `arm_height_mm` | 12 | — |
+| `horizontal_arm_length_mm` | 60 | 62 |
+| `vertical_arm_length_mm` | 60 | 63 |
+| `outer_corner_chamfer_mm` | 6 | — |
+| `arm_end_chamfer_mm` | 3 | — |
+| `side_edge_chamfer_mm` | 2 | — |
+| `elephant_foot_relief_mm` | 0.6 | — |
+| `inner_corner_size_mm` (Fillet/Chamfer only) | 4 | 5 |
+| `material_thickness_mm` | 12 | 13 |
+| `bolt_offset_mm` | 12 | 13 |
+| `bolt_spacing_mm` | 18 | 19 |
+| `bolt_y_offset_mm` | 0 | 1 |
+| `bolt_diameter_mm` | 5 | 5.5 |
+| `bolt_clearance_mm` | 0.4 | 0.5 |
+| `head_diameter_mm` | 10 | 10.5 |
+| `head_clearance_mm` | 0.4 | 0.5 |
+| `head_recess_mm` | 1 | 1.2 |
+| `bolt_hole_edge_relief_mm` | 0.2 | 0.25 |
 
-Initial candidate CI checks reference geometry, expected native parameter table and command counts, plus existing tip snapshots. process:true is isolated to the draft branch to run the selected owner; exp remains parked until qualification. Pending: native saved/reopen edits for geometry and hole/wedge placement, independent alternate inner-corner variant tests, model metadata review, full catalog gate. No merge or readiness claim until these pass.
+A dash means nominal evidence only, not a qualified edit range.
 
-## Native consumer evidence
+## 2. Test environment
 
-CI 47126241261 on b2a21f40 verified the first class-based source: reference
-volume and bounds, 19 native user parameters, 5 extrusions, 1 fillet,
-5 chamfers, 4 Boolean cuts, 16 hole operations, and 3 saved snapshots.
-The closed body has 66 faces, 144 edges, 88 vertices; reference maximum
-surface deviation 0.010313716250066083 mm, volume difference 1.4552e-11 mm³.
+| Component | Role | Defined in |
+| --- | --- | --- |
+| SolidCraft / CBPF | Build, measure, save, reopen and edit CAD models | [Root ci.yml](../../../../ci.yml) |
+| Runner | CAD model verification | [Verification guide](../../../../docs/verification.md) |
+| CI selection | Three variant entry points | [Model ci.yml](../ci.yml) |
+| Nominal expectations | Dimensions, parameters, seat geometry, command counts | [Fillet](model.expected.yml), [Sharp](variants/sharp.expected.yml), [Chamfer](variants/chamfer.expected.yml) |
+| Edit tests | Two independent sequences per variant | [Fillet](model.verify.py), [Sharp](variants/sharp.verify.py), [Chamfer](variants/chamfer.verify.py) |
+| Independent calculations | Bounds, volumes, seats and corner profiles | [verification.py](verification.py) |
 
-CI 47127022416 on a8bc8a95 additionally qualified nine cumulative saved-design
-edits, inspecting 16 cylindrical walls and 4 conical faces at every state.
-The four hole position edits leave the volume invariant; all diameter/recess
-edit deltas use analytic volumes of the four concentric cylindrical sections
-and one conical frustum per seat. For the R4→R5 inner corner the independent
-upstream S68 reopen trace provides the +46.50851002851 mm³ regression delta.
-No expectations are fitted to this candidate. Initial verification CI
-47126632981 rejected a sampled axial centroid (4.356025498 vs 4.35 mm).
-Use a separate 0.02 mm sampled-centroid allowance (still verify exact radius,
-centerline and area, plus cone geometry and overall volume); the 0.05 mm STEP
-comparison tolerance and all analytic dimensions remain unchanged.
+## 3. Verification checks
 
-## Readable Path2D and dimensional edit candidate
+The following checks cover the product geometry and its editable dimensions.
 
-The six named XZ profile segments are authored with Right/Up/Left/Down/Close
-instead of explicit coordinate vertices. The geometry and all named selectors
-are intended to be identical; verify again against the byte-pinned STEP.
-Three further cumulative edits cover horizontal length 62, vertical length 63
-and symmetric width 26. Extending an arm changes volume by the added length
-times the constant arm cross-section 24*12 - 2² - 0.6² = 283.64 mm², with the
-end bevels and local wedge cuts translating intact. Increasing the extrusion
-width by 2 adds 2 times the after-corner-modifier planar profile area:
-(62+63+12)*12 - 6²/2 - 3² - 0.6² + (1-pi/4)*5². The side bevels and tip wedge
-cuts are local to the moving broad faces; screw seats remain internal.
-These are predictions to be checked by the next native CI, not observations.
+| ID | Subject | Pass criterion |
+| --- | --- | --- |
+| CB-01 | Body and envelope | Exactly one closed body; minimum (−t,−W/2,−Lv), maximum (Lh,W/2,t), where t is arm height, W width and Lh/Lv arm lengths. |
+| CB-02 | Volume | Nominal volumes below; every edited state matches Appendix A within 0.01 mm³. |
+| CB-03 | Fixing seats | Four seats at the independently calculated stations and lateral offset, each with four cylindrical sections, a 45° conical half-angle and a clear bore axis. Check radii, centres, axial sections and cone geometry. |
+| CB-04 | Reference comparison | Fillet only: compare with unchanged production STEP blob `cb81b2c38c4b41e1f157286b97285809602c8407`; surface deviation ≤0.05 mm, absolute volume difference ≤0.05 mm³, spacing 0.25 mm. |
+| CB-05 | Editable dimensions | 18 inputs for Sharp, 19 for Fillet/Chamfer; exact nominal names and units, values within 1e-8 mm. Edited values must match the requested values and other dimensions must remain unchanged. |
+| CB-06 | Inner corner | At Y=0, compare three surface intersections from +X at Z=−r/4, −3r/4 and −r−1. For Sharp X=0; for Fillet X=r−sqrt(r²−(Z+r)²); for Chamfer X=r+Z; below the corner X=0 for all. Sharp uses fixed sampling datum r=4. |
 
-The full alternate corner-type variants are still unqualified. In particular,
-tangent propagation around a fillet is not equivalent to explicit selection
-of both inner rails (and generated chamfer rails if applicable) for SHARP or
-CHAMFER. S70 face-relative holes are qualified for bounded support faces,
-not automatically for this XZ profile's compound/recessed surfaces. Retain
-exact absolute native entry positions until the new face references are proven.
+| Nominal variant | Volume (mm³) | X at Z=−1 / −3 / −5 (mm) |
+| --- | ---: | --- |
+| Sharp | 35053.328422281185 | 0 / 0 / 0 |
+| Fillet | 35136.38448349045 | 1.354248689 / 0.127016654 / 0 |
+| Chamfer | 35246.196661245405 | 3 / 1 / 0 |
 
-## Path2D and alternate corner-type qualification
+All nominal bounds are (−12,−12,−60) to (60,12,12) mm.
 
-CI 47127530898 on 0b7088ce passed the named Path2D conversion and all twelve
-cumulative saved edits. Nominal STEP max deviation remained 0.010313716250066083
-mm; nominal volume 35136.38448349047 mm³. Length edits yielded
-35646.93083414406 and 36497.85083414405 mm³; width 26 yielded
-39741.86092597418 mm³, matching independent predictions. All 16 cylindrical
-and four conical seat faces passed at every state.
+### Construction check (implementation, not a product requirement)
 
-The next candidate shares an undecorated geometry class between three local
-@component roots (each keeps root parameter binding and no duplicate CAD
-geometry). The initial fillet root remains the default catalog variant and
-retains its complete STEP and saved-edit contracts. Sharp and chamfer roots
-are explicit create-time choices. The sharp branch selects both inside rails;
-the chamfer branch also selects the two generated broad-face edges of the
-named inner chamfer. The fillet branch retains the qualified tangent chain.
+Each arm uses one revolved seat cut and one linear pattern. The SolidCraft
+command trace must contain one extrusion, two revolves, two rectangular
+patterns (one direction each), zero hole operations, zero combines and
+zero mirrors. Sharp: 0 fillets, 4 chamfers; Fillet: 1 fillet, 4 chamfers;
+Chamfer: 0 fillets, 5 chamfers. This checks the selected modeling method,
+not the shape of the manufactured part.
 
-Independent alternate volume predictions relative to sharp, for width W,
-inside relief d, radius r or setback s, use integration across both beveled
-broad faces. Rounded corner adds (1-pi/4)*(W*r²+2*r*d²+2*d³/3). Chamfered corner
-adds W*s²/2+s*(2-sqrt(2))*d²+(2-sqrt(2))²*d³/3. These assume equal-distance
-inner broad-face chamfers and full miter intersections; qualify, not fit,
-against the real native solid. For W=24,d=0.6,r=s=4 the sharp prediction is
-35053.328422281185 mm³, chamfer 35246.196661245405 mm³, and s=5 chamfer
-35354.40754436295 mm³. All variants retain independent bore/seat contracts.
-The sharp variant must publish 18 parameters (not the unused corner size);
-chamfer 19 and six chamfers, no fillet. Draft CI selects all three roots.
-Whether alternate roots should remain visible in the catalog is a separate
-maintainer decision. Default production STEP remains unchanged.
+### 3.1 Fixing-seat geometry
 
-## All three corner types qualified
+Let b=(bolt diameter + bolt clearance)/2, h=(head diameter + head
+clearance)/2, e=edge relief, q=head recess, u=t−q and l=u−(h−b).
+The stations are material thickness + bolt offset, and that station +
+bolt spacing (nominal 24 and 42 mm). The horizontal arm has Z-axis
+seats at (station,Y); the vertical arm has X-axis seats at (Y,−station).
+The following sections use distance from the inner mounting face toward
+the outer face; negate and reverse the intervals for the X-axis seats.
 
-CI 47129066317 on 15c16d39 passed all three native roots on S70. Rounded
-35136.38448349047 mm³ (12 edits, 19 user parameters, 1 fillet/5 chamfers),
-sharp 35053.32842228121 mm³ (18 user parameters, 0 fillets/5 chamfers),
-chamfer 35246.196661245434 mm³ (19 user parameters, 0 fillets/6 chamfers).
-Chamfer setback 5 reopens and edits to 35354.407544362984 mm³. All measured
-volumes match the independently predicted values; each variant is one
-closed body and has four wedge cuts, 16 hole operations, 16 verified
-cylindrical seat faces and four conical seat faces. The default's exact
-historical STEP comparison remains green at 0.010313716250066083 mm.
+| Section | Radius (mm) | Axial interval (mm) | Nominal radius / interval |
+| --- | --- | --- | --- |
+| Bore | b | e to l | 2.7 / 0.2–8.5 |
+| Inner edge relief | b+e | 0 to e | 2.9 / 0–0.2 |
+| Head recess | h | u to t−e | 5.2 / 11–11.8 |
+| Outer edge relief | h+e | t−e to t | 5.4 / 11.8–12 |
 
-## Final regression candidate
+Cone apex is u−h from the inner face (nominal 5.8 mm); cone half-angle
+45°, area π(h+b)(h−b)√2 (nominal 87.74693802862774 mm²).
+The bore axis must be clear in both directions.
 
-Expand the same cumulative hole-location, seat-dimension, arm-length and
-width edits to sharp and chamfer roots: 12 + 11 + 12 = 35 saved edits.
-Expectations use the accepted default geometry plus the independently
-integrated sharp/rounded/beveled corner volume difference for the current
-width and radius/setback. No fitted tolerances. Explicitly verify all four
-through-bore centerlines with native rays at every state; each axis is clear
-across the entire bracket. Requalify all nine enabled owners (11 build
-variants) and build module tests on the unchanged S70 pin. Face-relative
-recess/side-face selection is a separate nonblocking Forge DEV #302.
-No material assignment is invented: the production CornerBracket source
-has no declared material/density/color contract. The three variants are
-retained in the experimental owner to keep their regression coverage.
-The legacy production model and assembly imports remain untouched.
+### 3.2 Comparison limits
 
-## Readable seat and arm-tip authoring — #374
+| Quantity | Limit |
+| --- | --- |
+| Bounds, seat centres/radii and inner-corner coordinates | ±0.0001 mm |
+| Sampled cylindrical axial centroid | ±0.02 mm |
+| Volume | ±0.01 mm³ |
+| STEP comparison | CB-04 limits |
+| Cylinder axis and signed cone axis components | ±0.0001 |
+| Cone apex / half-angle | ±0.0001 mm / ±0.0001° |
+| Cylindrical and conical face area | ±0.01 mm² or ±0.00001% of expected area, whichever is larger |
+| Parameter values | ±0.00000001 mm |
+| Body count, closure, parameter names/units, command counts, clear axes | Exact |
 
-No geometry change. The seat operations are explicit per arm and repeat
-only over two bolt positions. Replace four independently transformed wedge
-extrusions with one positive-side cutter for each arm and an exact XZ
-reflection of each cutter. Reflection is equivalent to the prior negative-Y
-rotations and signed distances; native copy/mirror must preserve the symbolic
-cut length, arm length and half-width dependencies. Expect three extrusions,
-two native mirrors and four Boolean cuts in every variant. Keep all existing
-volume, bounds, bore, cone, ray and STEP tolerances unchanged. Native CI
-must prove the new history and 35 saved edits before acceptance.
+These are CAD comparison limits, not manufacturing tolerances.
 
-Model source organization: corner_bracket.py holds the reusable geometry;
-model.py is the default fillet entry; variants/sharp.py and variants/chamfer.py
-are alternate construction choices, each with its own adjacent independent
-expected JSON. The default expected JSON and production-reference.step stay
-beside model.py because the existing build adapter reads sibling contracts
-and a sibling pinned STEP. No duplicate geometry. S70 requires locally
-declared decorated roots to bind editable parameters, so the three tiny
-entry scripts are retained until that upstream contract changes.
+### 3.3 Test functions and CAD operations
 
-## Native design replacement — maintainer correction
+| Check | Test function | CAD operation |
+| --- | --- | --- |
+| CB-01/02 | Nominal YAML; [check_bracket and expected_volume](verification.py) | Body measurement |
+| CB-03 | Nominal YAML; [screw_seats and check_bracket](verification.py) | Face inspection and bore-axis rays |
+| CB-04 | [verify_saved_reference](../../../../modules/build/src/cad_model_build/reference_verification.py) | STEP import and comparison |
+| CB-05 | Nominal YAML and [parameter verification](../../../../modules/build/src/cad_model_build/parameter_verification.py) | Parameter table before and after each edit |
+| Construction check | Nominal YAML | SolidCraft command trace |
+| CB-06 | [check_inner_profile](verification.py) | Three exact surface rays, `view.pick` |
+| Edited states | [check_sequence](verification.py), `test_parameter_sequence` in each variant | Reopen nominal document, apply cumulative parameter edits and measure |
 
-The maintainer explicitly rejects triangle/wedge repair, even though its mirrored
-implementation passed CI. That previous result is historical evidence only.
-Apply outside/arm-end bevels first, then the broad side bevel, then one native
-print-relief chamfer over the complete exposed mounting-face perimeter including
-the side-bevel-generated junction edges. No local cutter solids, mirrors, repair
-Booleans or overshoot offsets. The operation must resolve corner intersections
-natively. Preserve all fixing-seat operations. First attempt intentionally retains
-the old independent geometry contracts and pinned STEP to detect whether this
-native design is geometrically equivalent; command counts alone are changed.
-If geometry differs, investigate the intended edge setbacks and junction shape
-independently rather than fitting expected volumes or widening tolerances.
-An unsupported selector or kernel failure is a Forge issue, not permission
-to restore the repair wedges. Keep draft until design and native checks pass.
+## 4. Test cases
 
-## S75 native qualification
+| Case | Starting point | Edits | Evidence |
+| --- | --- | ---: | --- |
+| TC-01 Nominal | New model per variant | 0 | CB-01–05 as applicable; Fillet STEP in full/regression |
+| TC-02 Fillet | Saved nominal Fillet | 12 | CB-01–03 each state; CB-06 at marked checkpoints |
+| TC-03 Sharp | Saved nominal Sharp | 11 | Same; skip inner corner size |
+| TC-04 Chamfer | Saved nominal Chamfer | 12 | Same |
+| TC-05 Direct diameters and persistence | Saved nominal model, each of the three variants | 2 per variant | CB-01–03 and CB-05 after each edit; reopen edited model and repeat geometry, parameter and corner checks |
 
-Forge DEV #317 / #321 resolves operation/profile edges with Edges.between.
-Consumer proof PR #378, run 47162528093, on S75 feature head 2068c567:
-FILLET 35136.38448349048 mm³, CHAMFER 35246.19666124542 mm³,
-SHARP 35053.32842228122 mm³. All 35 cumulative saved edits passed;
-16 native hole operations and 16 cylindrical walls per variant. One
-extrusion, no repair solid, no Boolean combine, no mirror. FILLET uses
-one fillet and four chamfers, CHAMFER five chamfers, SHARP four.
-The retained production STEP comparison passed unchanged: max deviation
-0.010313716250066083 mm (limit 0.05 mm), signed volume difference
--2.9103830456733704e-11 mm³. All prior independent geometry and edit
-expectations remain intact. Historical mirrored-wedge experiments above
-are superseded by this native construction and not used by the source.
-Pin the accepted S75 merge c7ceb2d441d209a06920b261684da44b1fa1b10b and requalify all
-12 active variants on the actual integration candidate before merge.
+Apply the edits in this order, retaining the previous values. The first
+checkpoint checks the nominal inner corner size after the spacing edit;
+it is not a check of the entirely unedited state.
 
-## Reusable hole composition candidate (#333)
+| Step | Change (mm) | Expected first / second station (mm) | Additional profile check |
+| --- | --- | --- | --- |
+| 1 | bolt spacing → 19 | 24 / 43 | All |
+| 2 | bolt Y offset → 1 | 24 / 43 | — |
+| 3 | bolt offset → 13 | 25 / 44 | — |
+| 4 | material thickness → 13 | 26 / 45 | — |
+| 5 | bolt clearance → 0.5 | 26 / 45 | — |
+| 6 | head clearance → 0.5 | 26 / 45 | — |
+| 7 | head recess → 1.2 | 26 / 45 | — |
+| 8 | bolt hole edge relief → 0.25 | 26 / 45 | — |
+| 9 | inner corner size → 5 (not Sharp) | 26 / 45 | Fillet, Chamfer |
+| 10 | horizontal arm length → 62 | 26 / 45 | — |
+| 11 | vertical arm length → 63 | 26 / 45 | — |
+| 12 | arm width → 26 | 26 / 45 | All |
 
-Forge DEV PR brainboxemb/lib.py.cad.forge.DEV#341 provides the approved
-composition-first public API. Candidate pin d6a44bfe18d5f578b00c88d831ee8019d963b957 / step0078 is a review
-pin only, not a released upstream version. The four local ordered drilling
-operations are authored once, copied, rotated and positioned on both arms.
-All three variants use the same source. Keep every accepted expected geometry,
-parameter, edit (12 + 11 + 12), command count and STEP tolerance unchanged.
-Do not merge until the upstream step is accepted and this branch has been
-repinned to the accepted revision and requalified against the active catalog.
-Focused native qualification subsequently passed on review pin 3201dcd0dcdb1749a877dfbff2c847bc4f11c4f3 (run 47193070988): FILLET 35136.38448349048 mm³, CHAMFER 35246.19666124542 mm³, SHARP 35053.32842228122 mm³. All 35 cumulative saved edits and 16 native holes per variant passed. Independent STEP maximum deviation 0.010313716250066083 mm (limit 0.05 mm). Shared geometry source shortened by 24 lines. Full active catalog candidate qualification uses latest test-corrected review pin; final acceptance still requires the accepted upstream revision.
+Final bounds (−12,−13,−63) to (62,13,12) mm. Final seat radii
+2.75, 3.0, 5.25, 5.5 mm; centres at stations 26 and 45, Y=1.
+Final expected volumes: Sharp 39601.56626290626 mm³, Fillet
+39741.86092597416 mm³ and Chamfer 39927.64538498802 mm³.
+Use Appendix A for the volume of every row. Each sequence starts from
+its own saved nominal document. The runner checks successful recomputation
+and the expected parameter table after each change. There is no restoration transaction.
 
-Forge DEV #341 full exact-head qualification 47194175247 passed and S78 merged to dev at e402dc8c7adfc4d0448b8d6194b174804d0603b2. This candidate pins that accepted snapshot and requalifies the complete active catalog before integration. Permanent upstream qualification and catalog acceptance remain separate checks.
+### 4.1 Direct seat diameters and persistence (TC-05)
+
+Start again from the saved nominal model. Change the bolt diameter to
+5.5 mm and then the head diameter to 10.5 mm, retaining both clearances
+at 0.4 mm. Seat centres and overall bounds remain nominal. The expected
+volumes follow the seat-volume calculation in Appendix A.
+
+| State | Bore / inner relief / head / outer relief radii (mm) | Sharp volume (mm³) | Fillet volume (mm³) | Chamfer volume (mm³) |
+| --- | --- | ---: | ---: | ---: |
+| Bolt diameter 5.5 | 2.95 / 3.15 / 5.2 / 5.4 | 34899.95063294517 | 34983.00669415444 | 35092.81887190939 |
+| Head diameter also 10.5 | 2.95 / 3.15 / 5.45 / 5.65 | 34804.48286819033 | 34887.53892939960 | 34997.35110715455 |
+
+Save the second state, close it and reopen the saved document. Verify the
+same parameter table, body bounds, volume, all four seats and the three
+corner profile intersections. The same comparison limits apply. See
+`test_direct_seat_diameter_changes` in each variant's test file.
+
+## 5. Test execution
+
+| Mode | Cases | Total edits | Saved nominal STEP comparison |
+| --- | --- | ---: | --- |
+| baseline | TC-01 | 0 | No |
+| focused | TC-01–05 | 41 | No |
+| full | TC-01–05 | 41 | Fillet |
+| regression | TC-01–05 | 41 | Fillet |
+
+Each variant uses its matching Python test file. Both full and regression retain all 41 edits and three edited reopens.
+
+Select the owner explicitly on the work branch; it is excluded from
+ordinary DEV builds. To run locally with Python 3.12, PyYAML and Docker:
+
+```bash
+PYTHONPATH=modules/build/src python -m cad_model_build \
+  --repo . --namespace dev --model corner-bracket --verification full
+```
+
+Evidence is retained in the variant build directories under
+`build/<namespace>/models/`: measurements, parameter verification,
+model-checks, verification scope, command trace and the Fillet
+reference-comparison JSON, where applicable.
+
+## 6. Limitations
+
+- The five unchanged inputs in section 1 have nominal evidence only.
+- Cumulative edits do not prove independent effects or continuous input
+  ranges. The edited diameter state is reopened once per variant; other
+  edited-state reopens and restoration are not checked.
+- The three corner intersections distinguish the variants but do not
+  prove the entire corner surface. Bore rays check the axes, not every
+  point of the openings. The independent STEP comparison covers only
+  nominal Fillet geometry and samples surfaces.
+- The seat is a revolved cut, not a drilling feature. Automatic hole
+  callouts and machining-feature metadata are not verified.
+
+## Appendix A — Independent calculations
+
+Let L=Lh+Lv, W0=24, t=12, a=2 (side bevel), d=0.6 (print relief).
+The sharp nominal volume is 35053.328422281185 mm³ from the accepted
+independent S70/S75 contract. Length delta is (L−120)(W0*t−a²−d²).
+Width delta is (W−W0)[(L+t)t−6²/2−3²−d²].
+
+Added inner-corner material C is zero for Sharp,
+(1−π/4)(Wr²+2rd²+2d³/3) for Fillet, and
+Wr²/2+r(2−√2)d²+(2−√2)²d³/3 for Chamfer.
+
+Using the dimensions of section 3.1, the volume removed by four seats is
+
+S = 4π[b²(l−e)+(b+e)²e+h²(q−e)+(h+e)²e+(h−b)(b²+bh+h²)/3].
+
+Expected volume = variant nominal volume + length delta + width delta +
+(C−C_nominal) − (S−S_nominal). The Python checks read the nominal
+parameters, volume and comparison limits from the matching expected YAML.
+The three nominal volumes satisfy the original sharp-baseline formula;
+this rearrangement retains the independent geometry calculation.
+
+See the [historical verification](../../../../docs/dhf/history/design/models/components/corner_bracket/verification.md)
+and [original requirements](../../../../docs/dhf/history/design/models/components/corner_bracket/requirements.md)
+for the origin of the accepted nominal volumes and derivations.

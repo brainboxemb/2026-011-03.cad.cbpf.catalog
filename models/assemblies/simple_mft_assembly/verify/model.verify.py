@@ -1,4 +1,8 @@
 """Native assembly edits, source comparison and fit of the current installed dog."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from dataclasses import asdict
 from hashlib import sha256
 from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
@@ -10,6 +14,9 @@ from tempfile import TemporaryDirectory
 from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import NativeModelProbe
+
 REFERENCE = {
     "file": "reference/production-reference.step",
     "git_blob": "bd448bd374ceb9560e8eb011d239a93a6c8813a8",
@@ -17,86 +24,156 @@ REFERENCE = {
 }
 
 
-def near(a, b, tol=0.0001):
-    assert isclose(a, b, abs_tol=tol, rel_tol=0), (a, b)
-
-
-def test_native_assembly_edits(model):
+def test_native_assembly_edits(model: NativeModelProbe) -> None:
+    """Verify all root edits and the original reference with explicit design deltas."""
     # Both original root settings remain native; no recompile of model source.
     changes = (("guide_rail_length_mm", 820), ("guide_rail_length_mm", 800),
                ("worktop_thickness_mm", 20), ("worktop_thickness_mm", 18))
-    length, thickness = 800, 18
+    length = model.contract["parameters"]["guide_rail_length_mm"]["value"]
+    thickness = model.contract["parameters"]["worktop_thickness_mm"]["value"]
     for (name, value), state in zip(changes, model.edit_sequence(changes), strict=True):
         if name == "guide_rail_length_mm":
             length = value
         else:
             thickness = value
-        guide, board = state.part("Guide rail"), state.part("Worktop")
-        extension, dog = state.part("Right extension"), state.part("Bench dog")
-        upper, lower, left = (state.part(label) for label in
-                              ("Upper rail", "Lower rail", "Left rail"))
-        assert upper.component == lower.component != left.component
-        near(guide.size[1], length)
-        near(guide.minimum[2], thickness)
-        near(guide.volume, 268064.22 * length / 600, 0.05)
-        near(board.maximum[2], thickness)
-        near(board.volume, 7397527.729135619 * thickness / 18, 0.05)
-        near(extension.maximum[2], thickness)
-        near(extension.volume, 195 * 555 * thickness, 0.05)
-        near(dog.origin[2], thickness)
-        near(dog.volume, 11654.439532946024, 0.05)
-        for rail, length_axis, rail_length in ((upper, 0, 1000),
-                                              (lower, 0, 1000), (left, 1, 519)):
-            near(rail.maximum[2], 0)
-            near(rail.minimum[2], -27)
-            near(rail.size[length_axis], rail_length)
-            # Independently enumerate every complete profile and its arc axes.
-            rounds = [12.5 + 50 * i for i in range(41)
-                      if 12.5 + 50 * i + 6.25 <= rail_length]
-            longitudinal = [37.5 + 100 * i for i in range(21)
-                            if 42.5 + 100 * i <= rail_length]
-            transverse = [87.5 + 100 * i for i in range(21)
-                          if 91.7 + 100 * i <= rail_length]
-            assert len(rounds) + len(longitudinal) + len(transverse) == (40 if rail_length == 1000 else 21)
-            stations = ([(0, y, 6.25) for y in rounds]
-                        + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
-                        + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
-            area = (len(rounds) * pi * 6.25**2
-                    + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
-                    + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
-            near(rail.volume, (55 * 1.25 + pi * (2.5**2 - 1.25**2))
-                 * rail_length - 1.25 * area, 0.05)
-            rail.require_bores([
-                {"axis": "z", "point_mm": [x, y, 0], "radius_mm": radius}
-                for x, y, radius in stations
-            ])
-        lower_insert = state.part("Lower left insert")
-        upper_insert = state.part("Upper left insert")
-        assert lower_insert.component == upper_insert.component
-        for side, positions in (("Lower", (12.5, 62.5)), ("Upper", (31.5, 56.5))):
-            bracket = state.part(f"{side} left bracket")
-            insert = state.part(f"{side} left insert")
-            near(bracket.volume, 49683.07342572093, 0.05)
-            near(bracket.maximum[2], 0)
-            near(insert.volume, 6544.030830062914, 0.05)
-            near(insert.maximum[2], -0.2)
-            bracket.require_bores([
-                *({"axis": "y", "point_mm": [p, 0, 19.5], "radius_mm": 4.25}
-                  for p in positions),
-                *({"axis": "x", "point_mm": [0, p, 19.5], "radius_mm": 4.25}
-                  for p in (12.5, 62.5)),
-                {"axis": "z", "point_mm": [20, 20, 0], "radius_mm": 7},
-                {"axis": "z", "point_mm": [20, 20, 33], "radius_mm": 2.75},
-            ])
-        # Upper X-arm station 31.5 from the end meets the transverse slot
-        # at 487.5 from the lower datum; 56.5 meets the round hole at 462.5.
-        near(519 - 31.5, 487.5)
-        near(519 - 56.5, 462.5)
-        assert 4.2 >= 4  # nominal M8 shank fits slot half-width
+        _check_edited_placements(state, model.contract, length, thickness)
+        _check_work_surface(state, length, thickness)
+        _check_support_rails(state)
+        _check_left_corners(state)
+        _check_clearance(model)
     _check_original_reference(model)
 
 
-def _check_original_reference(model):
+def _check_edited_placements(state, contract, length, thickness):
+    """Check all eleven physical frames and envelopes in the actual edited state."""
+    # The nominal YAML is an independent world-space design contract. Only
+    # guide length and the worktop upper datum change in this edit sequence.
+    thickness_delta = thickness - contract["parameters"]["worktop_thickness_mm"]["value"]
+    nominal_guide = contract["parameters"]["guide_rail_length_mm"]["value"]
+    length_delta = length - nominal_guide
+    tolerance = contract["tolerance_mm"]
+    for expected in contract["assembly"]["placements"]:
+        label = expected["label"]
+        part = state.part(label)
+        minimum = list(expected["minimum"])
+        maximum = list(expected["maximum"])
+        origin = list(expected["frame"]["origin"])
+        if label in ("Worktop", "Right extension"):
+            maximum[2] += thickness_delta
+        elif label in ("Guide rail", "Bench dog"):
+            minimum[2] += thickness_delta
+            maximum[2] += thickness_delta
+            origin[2] += thickness_delta
+        if label == "Guide rail":
+            minimum[1] -= length_delta / 2
+            maximum[1] += length_delta / 2
+
+        for actual, wanted in ((part.minimum, minimum), (part.maximum, maximum),
+                               (part.origin, origin)):
+            for measured, value in zip(actual, wanted, strict=True):
+                near(measured, value, tolerance)
+        for axis in ("x", "y", "z"):
+            for actual, wanted in zip(part.placement["frame"][axis],
+                                      expected["frame"][axis], strict=True):
+                near(actual, wanted, 1e-8)
+        part.observations.append({
+            "kind": "edited_placement", "label": label,
+            "frame": part.placement["frame"],
+            "minimum": part.minimum, "maximum": part.maximum,
+        })
+
+
+def _check_work_surface(state, length, thickness):
+    """Verify the changed stock and guide volumes, plus the installed dog."""
+    guide, board = state.part("Guide rail"), state.part("Worktop")
+    extension, dog = state.part("Right extension"), state.part("Bench dog")
+    near(guide.size[1], length)
+    near(guide.minimum[2], thickness)
+    near(guide.volume, 268064.22 * length / 600, 0.05)
+    near(board.maximum[2], thickness)
+    near(board.volume, 7397527.729135619 * thickness / 18, 0.05)
+    near(extension.maximum[2], thickness)
+    near(extension.volume, 195 * 555 * thickness, 0.05)
+    near(dog.origin[2], thickness)
+    near(dog.volume, 11654.439532946024, 0.05)
+
+
+def _check_support_rails(state):
+    """Check linked rail identity, complete opening axes and section volume."""
+    upper, lower, left = (state.part(label) for label in
+                          ("Upper rail", "Lower rail", "Left rail"))
+    assert upper.component == lower.component != left.component
+    for rail, length_axis, rail_length in ((upper, 0, 1000),
+                                          (lower, 0, 1000), (left, 1, 519)):
+        near(rail.maximum[2], 0)
+        near(rail.minimum[2], -27)
+        near(rail.size[length_axis], rail_length)
+        # Independently enumerate every complete profile and its arc axes.
+        rounds = [12.5 + 50 * i for i in range(41)
+                  if 12.5 + 50 * i + 6.25 <= rail_length]
+        longitudinal = [37.5 + 100 * i for i in range(21)
+                        if 42.5 + 100 * i <= rail_length]
+        transverse = [87.5 + 100 * i for i in range(21)
+                      if 91.7 + 100 * i <= rail_length]
+        assert len(rounds) + len(longitudinal) + len(transverse) == (40 if rail_length == 1000 else 21)
+        stations = ([(0, y, 6.25) for y in rounds]
+                    + [(0, y + dy, 3.2) for y in longitudinal for dy in (-1.8, 1.8)]
+                    + [(x, y, 4.2) for y in transverse for x in (-3.3, 3.3)])
+        area = (len(rounds) * pi * 6.25**2
+                + len(longitudinal) * (3.6 * 6.4 + pi * 3.2**2)
+                + len(transverse) * (6.6 * 8.4 + pi * 4.2**2))
+        near(rail.volume, (55 * 1.25 + pi * (2.5**2 - 1.25**2))
+             * rail_length - 1.25 * area, 0.05)
+        rail.require_bores([
+            {"axis": "z", "point_mm": [x, y, 0], "radius_mm": radius}
+            for x, y, radius in stations
+        ])
+
+
+def _check_left_corners(state):
+    """Check both physical corner interfaces and their distinct bolt stations."""
+    lower_insert = state.part("Lower left insert")
+    upper_insert = state.part("Upper left insert")
+    assert lower_insert.component == upper_insert.component
+    for side, positions in (("Lower", (12.5, 62.5)), ("Upper", (31.5, 56.5))):
+        bracket = state.part(f"{side} left bracket")
+        insert = state.part(f"{side} left insert")
+        near(bracket.volume, 49683.07342572093, 0.05)
+        near(bracket.maximum[2], 0)
+        near(insert.volume, 6544.030830062914, 0.05)
+        near(insert.maximum[2], -0.2)
+        bracket.require_bores([
+            *({"axis": "y", "point_mm": [p, 0, 19.5], "radius_mm": 4.25}
+              for p in positions),
+            *({"axis": "x", "point_mm": [0, p, 19.5], "radius_mm": 4.25}
+              for p in (12.5, 62.5)),
+            {"axis": "z", "point_mm": [20, 20, 0], "radius_mm": 7},
+            {"axis": "z", "point_mm": [20, 20, 33], "radius_mm": 2.75},
+        ])
+    # Upper X-arm station 31.5 from the end meets the transverse slot
+    # at 487.5 from the lower datum; 56.5 meets the round hole at 462.5.
+    near(519 - 31.5, 487.5)
+    near(519 - 56.5, 462.5)
+    assert 4.2 >= 4  # nominal M8 shank fits slot half-width
+
+
+def _check_clearance(model):
+    """Require a complete native interference observation after each root edit."""
+    # Nominal contacts are empty: no unintended overlapping material is allowed.
+    result = query(model.backend, "inspect.interference", {"budget_s": 120})
+    assert result["checked"] == len(model.contract["assembly"]["placements"])
+    assert not result["unchecked"] and not result["budget_exceeded"]
+    assert not result.get("truncated", False) and not result["interferences"]
+    model.edits[-1]["checks"].append({"kind": "edited_interference", "result": result})
+
+
+def near(a, b, tol=0.0001):
+    """Assert an independently derived numerical relationship."""
+    assert isclose(a, b, abs_tol=tol, rel_tol=0), (a, b)
+
+
+def _check_original_reference(model: NativeModelProbe) -> None:
+    """Verify the immutable original assembly and documented design differences."""
     candidates = model.engine.measure()
     assert len(candidates) == 11 and all(body.closed for body in candidates)
     original_candidates = [b for b in candidates if not any(

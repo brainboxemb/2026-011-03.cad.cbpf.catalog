@@ -1,4 +1,8 @@
 """Native length-driven rail edits and persistence."""
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from hashlib import sha256
 from math import isclose, pi
 from pathlib import Path
@@ -8,6 +12,9 @@ from cad_model_build.reference_verification import reference_bytes
 from cad_model_build.snapshot_batch import query
 from runpy import run_path
 
+if TYPE_CHECKING:
+    from cad_model_build.model_probe import Body, NativeModelProbe
+
 _profile = run_path(str(Path(__file__).with_name("folded_rail_profile.py")))
 observe_rail = _profile["observe_rail"]
 length_stations = _profile["length_stations"]
@@ -16,12 +23,13 @@ repeat_stations = _profile["repeat_stations"]
 exercise = run_path(str(Path(__file__).with_name("length_driven_checks.py")))["exercise"]
 
 
-def test_length_driven_rail(model):
+def test_length_driven_rail(model: NativeModelProbe) -> None:
+    """Verify all length thresholds, persistence and the historical opening delta."""
     exercise(model, 250, (50, 68.74, 68.75, 68.76, 91.69, 91.7, 91.71, 100, 142.49, 142.5, 142.51, 150, 350, 1000, 2000, 150, 142.51, 142.5, 142.49, 100, 91.71, 91.7, 91.69, 68.76, 68.75, 68.74, 50, 250), (2000, 50))
     _check_original_repeat_reference(model)
 
 
-def _check_original_repeat_reference(model):
+def _check_original_repeat_reference(model: NativeModelProbe) -> None:
     """Preserve the exact old STEP and require precisely two extra openings."""
     (candidate,) = model.engine.measure()
     assert candidate.closed

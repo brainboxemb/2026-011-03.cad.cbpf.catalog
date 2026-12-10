@@ -1,103 +1,202 @@
-# Native plastic enclosure — production parity
+# Plastic Enclosure — Verification Specification
 
-**Current scope (maintainer decision 2026-12-06):** the original production
-native command plans on both main and dev register four parameters and use
-literal Point3 feature positions. The previous associative XY edit requirement
-was additional functionality, not migration parity. CBPF #210 is deferred at
-low priority. Preserve all eight edit/restore states, native feature history,
-original STEP and tolerances; expect fixed XY boss and snap positions on
-length/width changes, while preserving the demonstrated support-normal
-association. Activation candidate on S108; qualification pending.
+## 1. Model description
 
-The following earlier diagnostics are retained as historical evidence, not
-current acceptance requirements.
+The [Plastic Enclosure](../cbpf/model.py) is an open-top rectangular
+shell with a raised lip, one snap fit, two screw bosses and a central
+rest. It is centred in XY, with its bottom at Z=0. The lip follows the
+top rim and the bosses, snap fit and rest follow the inner floor height.
 
-The original model has four editable dimensions and native Shell, Lip,
-SnapFit, two Boss features, and Rest. Its exact old replay is available in
-build/main/models/plastic-enclosure/solidcraft.json and its published STEP
-is pinned at 6c3474b65b3d9c53359abd4927536806415b256d.
+The accepted design preserves the original production feature positions:
+boss centres (−30, −15) and (30, 15) mm; snap arm planes at Y=19 and
+20.5 mm. These XY positions do not move when the enclosure length or
+width changes. The [production STEP](../reference/README.md) records
+the nominal geometry. [model.yml](../model.yml) describes the model.
 
-The S100 baseline probe reproduces the old replay's numeric positions
-exactly. It deliberately does not claim that those are valid replacements
-for the source's receiver-relative offsets. In the actual design:
-- lip follows the top rim (height and wall thickness);
-- snap follows Y.MAX - 6, and the inner floor;
-- bosses follow X.MIN + 10, Y.MIN + 10 and X.MAX - 10, Y.MAX - 10;
-- the centered rest follows the inner floor.
+| Symbol | Meaning | Model parameter | Nominal | Changed |
+| --- | --- | --- | ---: | ---: |
+| L | Outer length | `length_mm` | 80 mm | 84 mm |
+| W | Outer width | `width_mm` | 50 mm | 54 mm |
+| H | Shell height before lip | `height_mm` | 30 mm | 32 mm |
+| t | Wall and bottom thickness | `wall_mm` | 2 mm | 3 mm |
 
-The nominal independent volume is shell 22112 mm³, lip 496 mm³, snap
-132 mm³, two annular bosses 2*pi*(3.5²-1.25²)*12, rest 1152 mm³.
-Default geometry, bore coordinates, native command counts, exact parameter
-table and original STEP must pass before any edit claims. Then test
-length/width changes against the original semantic positions; do not
-freeze edited dimensions, substitute approximate solids, or publish a
-static-only model. Existing Forge #210 already covers associative
-placement. No new issue or upstream code change is requested.
+Fixed dimensions: lip width 1 mm and height 2 mm; snap arm length 14 mm,
+thickness 1.5 mm and width 6 mm, triangular catch depth 1 mm and length
+2 mm; two Ø7 × 12 mm bosses with Ø2.5 mm bores; 16 × 24 × 3 mm rest.
 
-First focused run 47575409200 measured 24697.81851564578 mm³ and
-correct default bounds. The independent expectation incorrectly treated
-the catch as a rectangular block. Existing qualified Forge S100 native
-snap-fit test (test_plastic_native.py::_volume) specifies a triangular
-catch prism, half the rectangular volume: 126 + 6 = 132 mm³ here.
-Correct only this expectation (no model or tolerance changes); original
-STEP and bore qualification still pending.
+The independent design basis and previous placement decisions are recorded
+in the [historical verification record](../../../../docs/dhf/history/design/models/basic/plastic_enclosure/verification.md).
 
-## Baseline qualified; first associative edit
+## 2. Test environment
 
-Run 47575515825 on 38c26270 passed the independent baseline: one closed
-solid, 24697.81851564578 mm³, 36 faces, all four user dimensions, both
-bore centers, exact native feature command counts and original STEP
-comparison (1.1319951557610695e-12 mm max deviation, zero volume delta).
-The first diagnostic now changes length from 80 to 84 mm on the saved
-native document. The original source fixes the two screw centers 10 mm
-from the respective outside ends; therefore the centers must change
-from X=±30 to X=±32, not stay fixed at the initial numeric positions.
-Independent shell/rim/feature volume is checked before the axes. This is
-a test of the actual source intent, not an accepted literal-position model.
+| Component | Role | Defined in |
+| --- | --- | --- |
+| SolidCraft / CBPF Forge | Build and measure the CAD model | [Root ci.yml](../../../../ci.yml) |
+| Test runner | `cad_model_build`, Python 3.12 | [Verification guide](../../../../docs/verification.md) |
+| CI | Selects model and mode | [CI description](../../../../docs/ci.md) |
+| Test selection | Model and regression groups | [Model ci.yml](../ci.yml) |
+| Nominal expectations | TC-01 and STEP reference | [model.expected.yml](model.expected.yml) |
+| Parameter change tests | TC-02 and TC-03 | [model.verify.py](model.verify.py) |
 
-Run 47575653858 on d7c7feea proves the in-plane limitation: native
-length 80→84 changes the independent total volume and outer bounds as
-expected, but both bore centers remain X=±30 instead of ±32. No edit
-acceptance or workaround. Concrete evidence added to existing Forge #210
-(comment 7446524574), whose native Point3 placement scope already covers
-this boundary. No new issue.
+See the [verification strategy](../../../../docs/dhf/architecture/verification-strategy.md)
+for the choice of inspection method.
 
-Isolate orthogonal support association separately, so a failed length edit
-cannot hide valid height/wall behavior. This focused diagnostic checks
-height 30→32→30 and wall 2→3→2 on the original saved design; exact shell
-and rim volumes plus both inner and outer boss-cylinder areas and axial
-centers must follow the actual floor. This is diagnostic only; the length
-regression remains at d7c7feea and is required before activation.
+## 3. Verification checks
 
-Focused support-normal run 47575963125 / 4ab932a0 passed all four
-height and wall edits/restores, strict native recomputation counters,
-both inner/outer cylindrical walls at both boss stations, and original
-STEP parity. Wall 2→3 moves all boss-cylinder axial centers Z=8→9,
-so the native support normal association is real. It does not imply
-in-plane offsets are associative.
+PE stands for Plastic Enclosure.
 
-Width diagnostic isolates the native SnapFit rather than stopping on the
-already-known boss placement boundary. Exact old production STEP vertices
-335/337/358/366/377/924/939/962/973/1001 establish the two vertical arm
-planes at Y=19 and 20.5 mm. Original SCPF intent is Y.MAX−6; width 50→54
-must shift them to Y=21 and 22.5 mm. The independent edited volume and
-bounds remain checked; the edited state's bore check is omitted only in
-this isolated diagnostic, not accepted as complete parametric parity.
+| ID | Subject | Pass criterion |
+| --- | --- | --- |
+| PE-01 | Solid and dimensions | One closed body, minimum (−L/2, −W/2, 0), maximum (L/2, W/2, H+2). Volume from Appendix A. |
+| PE-02 | Screw bosses and snap arm | Two distinct bore centres (−30, −15) and (30, 15). At each centre, inner radius 1.25 and outer radius 3.5, both cylindrical walls from Z=t to t+12. Snap arm Y-normal planes at 19 and 20.5 mm. |
+| PE-03 | Parameters | Exactly four named mm inputs with requested values, no parameter errors; each change reports successful recomputation or restoration. |
+| PE-04 | Nominal STEP comparison | Pinned reference blob `6c3474b65b3d9c53359abd4927536806415b256d`. Comparator reports identical, maximum sampled deviation ≤0.05 mm, absolute volume difference ≤0.05 mm³; sample spacing 0.25 mm. |
+| PE-05 | Modeling operations | One `solid.box`, one `solid.shell`, one `plastic.lip`, one `plastic.snap_fit`, two `plastic.boss`, one `plastic.rest` in the nominal trace. Implementation check, not a geometry requirement. |
 
-Run 47576105089 / e19b0030 independently confirms the second in-plane
-limitation: after native width 50→54, total volume and outer bounds match,
-but the actual snap-arm planes remain Y=19/20.5 rather than Y=21/22.5 mm.
-Baseline, height/wall support, length and width experiments therefore
-separate native normal association (passes) from in-plane positioning
-(fails for both a boss and snap fit).
+For each cylindrical wall, compare the summed area 2πr × 12 and
+area-weighted axial centre Z=t+6. For the snap arm, compare the Y-normal
+face coordinates and multiplicities within the interval from 17.5 to
+min(22.9, W/2−t−0.1) mm. This excludes the shell wall and other faces in
+the tested configurations. The hole-centre map independently checks
+the two distinct bore centres.
 
-The final pending consumer contract combines all eight edit/restore states,
-including the two bore centers, four bore/boss-cylinder walls, and both
-snap-arm planes. It deliberately expects the source-relative positions;
-it must remain red on S100 until actual associative support is available.
-No workaround, relaxed tolerance or static-only activation. The passing
-normal-support and exact STEP evidence remains available at 4ab932a0.
+### 3.1 Comparison limits
 
-## CBPF catalog transfer
+| Quantity | Limit |
+| --- | --- |
+| Bounds, cylinder radii, centres, axial centre and plane coordinates | ±0.0001 mm |
+| Cylinder axis components (sign ignored) | ±0.0001 |
+| Absolute Y component of selected plane normal compared with 1 | ±0.0001 |
+| Wall area | ±0.01 mm² or ±0.00001% of expected area, whichever is larger |
+| Volume | ±0.05 mm³ |
+| Parameter values | ±0.00000001 mm |
+| Body count, closure, hole count, plane multiplicities, parameter names/units and command counts | Exact |
+| STEP comparison | Limits stated in PE-04 |
 
-Migrated from https://github.com/brainboxemb/2026-011-02.cad.solidcraft/pull/473 (exact head 056933162c9b689a116032e9796008d13a705130). No change to native geometry, expected edit semantics, independent STEP or activation; only active import and directory paths change. Requalify against S107; the in-plane acceptance gate must not be weakened.
+These are numerical CAD comparison limits, not manufacturing tolerances.
+
+### 3.2 Test functions and CAD operations
+
+| Check | Test function and implementation | CAD interface |
+| --- | --- | --- |
+| PE-01 | [`verify_measurements()`](../../../../modules/build/src/cad_model_build/measurements.py) for nominal bounds and volume; `single_body()` and [`_check_enclosure()`](model.verify.py) after edits. | CBPF `engine.measure()` |
+| PE-02 | [`verify_hole_centers()` / `verify_planar_faces()`](../../../../modules/build/src/cad_model_build/parameter_verification.py), [`verify_cylindrical_walls()` / `_verify_cylindrical_walls()`](../../../../modules/build/src/cad_model_build/cylindrical_verification.py). Edited states use [`Body.require_cylindrical_walls()` / `require_planar_faces()`](../../../../modules/build/src/cad_model_build/model_probe.py). | `model.faces` |
+| PE-03 | [`NativeModelProbe.edit_sequence()`](../../../../modules/build/src/cad_model_build/model_probe.py), [`verify_table()`](../../../../modules/build/src/cad_model_build/parameter_verification.py). | `doc.open`, `parameters.change`, `parameters.list` |
+| PE-04 | [`verify_saved_reference()` / `verify_comparison()`](../../../../modules/build/src/cad_model_build/reference_verification.py). | `file.insert_step`, `inspect.compare` |
+| PE-05 | [`execute_model()`](../../../../modules/build/src/cad_model_build/snapshot.py) counts commands. | SolidCraft command trace |
+
+## 4. Test cases
+
+| Case | Starting point | Changes | Test |
+| --- | --- | ---: | --- |
+| TC-01 Nominal | New document | 0 | YAML expectations |
+| TC-02 Edit and restore | Saved nominal model | 8 | `test_parameter_sequence` |
+| TC-03 Combined | Saved nominal model | 1 | `test_combined_parameters` |
+
+### TC-01 — Nominal geometry
+
+Build and save the nominal model. Apply PE-01 and PE-05. Check PE-02
+and PE-03 in the open document in baseline and focused mode; in full
+and regression mode, reopen the saved model, check PE-01 to PE-03
+and compare with the retained STEP according to PE-04.
+
+Expected: overall 80 × 50 × 32 mm, boss wall interval Z=2 to 14 mm,
+fixed XY boss and snap positions, volume 24,697.81851564578 mm³.
+
+### TC-02 — Edit and restore
+
+Open the saved nominal model once. Each pair changes one dimension and
+then restores it before the next pair. Apply PE-01 to PE-03 at every
+state. Boss XY centres and snap Y planes remain fixed.
+
+| Step | Change (mm) | Overall size (mm) | Boss interval Z (mm) | Volume (mm³) |
+| --- | --- | --- | --- | ---: |
+| TC-02.01 | H → 32 | 80 × 50 × 34 | 2–14 | 25,705.82 |
+| TC-02.02 | H → 30 | 80 × 50 × 32 | 2–14 | 24,697.82 |
+| TC-02.03 | t → 3 | 80 × 50 × 32 | 3–15 | 34,657.82 |
+| TC-02.04 | t → 2 | 80 × 50 × 32 | 2–14 | 24,697.82 |
+| TC-02.05 | L → 84 | 84 × 50 × 32 | 2–14 | 25,561.82 |
+| TC-02.06 | L → 80 | 80 × 50 × 32 | 2–14 | 24,697.82 |
+| TC-02.07 | W → 54 | 80 × 54 × 32 | 2–14 | 25,801.82 |
+| TC-02.08 | W → 50 | 80 × 50 × 32 | 2–14 | 24,697.82 |
+
+The final state matches the nominal design.
+
+### TC-03 — Combined change
+
+Open the saved nominal model. Change all four dimensions to 84, 54,
+32 and 3 mm in one request. Apply PE-01 to PE-03.
+
+Expected: overall 84 × 54 × 34 mm, boss interval Z=3 to 15 mm,
+fixed XY boss and snap positions, volume 39,177.818515645784 mm³.
+
+This is the regression edit test. Edited states are checked in memory;
+the saved nominal document is not overwritten.
+
+## 5. Test execution
+
+| Mode | Cases | Parameter changes | Nominal reopen and STEP comparison |
+| --- | --- | ---: | --- |
+| baseline | TC-01 | 0 | No |
+| focused | TC-01 to TC-03 | 9 | No |
+| full | TC-01 to TC-03 | 9 | Yes |
+| regression | TC-01, TC-03 | 1 | Yes |
+
+The model's ci.yml lists both Python tests in the model group and the
+combined edit in the regression group. Plastic Enclosure is excluded
+from ordinary DEV builds but can be selected explicitly.
+
+To run locally with Python 3.12, PyYAML and Docker:
+
+```bash
+PYTHONPATH=modules/build/src python -m cad_model_build \
+  --repo . --namespace dev --model plastic-enclosure --verification full
+```
+
+All required checks must pass. Local evidence is under
+`build/<namespace>/models/plastic-enclosure/`.
+
+| File | Content |
+| --- | --- |
+| `measurements.json` | Nominal body measurements |
+| `parameter-baseline.json` / `parameter-verification.json` | Nominal parameter and face checks |
+| `model-checks.json` | Selected Python tests and edited geometry |
+| `reference-comparison.json` | Independent nominal STEP comparison |
+| `solidcraft.json` | Observed CAD commands |
+| `verification-scope.json` | Selected mode |
+
+CI retains selected verification files and the build plan, not every local file.
+
+## 6. Limitations
+
+- XY feature association to the enclosure edges is not part of the accepted
+  literal-position design. Upstream [CBPF #210](https://github.com/brainboxemb/lib.py.cad.cbpf/issues/210)
+  tracks that separate capability.
+- The edited-state checks measure the boss walls and snap planes, not
+  the complete shell, lip, snap catch or rest shape independently.
+  No bore-floor ray is specified.
+- The sampled STEP comparison covers nominal geometry only.
+- Only the specified parameter states are tested. Arbitrary input ranges
+  and edited-state save/reopen are not qualified.
+- Generic evidence limitations are tracked in [i004](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/177).
+
+## Appendix A — Calculations
+
+The volume is the sum of the shell, lip, snap fit, two annular bosses
+and rest. The shell removes an inner cavity of dimensions
+(L−2t) × (W−2t) × (H−t). The lip is a 2 mm high ring, 1 mm wide
+along the inner rim.
+
+| Component | Independent formula | Nominal (mm³) | Combined (mm³) |
+| --- | --- | ---: | ---: |
+| Shell | LWH − (L−2t)(W−2t)(H−t) | 22,112 | 36,576 |
+| Lip | 2[(L−2t+2)(W−2t+2) − (L−2t)(W−2t)] | 496 | 512 |
+| Snap fit | 14×1.5×6 + 2×1×6/2 | 132 | 132 |
+| Two bosses | 2π(3.5²−1.25²)×12 | 805.82 | 805.82 |
+| Rest | 16×24×3 | 1,152 | 1,152 |
+| Total | Sum | 24,697.82 | 39,177.82 |
+
+The formula reproduces all eight retained edit/restore volume values.
+It assumes these features remain separate except for their intended
+connections to the shell. Values in the tables are rounded; the tests
+use unrounded expectations.

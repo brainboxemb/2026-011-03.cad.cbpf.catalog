@@ -9,9 +9,9 @@ import shutil
 import subprocess
 import tempfile
 
-import yaml
 
-from cad_model_build.verification_paths import load_expectations
+from cad_model_build.plan import require_completed_build
+from cad_model_build.verification_paths import load_expectations, verification_path
 
 from .history import _json
 from .items import discover_models
@@ -83,18 +83,12 @@ def _expected_variants(repo, project, owners):
         if model.id not in owners:
             continue
         observed_owners.add(model.id)
-        config = yaml.safe_load((model.root / "ci.yml").read_text(encoding="utf-8"))
-        variants = ([{"id": model.id, "source": config["source"]}]
-                    if "source" in config else config["variants"])
-        for qualification, entries in ((False, variants),
-                                       (True, config.get("qualifications", []))):
-            for entry in entries:
-                variant_id = entry["id"]
-                if variant_id in inventory:
-                    raise ValueError("Duplicate expected promotion variant")
-                source = (model.root / entry["source"]).relative_to(repo).as_posix()
-                inventory[variant_id] = (model.id, source, qualification,
-                                         model.root.relative_to(repo).as_posix())
+        for variant in model.variants:
+            source = (model.root / variant.source).relative_to(repo).as_posix()
+            groups = ({key: list(names) for key, names in model.verification.items()}
+                      if model.verification is not None else None)
+            inventory[variant.id] = (model.id, source, variant.qualification_only,
+                                     model.root.relative_to(repo).as_posix(), groups)
     if observed_owners != set(owners):
         raise ValueError("Promotion owner configuration mismatch")
     return inventory
@@ -174,18 +168,17 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
             or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]
             or plan.get("forge", {}).get("repository") != project.forge.repository):
         raise ValueError("Promotion build plan mismatch")
-    configured_runtime = yaml.safe_load((repo / "ci.yml").read_text(encoding="utf-8"))["dependencies"]["solidcraft"]
-    runtime = {key: configured_runtime[key] for key in ("image", "version")}
-    if configured_runtime.get("allowed_paths"):
-        runtime["allowed_paths"] = configured_runtime["allowed_paths"]
+    runtime = {"image": project.solidcraft.image, "version": project.solidcraft.version}
+    if project.solidcraft.allowed_paths:
+        runtime["allowed_paths"] = list(project.solidcraft.allowed_paths)
     if plan.get("solidcraft") != runtime:
         raise ValueError("Promotion runtime configuration mismatch")
     rows = plan["models"]
     ids = [row["id"] for row in rows]
     inventory = _expected_variants(repo, project, expected["models"])
     if (not rows or len(set(ids)) != len(ids) or set(ids) != set(inventory)
-            or any((row["owner"], row["source"], row.get("qualification_only", False), row["root"])
-                   != inventory[row["id"]] for row in rows)):
+            or any((row["owner"], row["source"], row.get("qualification_only", False),
+                    row["root"], row.get("model_tests")) != inventory[row["id"]] for row in rows)):
         raise ValueError("Promotion model inventory mismatch")
     if {entry.name for entry in (bundle / "models").iterdir()} != set(ids):
         raise ValueError("Unexpected promotion model evidence directories")
@@ -202,23 +195,17 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         cbpf = owner / "cbpf"
         if not source.is_relative_to(cbpf):
             raise ValueError("Promotion source is outside the owner CBPF directory")
-        # Same owner-local mapping as the build verifier. Reject obsolete
-        # adjacent files rather than accepting a missing migrated contract.
-        for suffix in (".expected.json", ".expected.yml", ".verify.py"):
-            if source.with_suffix(suffix).exists():
-                raise ValueError("Obsolete source-adjacent verification sidecar")
-        verify_source = owner / "verify" / source.relative_to(cbpf)
-        if verify_source.with_suffix(".expected.json").exists():
-            raise ValueError("Obsolete JSON verification contract")
-        expectation = verify_source.with_suffix(".expected.yml")
-        model_checks = verify_source.with_suffix(".verify.py").is_file()
         try:
+            expectation = verification_path(source, ".expected.yml")
+            model_checks = verification_path(source, ".verify.py").is_file()
             contract = load_expectations(expectation) if expectation.is_file() else {}
         except RuntimeError as exc:
-            raise ValueError(f"Invalid promotion verification contract: {model_id}") from exc
+            raise ValueError(f"Invalid promotion verification contract: {model_id}: {exc}") from exc
+        if contract.get("model_checks", False) and not model_checks:
+            raise ValueError("Promotion model contract requires its Python tests")
         model_dir = bundle / "models" / model_id
         scope = _read_json(model_dir / "verification-scope.json")
-        if (scope.get("profile") != "full"
+        if (scope.get("profile") != "full" or scope.get("status") != "passed"
                 or scope.get("model_contract") != expectation.is_file()
                 or scope.get("qualification") != ("performed" if expectation.is_file() else "no-contract")):
             raise ValueError("Promotion model verification scope mismatch")
@@ -246,15 +233,54 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         required = []
         if "parameters" in contract:
             required.append("parameter-verification.json")
+        groups = inventory[model_id][4]
         if model_checks:
-            if scope.get("model_checks") is not True:
-                raise ValueError("Promotion model checks missing")
+            _validate_model_checks(scope, _read_json(model_dir / "model-checks.json"), groups)
             required.append("model-checks.json")
+        elif (groups is not None or scope.get("model_checks") is not False
+              or scope.get("model_test_selection") != "not_requested"
+              or scope.get("selected_model_tests") != []
+              or scope.get("model_checks_execution") != "not_requested"):
+            raise ValueError("Unexpected promotion model checks scope")
         if "reference_step" in contract:
             required.append("reference-comparison.json")
         for filename in required:
             if _read_json(model_dir / filename).get("status") != "passed":
                 raise ValueError(f"Unsuccessful promotion evidence: {model_id}/{filename}")
+    # Reuse the same exact host completion check as the candidate publisher.
+    # This is additional to, not a replacement for, full model qualification.
+    require_completed_build(bundle, plan)
+
+
+def _validate_model_checks(scope, report, groups):
+    """Match the complete selected test inventory to the actual passed results."""
+    if scope.get("model_checks") is not True:
+        raise ValueError("Promotion model checks missing")
+    if report.get("profile") == "regression" or report.get("test_selection") == "regression":
+        raise ValueError("Reduced regression tests cannot qualify a release")
+    group = "model" if groups is not None else "all"
+    names = scope.get("selected_model_tests")
+    execution = scope.get("model_checks_execution")
+    if (not isinstance(names, list) or not names
+            or not all(isinstance(name, str) and name.startswith("test_") for name in names)
+            or len(set(names)) != len(names)
+            or (groups is not None and names != groups["model"])
+            or scope.get("model_test_selection") != group
+            or report.get("test_selection") != group
+            or report.get("selected_tests") != names
+            or execution not in ("independent", "shared-assembly-edits")
+            or report.get("profile") != "full"
+            or report.get("model_checks_execution") != execution):
+        raise ValueError("Incomplete or inconsistent promotion model test selection")
+    tests = report.get("tests")
+    if (not isinstance(tests, list) or len(tests) != len(names)
+            or any(not isinstance(test, dict) or not isinstance(test.get("name"), str)
+                   or test.get("status") != "passed" or not isinstance(test.get("edits"), list)
+                   or not test["edits"] for test in tests)):
+        raise ValueError("Incomplete or unsuccessful promotion model test results")
+    actual = [test["name"] for test in tests]
+    if (actual != names if execution == "independent" else sorted(actual) != sorted(names)):
+        raise ValueError("Promotion model test result inventory mismatch")
 
 
 def stage_bundle(repo, project, expected):
@@ -301,7 +327,7 @@ def retain_full_publication(repo, project, branch, selection, modules, models):
 def retain_dev_qualification(repo, project, branch, selection, modules, models):
     """Make complete, successful independent DEV evidence reusable by promotion."""
     if (branch != project.development_branch or not project.forge.snapshot
-            or selection.verification != "full" or selection.forge_ref is not None
+            or selection.verification != "full"
             or set(selection.tasks) != {"test", "build"}):
         return
     # An impacted build-module change may cover all models while selecting
@@ -323,7 +349,7 @@ def retain_full_dev_candidate(repo, project, branch, selection, modules, models,
             or os.environ.get("GITHUB_EVENT_NAME") != "pull_request"
             or os.environ.get("GITHUB_BASE_REF") != project.development_branch
             or namespace not in (project.development_branch, "test")
-            or "build" not in selection.tasks or selection.forge_ref is not None):
+            or "build" not in selection.tasks):
         return
     if {m.id for m in models} != {m.id for m in discover_models(repo, project) if m.process}:
         return
