@@ -1,9 +1,9 @@
 schema: 1
-branch: issue/381-ci-architecture
+branch: issue/383-restore-exp-lane
 
-modules:
-  - ci
-  - pages
-models: []
+modules: all
+models: all
 tasks:
   - test
+  - build
+verification: full

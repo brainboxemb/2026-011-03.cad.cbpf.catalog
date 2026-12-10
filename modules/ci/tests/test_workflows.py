@@ -50,7 +50,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertIn("if: github.event_name == 'pull_request'", text)
         self.assertIn("contents: read", text)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
             text,
         )
         self.assertIn("publish-test:", text)
@@ -108,9 +108,9 @@ class WorkflowBoundaryTests(unittest.TestCase):
     def test_pages_are_dispatched_after_build_without_blocking_ci(self):
         ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
         pages = Path(".github/workflows/pages.yml").read_text(encoding="utf-8")
-        self.assertIn("push:\n    branches: [dev, main]", ci)
+        self.assertIn("push:\n    branches: [dev, main, exp]", ci)
         self.assertIn(
-            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main')",
+            "if: inputs.mode != 'qualification' && github.event_name != 'pull_request' && (github.ref_name == 'dev' || github.ref_name == 'main' || github.ref_name == 'exp')",
             ci,
         )
         self.assertIn("actions: write", ci)
@@ -132,6 +132,8 @@ class WorkflowBoundaryTests(unittest.TestCase):
         qualify = jobs["qualification"]
         self.assertNotIn("needs", schedule)
         self.assertIn("github.ref_name == 'dev'", schedule["if"])
+        self.assertNotIn("github.ref_name == 'exp'", schedule["if"])
+        self.assertIn("github.ref_name == 'exp'", jobs["build"]["if"])
         self.assertIn("--ref dev", str(schedule["steps"]))
         self.assertIn("qualification_scope=impacted", str(schedule["steps"]))
         self.assertEqual(workflow[True]["workflow_dispatch"]["inputs"]

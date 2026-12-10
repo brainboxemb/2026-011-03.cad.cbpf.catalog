@@ -357,15 +357,18 @@ class PublishScopeTests(unittest.TestCase):
 
 
 class PermanentPublicationTests(unittest.TestCase):
-    def test_experiment_cannot_publish_any_scope(self):
+    def test_experiment_cannot_publish_other_scopes_or_incremental_output(self):
         project = SimpleNamespace(stable_branch="main", development_branch="dev",
                                   experimental_branch="exp", output_root=Path("build"))
         with patch("cad_model_build.publish.load_project", return_value=project), \
              patch("cad_model_build.publish._prepare_worktree") as worktree:
-            for namespace, source in (("exp", "exp"), ("test", "exp"), ("dev", "exp"), ("exp", "topic")):
-                with self.subTest(namespace=namespace, source=source), self.assertRaisesRegex(PublishError, "disabled"):
+            for namespace, source, full in (("exp", "exp", False), ("test", "exp", True),
+                                            ("dev", "exp", True), ("main", "exp", True),
+                                            ("exp", "topic", True), ("exp", "dev", True)):
+                with self.subTest(namespace=namespace, source=source, full=full), self.assertRaisesRegex(
+                        PublishError, "matching EXP source"):
                     publish(repo=Path("."), namespace=namespace, source_ref=source,
-                            source_sha="a" * 40, full=True)
+                            source_sha="a" * 40, full=full)
             worktree.assert_not_called()
 
     def test_independent_qualification_cannot_publish(self):
@@ -500,6 +503,36 @@ class LocalGitPublicationTests(unittest.TestCase):
                                      plan_digest(json.loads((self.repo / "build/test/build-plan.json").read_text())))
         for branch in ("main", "dev", "exp", "topic"):
             self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_exp_replaces_only_its_scope_on_real_git_remote(self):
+        before = self.trees()
+        self.materialize(self.repo / "build/exp", "exp", "exp", ("a", "b"), "candidate")
+        with self.assertRaisesRegex(PublishError, "exactly one active owner"):
+            publish_permanent(repo=self.repo, namespace="exp", source_ref="exp", source_sha=self.sha)
+        self.assertEqual(before, self.trees())
+        shutil.rmtree(self.repo / "build/exp")
+        self.git(self.repo, "checkout", "-b", "exp", self.sha)
+        config = self.repo / "models/b/ci.yml"
+        config.write_text(config.read_text() + "process: false\n")
+        self.git(self.repo, "add", "models/b/ci.yml")
+        self.git(self.repo, "commit", "-m", "park other experimental owner")
+        self.git(self.repo, "push", "origin", "exp")
+        original = self.sha
+        self.sha = self.git(self.repo, "rev-parse", "HEAD")
+        self.materialize(self.repo / "build/exp", "exp", "exp", ("a",), "exp")
+        commit = publish_permanent(repo=self.repo, namespace="exp", source_ref="exp", source_sha=self.sha)
+        self.assertEqual(commit, self.git(self.remote, "rev-parse", "refs/heads/build"))
+        after = self.trees()
+        self.assertNotEqual(before["exp"], after["exp"])
+        for sibling in ("main", "dev", "test"):
+            self.assertEqual(before[sibling], after[sibling])
+        self.assertEqual(self.show("exp/models/a/model.sc"), "exp-a")
+        plan = json.loads(self.show("exp/build-plan.json"))
+        self.assertEqual([row["id"] for row in plan["models"]], ["a"])
+        self.assertEqual(plan["source_sha"], self.sha)
+        self.assertEqual(plan["source_ref"], "exp")
+        for other in ("main", "dev", "topic"):
+            self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{other}"), original)
 
     def test_rolling_publication_cli_imports_only_stable_publisher(self):
         stable_package = self.publisher / "modules/build/src/cad_model_build"

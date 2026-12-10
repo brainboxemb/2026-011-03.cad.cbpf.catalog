@@ -152,7 +152,7 @@ def dispatch_workflow(repository: str, workflow: str, ref: str, token: str,
 
 def dispatch_merged_revision(repository: str, base: str, sha: str, token: str) -> None:
     """Bind the CI request to the merge result, not a possibly stale ref."""
-    if base not in {"dev", "main"} or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+    if base not in {"dev", "main", "exp"} or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise MergePolicyError("invalid merged revision")
     # GitHub can acknowledge the merge before the branch ref has propagated.
     # A bounded wait avoids dispatching against that previous revision.
