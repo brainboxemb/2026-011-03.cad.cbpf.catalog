@@ -38,12 +38,13 @@ def _expectations(repo, row):
         return None, None, f"Expectation file unavailable: {exc}"
 
 
-def _evidence(folder, filename, requested):
+def _evidence(folder, filename, requested, *, applicable=True):
     data = _read(folder / filename) if folder is not None else None
     if data is not None:
         status = data.get("status", "recorded") if isinstance(data, dict) else "recorded"
     else:
-        status = "not recorded" if requested else "not requested"
+        status = ("not recorded" if requested else
+                  "not requested" if applicable else "not applicable")
     return data, status
 
 
@@ -67,16 +68,22 @@ def _variant(scope, repo, row, profile, *, use_evidence=True):
     measured = _read(folder / "measurements.json") if use_evidence else None
     full_geometry = mode in ("full", "regression")
     parameter_file = "parameter-verification.json" if full_geometry else "parameter-baseline.json"
-    params, parameter_status = _evidence(evidence_folder, parameter_file, "parameters" in expected)
+    params, parameter_status = _evidence(evidence_folder, parameter_file, "parameters" in expected,
+                                         applicable="parameters" in expected)
     checks_requested = record.get("model_checks", mode == "focused" or
                                   (full_geometry and expected.get("model_checks", False)))
-    checks, checks_status = _evidence(evidence_folder, "model-checks.json", checks_requested)
+    checks, checks_status = _evidence(evidence_folder, "model-checks.json", checks_requested,
+                                      applicable=bool(expected.get("model_checks") or checks_requested))
     reference, reference_status = _evidence(
-        evidence_folder, "reference-comparison.json", full_geometry and "reference_step" in expected)
-    assembly, assembly_status = _evidence(evidence_folder, "assembly-verification.json", "assembly" in expected)
+        evidence_folder, "reference-comparison.json", full_geometry and "reference_step" in expected,
+        applicable="reference_step" in expected)
+    assembly, assembly_status = _evidence(evidence_folder, "assembly-verification.json", "assembly" in expected,
+                                          applicable="assembly" in expected)
     joint_file = "joint-verification.json" if full_geometry else "joint-baseline.json"
-    joint, joint_status = _evidence(evidence_folder, joint_file, "joint_motion" in expected)
-    drawings, drawing_status = _evidence(evidence_folder, "drawing-artifacts.json", bool(row.get("drawings")))
+    joint, joint_status = _evidence(evidence_folder, joint_file, "joint_motion" in expected,
+                                    applicable="joint_motion" in expected)
+    drawings, drawing_status = _evidence(evidence_folder, "drawing-artifacts.json", bool(row.get("drawings")),
+                                         applicable=bool(row.get("drawings")))
     rpc = profile.get("direct_rpc", {})
     return {
         "id": row["id"], "mode": mode, "profile": profile, "record": record,
@@ -88,10 +95,12 @@ def _variant(scope, repo, row, profile, *, use_evidence=True):
         "reference": reference or {}, "folder": evidence_folder,
         "changes": rpc.get("parameters.change", {}).get("count"),
         "statuses": {
-            parameter_file: parameter_status, "model-checks.json": checks_status,
-            "reference-comparison.json": reference_status,
-            "assembly-verification.json": assembly_status,
-            joint_file: joint_status, "drawing-artifacts.json": drawing_status,
+            parameter_file: ("Parameter verification", parameter_status),
+            "model-checks.json": ("Model-specific checks", checks_status),
+            "reference-comparison.json": ("Independent STEP comparison", reference_status),
+            "assembly-verification.json": ("Assembly verification", assembly_status),
+            joint_file: ("Joint verification", joint_status),
+            "drawing-artifacts.json": ("Drawing exports", drawing_status),
         },
     }
 
@@ -120,16 +129,21 @@ def _variant_details(scope, item):
     nominal = ("passed" if contract and item["verification"] == "passed" else
                "not confirmed" if contract else "no contract")
     lines.append(f"| Nominal geometry | {nominal} |")
-    for filename, status in item["statuses"].items():
+    for filename, (title, status) in item["statuses"].items():
         path = item["folder"] / filename if item["folder"] is not None else None
-        label = (f"[{filename}]({path.relative_to(scope).as_posix()})"
-                 if path is not None and path.is_file() else filename)
+        label = (f"[{title}]({path.relative_to(scope).as_posix()})"
+                 if path is not None and path.is_file() else title)
         lines.append(f"| {label} | {_cell(status)} |")
     edits = item["params"].get("edits", [])
     reopens = sum(edit.get("after_persistence") == "passed" for edit in edits)
     if edits or item["params"].get("status"):
-        lines += ["", f"Completed saved-model edits: {len(edits)}; edited reopens passed: {reopens}."]
-    for test in item["checks"].get("tests", []):
+        lines += ["", f"Declared parameter sequence: {len(edits)} completed edits; edited reopens passed: {reopens}."]
+    tests = item["checks"].get("tests", [])
+    if tests:
+        lines += ["", f"Model-specific checks: {len(tests)} recorded tests, "
+                  f"{sum(len(test.get('edits', [])) for test in tests)} recorded edits. "
+                  "These can share transactions with the declared parameter sequence."]
+    for test in tests:
         lines.append(f"- {_cell(test['name'])}: **{_cell(test.get('status', 'not recorded'))}**; "
                      f"{len(test.get('edits', []))} recorded edits.")
     reference = item["reference"]
