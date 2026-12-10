@@ -1,5 +1,5 @@
-"""Original five-panel plywood cabinet; native S100 component assembly."""
-from cbpf import assembly
+"""Original five-panel plywood cabinet with mitred glazing retainers."""
+from cbpf import *
 
 import WoodDisplayV1Assemblies
 import WoodDisplayV1Materials
@@ -12,6 +12,8 @@ GLASS_THICKNESS_MM = 4.0
 
 @assembly
 class Hub75DisplayCase:
+    """Assemble the V1 cabinet around a fixed window and five panels."""
+
     opening_width_mm = 844.0
     opening_height_mm = 362.0
     panel_recess_depth_mm = 25.0
@@ -57,7 +59,7 @@ class Hub75DisplayCase:
             glazing_wood_width_mm=self.glazing_wood_width_mm,
             glazing_wood_depth_mm=self.glazing_wood_depth_mm,
         )
-        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.PLEXIGLASS).instance(
+        # Window stock remains fixed; center it vertically in the opening\n        # and seat its front face against the rear of the glazing retainers.\n        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.PLEXIGLASS).instance(
             name="Window", width_mm=GLASS_WIDTH_MM,
             depth_mm=GLASS_THICKNESS_MM, height_mm=GLASS_HEIGHT_MM,
         ).at(y=self.glazing_wood_depth_mm,
