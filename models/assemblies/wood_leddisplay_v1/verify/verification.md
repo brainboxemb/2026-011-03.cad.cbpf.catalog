@@ -23,6 +23,27 @@ sample spacing. These are verification limits, not manufacturing tolerances.
 | V1-08 | Nominal geometry matches the immutable 23-body production STEP at the stated tolerances; retain independent profiles and existing linked-definition comparison proof. | Full STEP comparison and reference contract |
 | V1-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed wood frame without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 23 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
 
+## Panel orientation and front clearance
+
+The LED front face is local Z=0. The electronics are behind it along
+local +Z, which points along cabinet +Y on every panel. The five
+occurrence origins are at Y=25 nominal and Y=27 in the existing recess
+edit. The Basic envelope remains 14.5 mm deep and its front is 9 mm
+behind the window at nominal dimensions (11 mm at recess=27).
+
+| Panels (left to right in world X) | Local X | Local Y | Local Z |
+|---|---|---|---|
+| 1, 3, 5 | −X | +Z | +Y |
+| 2, 4 | +X | −Z | +Y |
+
+Verify the signed occurrence frames at nominal and all existing
+edited/reopened states, with direction tolerance 1e−8. The recess test
+also checks the front origin and window clearance directly. This
+alternation follows the existing five-panel screen layout; it does not
+yet qualify the actual data-chain assignment, mating plugs, cable
+routing or Detailed rear geometry. The original Basic-envelope STEP
+reference remains unchanged.
+
 ## Assembly review view
 
 The stored presentation uses the following fixed world Y offsets (mm).

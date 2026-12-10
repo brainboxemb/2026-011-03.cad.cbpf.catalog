@@ -128,3 +128,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Display assembly view composition | [0123-display-view-composition.md](0123-display-view-composition.md) |
 | MFT assembly view composition | [0124-mft-view-composition.md](0124-mft-view-composition.md) |
 | Separate occluded MFT review members | [0125-mft-review-projection.md](0125-mft-review-projection.md) |
+| Orient HUB75 panel fronts towards glazing | [0126-panel-front-orientation.md](0126-panel-front-orientation.md) |

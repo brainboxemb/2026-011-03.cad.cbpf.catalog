@@ -69,6 +69,19 @@ def test_panel_recess(model: NativeModelProbe) -> None:
         near(panel.minimum[1], 27, "panel front recess")
         near(panel.size[1], 14.5, "panel thickness unchanged")
         near(panel.origin[0], (index - 3) * 160, "panel pitch")
+        near(panel.origin[1], 27, "LED front datum")
+        frame = panel.placement["frame"]
+        upright = index % 2 == 1
+        expected_axes = {
+            "x": (-1 if upright else 1, 0, 0),
+            "y": (0, 0, 1 if upright else -1),
+            "z": (0, 1, 0),
+        }
+        for axis, expected in expected_axes.items():
+            for actual, direction in zip(frame[axis], expected, strict=True):
+                near(actual, direction, f"panel {index} local {axis} direction", 1e-8)
+        near(panel.origin[1] - state.part("Window").maximum[1], 11,
+             "LED front clearance to window")
     near(state.part("Window").minimum[1], 12, "window stays fixed")
     _check_assembly_review(state)
 
