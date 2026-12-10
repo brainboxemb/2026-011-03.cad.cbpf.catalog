@@ -70,7 +70,7 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
             labeled_paths[p["label"]] = tuple(row["path"])
             placement_labels[p["label"]] = {
                 "path": row["path"], "component": row["component"],
-                "body_count": len(row["bodies"]),
+                **({"body_count": len(row["bodies"])} if len(row["bodies"]) > 1 else {}),
             }
         if p.get("no_children", False) and definitions[row["component"]].get("children"):
             raise RuntimeError("Unexpected child components in multi-body definition")
