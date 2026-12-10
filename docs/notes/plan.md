@@ -21,8 +21,8 @@ readable source ownership/documentation, and independent efficient verification.
 Current review priorities:
 
 - #133: repository-wide CAD source ownership audit. Initial screen covered all 98 model Python files; resolve the findings owner by owner, starting with the three one-use coupler profile lists (Change 0085). Review the real source, not only helper counts.
-- #348: per-build report accepted (Change 0086). Add a read-only cross-run catalog overview (Change 0087); automatic refresh and durable retention remain open. Keep evidence scoped to exact revisions and verification profiles.
-- #351: establish and apply a consistent source filename, module and directory naming convention. Preserve physical names, public IDs, references and qualification while renaming source paths.
+- #348: per-build report (Change 0086) and read-only cross-run catalog overview (Change 0087) accepted. Automatic refresh, durable retention and authenticated end-to-end CLI scan remain open. Keep evidence scoped to exact revisions and verification profiles.
+- #351: lowercase reusable module naming rule and first two Latch files accepted (Change 0088). Continue MFT imports (Change 0089), HUB75 and wood-display source groups, then owner-directory and acronym review. Preserve physical names, public IDs and independent verification.
 - #10: profile and reduce individual model build and verification cost. Investigate long-running variants instead of accepting elapsed time as an explanation; retain independent checks and use controlled comparisons.
 
 Outstanding decisions and blockers:
