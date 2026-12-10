@@ -14,7 +14,7 @@ The complete inventory and ordinary DEV build publication are restored.
 Promotion #385 and Change 0115 restored the stable renderer, exact-source
 dispatcher and automatic DEV Pages dispatch. Permanent ordinary and independent
 qualification and generated site provenance are accepted; #178 and #378
-closed. Rolling TEST authorization remains separate.
+closed. The isolated EXP route is also restored (#383, Changes 0116 on EXP and 0117 on DEV); EXP retains one active Bolted Flange at S121 and its historical parent. MAIN/DEV/TEST trees were unchanged by the EXP publication. Rolling TEST authorization remains separate.
 The accepted S128 qualification and owner reviews are recorded in the
 [accepted reviews](../dhf/history/reviews/README.md) and numbered change records.
 Continue the source-first #133 review using the mandatory Forge model-authoring
@@ -23,13 +23,10 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
-- #383: restore the isolated EXP route with explicit root branch configuration, read-only experimental PRs, governed integration and isolated complete EXP publication (Change 0114). Preserve existing divergent EXP history. The stable dispatcher/renderer is accepted; EXP reconciliation candidate #387 retains the S121 active Bolted Flange and refreshes the parked inventory. Actual candidate failed at the plan's temporary source guard, addressed by shared Change 0117. Reconcile EXP through a controlled change; no automatic experiment activation or merging EXP into DEV/MAIN.
-
-- #381: maintain the single [Repository and CI Architecture](../../site/content/architecture.md) with workflow and selection diagrams, code/test links and performance rationale. Full work-branch requests use discovered `all`, not duplicated IDs. Change 0113 added website navigation and documentation, now present in the published gh-pages tree from #385. Review finer CI impact only as a separate qualified change.
+- Continue physical model development. Native assembly presentation and live snapshots are accepted on DEV (Changes 0119–0125; #45 and #40 closed). Glazing retention #38 and rear integration #39 require selected gasket/fastening and mating connector/cable dimensions before physical changes. Preserve independent references and the accepted panel layout.
 
 - Resume new CAD model authoring as the primary model work. #133 remains a separate owner-specific source review, not a catalog-wide development freeze. Initial screen covered all 98 model Python files; the Center guide, Edge rounded-end and tube interface profiles were corrected in Changes 0103–0104.
 - #372: targeted source screen of all 98 maintained CBPF Python files across 33 owners found 14 Polygon2D sites in eight files. Complete per-owner dispositions, including primitive choice, local frames, symmetry, patterns and consistent Stepdown Rule. Flex Bench Dog cross and construction sequence accepted (0107); independently editable heights accepted (0108, #373 closed). Sheet blank, Wall Hook and V2 glazing direct profiles accepted in 0109. Symmetric logo and panel trim accepted in 0110. Retain genuine point-defined contours. Continue remaining owner-specific review separately from new model delivery; distinguish actual geometry/qualification blockers from deferred design improvements.
-- Return to productive model development: exact full #377 qualification passed 52/52 cases; maintainer approved resumption and DEV publication restoration. Change 0111 restores the inventory. Treat the remaining owner-specific source review, historical replay and performance work as separate tasks, not a blanket model-development freeze. Publication and stable workflow restoration accepted; resume normal model development.
 - #348: per-build report (Change 0086) and read-only cross-run catalog overview (Change 0087) accepted. Direct RPC scope corrected (Change 0096). Latest attempts per profile and exact run provenance accepted (Change 0098). Exact workflow attempts retained and recovered (Change 0099). Authenticated 30-record CLI scan demonstrated (Change 0100, 39.5 s, 58 recovered variant results). Planned/recorded check coverage and source links (Change 0101). Controlled retrieval research (Change 0105) demonstrated 42.38 to 11.33 s mean retrieval time with identical evidence; bounded retrieval adopted (Change 0106). Automatic refresh, durable retention and complete historical coverage remain open; keep the history scan off the normal PR critical path. Keep evidence scoped to exact revisions and verification profiles.
 - #351: lowercase reusable module naming rule, Latch and MFT groups accepted (Changes 0088–0089). Wood-display/Corner Bracket accepted (Change 0091). HUB75 frame tube accepted (Change 0092). Clamp/display frame accepted (Change 0093). Coupler accepted (Change 0094). Panel accepted (Change 0095); all 98 maintained CBPF Python filenames now match lowercase snake_case. All three remaining owner directories normalized and current selection test paths updated (Change 0097, full candidate and permanent gates passed). Human-readable catalog display titles normalized (Change 0102); physical acronym policy and Windows execution remain open. Preserve physical names, public IDs and independent verification.
 - #10: profile and reduce individual model build and verification cost. Investigate long-running variants instead of accepting elapsed time as an explanation; retain independent checks and use controlled comparisons.
@@ -53,7 +50,7 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-S121 remains the published MAIN and DEV catalog baseline (52 native cases, 49 public variants).
+S128 is the current MAIN and DEV source pin (52 SolidCraft cases, 49 public variants); EXP separately retains S121 and one active case. TEST is retained historical output.
 The 52 active native cases comprise the same 49 public variants and three real
 internal geometry variants (short M8 stock and two patterned HUB75 representations).
 Latch diagnostic roots and obsolete MFT diagnostic roots have been retired.
