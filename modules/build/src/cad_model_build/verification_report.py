@@ -172,7 +172,9 @@ def _variant_details(scope, item):
             lines.append(f"| {name} | {phase['count']} | {phase['failures']} | "
                          f"{_seconds(phase['elapsed_seconds'])} |")
     if rpc:
-        lines += ["", "| Most expensive SolidCraft operations | Calls | Total (s) | Mean (s) |",
+        lines += ["", "Direct RPC timings cover catalog-issued SolidCraft calls only. "
+                  "Individual commands inside model generation (execute_model) are not measured here.", "",
+                  "| Most expensive recorded direct RPCs | Calls | Total (s) | Mean (s) |",
                   "|---|---:|---:|---:|"]
         for name, operation in sorted(rpc.items(), key=lambda p: -p[1]["elapsed_seconds"])[:5]:
             count, elapsed = operation["count"], operation["elapsed_seconds"]

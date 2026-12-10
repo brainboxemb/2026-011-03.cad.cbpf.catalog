@@ -15,4 +15,4 @@ Correct both report renderers to label direct RPC measurements accurately and st
 
 ## Status
 
-Reserved before implementation.
+Both report renderers now explicitly distinguish recorded direct RPC timings from aggregate generation phase. Existing numeric rows unchanged; existing fixtures assert scope and retained results. Full build tests and Bolted Flange qualification pending.

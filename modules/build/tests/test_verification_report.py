@@ -70,6 +70,9 @@ class VerificationReportTests(unittest.TestCase):
         self.assertIn("Model-specific checks: 1 recorded tests, 1 recorded edits", report)
         self.assertIn("| Assembly verification | not applicable |", report)
         self.assertIn("| inspect.interference | 5 | 40.00 | 8.00 |", report)
+        self.assertIn("| Most expensive recorded direct RPCs |", report)
+        self.assertIn("Individual commands inside model generation (execute_model) are not measured here.", report)
+        self.assertNotIn("Most expensive SolidCraft operations", report)
         self.assertIn("| parameter_verification | 1 | 0 | 50.00 |", report)
         self.assertIn("models/plate/verify/model.expected.yml", report)
 
