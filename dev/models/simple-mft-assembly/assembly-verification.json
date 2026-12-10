@@ -34,10 +34,10 @@
     ],
     [
       18,
-      127,
+      126,
       [
         2,
-        127
+        126
       ]
     ],
     [
@@ -66,26 +66,26 @@
     ],
     [
       66,
-      128,
+      127,
       [
         2,
-        128
+        127
       ]
     ],
     [
+      88,
       89,
-      90,
       [
         2,
-        90
+        89
       ]
     ],
     [
+      112,
       113,
-      114,
       [
         2,
-        114
+        113
       ]
     ]
   ],
@@ -244,7 +244,7 @@
             "component": 18,
             "grounded": false,
             "id": 19,
-            "name": "MountingRailLengthDriven:1",
+            "name": "MountingRailM8:1",
             "parent": 1,
             "transform": [
               [
@@ -277,7 +277,7 @@
             "component": 30,
             "grounded": false,
             "id": 31,
-            "name": "MountingRailLengthDriven:2",
+            "name": "MountingRailM8:2",
             "parent": 1,
             "transform": [
               [
@@ -373,9 +373,9 @@
             ]
           },
           {
-            "component": 89,
+            "component": 88,
             "grounded": false,
-            "id": 90,
+            "id": 89,
             "name": "MFTRailCornerBracket:2",
             "parent": 1,
             "transform": [
@@ -406,9 +406,9 @@
             ]
           },
           {
-            "component": 113,
+            "component": 112,
             "grounded": false,
-            "id": 114,
+            "id": 113,
             "name": "FlexBenchDog:1",
             "parent": 1,
             "transform": [
@@ -441,8 +441,8 @@
           {
             "component": 18,
             "grounded": false,
-            "id": 127,
-            "name": "MountingRailLengthDriven:3",
+            "id": 126,
+            "name": "MountingRailM8:3",
             "parent": 1,
             "transform": [
               [
@@ -474,7 +474,7 @@
           {
             "component": 66,
             "grounded": false,
-            "id": 128,
+            "id": 127,
             "name": "MFTRailCornerInsert:2",
             "parent": 1,
             "transform": [
@@ -718,13 +718,13 @@
           "Fold4"
         ],
         "id": 18,
-        "name": "MountingRailLengthDriven",
+        "name": "MountingRailM8",
         "occurrences": [
           {
             "component": 18,
             "grounded": false,
             "id": 19,
-            "name": "MountingRailLengthDriven:1",
+            "name": "MountingRailM8:1",
             "parent": 1,
             "transform": [
               [
@@ -756,8 +756,8 @@
           {
             "component": 18,
             "grounded": false,
-            "id": 127,
-            "name": "MountingRailLengthDriven:3",
+            "id": 126,
+            "name": "MountingRailM8:3",
             "parent": 1,
             "transform": [
               [
@@ -810,13 +810,13 @@
           "Fold8"
         ],
         "id": 30,
-        "name": "MountingRailLengthDriven",
+        "name": "MountingRailM8",
         "occurrences": [
           {
             "component": 30,
             "grounded": false,
             "id": 31,
-            "name": "MountingRailLengthDriven:2",
+            "name": "MountingRailM8:2",
             "parent": 1,
             "transform": [
               [
@@ -929,22 +929,22 @@
           "CornerInsert"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane1_1"
+        ],
         "features": [
           "Extrude12",
           "Extrude13",
           "Move3",
           "Move4",
           "Combine4",
-          "Move5",
           "Mirror1",
           "Remove1",
           "Combine5",
           "Extrude14",
+          "Move5",
           "Move6",
-          "Move7",
           "Combine6",
-          "Move8",
           "Mirror2",
           "Remove2",
           "Combine7",
@@ -989,7 +989,7 @@
           {
             "component": 66,
             "grounded": false,
-            "id": 128,
+            "id": 127,
             "name": "MFTRailCornerInsert:2",
             "parent": 1,
             "transform": [
@@ -1037,11 +1037,11 @@
           "Extrude15",
           "Extrude16",
           "Hole5",
-          "Move9",
+          "Move7",
           "Combine8",
           "Extrude17",
           "Hole6",
-          "Move10",
+          "Move8",
           "Combine9",
           "Extrude18",
           "Fillet3",
@@ -1051,13 +1051,13 @@
           "Hole8",
           "RectangularPattern4"
         ],
-        "id": 89,
+        "id": 88,
         "name": "MFTRailCornerBracket",
         "occurrences": [
           {
-            "component": 89,
+            "component": 88,
             "grounded": false,
-            "id": 90,
+            "id": 89,
             "name": "MFTRailCornerBracket:2",
             "parent": 1,
             "transform": [
@@ -1108,21 +1108,21 @@
           "Cylinder1",
           "Chamfer2",
           "Cylinder2",
-          "Cone1",
           "Chamfer3",
-          "Extrude19",
           "Combine11",
-          "Fillet4",
+          "Cone1",
           "Chamfer4",
+          "Extrude19",
+          "Combine12",
           "Extrude20"
         ],
-        "id": 113,
+        "id": 112,
         "name": "FlexBenchDog",
         "occurrences": [
           {
-            "component": 113,
+            "component": 112,
             "grounded": false,
-            "id": 114,
+            "id": 113,
             "name": "FlexBenchDog:1",
             "parent": 1,
             "transform": [
@@ -1223,50 +1223,50 @@
         "group": 1,
         "mass": {
           "center_of_mass_local_mm": [
-            112.98536828648578,
-            -0.38591528266453673,
-            6.091606361978409
+            112.98536847097947,
+            -0.385915283294682,
+            6.091606357229297
           ],
           "center_of_mass_mm": [
-            112.98536828648578,
-            -0.38591528266453673,
-            6.091606361978409
+            112.98536847097947,
+            -0.385915283294682,
+            6.091606357229297
           ],
           "inertia_local_kg_mm2": [
             [
-              325240.00022397167,
-              591.1009723272989,
-              -9048.624621379282
+              325239.99985278497,
+              591.1009716290725,
+              -9048.624626322962
             ],
             [
-              591.1009723272989,
-              866432.0372009823,
-              41.62748433948933
+              591.1009716290744,
+              866432.0365967031,
+              41.62748428153741
             ],
             [
-              -9048.624621379282,
-              41.62748433948933,
-              1188948.6232670115
+              -9048.624626322962,
+              41.62748428153741,
+              1188948.6222926117
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              325240.00022397167,
-              591.1009723272989,
-              -9048.624621379282
+              325239.99985278497,
+              591.1009716290725,
+              -9048.624626322962
             ],
             [
-              591.1009723272989,
-              866432.0372009823,
-              41.62748433948933
+              591.1009716290744,
+              866432.0365967031,
+              41.62748428153741
             ],
             [
-              -9048.624621379282,
-              41.62748433948933,
-              1188948.6232670115
+              -9048.624626322962,
+              41.62748428153741,
+              1188948.6222926117
             ]
           ],
-          "mass_kg": 9.21330651749766
+          "mass_kg": 9.213306502453262
         },
         "occurrences": [
           2,
@@ -1277,10 +1277,10 @@
           31,
           43,
           67,
-          90,
-          114,
-          127,
-          128
+          89,
+          113,
+          126,
+          127
         ]
       }
     ],
@@ -1358,10 +1358,10 @@
           {
             "closed": true,
             "density_g_cm3": 0.7,
-            "mass_kg": 5.178269425439328,
+            "mass_kg": 5.178269410394932,
             "material": "MDF",
             "name": "Box",
-            "volume_mm3": 7397527.750627614
+            "volume_mm3": 7397527.729135618
           }
         ],
         "component": 3,
@@ -1391,50 +1391,50 @@
         "group": 1,
         "mass": {
           "center_of_mass_local_mm": [
-            3.2394342795072935e-14,
-            -4.596968068339748e-14,
+            4.630154684003181e-14,
+            -1.9030864610336912e-14,
             9.0
           ],
           "center_of_mass_mm": [
-            3.2394342795072935e-14,
-            -4.596968068339748e-14,
+            4.630154684003181e-14,
+            -1.9030864610336912e-14,
             9.0
           ],
           "inertia_local_kg_mm2": [
             [
-              133229.3514684251,
-              1.3348271394816873e-08,
-              2.0014401331692653e-12
+              133229.3510973678,
+              -6.748856128996002e-09,
+              3.335733555256026e-12
             ],
             [
-              1.3348271394816873e-08,
-              288005.45718388056,
-              -8.339333888193108e-13
+              -6.748856128996002e-09,
+              288005.4567717808,
+              -9.173267276958698e-12
             ],
             [
-              2.0014401331692653e-12,
-              -8.339333888193108e-13,
-              420955.1821033319
+              3.335733555256026e-12,
+              -9.173267276958622e-12,
+              420955.18132098723
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              133229.3514684251,
-              1.3348271394816873e-08,
-              2.0014401331692653e-12
+              133229.3510973678,
+              -6.748856128996002e-09,
+              3.335733555256026e-12
             ],
             [
-              1.3348271394816873e-08,
-              288005.45718388056,
-              -8.339333888193108e-13
+              -6.748856128996002e-09,
+              288005.4567717808,
+              -9.173267276958698e-12
             ],
             [
-              2.0014401331692653e-12,
-              -8.339333888193108e-13,
-              420955.1821033319
+              3.335733555256026e-12,
+              -9.173267276958622e-12,
+              420955.18132098723
             ]
           ],
-          "mass_kg": 5.178269425439328
+          "mass_kg": 5.178269410394932
         },
         "name": "SimpleMFT:1",
         "occurrence": 4,
@@ -1709,7 +1709,7 @@
           ],
           "mass_kg": 0.6149094102472901
         },
-        "name": "MountingRailLengthDriven:1",
+        "name": "MountingRailM8:1",
         "occurrence": 19,
         "open_bodies_skipped": 0,
         "path": [
@@ -1800,7 +1800,7 @@
           ],
           "mass_kg": 0.3187010077565623
         },
-        "name": "MountingRailLengthDriven:2",
+        "name": "MountingRailM8:2",
         "occurrence": 31,
         "open_bodies_skipped": 0,
         "path": [
@@ -1948,36 +1948,36 @@
           ],
           "inertia_local_kg_mm2": [
             [
-              0.7090163086667001,
-              0.15223169844431403,
-              8.87387702198992e-16
-            ],
-            [
-              0.15223169844431403,
               0.7090163086666996,
-              -2.070571305130981e-15
+              0.15223169844431403,
+              1.1831836029319893e-15
             ],
             [
-              7.394897518324933e-16,
-              -2.070571305130981e-15,
-              0.5062680402804726
+              0.15223169844431403,
+              0.7090163086666991,
+              -2.2184692554974802e-15
+            ],
+            [
+              1.0352856525654905e-15,
+              -2.2184692554974802e-15,
+              0.5062680402804722
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              0.7090163086667001,
-              0.15223169844431403,
-              8.87387702198992e-16
-            ],
-            [
-              0.15223169844431403,
               0.7090163086666996,
-              -2.070571305130981e-15
+              0.15223169844431403,
+              1.1831836029319893e-15
             ],
             [
-              7.394897518324933e-16,
-              -2.070571305130981e-15,
-              0.5062680402804726
+              0.15223169844431403,
+              0.7090163086666991,
+              -2.2184692554974802e-15
+            ],
+            [
+              1.0352856525654905e-15,
+              -2.2184692554974802e-15,
+              0.5062680402804722
             ]
           ],
           "mass_kg": 0.008310919154179903
@@ -2001,7 +2001,7 @@
             "volume_mm3": 49683.07342572094
           }
         ],
-        "component": 89,
+        "component": 88,
         "fixed": false,
         "frame": {
           "origin": [
@@ -2074,11 +2074,11 @@
           "mass_kg": 0.0630975032506656
         },
         "name": "MFTRailCornerBracket:2",
-        "occurrence": 90,
+        "occurrence": 89,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          90
+          89
         ]
       },
       {
@@ -2086,13 +2086,13 @@
           {
             "closed": true,
             "density_g_cm3": 1.29,
-            "mass_kg": 0.015034226997500363,
+            "mass_kg": 0.015034226997500368,
             "material": "Default",
             "name": "FlexBenchDog",
-            "volume_mm3": 11654.439532946019
+            "volume_mm3": 11654.439532946022
           }
         ],
-        "component": 113,
+        "component": 112,
         "fixed": false,
         "frame": {
           "origin": [
@@ -2130,46 +2130,46 @@
           ],
           "inertia_local_kg_mm2": [
             [
-              2.310934178898147,
-              -2.1965645114653587e-07,
-              -4.210566892920563e-07
+              2.310934178898149,
+              -2.4182260015177034e-07,
+              -4.210566891980169e-07
             ],
             [
-              -2.1965645114653587e-07,
-              2.3109329004470065,
-              -9.88666800524271e-08
+              -2.4182260015177034e-07,
+              2.3109329004470194,
+              -1.7369698432122554e-07
             ],
             [
-              -4.210566892920563e-07,
-              -9.88666800524271e-08,
-              0.7731578917761818
+              -4.210566891980168e-07,
+              -1.7369698432122554e-07,
+              0.7731578917761782
             ]
           ],
           "inertia_world_kg_mm2": [
             [
-              2.310934178898147,
-              -2.1965645114653587e-07,
-              -4.210566892920563e-07
+              2.310934178898149,
+              -2.4182260015177034e-07,
+              -4.210566891980169e-07
             ],
             [
-              -2.1965645114653587e-07,
-              2.3109329004470065,
-              -9.88666800524271e-08
+              -2.4182260015177034e-07,
+              2.3109329004470194,
+              -1.7369698432122554e-07
             ],
             [
-              -4.210566892920563e-07,
-              -9.88666800524271e-08,
-              0.7731578917761818
+              -4.210566891980168e-07,
+              -1.7369698432122554e-07,
+              0.7731578917761782
             ]
           ],
-          "mass_kg": 0.015034226997500363
+          "mass_kg": 0.015034226997500368
         },
         "name": "FlexBenchDog:1",
-        "occurrence": 114,
+        "occurrence": 113,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          114
+          113
         ]
       },
       {
@@ -2179,7 +2179,7 @@
             "density_g_cm3": 7.85,
             "mass_kg": 0.6149094102472901,
             "material": "Galvanized steel",
-            "name": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
+            "name": "Body3 (SimpleMFTAssembly:1/MountingRailM8:3)",
             "volume_mm3": 78332.40894869938
           }
         ],
@@ -2255,12 +2255,12 @@
           ],
           "mass_kg": 0.6149094102472901
         },
-        "name": "MountingRailLengthDriven:3",
-        "occurrence": 127,
+        "name": "MountingRailM8:3",
+        "occurrence": 126,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          127
+          126
         ]
       },
       {
@@ -2312,46 +2312,46 @@
           ],
           "inertia_local_kg_mm2": [
             [
-              0.7090163086667001,
-              0.15223169844431403,
-              8.87387702198992e-16
-            ],
-            [
-              0.15223169844431403,
               0.7090163086666996,
-              -2.070571305130981e-15
+              0.15223169844431403,
+              1.1831836029319893e-15
             ],
             [
-              7.394897518324933e-16,
-              -2.070571305130981e-15,
-              0.5062680402804726
+              0.15223169844431403,
+              0.7090163086666991,
+              -2.2184692554974802e-15
+            ],
+            [
+              1.0352856525654905e-15,
+              -2.2184692554974802e-15,
+              0.5062680402804722
             ]
           ],
           "inertia_world_kg_mm2": [
             [
+              0.7090163086666991,
+              -0.15223169844431403,
+              -2.2184692554974802e-15
+            ],
+            [
+              -0.15223169844431403,
               0.7090163086666996,
-              -0.15223169844431403,
-              -2.070571305130981e-15
+              -1.1831836029319893e-15
             ],
             [
-              -0.15223169844431403,
-              0.7090163086667001,
-              -8.87387702198992e-16
-            ],
-            [
-              -2.070571305130981e-15,
-              -7.394897518324933e-16,
-              0.5062680402804726
+              -2.2184692554974802e-15,
+              -1.0352856525654905e-15,
+              0.5062680402804722
             ]
           ],
           "mass_kg": 0.008310919154179903
         },
         "name": "MFTRailCornerInsert:2",
-        "occurrence": 128,
+        "occurrence": 127,
         "open_bodies_skipped": 0,
         "path": [
           2,
-          128
+          127
         ]
       }
     ]
@@ -2388,7 +2388,7 @@
     "Lower rail": {
       "path": [
         2,
-        127
+        126
       ],
       "component": 18
     },
@@ -2402,9 +2402,9 @@
     "Bench dog": {
       "path": [
         2,
-        114
+        113
       ],
-      "component": 113
+      "component": 112
     },
     "Lower left bracket": {
       "path": [
@@ -2423,26 +2423,26 @@
     "Upper left bracket": {
       "path": [
         2,
-        90
+        89
       ],
-      "component": 89
+      "component": 88
     },
     "Upper left insert": {
       "path": [
         2,
-        128
+        127
       ],
       "component": 66
     }
   },
   "interference": {
-    "boolean_ms": 2255.025,
+    "boolean_ms": 2738.39,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 11,
     "count": 0,
     "interferences": [],
-    "ms": 1020.008,
+    "ms": 1258.582,
     "pairs_candidate": 23,
     "pairs_cleared": 3,
     "pairs_excluded": 0,
@@ -2453,57 +2453,57 @@
       {
         "a": "Box",
         "b": "FlexBenchDog",
-        "boolean_ms": 350.187,
-        "ms": 350.193,
+        "boolean_ms": 562.074,
+        "ms": 562.079,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body4",
         "b": "Body5",
-        "boolean_ms": 221.662,
-        "ms": 221.669,
+        "boolean_ms": 218.264,
+        "ms": 218.268,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body4",
-        "b": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
-        "boolean_ms": 151.198,
-        "ms": 151.204,
+        "b": "Body9",
+        "boolean_ms": 211.573,
+        "ms": 211.577,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
-        "b": "Body3",
-        "boolean_ms": 132.561,
-        "ms": 132.566,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
-        "boolean_ms": 122.871,
-        "ms": 122.876,
+        "b": "Body4",
+        "boolean_ms": 206.085,
+        "ms": 206.09,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body3",
         "b": "Body9",
-        "boolean_ms": 115.232,
-        "ms": 115.236,
+        "boolean_ms": 146.612,
+        "ms": 146.615,
         "tessellate_ms": 0.0
       },
       {
-        "a": "Body3",
-        "b": "Body4",
-        "boolean_ms": 111.764,
-        "ms": 111.771,
+        "a": "Box",
+        "b": "Body3",
+        "boolean_ms": 137.392,
+        "ms": 137.397,
         "tessellate_ms": 0.0
       },
       {
-        "a": "CornerInsert",
-        "b": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
-        "boolean_ms": 111.246,
-        "ms": 111.253,
+        "a": "Body4",
+        "b": "CornerInsert (SimpleMFTAssembly:1/MFTRailCornerInsert:2)",
+        "boolean_ms": 128.882,
+        "ms": 128.885,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Body4",
+        "b": "CornerInsert",
+        "boolean_ms": 125.042,
+        "ms": 125.046,
         "tessellate_ms": 0.0
       }
     ],
@@ -2546,7 +2546,7 @@
       }
     },
     {
-      "body": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
+      "body": "Body3 (SimpleMFTAssembly:1/MountingRailM8:3)",
       "appearance": {
         "color": "#9ea6aa",
         "name": "Galvanized steel",
@@ -2599,7 +2599,7 @@
     {
       "name": "Box",
       "closed": true,
-      "volume_mm3": 7397527.750627614,
+      "volume_mm3": 7397527.729135618,
       "minimum": [
         -402.5,
         -277.5,
@@ -2723,7 +2723,7 @@
       "minimum": [
         293.0,
         -239.0,
-        -2.0000000000000284
+        -2.000000000000032
       ],
       "maximum": [
         315.0,
@@ -2732,7 +2732,7 @@
       ]
     },
     {
-      "name": "Body3 (SimpleMFTAssembly:1/MountingRailLengthDriven:3)",
+      "name": "Body3 (SimpleMFTAssembly:1/MountingRailM8:3)",
       "closed": true,
       "volume_mm3": 78332.40894870047,
       "minimum": [

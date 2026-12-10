@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "source_sha": "f3ae18552119214230020b62634cf06d05142995",
+  "plan_sha256": "9bb71a24c34e74d5ef60647b1dbbb99df1f86a7b433a328c5431a913b0a5225f",
+  "forge": {
+    "repository": "brainboxemb/lib.py.cad.cbpf",
+    "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17",
+    "snapshot": "step0128"
+  },
+  "solidcraft": {
+    "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+    "version": "0.57.0",
+    "allowed_paths": [
+      "/usr/share/fonts"
+    ]
+  },
+  "runtime_image": {
+    "id": "sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849",
+    "repo_digests": [
+      "ghcr.io/brainboxemb/cad-solidcraft@sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849"
+    ]
+  },
+  "verification": "baseline",
+  "variant_count": 52,
+  "elapsed_seconds": 129.27423455500002,
+  "environment": {
+    "logical_cpu_count": 4,
+    "cpu_affinity": 4,
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cgroup_cpu_max": null,
+    "cgroup_memory_max": null
+  },
+  "phases": {
+    "prepare_runtime": {
+      "count": 1,
+      "elapsed_seconds": 8.597324062000013,
+      "failures": 0
+    },
+    "docker_pull": {
+      "count": 1,
+      "elapsed_seconds": 8.179800755000002,
+      "failures": 0
+    },
+    "forge_wheel": {
+      "count": 1,
+      "elapsed_seconds": 8.59680289900001,
+      "failures": 0
+    },
+    "docker_inspect": {
+      "count": 1,
+      "elapsed_seconds": 0.034705778999992276,
+      "failures": 0
+    },
+    "docker_run": {
+      "count": 1,
+      "elapsed_seconds": 120.671012228,
+      "failures": 0
+    },
+    "finalize_plan": {
+      "count": 1,
+      "elapsed_seconds": 0.004392606999999771,
+      "failures": 0
+    }
+  }
+}

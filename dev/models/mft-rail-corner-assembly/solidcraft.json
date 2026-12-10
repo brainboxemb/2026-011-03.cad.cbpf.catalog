@@ -21,7 +21,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "MFTRailCornerLengthDriven",
+        "name": "MFTRailCornerAssembly",
         "parent": 0,
         "activate": true,
         "grounded": false
@@ -30,7 +30,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "MountingRailLengthDriven",
+        "name": "MountingRailM8",
         "parent": 1,
         "activate": true
       }
@@ -66,32 +66,27 @@
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.rectangle.center",
       "params": {
-        "points": [
-          [
-            -32.99778714378214,
-            0
-          ],
-          [
-            32.99778714378214,
-            0
-          ],
-          [
-            32.99778714378214,
-            "rail_length_mm"
-          ],
-          [
-            -32.99778714378214,
-            "rail_length_mm"
-          ]
+        "center": [
+          0,
+          "(rail_length_mm / 2)"
         ],
-        "closed": true
+        "corner": [
+          32.99778714378214,
+          "((rail_length_mm / 2) + (rail_length_mm) / 2)"
+        ]
       }
     },
     {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 5
+      }
     },
     {
       "command": "sheet.flange",
@@ -168,7 +163,7 @@
           "c1"
         ],
         "count": "(floor(((rail_length_mm - 18.75 mm) / 50 mm)) + 1)",
-        "spacing": 50,
+        "spacing": 50.0,
         "count2": 1,
         "dir": [
           0,
@@ -280,7 +275,7 @@
           "l2",
           "a2"
         ],
-        "count": "max(1, (floor(((rail_length_mm - 91.7 mm) / 100 mm)) + 1))",
+        "count": "if(max(0, (floor(((rail_length_mm - 91.7 mm) / 100 mm)) + 1)), max(0, (floor(((rail_length_mm - 91.7 mm) / 100 mm)) + 1)), 1)",
         "spacing": 100,
         "count2": 1,
         "dir": [
@@ -523,7 +518,7 @@
         "sketch": 17,
         "direction": "positive",
         "operation": "new",
-        "distance": 33
+        "distance": "(27 mm + 6 mm)"
       }
     },
     {
@@ -636,7 +631,7 @@
         "translate": [
           0.0,
           0.0,
-          28.0
+          "((27 mm + 6 mm) - 5 mm)"
         ]
       }
     },
@@ -758,7 +753,7 @@
         "translate": [
           0.0,
           0.0,
-          6.0
+          "6 mm"
         ]
       }
     },
@@ -794,19 +789,19 @@
           ],
           [
             75,
-            -18
+            -18.0
           ],
           [
-            -18,
-            -18
+            -18.0,
+            -18.0
           ],
           [
-            -18,
-            75
+            -18.0,
+            75.0
           ],
           [
-            0,
-            75
+            0.0,
+            75.0
           ]
         ],
         "closed": true
@@ -822,7 +817,7 @@
         "sketch": 31,
         "direction": "positive",
         "operation": "new",
-        "distance": 6
+        "distance": "6 mm"
       }
     },
     {
@@ -872,7 +867,7 @@
         "position": [
           12.5,
           5.0,
-          19.5
+          "(6 mm + 13.5 mm)"
         ],
         "direction": [
           0.0,
@@ -915,7 +910,7 @@
         "position": [
           5.0,
           12.5,
-          19.5
+          "(6 mm + 13.5 mm)"
         ],
         "direction": [
           -1.0,
@@ -1217,53 +1212,55 @@
       }
     },
     {
-      "command": "solid.move",
+      "command": "body.rename",
       "params": {
-        "bodies": [
-          "LipX"
-        ],
-        "matrix": [
-          [
-            0.0,
-            -1.0,
-            0.0,
-            0.0
-          ],
-          [
-            1.0,
+        "body": "LipX",
+        "name": "__forge_mirror_5_LipX"
+      }
+    },
+    {
+      "command": "construct.plane.at_angle",
+      "params": {
+        "name": "ConstructionPlane1_1",
+        "base": {
+          "origin": [
             0.0,
             0.0,
             0.0
           ],
-          [
-            0.0,
-            0.0,
-            1.0,
-            0.0
-          ],
-          [
+          "x_dir": [
+            1,
             0,
+            0
+          ],
+          "y_dir": [
             0,
             0,
             1
           ]
-        ]
-      }
-    },
-    {
-      "command": "body.rename",
-      "params": {
-        "body": "LipX",
-        "name": "__forge_mirror_6_LipX"
+        },
+        "axis": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0,
+            0,
+            1
+          ]
+        },
+        "angle": 45.0
       }
     },
     {
       "command": "solid.mirror",
       "params": {
         "bodies": [
-          "__forge_mirror_6_LipX"
+          "__forge_mirror_5_LipX"
         ],
-        "plane": "YZ",
+        "plane": 48,
         "combine": false,
         "body_name": "LipX"
       }
@@ -1272,7 +1269,7 @@
       "command": "solid.remove",
       "params": {
         "bodies": [
-          "__forge_mirror_6_LipX"
+          "__forge_mirror_5_LipX"
         ]
       }
     },
@@ -1424,53 +1421,19 @@
       }
     },
     {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "LugX"
-        ],
-        "matrix": [
-          [
-            0.0,
-            -1.0,
-            0.0,
-            0.0
-          ],
-          [
-            1.0,
-            0.0,
-            0.0,
-            0.0
-          ],
-          [
-            0.0,
-            0.0,
-            1.0,
-            0.0
-          ],
-          [
-            0,
-            0,
-            0,
-            1
-          ]
-        ]
-      }
-    },
-    {
       "command": "body.rename",
       "params": {
         "body": "LugX",
-        "name": "__forge_mirror_15_LugX"
+        "name": "__forge_mirror_13_LugX"
       }
     },
     {
       "command": "solid.mirror",
       "params": {
         "bodies": [
-          "__forge_mirror_15_LugX"
+          "__forge_mirror_13_LugX"
         ],
-        "plane": "YZ",
+        "plane": 48,
         "combine": false,
         "body_name": "LugX"
       }
@@ -1479,7 +1442,7 @@
       "command": "solid.remove",
       "params": {
         "bodies": [
-          "__forge_mirror_15_LugX"
+          "__forge_mirror_13_LugX"
         ]
       }
     },
@@ -1627,7 +1590,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 62,
+        "occurrence": 61,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -1681,7 +1644,7 @@
             0,
             0,
             1,
-            -33
+            -33.0
           ],
           [
             0,
@@ -1773,7 +1736,7 @@
               "type": "parameter",
               "parameter": "rail_length_mm",
               "operator": "lt",
-              "expression": "91.7 mm"
+              "expression": "if(max(0, (floor(((rail_length_mm - 91.7 mm) / 100 mm)) + 1)), rail_length_mm, rail_length_mm + max(abs(rail_length_mm), 1 mm))"
             },
             "effect": {
               "type": "drive_suppression",
@@ -1789,7 +1752,7 @@
               "type": "parameter",
               "parameter": "rail_length_mm",
               "operator": "ge",
-              "expression": "91.7 mm"
+              "expression": "if(max(0, (floor(((rail_length_mm - 91.7 mm) / 100 mm)) + 1)), rail_length_mm, rail_length_mm + max(abs(rail_length_mm), 1 mm))"
             },
             "effect": {
               "type": "drive_suppression",
@@ -1835,7 +1798,7 @@
     {
       "command": "appearance.list",
       "params": {
-        "body": "Body1 (MFTRailCornerLengthDriven:1/MountingRailLengthDriven:2)"
+        "body": "Body1 (MFTRailCornerAssembly:1/MountingRailM8:2)"
       }
     },
     {

@@ -189,27 +189,27 @@
           ],
           [
             "((rib_mm + opening_width_mm) + rib_mm)",
-            "((overall_height_mm - opening_depth_mm) + short_tip_rise_mm)"
+            "((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm)"
           ],
           [
-            "(rib_mm + opening_width_mm)",
-            "((overall_height_mm - opening_depth_mm) + short_tip_rise_mm)"
+            "(((rib_mm + opening_width_mm) + rib_mm) + (-rib_mm))",
+            "((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm)"
           ],
           [
-            "(rib_mm + opening_width_mm)",
-            "(overall_height_mm - opening_depth_mm)"
+            "(((rib_mm + opening_width_mm) + rib_mm) + (-rib_mm))",
+            "(((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm) + (-short_tip_rise_mm))"
           ],
           [
-            "rib_mm",
-            "(overall_height_mm - opening_depth_mm)"
+            "((((rib_mm + opening_width_mm) + rib_mm) + (-rib_mm)) + (-opening_width_mm))",
+            "(((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm) + (-short_tip_rise_mm))"
           ],
           [
-            "rib_mm",
-            "overall_height_mm"
+            "((((rib_mm + opening_width_mm) + rib_mm) + (-rib_mm)) + (-opening_width_mm))",
+            "((((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm) + (-short_tip_rise_mm)) + opening_depth_mm)"
           ],
           [
-            0,
-            "overall_height_mm"
+            "(((((rib_mm + opening_width_mm) + rib_mm) + (-rib_mm)) + (-opening_width_mm)) + (-rib_mm))",
+            "((((((overall_height_mm - opening_depth_mm) + short_tip_rise_mm) - short_outer_height_mm) + short_outer_height_mm) + (-short_tip_rise_mm)) + opening_depth_mm)"
           ]
         ],
         "closed": true
@@ -325,7 +325,7 @@
             "((overall_height_mm - opening_depth_mm) - rib_mm)"
           ],
           [
-            "rib_mm",
+            "(((((overall_height_mm - opening_depth_mm) - rib_mm) - (rib_mm * 1.4142135623730951)) + rib_mm) + (-(((((overall_height_mm - opening_depth_mm) - rib_mm) - (rib_mm * 1.4142135623730951)) + rib_mm) - rib_mm)))",
             "((overall_height_mm - opening_depth_mm) - rib_mm)"
           ]
         ],
@@ -333,8 +333,38 @@
       }
     },
     {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l3",
+        "b": "l1",
+        "radius": "window_fillet_mm"
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l1",
+        "b": "l2",
+        "radius": "window_fillet_mm"
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l2",
+        "b": "l3",
+        "radius": "window_fillet_mm"
+      }
+    },
+    {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 6
+      }
     },
     {
       "command": "solid.extrude",
@@ -357,32 +387,6 @@
       }
     },
     {
-      "command": "solid.fillet",
-      "params": {
-        "body": "WallHook",
-        "edges": [
-          [
-            6,
-            0,
-            8.485281374238571
-          ],
-          [
-            23.51471862576143,
-            0,
-            26
-          ],
-          [
-            6,
-            0,
-            26
-          ]
-        ],
-        "tangent_chain": false,
-        "radius": "window_fillet_mm",
-        "fit": "exact"
-      }
-    },
-    {
       "command": "solid.cylinder",
       "params": {
         "diameter": "tool_access_diameter_mm",
@@ -394,14 +398,14 @@
         ],
         "axis": "X",
         "operation": "new",
-        "body_name": "Cylinder6"
+        "body_name": "Cylinder5"
       }
     },
     {
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder6"
+          "Cylinder5"
         ],
         "translate": [
           "rib_mm",
@@ -416,7 +420,7 @@
         "operation": "cut",
         "target": "WallHook",
         "tools": [
-          "Cylinder6"
+          "Cylinder5"
         ],
         "keep_tools": false
       }
@@ -753,10 +757,10 @@
     {
       "command": "drawing.sheet.set",
       "params": {
-        "sheet": "6f5t5x0trf6j7",
+        "sheet": "8fgq3f98cth1s",
         "orientation": "landscape",
         "documents": {
-          "source": "9cy1m3c2cn1cd",
+          "source": "8m7ec9t4peh8c",
           "component": 1
         },
         "title_block_overrides": {
@@ -790,7 +794,7 @@
     {
       "command": "drawing.view.standard",
       "params": {
-        "sheet": "6f5t5x0trf6j7",
+        "sheet": "8fgq3f98cth1s",
         "iso": true,
         "gap_mm": 16.0,
         "scale": "1:1"
@@ -799,7 +803,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "set": {
           "source": {
             "occurrences": [
@@ -814,7 +818,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "1d64x67ws0v5v",
+        "view": "1g9rkjkfk5542",
         "set": {
           "source": {
             "occurrences": [
@@ -829,7 +833,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "set": {
           "place": {
             "at": [
@@ -843,7 +847,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "2g5f57n4yts78",
+        "view": "c2h03p9kt7774",
         "set": {
           "place": {
             "at": [
@@ -857,7 +861,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "6bmh7cdty6d00",
+        "view": "50hzcf4yq2dvw",
         "set": {
           "place": {
             "at": [
@@ -871,7 +875,7 @@
     {
       "command": "drawing.view.edit",
       "params": {
-        "view": "1d64x67ws0v5v",
+        "view": "1g9rkjkfk5542",
         "set": {
           "place": {
             "at": [
@@ -887,31 +891,31 @@
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "41y4kk3f7drdw"
+        "view": "dbekpz2vy8rct"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "2g5f57n4yts78"
+        "view": "c2h03p9kt7774"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "6bmh7cdty6d00"
+        "view": "50hzcf4yq2dvw"
       }
     },
     {
       "command": "drawing.view.inspect",
       "params": {
-        "view": "1d64x67ws0v5v"
+        "view": "1g9rkjkfk5542"
       }
     },
     {
       "command": "drawing.dimension.add",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "kind": {
           "faces": {
             "a": {
@@ -944,13 +948,13 @@
     {
       "command": "drawing.dimension.inspect",
       "params": {
-        "dimension": "3vcbh452rggds"
+        "dimension": "dzxp46g0pj75s"
       }
     },
     {
       "command": "drawing.dimension.add",
       "params": {
-        "view": "2g5f57n4yts78",
+        "view": "c2h03p9kt7774",
         "kind": {
           "faces": {
             "a": {
@@ -983,13 +987,13 @@
     {
       "command": "drawing.dimension.inspect",
       "params": {
-        "dimension": "8n50cfzv7dv79"
+        "dimension": "4z9h0zzvj54sw"
       }
     },
     {
       "command": "drawing.dimension.add",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "kind": {
           "faces": {
             "a": {
@@ -1022,13 +1026,13 @@
     {
       "command": "drawing.dimension.inspect",
       "params": {
-        "dimension": "dmyp0tvy1anea"
+        "dimension": "d0se86efzta7x"
       }
     },
     {
       "command": "drawing.dimension.add",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "kind": {
           "faces": {
             "a": {
@@ -1061,13 +1065,13 @@
     {
       "command": "drawing.dimension.inspect",
       "params": {
-        "dimension": "6rck24cz3acx2"
+        "dimension": "c30arrkyzq53g"
       }
     },
     {
       "command": "drawing.dimension.add",
       "params": {
-        "view": "41y4kk3f7drdw",
+        "view": "dbekpz2vy8rct",
         "kind": {
           "faces": {
             "a": {
@@ -1100,14 +1104,14 @@
     {
       "command": "drawing.dimension.inspect",
       "params": {
-        "dimension": "1fypyhv1b3k75"
+        "dimension": "0sj063qc9d3b0"
       }
     },
     {
       "command": "drawing.note.add",
       "params": {
         "anchor": {
-          "sheet": "6f5t5x0trf6j7"
+          "sheet": "8fgq3f98cth1s"
         },
         "at": [
           14.0,
@@ -1129,7 +1133,7 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ek93kvxjqd0hx"
+        "drawing": "0w7y2xxbyy52s"
       }
     },
     {
@@ -1139,13 +1143,13 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ek93kvxjqd0hx"
+        "drawing": "0w7y2xxbyy52s"
       }
     },
     {
       "command": "drawing.export",
       "params": {
-        "sheet": "6f5t5x0trf6j7",
+        "sheet": "8fgq3f98cth1s",
         "format": "pdf",
         "path": "/output/models/wall-hook/drawings/Wall-Hook-Drawing.pdf"
       }
@@ -1157,13 +1161,13 @@
     {
       "command": "drawing.open",
       "params": {
-        "drawing": "ek93kvxjqd0hx"
+        "drawing": "0w7y2xxbyy52s"
       }
     },
     {
       "command": "drawing.export",
       "params": {
-        "sheet": "6f5t5x0trf6j7",
+        "sheet": "8fgq3f98cth1s",
         "format": "png",
         "path": "/output/models/wall-hook/drawings/Wall-Hook-Drawing.png",
         "dpi": 144
