@@ -8,8 +8,8 @@ from unittest.mock import patch
 
 from cad_model_build.plan import plan_digest
 from cad_model_ci.verification_history import (
-    artifact_names, collect_records, currency, latest_records, render,
-    relevant_change, run_identity,
+    artifact_names, collect_records, currency, independent_selection_matches,
+    latest_records, render, relevant_change, run_identity,
 )
 
 
@@ -43,8 +43,8 @@ class VerificationHistoryTests(unittest.TestCase):
     def build(self, *, profile="full", status="passed", independent=True):
         self.plan = {"schema": 1, "source_sha": SHA, "source_ref": "dev",
                      "namespace": "dev", "publication_previews": not independent,
-                     "verification": profile, "forge": {"version": OTHER},
-                     "solidcraft": {"version": "0.57.0"}, "models": [
+                     "verification": profile, "forge": {"version": OTHER, "snapshot": "step0128"},
+                     "solidcraft": {"version": "0.57.0", "image": "example/runtime:v1"}, "models": [
                          {"id": "plate", "owner": "plate", "verification": profile,
                           "built_source_sha": SHA},
                          {"id": "other", "owner": "other", "verification": profile,
@@ -55,7 +55,9 @@ class VerificationHistoryTests(unittest.TestCase):
             "plan_sha256": plan_digest(self.plan), "variant_count": 2,
             "verification": profile, "forge": self.plan["forge"],
             "solidcraft": self.plan["solidcraft"]})
-        self.put(self.scope / "qualification-selection.json", {"source_sha": SHA})
+        self.put(self.scope / "qualification-selection.json", {
+            "source_sha": SHA, "verification": profile,
+            "models": ["plate", "other"], "full_models": []})
         self.put(self.scope / "models/plate/verification-scope.json",
                  {"status": status, "qualification": "performed",
                   "profile": profile, "model_contract": True})
@@ -71,6 +73,27 @@ class VerificationHistoryTests(unittest.TestCase):
         self.assertEqual(first["seconds"], 63.7)
         self.assertFalse(later["full"])
         self.assertEqual(later["result"], "not recorded")
+
+    def test_independent_selection_must_match_owners_and_profiles(self):
+        self.build()
+        path = self.scope / "qualification-selection.json"
+        for changes in ({"models": ["plate"]}, {"models": ["plate", "plate"]},
+                        {"verification": "regression"}, {"full_models": ["plate"]}):
+            with self.subTest(changes=changes):
+                self.put(path, {"source_sha": SHA, "verification": "full",
+                                "models": ["plate", "other"], "full_models": [], **changes})
+                row = collect_records(run(), self.identity, "dev", [self.scope])[0]
+                self.assertTrue(row["full"])
+                self.assertFalse(row["independent_full"])
+
+    def test_independent_regression_full_owner_override(self):
+        self.build(profile="regression")
+        self.plan["models"][0]["verification"] = "full"
+        selection = {"source_sha": SHA, "verification": "regression",
+                     "models": ["plate", "other"], "full_models": ["plate"]}
+        self.assertTrue(independent_selection_matches(selection, self.plan))
+        self.assertFalse(independent_selection_matches(
+            {**selection, "full_models": []}, self.plan))
 
     def test_candidate_full_is_not_independent(self):
         self.build(independent=False)
@@ -90,6 +113,38 @@ class VerificationHistoryTests(unittest.TestCase):
         self.assertEqual(result["full"], full)
         self.assertEqual(result["independent"], full)
         self.assertEqual(result["profiles"]["focused"], focused)
+
+    def test_report_shows_each_profile_and_exact_run_provenance(self):
+        self.build()
+        host_path = self.scope / "host-performance.json"
+        host = json.loads(host_path.read_text())
+        digest = "example/runtime@sha256:" + "c" * 64
+        self.put(host_path, {**host, "runtime_image": {"repo_digests": [digest]}})
+        full = collect_records(run(10), self.identity, "dev", [self.scope])[0]
+        self.assertEqual(full["plan_sha256"], plan_digest(self.plan))
+        self.build(profile="focused", independent=False)
+        focused = collect_records(run(11), ("permanent", "dev", SHA), "dev", [self.scope])[0]
+        self.build(profile="baseline", status="failed", independent=False)
+        baseline = collect_records(run(12, conclusion="failure"), ("permanent", "dev", SHA),
+                                   "dev", [self.scope])[0]
+        variant = SimpleNamespace(id="plate", qualification_only=False)
+        owner = SimpleNamespace(id="plate", process=True, variants=(variant,))
+        report = render(self.root, [owner], [full, focused, baseline], SHA, REPO, "dev", 3, [])
+        self.assertIn("| Variant | Baseline | Focused | Regression | Full |", report)
+        profile_row = report.split("## Latest recorded attempt by verification profile")[1].split(
+            "## Run provenance")[0]
+        self.assertIn("12.1", profile_row)
+        self.assertIn("11.1", profile_row)
+        self.assertIn("10.1", profile_row)
+        self.assertIn("failure", profile_row)
+        self.assertIn("step0128", report)
+        self.assertIn(f"`{OTHER}`", report)
+        self.assertIn(f"`{SHA}`", report)
+        self.assertIn(f"`{digest}`", report)
+        self.assertIn(f"`{full['plan_sha256']}`", report)
+        provenance = report.split("## Run provenance")[1]
+        self.assertEqual(provenance.count("/actions/runs/10/attempts/1"), 1)
+        self.assertIn("unknown", provenance)
 
     def test_wrong_plan_digest_is_rejected(self):
         self.build()

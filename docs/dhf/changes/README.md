@@ -100,3 +100,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | HUB75 panel module naming | [0095-source-naming-hub75-panel.md](0095-source-naming-hub75-panel.md) |
 | Direct RPC reporting scope | [0096-direct-rpc-report-scope.md](0096-direct-rpc-report-scope.md) |
 | Model owner directory naming | [0097-owner-directory-naming.md](0097-owner-directory-naming.md) |
+| Verification history profiles and provenance | [0098-history-profiles-and-provenance.md](0098-history-profiles-and-provenance.md) |
