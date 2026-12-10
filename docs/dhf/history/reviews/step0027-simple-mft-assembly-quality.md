@@ -54,3 +54,16 @@ Active labor not independently measured. No publication or activation.
 Chamfer design change #286 is parked separately pending generic CBPF
 pattern capability; no worktop geometry change here.
 Next: MFT rail corner subassembly quality and reference delta verification.
+
+## Follow-up — native assembly presentation, 2026-12-10
+
+Changes [0119](../../changes/0119-mft-exploded-view.md), [0120](../../changes/0120-live-exploded-snapshot.md), [0124](../../changes/0124-mft-view-composition.md) and [0125](../../changes/0125-mft-review-projection.md) add and refine a stored named native presentation. The existing public with_exploded_view API binds eleven exact occurrence targets; physical geometry, four parameter edits and independent reference checks remain intact. The saved design opens assembled. Live selection, screenshot and restoration reuse the existing persistent session, avoiding the invalid save/reopen presentation path.
+
+| PR | Exact full run | CAD / pipeline (s) | Permanent full run | CAD / pipeline (s) |
+| --- | --- | ---: | --- | ---: |
+| #390 | 48573477837 | 46.93 / 58.20 | 48575105929 | 52.94 / 66.53 |
+| #391 | 48575867248 | 63.31 / 81.41 | 48576492316 (52 cases) | 431.08 / 442.62 |
+| #395 | 48581037223 | 44.59 / 60.27 | 48581491049 | 53.37 / 68.63 |
+| #396 | 48582297251 | 48.87 / 60.26 | 48582771403 | 67.38 / 79.70 |
+
+All listed runs passed. The full catalog run is not an isolated MFT timing. Exact revisions and ordinary/cleanup runs are in the change records. #391's earlier run was superseded by the gallery declaration; no failed CAD run in these changes. First composition and 0124 were technically qualified but visually incomplete. 0125 used the actual image projection to separate the hidden members. Final durable build `8e1d84e1c2e67db73b7c5c3d6768111aa4c68e0a` has the inspected PNG `6590ad7861b45dd2ea692a6835dd5a1bcad77f3e`; the four ordinary PNG and STEP blobs remain identical. All eleven members are identifiable; cross rail partly occluded. Generated Pages route verified, public HTTP not independently checked. No physical disassembly path or manufacturing fit claimed. #45 is closed; template #113 remains separate. Active labor not separately timed. The original source-quality acceptance remains historical; the catalog is now active.
