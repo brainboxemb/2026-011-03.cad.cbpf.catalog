@@ -12,4 +12,4 @@ Issue #348. Make the current report traceable to the owner specification and sho
 
 ## Status
 
-Implemented owner-local specification and expectation links, local measurement links, declared edit/reopen coverage and resolved model-specific test coverage. Existing qualification rules unchanged. Candidate checks pending.
+Implemented owner-local specification and expectation links, local measurement links, declared edit/reopen coverage and resolved model-specific test coverage. Existing qualification rules unchanged. Initial exact candidate d91c030221a65b52d42d16b379a68fc7b9bf2fae run 48516309090: 298 build tests and full Bolted Flange passed (CAD 4.00 s, pipeline 19.82 s). Actual report links exact source specification and YAML, records 9/9 model-specific tests and 0/0 declared YAML edits/reopens. The flange's model-specific parameter edits remain reported separately. Final documentation update and permanent gates pending.

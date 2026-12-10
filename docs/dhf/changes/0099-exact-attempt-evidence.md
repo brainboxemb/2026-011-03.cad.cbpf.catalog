@@ -16,6 +16,8 @@ Suffix the existing performance, PR verification and independent qualification a
 
 ## Status
 
-Four existing artifact upload names now include the attempt number. Existing history retrieval reads earlier attempts using their exact metadata, rejects ambiguous legacy names on rerun workflows and preserves prior successful full evidence. Existing CI fixtures extend artifact naming and rerun recovery checks. Exact-head tests and actual candidate artifact evidence pending.
+Four existing artifact upload names now include the attempt number. Existing history retrieval reads earlier attempts using their exact metadata, rejects ambiguous legacy names on rerun workflows and preserves prior successful full evidence. Existing CI fixtures extend artifact naming and rerun recovery checks. Exact-head tests and actual candidate artifact evidence accepted.
 
 Initial CI 48514453426 failed one workflow test before CAD execution: the new lookup indexed `name` on an unnamed checkout/setup step. Corrected the test to use `get("name")`, matching existing workflow tests; no producer or CAD behavior changed.
+
+Acceptance: PR #364; exact head dd42adc100aa6462987bb23e27c16fbe5393b8cc, run 48514803680 attempts 1 and 2, both 138 CI tests plus full Bolted Flange passed. Attempt-specific performance/verification artifacts coexist (1: 16388385552/16389100187; 2: 16388242044/16387264397). Permanent DEV 9aa995ae97f5f7e4a5004f8ec970227bf21e57d7: CI 48515244786, independent 48515263218 and cleanup 48515250595 passed; independent artifact 16388401078. Earlier-success/later-failure is unit-tested; actual rerun exercised success/success. No live failed rerun claim.

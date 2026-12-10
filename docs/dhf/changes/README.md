@@ -102,4 +102,5 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Model owner directory naming | [0097-owner-directory-naming.md](0097-owner-directory-naming.md) |
 | Verification history profiles and provenance | [0098-history-profiles-and-provenance.md](0098-history-profiles-and-provenance.md) |
 | Exact workflow attempt evidence | [0099-exact-attempt-evidence.md](0099-exact-attempt-evidence.md) |
+| Authenticated history CLI research | [0100-history-cli-diagnostic.md](0100-history-cli-diagnostic.md) |
 | Verification report planned and recorded checks | [0101-report-check-coverage.md](0101-report-check-coverage.md) |
