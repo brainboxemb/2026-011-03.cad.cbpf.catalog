@@ -221,7 +221,11 @@ original issue/PR links. Do not copy changes back to the SCPF catalog.
 
 Use directory groups for ordering: basic 10, components 20, subassemblies 30,
 assemblies 40. Priority is ordering only, not a dependency mechanism.
-Presentation stays in model-local `model.yml`; source/build identity stays in
+Presentation stays in model-local `model.yml`. Use human-readable model
+and variant titles with spaces and consistent capitalization (for example,
+`Corner Bracket`, `Basic HUB75 Screen (2-Panel)`). Keep Python identifiers
+and physical CAD definition names distinct from these labels; preserve real
+product names and established acronyms. Source/build identity stays in
 model-local `ci.yml`. Add verification or dependencies through explicit
 supported contracts, not repository-local exceptions.
 
