@@ -1,175 +1,11 @@
 {
   "status": "passed",
   "python_pid": 1,
-  "workers": [
-    {
-      "worker": 1,
-      "variants": [
-        "wood-leddisplay-v1"
-      ],
-      "estimated_seconds": 11.596,
-      "returncode": 0,
-      "python_pid": 10,
-      "elapsed_seconds": 5.525535747000006,
-      "process_starts": [
-        {
-          "role": "build",
-          "pid": 24
-        }
-      ]
-    },
-    {
-      "worker": 2,
-      "variants": [
-        "corner-bracket-sharp",
-        "wood-leddisplay-v2"
-      ],
-      "estimated_seconds": 13.962,
-      "returncode": 0,
-      "python_pid": 12,
-      "elapsed_seconds": 6.877269310999992,
-      "process_starts": [
-        {
-          "role": "build",
-          "pid": 14
-        }
-      ]
-    },
-    {
-      "worker": 3,
-      "variants": [
-        "corner-bracket",
-        "corner-bracket-chamfer"
-      ],
-      "estimated_seconds": 12.114,
-      "returncode": 0,
-      "python_pid": 13,
-      "elapsed_seconds": 6.020170710000002,
-      "process_starts": [
-        {
-          "role": "build",
-          "pid": 25
-        }
-      ]
-    }
-  ],
   "process_starts": [
     {
       "role": "build",
-      "pid": 24,
-      "startup_seconds": 0.007129300000002559,
-      "initialization": [
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-              "protocolVersion": "2025-06-18",
-              "capabilities": {},
-              "clientInfo": {
-                "name": "forge-dev",
-                "version": "0.1.0"
-              }
-            }
-          }
-        },
-        {
-          "response": {
-            "id": 1,
-            "jsonrpc": "2.0",
-            "result": {
-              "capabilities": {
-                "completions": {},
-                "prompts": {
-                  "listChanged": false
-                },
-                "resources": {
-                  "listChanged": true,
-                  "subscribe": true
-                },
-                "tools": {
-                  "listChanged": false
-                }
-              },
-              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
-              "protocolVersion": "2025-06-18",
-              "serverInfo": {
-                "name": "solidcraft",
-                "title": "SolidCraft",
-                "version": "0.57.0"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "method": "notifications/initialized"
-          }
-        }
-      ]
-    },
-    {
-      "role": "build",
-      "pid": 14,
-      "startup_seconds": 0.006715588999995248,
-      "initialization": [
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "id": 1,
-            "method": "initialize",
-            "params": {
-              "protocolVersion": "2025-06-18",
-              "capabilities": {},
-              "clientInfo": {
-                "name": "forge-dev",
-                "version": "0.1.0"
-              }
-            }
-          }
-        },
-        {
-          "response": {
-            "id": 1,
-            "jsonrpc": "2.0",
-            "result": {
-              "capabilities": {
-                "completions": {},
-                "prompts": {
-                  "listChanged": false
-                },
-                "resources": {
-                  "listChanged": true,
-                  "subscribe": true
-                },
-                "tools": {
-                  "listChanged": false
-                }
-              },
-              "instructions": "SolidCraft is an independent parametric 3D CAD app, and these tools drive it: when its window is open the user watches the model appear, otherwise a headless session builds it. When asked to design or build a part, do it with these tools straight away. Units are millimetres and degrees in expressions, Z is up.\n\nStart: for anything beyond one primitive, call `skill_reference {\"skill\":\"solidcraft-modeling\"}` first (command shapes, ids, plane axes, worked examples and the known traps of this version; `file: \"SKILL.md\"` has the workflow). Then `inspect_design {\"measure\":false,\"sketches\":false}` to see what is already there.\n\nPlan: work the numbers out first (the parameters, the expected volume and bounding box after each stage, the world point you will use for each edge or face pick). Then build in a few `batch` calls (all-or-nothing; the reply names the failing step; `save`, `measure` and `set_parameter` can be steps). Use `verbose: false`. Name every feature. `find_commands {\"query\": words}` gives the matching command ids with their parameters; `call_command {\"id\", \"params\"}` runs one, checked against its schema first.\n\nRoutes: a plate, block, boss, standoff or hole is cheapest as a primitive with expression fields (`solid.box`, `solid.cylinder`, `solid.hole`, `solid.fillet`, `solid.shell`, patterns and mirror), no sketch. Sketch when the profile is not a box or a circle. Fillet outside edges before shelling, build inside features after the shell, then the holes and cuts through walls. Give a blind hole or a hole through one wall of a hollow part its depth.\n\nParametric: a size or position that must follow a parameter is an expression in a feature field (`\"L/2 - 10\"`), a sketch dimension to `\"origin\"` or an edge, or a pattern spacing; a plain number never follows a parameter. Every sketch must end at dof 0 (`sketch.solve` reports it). A pick (`edges: [[x,y,z]]`, `faces: [[x,y,z]]`) is a number that snaps to the nearest edge or face and follows it when parameters change.\n\nVerify: `measure {}` after each stage and compare volume and bbox with your numbers; `ok: true` alone proves nothing: a cut that leaves the volume unchanged has missed, a join that adds a body did not touch. Positions of holes and bosses come from `body_topology` (cylinder origin, axis and radius), not from the volume or the centre of mass of a symmetric part. To check that the design follows its parameters, change them in one `batch` with `coalesce_parameters: true` (one rebuild), `measure`, then set them back the same way before saving.\n\nFix, don't rebuild: a wrong number in a feature is changed with `timeline.edit` or `parameters.change` on its input (`parameters.list {\"filter\":\"feature\"}` names them); `edit.checkpoint` and `edit.restore_checkpoint` go back exactly.\n\nThe user's current selection comes with every reply; when they say 'this', 'these' or 'the selected', use it.\n\nA call whose error starts `still running:` was not cancelled: don't send it again; `pending` waits for its result.\n\nThese are the core tools: every other SolidCraft action is a command, found with `find_commands` and run with `call_command` or as a `batch` step. Backend: headless in-process SolidCraft session.",
-              "protocolVersion": "2025-06-18",
-              "serverInfo": {
-                "name": "solidcraft",
-                "title": "SolidCraft",
-                "version": "0.57.0"
-              }
-            }
-          }
-        },
-        {
-          "request": {
-            "jsonrpc": "2.0",
-            "method": "notifications/initialized"
-          }
-        }
-      ]
-    },
-    {
-      "role": "build",
-      "pid": 25,
-      "startup_seconds": 0.0071574220000059086,
+      "pid": 8,
+      "startup_seconds": 0.0076224160000037955,
       "initialization": [
         {
           "request": {
@@ -225,238 +61,87 @@
   ],
   "models": [
     {
-      "source": "/workspace/models/components/corner_bracket/cbpf/model.py",
-      "document_id": "4b38d567c9c3e72d89fd1f87c64047a7-2",
-      "elapsed_seconds": 3.002431591000004,
-      "id": "corner-bracket"
-    },
-    {
-      "source": "/workspace/models/components/corner_bracket/cbpf/variants/chamfer.py",
-      "document_id": "4b38d567c9c3e72d89fd1f87c64047a7-3",
-      "elapsed_seconds": 2.888057158999999,
-      "id": "corner-bracket-chamfer"
-    },
-    {
-      "source": "/workspace/models/components/corner_bracket/cbpf/variants/sharp.py",
-      "document_id": "ed04a2dc7849ad102b7313be02543767-2",
-      "elapsed_seconds": 2.4800689190000043,
-      "id": "corner-bracket-sharp"
-    },
-    {
-      "source": "/workspace/models/assemblies/wood_leddisplay_v1/cbpf/model.py",
-      "document_id": "2d0891e524882b6d050d463eeef3b6a0-2",
-      "elapsed_seconds": 5.380598956,
-      "id": "wood-leddisplay-v1"
-    },
-    {
-      "source": "/workspace/models/assemblies/wood_leddisplay_v2/cbpf/model.py",
-      "document_id": "ed04a2dc7849ad102b7313be02543767-3",
-      "elapsed_seconds": 4.289043056000011,
-      "id": "wood-leddisplay-v2"
+      "source": "/workspace/models/assemblies/simple_mft_assembly/cbpf/model.py",
+      "document_id": "ff63b0eb276eebf62fb60a9992fb3ebd-2",
+      "elapsed_seconds": 17.764764457000005,
+      "id": "simple-mft-assembly"
     }
   ],
   "snapshot_cli_invocations": [],
   "native_snapshots": [
     {
-      "path": "/output/models/wood-leddisplay-v1/model.png",
+      "path": "/output/models/simple-mft-assembly/model.png",
       "camera": {
-        "distance": 1020,
+        "distance": 1250,
         "fov": 0,
-        "pitch": 0.25,
+        "pitch": 0.55,
         "target": [
-          0,
-          28,
-          181
-        ],
-        "yaw": -0.4
-      },
-      "bytes": 88486,
-      "git_blob": "f6de9a3ad14baff52c7724e5e93aeb382f33b5d6",
-      "sha256": "0f9e7add4d3eb33766a1f5a9a77479a8b4af8f48d1e23d9b6865edf4a82b2d22",
-      "elapsed_seconds": 0.5675677659999963
-    },
-    {
-      "path": "/output/models/corner-bracket-sharp/model.png",
-      "camera": {
-        "distance": 125,
-        "fov": 0,
-        "pitch": 0.3,
-        "target": [
-          24,
-          0,
-          -24
-        ],
-        "yaw": -0.45
-      },
-      "bytes": 65737,
-      "git_blob": "0aacb16f8230ed25f85fcfa69148d461e475ea27",
-      "sha256": "d9e0d49dbc241321a74809e5df7d6eb5ec4e40caa6a1050593f8866c6d8ecab6",
-      "elapsed_seconds": 0.17529722899999456
-    },
-    {
-      "path": "/output/models/corner-bracket-sharp/horizontal-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          58,
+          90,
           0,
           0
         ],
         "yaw": -0.65
       },
-      "bytes": 84015,
-      "git_blob": "580c8584b994408704b52d09bc7cabdd7ae213b0",
-      "sha256": "a625739bc7aefbd5657c475fb89a043faba77894c6b8937fc8c177a88d291d05",
-      "elapsed_seconds": 0.41459377799999686
+      "bytes": 225652,
+      "git_blob": "250b12b40e5118eb8e1920440af86825f60c2ee1",
+      "sha256": "f49462b957141a464410f513f8b2281affe3fd6e690034accab6071ec0b1adeb",
+      "elapsed_seconds": 0.5668237979999873
     },
     {
-      "path": "/output/models/corner-bracket-sharp/vertical-tip.png",
+      "path": "/output/models/simple-mft-assembly/support-rails-top.png",
       "camera": {
-        "distance": 42,
+        "distance": 1250,
         "fov": 0,
-        "pitch": 0.2,
+        "pitch": 1.5,
         "target": [
-          0,
-          0,
-          -58
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 44340,
-      "git_blob": "0cb93bbfde6a911deec371fb5f8f90be4c9ee79f",
-      "sha256": "92c5110ad8cc5425d5283b4680a7659d5caf926ae1866009772bfc42050bfb12",
-      "elapsed_seconds": 0.3247979430000072
-    },
-    {
-      "path": "/output/models/wood-leddisplay-v2/model.png",
-      "camera": {
-        "distance": 1100,
-        "fov": 0,
-        "pitch": 0.25,
-        "target": [
-          0,
-          28,
-          234
-        ],
-        "yaw": -0.4
-      },
-      "bytes": 102037,
-      "git_blob": "7235dbc1e801664a851f11a29efa47ed68c2d3c8",
-      "sha256": "0d99ae458f8bd4f04582ec51e22789f1c5989cc9d8c62fab971456b79cdfe109",
-      "elapsed_seconds": 0.3410084559999973
-    },
-    {
-      "path": "/output/models/corner-bracket/model.png",
-      "camera": {
-        "distance": 125,
-        "fov": 0,
-        "pitch": 0.3,
-        "target": [
-          24,
-          0,
-          -24
-        ],
-        "yaw": -0.45
-      },
-      "bytes": 67104,
-      "git_blob": "5e4ceaeddeb3cf79a234464bc0feb6cfad3d49a8",
-      "sha256": "7a28212359d0185a721fa09d0796810cd85b72c03a5017d239627a6271086894",
-      "elapsed_seconds": 0.4143854510000011
-    },
-    {
-      "path": "/output/models/corner-bracket/horizontal-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          58,
+          97.5,
           0,
           0
         ],
-        "yaw": -0.65
+        "yaw": 0
       },
-      "bytes": 83994,
-      "git_blob": "df57083ea23e3359963f5e1f10bb512e73f37575",
-      "sha256": "f2f319ba549912dc06e73efaa186020cf388f1d7099218809ca29d9840426076",
-      "elapsed_seconds": 0.29335025099999257
+      "bytes": 90045,
+      "git_blob": "02454a7151560d3be46c76e9a74cb19ff67aa85c",
+      "sha256": "224fefd844c0c1875c484b372c4506320f58c66746ce8dec2ac4b4049a7fd3f3",
+      "elapsed_seconds": 0.4216344350000014
     },
     {
-      "path": "/output/models/corner-bracket/vertical-tip.png",
+      "path": "/output/models/simple-mft-assembly/support-rails-right.png",
       "camera": {
-        "distance": 42,
+        "distance": 720,
         "fov": 0,
-        "pitch": 0.2,
+        "pitch": 0,
         "target": [
+          500,
           0,
-          0,
-          -58
+          -5
         ],
-        "yaw": -0.65
+        "yaw": 1.5708
       },
-      "bytes": 44393,
-      "git_blob": "5a162debbc5556a862279081a3fe59600b33aa14",
-      "sha256": "863d00c531f4ae47123d9c8f8e42c3edc2efa3205aa3abbb1825de7e31b79cca",
-      "elapsed_seconds": 0.32607906500000183
+      "bytes": 40897,
+      "git_blob": "5d17964fa9b7dc41f6df07e046bf60cdfca06439",
+      "sha256": "09a2a4be5d5e988fdafef85e9d36ea03f78ef0e3441b3ffeeadd435209f191e4",
+      "elapsed_seconds": 0.19800524400000086
     },
     {
-      "path": "/output/models/corner-bracket-chamfer/model.png",
+      "path": "/output/models/simple-mft-assembly/support-corners-underneath.png",
       "camera": {
-        "distance": 125,
+        "distance": 750,
         "fov": 0,
-        "pitch": 0.3,
+        "pitch": -0.55,
         "target": [
-          24,
+          -350,
           0,
-          -24
+          -13.5
         ],
-        "yaw": -0.45
+        "yaw": -0.75
       },
-      "bytes": 66804,
-      "git_blob": "f38407243ac043650cd1cc13a08106ea8893ae33",
-      "sha256": "41f073792ff4a97447218108b0f8febb5cca862d2a86918cd5ccd8aa9472d58a",
-      "elapsed_seconds": 0.21047984599999836
-    },
-    {
-      "path": "/output/models/corner-bracket-chamfer/horizontal-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          58,
-          0,
-          0
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 83989,
-      "git_blob": "7e478d044a1133859116a53c132cab09ca45ccbb",
-      "sha256": "27f6ef66d5ce73ec4ffa006e201a6ba753abaefb5805ec32d46d21c24a4d9183",
-      "elapsed_seconds": 0.3054826079999913
-    },
-    {
-      "path": "/output/models/corner-bracket-chamfer/vertical-tip.png",
-      "camera": {
-        "distance": 42,
-        "fov": 0,
-        "pitch": 0.2,
-        "target": [
-          0,
-          0,
-          -58
-        ],
-        "yaw": -0.65
-      },
-      "bytes": 44324,
-      "git_blob": "4b66c07e2d75632ba4d75e088602fe06ff1cb223",
-      "sha256": "abdfe8e94443f2b22f96d2e4ee878d39e935d26c594d2ff71f471129f210ff12",
-      "elapsed_seconds": 0.38101892800000314
+      "bytes": 200535,
+      "git_blob": "a22300372f42a304f2341ac874a7f4a3f5302179",
+      "sha256": "cbfdd730a6cda574cf6053008ee9c05699cc66c51acbec05f47fbb84d4a238f6",
+      "elapsed_seconds": 0.6033310799999896
     }
   ],
   "version_probe_invocations": 1,
-  "elapsed_seconds": 7.102260333999993,
-  "worker_errors": []
+  "elapsed_seconds": 17.975527231000008
 }
