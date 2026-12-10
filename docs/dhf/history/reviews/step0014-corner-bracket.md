@@ -117,3 +117,7 @@ Both acceptance CAD runs passed on the first attempt. One attempt to read
 CI logs used the wrong connector argument and was corrected without rerunning
 CI. A lookup of a nonexistent page.md was also unnecessary. Further component
 review resumes after this retrospective; do not infer a 30-minute work duration.
+
+## Follow-up — Change 0118, principal-axis direction
+
+Accepted 2026-12-10 through #389, exact head `24becc61a97f327c817cb6f2a40b388ef1cc0965`, DEV `3bd882503bc16ebae430b8fdf0858568b794f196`. Full 48570953028 passed all five variants, 93 edits, 32 named checks and three independent STEP comparisons (95.06 s CAD / 107.18 s pipeline). Permanent build 48572175465, qualification 48572196185 and cleanup 48572181863 passed. This changes only the direction to Axis.X, not the offset axis origin or geometry. No controlled performance gain claimed. The maintainer clarified that the positioned sketch should establish the axis origin; CBPF #840 was updated and catalog #331 remains open. See [Change 0118](../../changes/0118-corner-bracket-principal-axis.md).

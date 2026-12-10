@@ -14,4 +14,4 @@ Use the existing orthographic camera. Approximate the screen projection from the
 
 ## Status
 
-Reserved. Projection-based estimates are not renderer output; candidate inspection required.
+Accepted via #396, exact candidate `768efa3152530251b98b04a6a0d907db5ea6f4b8`, full 48582297251 (48.87 s CAD / 60.26 s pipeline). DEV `74c13685a4a1894152b892d3371105f0b7f019c4`; ordinary 48582746898 and independent full 48582771403 (67.38 s / 79.70 s) passed. Actual durable build 8e1d84e1c2e67db73b7c5c3d6768111aa4c68e0a; PNG 6590ad7861b45dd2ea692a6835dd5a1bcad77f3e and exact generated gallery inspected. All eleven members identifiable; left cross rail partly hidden and far bracket close to the front rail in projection. Ordinary four PNGs and physical STEP blob IDs unchanged. Assembly overview accepted, not a physical disassembly instruction. Public HTTP independently unverified.

@@ -17,4 +17,4 @@ The existing snapshot configuration accepts `exploded_view`, but historical chec
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Accepted via #390. Exact candidate `a5b0a5bc89c14d070f126b35561f5b8bf05170ff`, full 48573477837: 46.93 s CAD / 58.20 s pipeline. DEV `e9660bc63ab3b48f981f52ff6cd0b23df0bfe3a0`; ordinary 48575080360, full 48575105929 (52.94 s CAD / 66.53 s pipeline) and cleanup 48575085175 passed. All eleven occurrence moves and four existing edits, independent reference, physical transforms, BOM and interference restored. Model-only acceptance; live PNG added in 0120 and composition refined separately.

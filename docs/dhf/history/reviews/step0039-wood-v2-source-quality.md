@@ -21,3 +21,15 @@ CAD build and verification 50.68 s; total pipeline 61.97 s. Permanent DEV remain
 ## Chronology
 
 PR opened 16:09:01 UTC; squash 16:15:53 UTC. These are elapsed event timestamps, not measured active labor. No separate active-labor timing recorded.
+
+## Follow-up — V1 and V2 assembly presentation, 2026-12-10
+
+Changes [0121](../../changes/0121-wood-v1-exploded-view.md), [0122](../../changes/0122-wood-v2-exploded-view.md), and [0123](../../changes/0123-display-view-composition.md) add the same four view-only group displacements to the independent V1 and V2 models. The cabinet (including V2 storage members) stays at its datum. Existing panel-recess edit observes the persisted view and independently checks all 23/26 displayed envelopes, volumes, transforms, BOM and restoration/interference. No extra edit transaction or physical change.
+
+| PR | Exact full run | CAD / pipeline (s) | Permanent full run | CAD / pipeline (s) |
+| --- | --- | ---: | --- | ---: |
+| #392 | 48577445474 | 45.98 / 57.25 | 48578693304 | 35.58 / 51.50 |
+| #393 | 48578978056 | 36.30 / 50.85 | 48579426139 | 47.58 / 62.23 |
+| #394 | 48580100209 | 84.13 / 95.50 | 48580764391 | 80.23 / 93.05 |
+
+All passed; final paired runs preserve all 52 original edits and 26 named checks. First PNGs were too overlapping; 0123 increases layer spacing and selects an oblique camera. The actual improved images in build `cb74207210e831cdcc4d207561a395267ef71c55` explain the assembly order and V2 storage bays. Two far lower brackets remain occluded. Original assembled PNGs and STEP files are byte-identical. Exact generated Pages links checked, public HTTP independently unverified. #40 closed for assembly-order presentation. Actual glazing hardware and rear mechanical/electrical integration (#38/#39) remain separate. No controlled timing improvement or independently measured active labor claimed.

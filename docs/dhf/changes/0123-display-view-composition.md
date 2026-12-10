@@ -14,4 +14,4 @@ Actual V1 and V2 exploded PNG inspection shows the assembly order but the window
 
 ## Status
 
-Reserved. Candidate composition: greater depth spacing, same assembly sequence, more side-on view. Visual review pending.
+Accepted via #394. Exact candidate `b11e6dbca8a9eec0e02314736577166fb0031077`, full 48580100209: 52 edits, 26 named checks, both independent STEP comparisons; 84.13 s CAD / 95.50 s pipeline. DEV `32811c118a575a00fd900fdaeb5229db68178425`; ordinary 48580737707, full 48580764391 (80.23 s / 93.05 s) and cleanup 48580742343 passed. Build cb74207210e831cdcc4d207561a395267ef71c55; inspected PNGs V1 b0888f3b0e7676471f8bc5d95f50e1976a3f52ea and V2 73447a413282803bcaf187f48803d71019208bda, exact generated gallery. Layers and V2 storage bays readable; far lower bracket pair remains occluded. Both ordinary PNG/STEP blobs unchanged. Issue #40 closed for assembly-order review, not electrical or individual fastener visualization.

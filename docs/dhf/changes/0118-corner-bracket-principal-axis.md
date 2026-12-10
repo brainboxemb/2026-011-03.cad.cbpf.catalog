@@ -15,4 +15,4 @@ Apply the maintainer's explicit principal-axis correction to the vertical screw 
 
 ## Status
 
-Reserved; implementation and qualification pending. The broader #331 local-frame authoring request remains open.
+Accepted via #389. Exact candidate `24becc61a97f327c817cb6f2a40b388ef1cc0965`, full 48570953028: five variants, 93 edits, 32 named checks, three independent STEP comparisons. CAD 95.06 s, pipeline 107.18 s. DEV `3bd882503bc16ebae430b8fdf0858568b794f196`; ordinary 48572175465, independent qualification 48572196185 and cleanup 48572181863 passed. Only axis direction changed; #331 and CBPF #840 remain open for local principal-axis origin without AxisLine. No controlled performance gain claimed.

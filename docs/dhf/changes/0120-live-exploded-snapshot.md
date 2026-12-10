@@ -15,4 +15,4 @@ The existing snapshot configuration already carries `exploded_view`. The old CLI
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Accepted via #391, exact candidate `2ff79b67931781129d0d3f5036f22387d22ef315`, full 48575867248: 303 build tests, MA-01–06 and four edits, 63.31 s CAD / 81.41 s pipeline. Initial candidate 48575643448 cancelled after adding the missing existing gallery declaration. DEV `0c718439679bc46d6be8090bcd6ce376fb6b55f8`; ordinary 48576461482 (52 cases, 106.62 s CAD / 119.79 s pipeline), full 48576492316 (52 cases, 303 build and 59 Pages tests, 431.08 s CAD / 442.62 s pipeline) and cleanup 48576466045 passed. Build 8876c74f6a2f4bec67aba87a9143dd664b2b2c6a contains inspected MFT PNG 21bd686fa2fd143451716203a771eca506fd8b50; all four ordinary PNG blobs unchanged. Actual DEV HTML and manifest reference this exact build. Issue #45 closed; separate template #113 remains open. Initial MFT composition occludes far corner hardware; follow-up 0124/0125. Public HTTP independently unverified.
