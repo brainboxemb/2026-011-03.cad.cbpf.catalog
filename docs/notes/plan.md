@@ -7,7 +7,7 @@ and exact CI/PR records remain the source of acceptance evidence.
 ## Delivery boundary
 
 
-Infrastructure redesign i004 (#177, Change 0020) has completed its EXP checks. DEV acceptance is authorized and tracked by [Change 0039](../dhf/changes/0039-i004-dev-acceptance.md).
+Infrastructure redesign i004 (#177) is accepted on DEV in #232 ([review](../dhf/history/reviews/i004-ci-build-pages.md), Changes 0020/0039).
 The temporary reduced inventory (#178, Change 0021) ended with Change 0111.
 All 33 owners / 52 cases passed exact full qualification in #377 and #379.
 The complete inventory and ordinary DEV build publication are restored.
@@ -37,7 +37,7 @@ Separate follow-up decisions and owner-specific limitations:
 - Clamp curved ring and entry-edge selection: CBPF #791/#752.
 - Frame tube: CBPF #793 controlled performance review; retain the simpler annular extrusion.
 - Latch spring (#329): CBPF #138. Corner Bracket local seat (#331): CBPF #840.
-- Flex Bench Dog (#260, draft #328): rounded root changes physical geometry; park pending approval and full qualification. The new dog-hole chamfer (#286) is separate and parked pending CBPF #475.
+- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The new dog-hole chamfer (#286) is separate and parked pending CBPF #475.
 - Bolted Flange tolerance and boundary redesign (#174): defer pending explicit agreement.
 - Remote #119: defer until infrastructure cleanup and a stable release.
 
@@ -69,9 +69,7 @@ Unmerged historical PRs and issues are linked in #1.
    [ci.md](../ci.md) and [verification.md](../verification.md); keep one orchestration
    architecture. No new diagnostic model roots for generic library tests.
 2. #119: adopt owner-local Remote project descriptors, retain canonical variants,
-   and qualify actual cross-owner execution. Draft #128 adds descriptors; #129
-   migrates the MFT consumer to flat imports. Both are parked until infrastructure cleanup
-   is complete and must be reconciled with current DEV. Remote #285 tracks alternate-entry
+   and qualify actual cross-owner execution. Historical drafts #128 and #129 are closed; restart from current DEV after stable promotion. Reconcile current owner paths and flat imports instead of transferring old files. Remote #285 tracks alternate-entry
    execution. Remaining HUB75 legacy imports require the same audit.
 3. Adopt the accepted S128-or-later APIs in affected consumers when explicitly selected; #5 applies
    semantic sheet-metal selectors and #176 adopts native diagonal mirrors without changing independent references. The previously active owners passed S128 full qualification in step0002; any later changes require normal affected-owner qualification before reactivation.
@@ -83,8 +81,8 @@ Unmerged historical PRs and issues are linked in #1.
    adding placeholder geometry.
    Native MFT rail/assembly and Hinge are accepted on S121; their historical
    blockers are no longer delivery tasks. Plastic Enclosure retains its qualified fixed XY feature positions. Broader associative placement (#210) is explicitly deferred, not a migration blocker. Verify a new physical design requirement before requesting upstream work.
-6. Remaining HUB75 design decisions: #11/#12 supported discrete tangent-domain
-   corrections are accepted in step0040, with independent replay and original
+6. Remaining HUB75 design decisions: #11/#12 are closed for the supported discrete tangent-domain
+   corrections accepted in step0040, with independent replay and original
    reference bytes retained. Continuous ranges and manufacturing/installed fit
    are separate; no new STEP reference or tolerance. Keep
    Installed/elastic preload and Small/Large tube configurations parked.
@@ -122,7 +120,7 @@ Unmerged historical PRs and issues are linked in #1.
   and <240 s full, not correctness waivers or release blockers.
 - Review actual native creation and parameter
   recomputation costs. HUB75 grouping experiment #124/#164 is not accepted: prior controlled timing did not demonstrate a speedup. Any future experiment requires a new numbered change and equivalent independent design proof; do not skip design checks.
-- #69 remains a separate Pages layout issue, not a CAD qualification task.
+- #404 tracks current-browser reproduction of the header-width issue. Historical draft #69 is closed; no CAD qualification task.
 - Keep further API adoption and optimization in independent dev-targeted changes.
 
 ## Mandatory integration rule
