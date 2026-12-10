@@ -114,24 +114,46 @@ class AssemblyState:
         rows = [r for r in mass["occurrences"] if r["bodies"]]
         by_path = {tuple(r["path"]): r for r in rows}
         if (len(by_name) != len(measured) or len(by_path) != len(rows)
-                or len(labels) != len(rows) or len(rows) != len(measured)
+                or len(labels) != len(rows)
                 or set(by_path) != {tuple(v["path"]) for v in labels.values()}):
             raise RuntimeError("Focused native placement inventory changed")
-        self.parts = {}
+        self.placements = {}
         used = set()
         for label, identity in labels.items():
             row = by_path[tuple(identity["path"])]
-            if row["component"] != identity["component"] or len(row["bodies"]) != 1:
+            if (row["component"] != identity["component"]
+                    or len(row["bodies"]) != identity.get("body_count", 1)):
                 raise RuntimeError(f"Focused native ownership changed: {label}")
-            name = row["bodies"][0]["name"]
-            if name in used or name not in by_name or not by_name[name]["closed"]:
-                raise RuntimeError(f"Focused native body invalid: {label}")
-            used.add(name)
-            self.parts[label] = Part(by_name[name], backend, tolerance, row,
-                                     _observed_faces=(face_observations or {}).get(name))
+            bodies = []
+            for item in row["bodies"]:
+                name = item["name"]
+                if name in used or name not in by_name or not by_name[name]["closed"]:
+                    raise RuntimeError(f"Focused native body invalid: {label}")
+                used.add(name)
+                bodies.append(Part(by_name[name], backend, tolerance, row,
+                                  _observed_faces=(face_observations or {}).get(name)))
+            self.placements[label] = tuple(bodies)
+        if used != set(by_name):
+            raise RuntimeError("Focused native placement inventory changed")
+        # Preserve the existing single-body convenience without fabricating a
+        # combined solid for a placement that owns several distinct bodies.
+        self.parts = {label: bodies[0] for label, bodies in self.placements.items()
+                      if len(bodies) == 1}
 
     def part(self, label):
-        return self.parts[label]
+        bodies = self.placements[label]
+        if len(bodies) != 1:
+            raise RuntimeError(f"Placement {label} has {len(bodies)} bodies; use bodies(label)")
+        return bodies[0]
+
+    def bodies(self, label):
+        """Actual physical bodies of a labelled occurrence, in native order."""
+        return self.placements[label]
+
+    def set_observations(self, observations):
+        for bodies in self.placements.values():
+            for body in bodies:
+                body.observations = observations
 
 
 class NativeModelProbe:
@@ -188,8 +210,7 @@ class NativeModelProbe:
                 mass = query(self.backend, "assembly.mass_properties", {"every_placement": True})
                 state = AssemblyState(measured, mass, self.labels, self.backend,
                                       self.contract["tolerance_mm"])
-                for part in state.parts.values():
-                    part.observations = edit["checks"]
+                state.set_observations(edit["checks"])
             yield state
 
 
@@ -321,8 +342,7 @@ class SharedAssemblyEditChecks:
         try:
             state = AssemblyState(measured, assembly["mass"], self.labels, backend, self.tolerance,
                                   face_observations=face_observations)
-            for part in state.parts.values():
-                part.observations = edit["checks"]
+            state.set_observations(edit["checks"])
             probe = _ObservedEditProbe(key, state)
             test(probe)
             if not probe.used:
