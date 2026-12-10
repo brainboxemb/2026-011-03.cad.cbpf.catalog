@@ -75,9 +75,9 @@ model = Hub75DisplayCase()
 model.with_exploded_view(
     "Assembly review",
     moves=[
-        (model.child("GlassFrame"), (0, -220, 0)),
-        (model.child("Window"), (0, -150, 0)),
-        (model.child("HUB75Panels"), (0, -75, 0)),
-        (model.child("CornerBrackets"), (0, 200, 0)),
+        (model.child("GlassFrame"), (0, -960, 0)),
+        (model.child("Window"), (0, -640, 0)),
+        (model.child("HUB75Panels"), (0, -320, 0)),
+        (model.child("CornerBrackets"), (0, 300, 0)),
     ],
 )
