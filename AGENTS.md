@@ -251,7 +251,12 @@ subassembly merely because two assemblies have similar geometry.
 Root `ci.yml` defines `execution.import_paths: [models/**/cbpf]`. In CAD
 model authoring sources use `from cbpf import *` (the public API is limited
 by CBPF's `__all__`). Use short ordinary module imports from these configured
-roots and unique, recognizable reusable module filenames. Do not spell out
+roots. Reusable Python module filenames use unique, recognizable lowercase
+snake_case (e.g. latch_hook.py). Classes use PascalCase; preserve established
+physical names and acronym spelling. Functions and variables use snake_case;
+fixed constants use UPPER_SNAKE_CASE. Check case-folded reusable module names
+across all flat import roots. Do not retain duplicate aliases for a renamed
+module. Existing mixed-case modules are tracked by #351. Do not spell out
 repository-relative `models.components...cbpf` imports. For shared design
 dimensions use a module import and qualify the constants, rather than a
 long list of imported names. Verification/tooling imports remain explicit. Keep

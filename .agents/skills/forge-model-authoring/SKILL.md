@@ -114,7 +114,10 @@ construction order and native editability.
 
 ### Components and assemblies
 
-Use physical product names for components and assemblies. Male and Female
+Use physical product names for components and assemblies. Reusable Python
+modules use lowercase snake_case filenames and ordinary imports; component
+and assembly classes use PascalCase. Keep stable physical definition names,
+parameter names and public variant IDs distinct from source filenames. Male and Female
 can be different parts; Free and Installed describe states of a part.
 Use a qualified parameter or configuration for state, rather than duplicate
 physical component definitions. Reuse shared geometry only for the same

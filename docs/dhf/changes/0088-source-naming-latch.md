@@ -33,4 +33,4 @@ Windows run from Git path inspection alone.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the two module renames in one Git tree, preserving the original geometry blob IDs and updating the two entrypoints and Latch live source metadata/README. Static inspection of all 98 maintained CBPF Python files found only those two direct imports. Case-folded flat-root inventory has no conflicting destination module. Mandatory source guidance now defines lowercase snake_case module filenames. Full two-owner qualification pending. Historical paths and owner directory names are unchanged.

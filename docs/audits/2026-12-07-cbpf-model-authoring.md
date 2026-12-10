@@ -220,3 +220,5 @@ reference bytes, process flags, toolchain or publication policy.
 | Plastic Enclosure | Retain original fixed XY design positions; broader associative placement #210 explicitly deferred. | Existing qualification unchanged |
 
 All five source PRs passed their full candidate runs and permanent DEV gates. See Changes 0079–0083 for exact revisions, timings and limits. Restricted permanent-lane selection remains unchanged; no catalog-wide rebuild or closure of #133 is claimed.
+
+Module naming follow-up (#351, Change 0088): the recorded Latch and Latch Hook source locations refer to their original filenames. Current source paths after the proposed rename are `components/latch/cbpf/latch.py` and `components/latch_hook/cbpf/latch_hook.py`. The original audit line locations remain historical.
