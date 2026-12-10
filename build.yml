@@ -1,5 +1,6 @@
 schema: 1
-branch: issue/348-history-profiles-and-provenance
+branch: issue/348-exact-attempt-evidence
 modules: [ci]
-models: []
-tasks: [test]
+models: [bolted-flange]
+tasks: [test, build]
+verification: full

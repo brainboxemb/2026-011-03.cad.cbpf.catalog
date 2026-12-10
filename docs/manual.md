@@ -562,7 +562,7 @@ groups are allocated longest estimated duration first. Output paths remain
 exclusive to each variant, and incomplete or failed batches cannot publish.
 
 Every native run provides a CI job summary and a downloadable
-`cad-performance-<run-id>` artifact containing current reports when available:
+`cad-performance-<run-id>-<attempt>` artifact containing current reports when available:
 
 - `performance.json`: native elapsed time, requested/effective workers,
   CPU metadata, model phases and direct RPC counts/timing;

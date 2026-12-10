@@ -111,7 +111,7 @@ jobs:
         if: always() && steps.native-performance.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: cad-performance-${{ github.run_id }}
+          name: cad-performance-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/*/performance.json
             build/*/host-performance.json
@@ -131,7 +131,7 @@ jobs:
         if: always() && steps.source.outcome == 'success'
         uses: actions/upload-artifact@v7
         with:
-          name: cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}
+          name: cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/*/build-plan.json
             build/*/verification-report.md
@@ -310,7 +310,7 @@ jobs:
         if: always() && steps.native-performance.outputs.available == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: cad-performance-${{ github.run_id }}
+          name: cad-performance-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/*/performance.json
             build/*/host-performance.json
@@ -434,7 +434,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}
+          name: catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             build/qualification-selection.json
             build/*/build-plan.json

@@ -295,7 +295,10 @@ and verification profile inventory. An earlier
 successful full run is not replaced by a failed or reduced check. The current
 owner watches and transitive dependencies determine whether an ancestor's
 inputs have changed; missing history and non-ancestor candidates remain
-unknown. Expired archives and ambiguous legacy reruns are reported, not
+unknown. Earlier completed attempts are read using their own run metadata and exact
+attempt-suffixed archives. An older successful full attempt remains visible
+when a later rerun fails. Unsuffixed legacy archives are accepted only for
+runs with a single attempt. Expired or ambiguous archives are reported, not
 inferred. The overview is read-only and does not authorize promotion.
 It is an on-demand report, not a durable historical index; automatic refresh
 and broader historical retention remain open in #348.

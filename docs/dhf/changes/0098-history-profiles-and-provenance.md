@@ -15,4 +15,4 @@ Expose latest recorded attempts for baseline, focused, regression and full in th
 
 ## Status
 
-Existing report now renders per-profile attempts and one exact provenance row per displayed run/attempt. Independent selection checks compare selected owners and full-model overrides with the plan. Extended existing history fixtures; exact-head CI tests pending. No change to workflows, build decisions or CAD evidence.
+Existing report now renders per-profile attempts and one exact provenance row per displayed run/attempt. Independent selection checks compare selected owners and full-model overrides with the plan. Extended existing history fixtures; PR #363 exact head 6a726055ce307ce0781926a7a40780cc0ba293f5 passed 135 CI tests in run 48513809825. Integrated DEV e5c095417daf69806835d01ff54b331d80ec566d; permanent CI 48513976020, qualification 48513991585 and cleanup 48513980148 passed. No change to workflows, build decisions or CAD evidence.

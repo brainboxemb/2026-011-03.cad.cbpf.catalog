@@ -184,11 +184,27 @@ class WorkflowBoundaryTests(unittest.TestCase):
         step = next(s for s in steps if s["name"] == "Retain current PR verification evidence")
         self.assertIn("always()", step["if"])
         self.assertIn("steps.source.outputs.sha", step["with"]["name"])
+        self.assertEqual(step["with"]["name"],
+                         "cad-verification-${{ steps.source.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}")
         for path in ("build/*/build-plan.json", "build/*/models/*/*verification*.json",
                      "build/*/models/*/model-checks.json",
                      "build/*/models/*/reference-comparison.json"):
             self.assertIn(path, step["with"]["path"])
         self.assertEqual(step["with"]["if-no-files-found"], "warn")
+
+    def test_report_artifact_names_identify_exact_attempt(self):
+        import yaml
+
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        for job in ("verify", "build"):
+            step = next(s for s in jobs[job]["steps"]
+                        if s.get("name") == "Upload current performance evidence")
+            self.assertEqual(step["with"]["name"],
+                             "cad-performance-${{ github.run_id }}-${{ github.run_attempt }}")
+        step = next(s for s in jobs["qualification"]["steps"]
+                    if s.get("name") == "Retain immutable qualification evidence")
+        self.assertEqual(step["with"]["name"],
+                         "catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}")
 
     def test_workflow_actions_use_readable_release_tags(self):
         for path in Path(".github/workflows").glob("*.yml"):

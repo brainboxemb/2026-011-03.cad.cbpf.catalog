@@ -1,6 +1,7 @@
 """History reports distinguish observed attempts from full qualification."""
 import json
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -9,7 +10,7 @@ from unittest.mock import patch
 from cad_model_build.plan import plan_digest
 from cad_model_ci.verification_history import (
     artifact_names, collect_records, currency, independent_selection_matches,
-    latest_records, render, relevant_change, run_identity,
+    latest_records, read_attempt, render, relevant_change, retrieve, run_identity,
 )
 
 
@@ -170,9 +171,58 @@ class VerificationHistoryTests(unittest.TestCase):
         self.assertEqual(artifact_names(run(), ("permanent", "dev", SHA), [a]),
                          [a["name"]])
         self.assertEqual(artifact_names(run(attempt=2), ("permanent", "dev", SHA), [a]), [])
+        self.assertEqual(artifact_names(run(), ("permanent", "dev", SHA), [a],
+                                        allow_legacy=False), [])
         a["name"] += "-2"
         self.assertEqual(artifact_names(run(attempt=2), ("permanent", "dev", SHA), [a]),
                          [a["name"]])
+
+    def test_earlier_attempt_metadata_must_match_exact_run(self):
+        latest = run(attempt=2, conclusion="failure")
+        for changed in ({"id": 99}, {"run_attempt": 2}, {"head_sha": OTHER},
+                        {"head_branch": "main"}, {"repository": {"id": 99}}):
+            with self.subTest(changed=changed), patch(
+                    "cad_model_ci.verification_history._json",
+                    return_value={**run(), **changed}):
+                with self.assertRaisesRegex(ValueError, "identity mismatch"):
+                    read_attempt(latest, 1, "api", "token")
+
+    def test_failed_rerun_retains_earlier_full_attempt(self):
+        latest = run(attempt=2, conclusion="failure")
+        latest["run_started_at"] = "2026-12-10T07:11:00Z"
+        earlier = run()
+        metadata = {"id": 10, "head_sha": SHA, "head_branch": "dev",
+                    "repository_id": 1, "head_repository_id": 1}
+        artifacts = [{"name": name, "expired": False, "workflow_run": metadata}
+                     for name in ("cad-performance-10", "cad-performance-10-1",
+                                  "cad-performance-10-2")]
+
+        def fetch(url, token):
+            if "/attempts/1" in url:
+                return earlier
+            if "/artifacts?" in url:
+                return {"artifacts": artifacts}
+            return {"workflow_runs": [latest]}
+
+        downloaded = []
+
+        def download(args, **kwargs):
+            name = args[args.index("--name") + 1]
+            downloaded.append(name)
+            self.build(status="failed" if name.endswith("-2") else "passed", independent=False)
+            shutil.copytree(self.scope, Path(args[args.index("--dir") + 1]))
+
+        with patch("cad_model_ci.verification_history._json", side_effect=fetch), patch(
+                "cad_model_ci.verification_history.subprocess.run", side_effect=download):
+            rows, window, notes = retrieve(REPO, "dev", "token", 5)
+        self.assertEqual(window, 1)
+        self.assertEqual(notes, [])
+        self.assertEqual(downloaded, ["cad-performance-10-2", "cad-performance-10-1"])
+        group = latest_records(rows)["plate"]
+        self.assertEqual(group["latest"]["attempt"], 2)
+        self.assertEqual(group["latest"]["workflow"], "failure")
+        self.assertEqual(group["full"]["attempt"], 1)
+        self.assertEqual(group["full"]["workflow"], "success")
 
     def test_pr_base_identity_and_dispatched_source(self):
         row = run(ref="issue/example")
