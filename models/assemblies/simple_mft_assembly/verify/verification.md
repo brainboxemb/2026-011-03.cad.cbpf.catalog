@@ -46,15 +46,15 @@ not design parameters or physical occurrence positions.
 | --- | ---: | ---: | ---: |
 | Worktop | 0 | 0 | 140 |
 | Right extension | 150 | 0 | 140 |
-| Guide rail | 300 | 0 | 330 |
-| Bench dog | 0 | −180 | 300 |
-| Upper rail | 0 | 250 | 0 |
+| Guide rail | 300 | 0 | 530 |
+| Bench dog | 0 | −180 | 550 |
+| Upper rail | 0 | 500 | −470 |
 | Lower rail | 0 | −220 | 0 |
 | Left rail | −170 | 0 | 0 |
 | Lower left bracket | −310 | −210 | −75 |
-| Upper left bracket | −310 | 210 | −75 |
+| Upper left bracket | −310 | 210 | −405 |
 | Lower left insert | −230 | −145 | −30 |
-| Upper left insert | −230 | 145 | −30 |
+| Upper left insert | −230 | 145 | −250 |
 
 The saved assembly opens assembled. The view is selectable in SolidCraft
 and its separate exploded PNG is generated through the existing snapshot
