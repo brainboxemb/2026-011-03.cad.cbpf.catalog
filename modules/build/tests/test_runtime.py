@@ -44,21 +44,23 @@ class SnapshotRuntimeTests(unittest.TestCase):
             batch.native_snapshots = []
             execute.side_effect = lambda **kwargs: kwargs["saved"].write_bytes(b"sc")
             export.side_effect = lambda backend, target, **kwargs: target.write_bytes(b"data")
+
             def capture(target, camera, **kwargs):
                 target.write_bytes(b"png")
                 return True
             batch.snapshot.side_effect = capture
+            camera = {"target": [0, 0, 0], "yaw": 0, "pitch": 0, "distance": 90}
             row = {"id": "box", "source": "models/box/cbpf/model.py",
                    "commands": "models/box/solidcraft.json", "verification": "full",
                    "native": {"sc": "models/box/model.sc", "step": "models/box/model.step",
                               "stl": "models/box/model.stl", "png": None},
                    "snapshots": [{"path": "models/box/exploded.png",
-                                  "exploded_view": "Review", "camera": {}}]}
+                                  "exploded_view": "Review", "camera": camera}]}
             _build_snapshot_one(root, row, batch)
             self.assertEqual(execute.call_args.kwargs["verification"], "full")
             self.assertEqual([call.kwargs["format"] for call in export.call_args_list],
                              ["step", "stl"])
-            batch.snapshot.assert_called_once_with(root / "models/box/exploded.png", {},
+            batch.snapshot.assert_called_once_with(root / "models/box/exploded.png", camera,
                                                    exploded_view="Review")
             snapshot.assert_not_called()
             self.assertFalse((root / "models/box/model.png").exists())
@@ -114,7 +116,6 @@ class SnapshotRuntimeTests(unittest.TestCase):
 
             command = run.call_args.args[0]
             self.assertIn("--camera", command)
-
 
     def test_stl_options_reject_conflicts_and_invalid_native_range(self):
         self.assertEqual(_stl_options({}), (None, None))
