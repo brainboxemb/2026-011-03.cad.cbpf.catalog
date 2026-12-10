@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "e9660bc63ab3b48f981f52ff6cd0b23df0bfe3a0",
-  "plan_sha256": "1b723d9547ba143052267b5a22e6713fba4e108426ef26dcd1ed46af3e2e49b5",
+  "source_sha": "0c718439679bc46d6be8090bcd6ce376fb6b55f8",
+  "plan_sha256": "0b72355ecd597bc3031bbebad50089761c27f24db02ec399c2bc9860c00cf570",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
     "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17",
@@ -22,8 +22,8 @@
     ]
   },
   "verification": "baseline",
-  "variant_count": 1,
-  "elapsed_seconds": 31.191426539,
+  "variant_count": 52,
+  "elapsed_seconds": 119.78602184799999,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
@@ -34,32 +34,32 @@
   "phases": {
     "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 10.779316320999996,
+      "elapsed_seconds": 7.287860924,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 7.414921604,
+      "elapsed_seconds": 7.024807523999996,
       "failures": 0
     },
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 10.778874102000003,
+      "elapsed_seconds": 7.287497006999999,
       "failures": 0
     },
     "docker_inspect": {
       "count": 1,
-      "elapsed_seconds": 0.051735139999998125,
+      "elapsed_seconds": 0.04114931499999841,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 20.410678867,
+      "elapsed_seconds": 112.49209493800001,
       "failures": 0
     },
     "finalize_plan": {
       "count": 1,
-      "elapsed_seconds": 0.000487305999996579,
+      "elapsed_seconds": 0.00451589099998273,
       "failures": 0
     }
   }
