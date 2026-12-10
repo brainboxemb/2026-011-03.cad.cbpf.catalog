@@ -25,6 +25,26 @@ verification tolerances, not manufacturing tolerances.
 | V2-08 | Nominal 26-body reference parity, including the documented original rear-board discrepancy and separately pinned source correction. | Full STEP/profile contract; no replacement of historical reference |
 | V2-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed cabinet and storage compartment without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 26 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
 
+## Detailed representation
+
+The Detailed variant retains the same independent V2 cabinet and fourteen
+root dimensions. Five linked purchased panel occurrences replace the five
+Basic envelopes. There are 61 closed bodies: 21 original non-panel bodies
+and five sets of eight detailed panel bodies. No panel geometry is modified.
+
+| ID | Independent expected result | Verification |
+|---|---|---|
+| V2-D01 | 26 physical placements, 61 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all bounds, volumes, applicable colors and complete interference with no positive-volume overlaps. |
+| V2-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=111; respective gaps 68.5, 72.73 and 76 mm. | Verify independent native body bounds and rear-board plane in nominal and edited states. |
+| V2-D03 | All fourteen cabinet inputs can be edited and restored at the same states as Basic, with seven representative edited reopens. | Native parameter verification using independent nominal multi-body geometry and explicit compact translations, complete assembly checks and save/reopen. |
+
+Panel geometry comes from the independently specified purchased component.
+The storage and rear-board design retain the accepted V2 expectations.
+The original production STEP, including its documented rear-board correction,
+remains the independent reference for Basic only. No new Detailed production
+STEP is claimed. Mating connectors, actual fasteners, insertion access,
+cable bend radii and electrical chain assignment remain outside these checks.
+
 ## Panel orientation and front clearance
 
 The LED front face is local Z=0. The electronics are behind it along
@@ -43,7 +63,8 @@ edited/reopened states, with direction tolerance 1e−8. The recess test
 also checks the front origin and window clearance directly. This
 alternation follows the existing five-panel screen layout; it does not
 yet qualify the actual data-chain assignment, mating plugs, cable
-routing or Detailed rear geometry. The original Basic-envelope STEP
+routing. The Detailed variant separately checks the purchased rear geometry
+in the cabinet. The original Basic-envelope STEP
 reference remains unchanged.
 
 ## Assembly review view
