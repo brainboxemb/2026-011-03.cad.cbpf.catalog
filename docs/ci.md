@@ -272,3 +272,25 @@ verification coverage and identifies expensive operations per variant. A
 focused run or an unselected model is not full qualification. The report
 covers only this build attempt; cross-run latest accepted results remain
 tracked by #348. No publication or qualification policy is changed.
+
+### Catalog verification overview
+
+On a clean DEV or MAIN checkout with GitHub CLI access, run:
+
+```bash
+PYTHONPATH=modules/ci/src:modules/build/src python -m cad_model_ci.verification_history --branch dev --limit 30
+```
+
+The command writes `build/verification-history-dev.md` without building CAD.
+It reads up to 100 recent workflow records and their retained artifacts. Each
+configured variant appears, including parked variants and variants used only
+for qualification. The overview keeps the latest recorded attempt, latest
+successful full run and independent full qualification separate, with exact
+run/attempt links, dates, source revisions and individual timings. An earlier
+successful full run is not replaced by a failed or reduced check. The current
+owner watches and transitive dependencies determine whether an ancestor's
+inputs have changed; missing history and non-ancestor candidates remain
+unknown. Expired archives and ambiguous legacy reruns are reported, not
+inferred. The overview is read-only and does not authorize promotion.
+It is an on-demand report, not a durable historical index; automatic refresh
+and broader historical retention remain open in #348.
