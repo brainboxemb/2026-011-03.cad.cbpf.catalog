@@ -22,7 +22,7 @@ Current review priorities:
 
 - #133: repository-wide CAD source ownership audit. Initial screen covered all 98 model Python files; resolve the findings owner by owner, starting with the three one-use coupler profile lists (Change 0085). Review the real source, not only helper counts.
 - #348: per-build report (Change 0086) and read-only cross-run catalog overview (Change 0087) accepted. Automatic refresh, durable retention and authenticated end-to-end CLI scan remain open. Keep evidence scoped to exact revisions and verification profiles.
-- #351: lowercase reusable module naming rule, Latch and MFT groups accepted (Changes 0088–0089). Wood-display/Corner Bracket accepted (Change 0091). HUB75 frame tube accepted (Change 0092). Clamp/display frame accepted (Change 0093). Coupler accepted (Change 0094). Continue panel source group (Change 0095), then owner-directory and acronym review. Preserve physical names, public IDs and independent verification.
+- #351: lowercase reusable module naming rule, Latch and MFT groups accepted (Changes 0088–0089). Wood-display/Corner Bracket accepted (Change 0091). HUB75 frame tube accepted (Change 0092). Clamp/display frame accepted (Change 0093). Coupler accepted (Change 0094). Panel accepted (Change 0095); all 98 maintained CBPF Python filenames now match lowercase snake_case. Owner-directory and acronym review remains; update live selection test paths and verify Windows. Preserve physical names, public IDs and independent verification.
 - #10: profile and reduce individual model build and verification cost. Investigate long-running variants instead of accepting elapsed time as an explanation; retain independent checks and use controlled comparisons.
 
 Outstanding decisions and blockers:

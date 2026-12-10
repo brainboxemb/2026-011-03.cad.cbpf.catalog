@@ -35,6 +35,8 @@ class PerformanceSummaryTests(unittest.TestCase):
             self.assertIn("| box | 5.00 | 0 | 2 | 8 | 0 |", text)
             self.assertIn("| docker_pull | 2.00 |", text)
             self.assertIn("| view.pick | 2 | 0.50 |", text)
+            self.assertIn("| Direct SolidCraft RPC | Calls | Total seconds |", text)
+            self.assertIn("Individual commands inside model generation (execute_model) are not measured here.", text)
             self.assertNotIn("| Model phase |", text)
 
     def test_model_phases_separate_reference_import_comparison_and_edit_cost(self):
