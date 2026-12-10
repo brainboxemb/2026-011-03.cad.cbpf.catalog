@@ -62,7 +62,7 @@ def run_identity(run, repository, branch, api, token):
     return "permanent", ref, sha
 
 
-def artifact_names(run, identity, artifacts):
+def artifact_names(run, identity, artifacts, *, allow_legacy=True):
     """Legacy names do not prove which rerun produced an archive."""
     kind, _, sha = identity
     run_id = run["id"]
@@ -73,7 +73,7 @@ def artifact_names(run, identity, artifacts):
     result = []
     for base in bases:
         exact = f"{base}-{attempt}"
-        permitted = {exact, base} if attempt == 1 else {exact}
+        permitted = {exact, base} if attempt == 1 and allow_legacy else {exact}
         matches = [a for a in artifacts if a.get("name") in permitted
                    and a.get("expired") is False
                    and (a.get("workflow_run") or {}).get("id") == run_id
@@ -334,35 +334,56 @@ def render(repo, models, records, target, repository, branch, window, notes):
     return "\n".join(lines) + "\n"
 
 
+def read_attempt(run, number, api, token):
+    """Use that attempt's own conclusion and timestamps, not the latest rerun."""
+    if number == run["run_attempt"]:
+        return run
+    attempt = _json(f"{api}/actions/runs/{run['id']}/attempts/{number}", token)
+    fields = ("id", "head_sha", "head_branch", "event", "path", "display_title")
+    if (attempt.get("run_attempt") != number
+            or any(attempt.get(field) != run.get(field) for field in fields)
+            or any((attempt.get(field) or {}).get("id") != (run.get(field) or {}).get("id")
+                   for field in ("repository", "head_repository"))):
+        raise ValueError("Earlier workflow attempt identity mismatch")
+    return attempt
+
+
 def retrieve(repository, branch, token, limit):
     api = f"https://api.github.com/repos/{repository}"
     # One bounded page includes work-branch candidates as well as permanent runs.
     runs = _json(f"{api}/actions/workflows/ci.yml/runs?per_page={limit}", token)["workflow_runs"]
     records, notes = [], []
     for run in runs:
-        try:
-            identity = run_identity(run, repository, branch, api, token)
-            if identity is None:
-                continue
-            artifacts = _json(f"{api}/actions/runs/{run['id']}/artifacts?per_page=100", token)
-            names = artifact_names(run, identity, artifacts["artifacts"])
-            if not names:
-                notes.append(f"Run {run['id']}: no identifiable retained artifact.")
-                continue
-            with tempfile.TemporaryDirectory() as tmp:
-                archives = []
-                for i, name in enumerate(names):
-                    folder = Path(tmp) / str(i)
-                    subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
-                                    "--name", name, "--dir", str(folder)], check=True,
-                                   capture_output=True, text=True)
-                    archives.append(folder)
-                result = collect_records(run, identity, branch, archives)
-                records.extend(result)
-                if not result:
-                    notes.append(f"Run {run['id']}: no resolved CAD build plan.")
-        except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
-            notes.append(f"Run {run['id']}: evidence unavailable ({type(exc).__name__}).")
+        artifacts = None
+        current = run["run_attempt"]
+        for number in range(current, 0, -1):
+            label = f"Run {run['id']}, attempt {number}"
+            try:
+                attempt = read_attempt(run, number, api, token)
+                identity = run_identity(attempt, repository, branch, api, token)
+                if identity is None:
+                    continue
+                if artifacts is None:
+                    artifacts = _json(
+                        f"{api}/actions/runs/{run['id']}/artifacts?per_page=100", token)["artifacts"]
+                names = artifact_names(attempt, identity, artifacts, allow_legacy=current == 1)
+                if not names:
+                    notes.append(f"{label}: no identifiable retained artifact.")
+                    continue
+                with tempfile.TemporaryDirectory() as tmp:
+                    archives = []
+                    for i, name in enumerate(names):
+                        folder = Path(tmp) / str(i)
+                        subprocess.run(["gh", "run", "download", str(run["id"]), "--repo", repository,
+                                        "--name", name, "--dir", str(folder)], check=True,
+                                       capture_output=True, text=True)
+                        archives.append(folder)
+                    result = collect_records(attempt, identity, branch, archives)
+                    records.extend(result)
+                    if not result:
+                        notes.append(f"{label}: no resolved CAD build plan.")
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+                notes.append(f"{label}: evidence unavailable ({type(exc).__name__}).")
     return records, len(runs), notes
 
 

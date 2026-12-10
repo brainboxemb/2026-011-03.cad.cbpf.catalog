@@ -16,4 +16,4 @@ Suffix the existing performance, PR verification and independent qualification a
 
 ## Status
 
-Reserved before implementation.
+Four existing artifact upload names now include the attempt number. Existing history retrieval reads earlier attempts using their exact metadata, rejects ambiguous legacy names on rerun workflows and preserves prior successful full evidence. Existing CI fixtures extend artifact naming and rerun recovery checks. Exact-head tests and actual candidate artifact evidence pending.
