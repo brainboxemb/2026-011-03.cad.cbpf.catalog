@@ -198,11 +198,11 @@ class WorkflowBoundaryTests(unittest.TestCase):
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
         for job in ("verify", "build"):
             step = next(s for s in jobs[job]["steps"]
-                        if s["name"] == "Upload current performance evidence")
+                        if s.get("name") == "Upload current performance evidence")
             self.assertEqual(step["with"]["name"],
                              "cad-performance-${{ github.run_id }}-${{ github.run_attempt }}")
         step = next(s for s in jobs["qualification"]["steps"]
-                    if s["name"] == "Retain immutable qualification evidence")
+                    if s.get("name") == "Retain immutable qualification evidence")
         self.assertEqual(step["with"]["name"],
                          "catalog-qualification-${{ inputs.source_sha }}-${{ github.run_id }}-${{ github.run_attempt }}")
 
