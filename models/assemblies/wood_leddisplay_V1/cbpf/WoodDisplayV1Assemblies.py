@@ -20,7 +20,10 @@ class HUB75Panels:
     panel_recess_depth_mm = 25.0
 
     def build(self):
-        # Rotation about X maps local panel depth onto -Y. Place the\n        # panel origin at the rearward Y station so the envelope spans\n        # the retained recess plane to recess + panel depth.\n        panel_origin_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
+        # Rotation about X maps local panel depth onto -Y. Place the
+        # panel origin at the rearward Y station so the envelope spans
+        # the retained recess plane to recess + panel depth.
+        panel_origin_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
         panel = HubPanel.Hub75Panel.with_material(WoodDisplayV1Materials.PANEL_ENVELOPE)
         for column in range(PANEL_COUNT):
@@ -47,8 +50,16 @@ class CornerBrackets:
         outer_half = self.opening_width_mm / 2 + self.frame_wood_thickness_mm
         top_z = self.opening_height_mm + 2 * self.frame_wood_thickness_mm
         front_y = self.bracket_width_mm / 2
-        # YZ section through the center of the cabinet:\n        #     +---------------------------+ roof\n        #       |                       | rear board\n        #       |       opening         |\n        #       +-----------------------+ bottom (Z=0)\n        #       Y=0                  Y=depth -> +Y\n        # Roof overhangs are measured from the front and outer rear faces.\n        rear_y = self.cabinet_depth_mm - self.bracket_width_mm / 2
-        # XZ elevation: bracket rotations follow the four outside corners.\n        # TopLeft (0) +----------------+ TopRight (90)\n        #             |                |\n        #             |                |\n        # BottomLeft  +----------------+ BottomRight (180)\n        # (270)         Z=0\n        # Each corner has one front and one rear bracket, inset by half\n        # the bracket width so the bracket faces remain flush with the boards.\n        for corner, x, z, angle in (
+        rear_y = self.cabinet_depth_mm - self.bracket_width_mm / 2
+        # XZ elevation: bracket rotations follow the four outside corners.
+        # TopLeft (0) +----------------+ TopRight (90)
+        #             |                |
+        #             |                |
+        # BottomLeft  +----------------+ BottomRight (180)
+        # (270)         Z=0
+        # Each corner has one front and one rear bracket, inset by half
+        # the bracket width so the bracket faces remain flush with the boards.
+        for corner, x, z, angle in (
             ("TopLeft", -outer_half, top_z, 0),
             ("TopRight", outer_half, top_z, 90),
             ("BottomRight", outer_half, 0, 180),
@@ -79,7 +90,9 @@ class GlassFrame:
         center = bottom + self.opening_height_mm / 2
         horizontal = WoodDisplayV1Parts.GlassStrip.with_material(WoodDisplayV1Materials.GLAZING_HORIZONTAL)
         vertical = WoodDisplayV1Parts.GlassStrip.with_material(WoodDisplayV1Materials.GLAZING_VERTICAL)
-        # Bottom strip faces up; flip the top strip about X and offset Y\n        # by its depth so both still occupy the same front-to-rear span.\n        for name, y, z, angle in (
+        # Bottom strip faces up; flip the top strip about X and offset Y
+        # by its depth so both still occupy the same front-to-rear span.
+        for name, y, z, angle in (
             ("Bottom", 0, bottom, 0),
             ("Top", self.glazing_wood_depth_mm, top, 180),
         ):
@@ -87,7 +100,9 @@ class GlassFrame:
                 name=name, length_mm=self.opening_width_mm,
                 width_mm=self.glazing_wood_width_mm, depth_mm=self.glazing_wood_depth_mm,
             ).at(y=y, z=z, rotation=(angle, 0, 0))
-        # Quarter-turns about Y turn the horizontal profile into the two\n        # upright strips, with both mitres directed into the opening.\n        for name, x, angle in (
+        # Quarter-turns about Y turn the horizontal profile into the two
+        # upright strips, with both mitres directed into the opening.
+        for name, x, angle in (
             ("Left", -self.opening_width_mm / 2, 90),
             ("Right", self.opening_width_mm / 2, -90),
         ):
@@ -111,6 +126,13 @@ class WoodFrame:
     corner_radius_mm = 4.0
 
     def build(self):
+        # YZ section through the center of the cabinet:
+        #     +---------------------------+ roof
+        #       |                       | rear board
+        #       |       opening         |
+        #       +-----------------------+ bottom (Z=0)
+        #       Y=0                  Y=depth -> +Y
+        # Roof overhangs are measured from the front and outer rear faces.
         rear_y = self.cabinet_depth_mm
         roof_front = -self.roof_front_overhang_mm
         roof_rear = rear_y + self.panel_wood_thickness_mm + self.roof_rear_overhang_mm
