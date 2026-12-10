@@ -50,6 +50,7 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
     matched = []
     group_ids = {}
     labeled_paths = {}
+    placement_labels = {}
     for p in wanted:
         matches = [o for o in remaining
                    if definitions[o["component"]]["name"] == p["definition"]
@@ -67,6 +68,10 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
             if p["label"] in labeled_paths:
                 raise RuntimeError("Duplicate expected placement label")
             labeled_paths[p["label"]] = tuple(row["path"])
+            placement_labels[p["label"]] = {
+                "path": row["path"], "component": row["component"],
+                "body_count": len(row["bodies"]),
+            }
         if p.get("no_children", False) and definitions[row["component"]].get("children"):
             raise RuntimeError("Unexpected child components in multi-body definition")
         pairs = _match_bodies(row, p, measured_by_name, tolerance_mm, tolerance_mm3)
@@ -110,7 +115,7 @@ def verify_assembly(measured, tree, mass, interference, contract, *, tolerance_m
     identities = sorted((o["component"], o["occurrence"], tuple(o["path"])) for o in rows)
     if len(set(identities)) != len(identities):
         raise RuntimeError("Duplicate physical occurrence paths")
-    return identities, matched
+    return identities, matched, placement_labels
 
 
 def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3,
@@ -118,7 +123,7 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
     tree = query(backend, "component.list", {})
     mass = query(backend, "assembly.mass_properties", {"every_placement": True})
     interference = query(backend, "inspect.interference", {"budget_s": 120})
-    identities, matched = verify_assembly(
+    identities, matched, labels = verify_assembly(
         measured, tree, mass, interference, contract,
         tolerance_mm=tolerance_mm, tolerance_mm3=tolerance_mm3,
     )
@@ -185,9 +190,6 @@ def observe_assembly(backend, measured, contract, *, tolerance_mm, tolerance_mm3
         audited = sum(row.get("verification") == "direct-linked-audit" for row in cylinder_axes)
         reused = sum(row.get("verification") == "linked-definition" for row in cylinder_axes)
         print(f"Linked bore proof: {audited} direct audits, {reused} reused placements", flush=True)
-    by_body = {b["name"]: {"path": row["path"], "component": row["component"]}
-               for row in mass["occurrences"] for b in row["bodies"]}
-    labels = {p["label"]: by_body[body["name"]] for p, body in matched if "label" in p}
     return {"identities": identities, "components": tree, "mass": mass,
             **({"flat_patterns": flat_patterns} if flat_patterns else {}),
             "placement_labels": labels,
