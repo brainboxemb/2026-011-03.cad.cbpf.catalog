@@ -95,11 +95,11 @@ class SnapshotBatch:
                 query(backend, "explode.show", {"view": None})
 
         png = target.read_bytes()
-        if not png.startswith(b"\\x89PNG\\r\\n\\x1a\\n") or len(png) < 24:
+        if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) < 24:
             raise RuntimeError(f"Invalid native PNG: {target}")
         if struct.unpack(">II", png[16:24]) != (1280, 800):
             raise RuntimeError(f"Unexpected native PNG dimensions: {target}")
-        blob = hashlib.sha1(f"blob {len(png)}\\0".encode() + png).hexdigest()
+        blob = hashlib.sha1(f"blob {len(png)}\0".encode() + png).hexdigest()
         self.native_snapshots.append({
             "path": str(target), "camera": camera, "bytes": len(png),
             "git_blob": blob, "sha256": hashlib.sha256(png).hexdigest(),
@@ -143,7 +143,7 @@ class SnapshotBatch:
 
 
 def supports_snapshot_camera(camera: dict | None) -> bool:
-    """Keep the original CLI for partial/unsupported camera or presentation modes."""
+    """Keep the original CLI for partial or unsupported ordinary cameras."""
     if camera is None:
         return True
     if not isinstance(camera, dict):
