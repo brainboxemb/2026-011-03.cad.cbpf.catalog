@@ -15,4 +15,4 @@ Add a named native assembly review view to the existing V1 cabinet only. The sta
 
 ## Status
 
-Reserved. Presentation distances and camera are initial engineering review choices, not physical design dimensions. Implementation and qualification pending.
+Accepted via #392. Exact candidate `1b3ec7ce695af6f83eed0b498b907bf2f12ac483`, full 48577445474: 24 edits, 12 named checks, 23 bodies and independent STEP; 45.98 s CAD / 57.25 s pipeline. DEV `648b06ef09f2b2dae3975ee71b1dbb59d4b1e7e0`; ordinary 48578671214, full 48578693304 (35.58 s / 51.50 s) and cleanup 48578675995 passed. Inspected V1 PNG e7272e272fa0705164d85a359c2bdbd79b5fe59b in build f49ceadb2f2466377223d5914a3ec08ef34715d7 with exact generated gallery. Ordinary PNG and STEP blobs unchanged. First composition superseded by 0123; no physical/electrical design change.
