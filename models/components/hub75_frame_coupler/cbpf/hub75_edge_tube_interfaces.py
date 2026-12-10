@@ -113,7 +113,7 @@ def _rear_geometry(body, *, base_depth_mm, reference_pattern):
 
     # Use one right-hand section for both separate outer plates. The
     # independent contour mirror changes only the left-hand sketch.
-    for name in ("Left rear plate", "Right rear plate"):
+    for left, name in ((True, "Left rear plate"), (False, "Right rear plate")):
         with Sketch(name, plane=Plane.XZ, offset=0.65) as sketch:
             wing = Path2D([
                 Start(26.25, REAR_CUT_Z_MM),
@@ -124,7 +124,7 @@ def _rear_geometry(body, *, base_depth_mm, reference_pattern):
                 LineTo(26.25, 3.065956502017),
                 Close(),
             ])
-            if name == "Left rear plate":
+            if left:
                 wing.mirror(Axis.Y)
         body = body + sketch.extrude(3.9, dir=Direction.NEGATIVE)
 

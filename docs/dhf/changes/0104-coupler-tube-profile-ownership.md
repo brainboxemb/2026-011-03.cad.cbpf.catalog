@@ -19,4 +19,4 @@ Exact CBPF S128 18dfc7c33ce0191dc572619cb4c41fbc374efb17; same runtime as Change
 
 ## Status
 
-Removed tuple interpreter and generic rear profile dispatch. Rail uses existing shared vertices, receiver uses direct dimensions, rear support and middle plate are explicit seamless Path2D chains, and separate wings use the documented independent contour reflection. Candidate full qualification pending.
+Removed tuple interpreter and generic rear profile dispatch. Rail uses existing shared vertices, receiver uses direct dimensions, rear support and middle plate are explicit seamless Path2D chains, and separate wings use the documented independent contour reflection. Read-only ordered boundary comparison evaluated the old symmetric-chain generator and new explicit calls from both source blobs: all 21 support elements and 11 middle-plate elements match exactly, including each arc through-point and endpoint. Candidate full qualification pending.

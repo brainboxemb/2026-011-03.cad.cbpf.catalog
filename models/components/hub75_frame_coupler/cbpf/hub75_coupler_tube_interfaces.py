@@ -85,18 +85,18 @@ def add_dovetail_receivers(body, stations, fit_mm):
     for center in stations:
         with Sketch(f"Female dovetail groove {center}", plane=Plane.XY, offset=GROOVE_START_Z_MM) as sketch:
             Path2D([
-                Start(center + (-h), y - 9.1),
+                Start(center - h, y - 9.1),
                 LineTo(center + h, y - 9.1),
                 LineTo(center + h, y - 8.05),
                 LineTo(center + n, y - 7.45),
                 LineTo(center + n, y - 7.05),
                 LineTo(center + h, y - 6.45),
                 LineTo(center + h, y + 6),
-                LineTo(center + (-h), y + 6),
-                LineTo(center + (-h), y - 6.45),
-                LineTo(center + (-n), y - 7.05),
-                LineTo(center + (-n), y - 7.45),
-                LineTo(center + (-h), y - 8.05),
+                LineTo(center - h, y + 6),
+                LineTo(center - h, y - 6.45),
+                LineTo(center - n, y - 7.05),
+                LineTo(center - n, y - 7.45),
+                LineTo(center - h, y - 8.05),
                 Close(),
             ])
         body = body - sketch.extrude(GROOVE_LENGTH_MM)
