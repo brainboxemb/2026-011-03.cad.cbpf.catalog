@@ -1,5 +1,5 @@
 """Reusable fixed-Medium two-panel display layout."""
-from Hub75MechanicalFrame import MechanicalFrame
+from hub75_mechanical_frame import MechanicalFrame
 import HubPanel
 
 

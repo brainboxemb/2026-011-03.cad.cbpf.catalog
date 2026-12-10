@@ -15,4 +15,4 @@ Rename Hub75TubeClampFemale.py, Hub75TubeClampMale.py, Hub75TubeClampGeometry.py
 
 ## Status
 
-Reserved. Source and contract review completed; implementation and full qualification pending.
+Source and contract review completed. Five modules renamed atomically, shared ring module retains its exact blob; changed Python files differ only in module imports (11 files). Two live metadata files updated. No case-folded flat-root destination collision. Full seven-case qualification pending.

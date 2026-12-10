@@ -1,6 +1,6 @@
 """Female-slot clamp: original Free/print geometry, including parent chamfer."""
 from cbpf import *
-import Hub75TubeClampGeometry as clamp
+import hub75_tube_clamp_geometry as clamp
 
 SLOT_DEPTH_MM = 1.75
 SLOT_LAND_MM = 0.5
