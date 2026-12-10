@@ -1,0 +1,21 @@
+# Change 0112 — Exact merge dispatch and stable Pages restoration
+
+Issues #378 and #178. Maintainer requested the remaining publication and active MAIN workflow correction on 2026-12-10. Base DEV f3ae18552119214230020b62634cf06d05142995 (Change 0111, full candidate 48536676605 passed 52 cases and all five modules). Permanent DEV activation evidence still to be checked.
+
+## Objective and scope
+
+Eliminate the stale ordinary CI dispatch seen after #376. Bind the successful merge API result SHA to the ordinary CI workflow input and wait for the base ref to advertise that revision before dispatch. Ordinary permanent build must reject a requested/event/checked-out/current remote SHA mismatch before selection or publication. Schedule independent qualification from the same requested SHA, not a stale event SHA. Keep the existing immutable qualification and publication checks. Do not repair by modifying history metadata or bypassing the merge policy.
+
+Enable the already-reviewed i004 stable Pages assembler on MAIN and normal stable build publication only after the qualified inventory is restored. Remove only the temporary stable-promotion refusal; retain exact full proof or the existing exact independent receipt reuse and normal full fallback. The first promotion uses the existing MAIN dispatcher, so the new permanent-source guard is required. Enable the read-only Pages PR check against exact durable source plans. Keep DEV automatic Pages dispatch frozen until MAIN actually has the new assembler; restore it in a subsequent bounded change. Keep rolling TEST authorization frozen, no direct MAIN writes or changes to CAD source, verification limits, pins, scope exclusions, or historical generated outputs.
+
+## Checkpoints
+
+1. Use existing module tests to cover merge-ref propagation, explicit source input, missing/stale ref rejection, exact ordinary source check and qualification routing. Verify normal push/manual dispatch remains supported and rejected dispatch does not write.
+2. Select all five modules and full catalog on candidate branch (33 owners, 52 cases); verify exact candidate and read-only Pages check. Inspect Change 0111 permanent build and independent qualification at its actual SHA.
+3. Governed DEV merge after candidate passes; exact permanent full/impacted qualification and complete generated DEV plan, excluding three private cases. No automatic legacy Pages dispatch.
+4. Only after valid DEV gates, use normal DEV-to-MAIN promotion PR with complete exact qualification and ordinary build checks. Check promotion and new MAIN publication/Pages actual sources, generated 49 public variants per lane and site provenance. Verify the active default-branch merge dispatcher before closing #378.
+5. Restore DEV automatic Pages dispatch after MAIN is ready; document results and close #178 only after verified website publication. Do not claim completion based on green run metadata alone.
+
+## Status
+
+Reserved; implementation and qualification pending.
