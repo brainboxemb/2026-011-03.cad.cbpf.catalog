@@ -19,4 +19,4 @@ Pinned CBPF S128 18dfc7c33ce0191dc572619cb4c41fbc374efb17; SolidCraft 0.57.0 / v
 
 ## Status
 
-Center now authors its guide wall, three reflections and extrusion in _build_guides; the two-circle mathematical helper remains. Edge now authors the wedge and reflected cuts in _rounded_ends, with the original exact points calculated once. Shared rib loft remains unchanged. Candidate full qualification pending.
+Center now authors its guide wall, three reflections and extrusion in _build_guides; the two-circle mathematical helper remains. Edge now authors the wedge and reflected cuts in _rounded_ends, with the original exact points calculated once. Shared rib loft remains unchanged. PR #368 exact head eba62bd583b999c42d70e91372459bbd8b230865, run 48521465757 passed 15 full cases, 21 edits and nine independent STEP comparisons (CAD 125.34 s, pipeline 136.74 s). Integrated DEV c441a3f902c5552f5f7a09e52f4fb4683e066cd1; permanent CI 48522068374, independent qualification 48522087176 and cleanup 48522071697 passed.

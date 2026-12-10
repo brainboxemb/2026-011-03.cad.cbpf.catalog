@@ -2,8 +2,7 @@
 from cbpf import *
 from hub75_coupler_tube_interfaces import (
     FOOT_REAR_Y_MM, FOOT_START_Z_MM, FOOT_WIDTH_MM,
-    add_dovetail_receivers, add_slide_rails, arc_segment, chamfer_rail_entries,
-    closed_path, cut_boxes, line_segment,
+    add_dovetail_receivers, add_slide_rails, chamfer_rail_entries, cut_boxes,
 )
 
 # Two stations on the Medium Edge coupler, measured along local X:
@@ -62,19 +61,73 @@ def _clear_entry(body):
 
 def _rear_geometry(body, *, base_depth_mm, reference_pattern):
     """Join the rear support and its three separate reinforcing plates."""
-    # Source #227/#229 use fixed mounting datums. Each of the three
-    # disconnected #229 regions is joined directly to the existing body.
+    # XZ view, symmetric about X=0:
+    #     outer plate   middle plate   outer plate
+    #       /---.          __          .---\
+    #      /     '--------'  '--------'     \
+    #     +----------------------------------+
+    # The rear support is one seamless outline (#227); the three
+    # reinforcing plates are separate joins (#229).
     with Sketch("R5 rear support", plane=Plane.XZ, offset=3) as sketch:
-        _rear_support()
+        Path2D([
+            Start(-25, 3.1),
+            LineTo(25, 3.1),
+            LineTo(OUTER_X_MM, OUTER_TOP_Z_MM),
+            LineTo(OUTER_X_MM, OUTER_ARC_Z_MM),
+            ArcTo(through=OUTER_ARC_MID, end=SHOULDER_TOP),
+            LineTo(*SHOULDER_BOTTOM),
+            ArcTo(through=LOWER_ARC_MID, end=(23.4, 18)),
+            LineTo(16.6, 18),
+            ArcTo(through=(14.1, 17.3301270189), end=INNER_ARC_END),
+            LineTo(*INNER_SLOPE_END),
+            ArcTo(through=NOTCH_ARC_MID, end=NOTCH_END),
+            # Continue across the center and traverse the reflected side.
+            LineTo(*_reflect_x(NOTCH_END)),
+            ArcTo(through=_reflect_x(NOTCH_ARC_MID), end=_reflect_x(INNER_SLOPE_END)),
+            LineTo(*_reflect_x(INNER_ARC_END)),
+            ArcTo(through=(-14.1, 17.3301270189), end=(-16.6, 18)),
+            LineTo(-23.4, 18),
+            ArcTo(through=_reflect_x(LOWER_ARC_MID), end=_reflect_x(SHOULDER_BOTTOM)),
+            LineTo(*_reflect_x(SHOULDER_TOP)),
+            ArcTo(through=_reflect_x(OUTER_ARC_MID), end=(-OUTER_X_MM, OUTER_ARC_Z_MM)),
+            LineTo(-OUTER_X_MM, OUTER_TOP_Z_MM),
+            Close(),
+        ])
     body = body + sketch.extrude(2.45, dir=Direction.NEGATIVE)
-    for name, profile in (
-        ("Middle rear plate", _rear_middle),
-        ("Left rear plate", lambda: _rear_wing(-1)),
-        ("Right rear plate", lambda: _rear_wing(1)),
-    ):
+
+    with Sketch("Middle rear plate", plane=Plane.XZ, offset=0.65) as sketch:
+        Path2D([
+            Start(-13.75, 3.1),
+            LineTo(13.75, 3.1),
+            LineTo(13.75, REAR_CUT_Z_MM),
+            ArcTo(through=(12.9209849584, 16.385978193), end=INNER_ARC_END),
+            LineTo(*INNER_SLOPE_END),
+            ArcTo(through=NOTCH_ARC_MID, end=NOTCH_END),
+            LineTo(*_reflect_x(NOTCH_END)),
+            ArcTo(through=_reflect_x(NOTCH_ARC_MID), end=_reflect_x(INNER_SLOPE_END)),
+            LineTo(*_reflect_x(INNER_ARC_END)),
+            ArcTo(through=(-12.9209849584, 16.385978193), end=(-13.75, REAR_CUT_Z_MM)),
+            Close(),
+        ])
+    body = body + sketch.extrude(3.9, dir=Direction.NEGATIVE)
+
+    # Use one right-hand section for both separate outer plates. The
+    # independent contour mirror changes only the left-hand sketch.
+    for left, name in ((True, "Left rear plate"), (False, "Right rear plate")):
         with Sketch(name, plane=Plane.XZ, offset=0.65) as sketch:
-            profile()
+            wing = Path2D([
+                Start(26.25, REAR_CUT_Z_MM),
+                ArcTo(through=(27.7026041872, 15.5470762078), end=SHOULDER_BOTTOM),
+                LineTo(*SHOULDER_TOP),
+                ArcTo(through=OUTER_ARC_MID, end=(OUTER_X_MM, OUTER_ARC_Z_MM)),
+                LineTo(OUTER_X_MM, OUTER_TOP_Z_MM),
+                LineTo(26.25, 3.065956502017),
+                Close(),
+            ])
+            if left:
+                wing.mirror(Axis.Y)
         body = body + sketch.extrude(3.9, dir=Direction.NEGATIVE)
+
     if reference_pattern:
         depth = cadmath.min(0.4, base_depth_mm-0.2)+0.05
         for z, width in ((5, 2.2), (10, 4)):
@@ -84,61 +137,6 @@ def _rear_geometry(body, *, base_depth_mm, reference_pattern):
     return body
 
 
-def _mirror_point(p, sign):
-    return (sign*p[0], p[1])
-
-
-def _symmetric_path(start, right):
-    """Join the two symmetric boundary chains, without a sketch seam."""
-    left_start = _mirror_point(start, -1)
-    points = [start, *(end for end, _ in right)]
-    left = [
-        (_mirror_point(points[i], -1),
-         None if through is None else _mirror_point(through, -1))
-        for i, (_, through) in reversed(list(enumerate(right)))
-    ]
-    return closed_path(left_start, [
-        line_segment(start), *right, line_segment(_mirror_point(points[-1], -1)), *left[:-1],
-    ])
-
-
-def _rear_support():
-    """Return the symmetric R5 support outline in XZ."""
-    return _symmetric_path((25, 3.1), [
-        line_segment((OUTER_X_MM, OUTER_TOP_Z_MM)),
-        line_segment((OUTER_X_MM, OUTER_ARC_Z_MM)),
-        arc_segment(SHOULDER_TOP, OUTER_ARC_MID),
-        line_segment(SHOULDER_BOTTOM),
-        arc_segment((23.4, 18), LOWER_ARC_MID),
-        line_segment((16.6, 18)),
-        arc_segment(INNER_ARC_END, (14.1, 17.3301270189)),
-        line_segment(INNER_SLOPE_END),
-        arc_segment(NOTCH_END, NOTCH_ARC_MID),
-    ])
-
-
-def _rear_middle():
-    """Return the central reinforcing plate outline in XZ."""
-    return _symmetric_path((13.75, 3.1), [
-        line_segment((13.75, REAR_CUT_Z_MM)),
-        arc_segment(INNER_ARC_END, (12.9209849584, 16.385978193)),
-        line_segment(INNER_SLOPE_END),
-        arc_segment(NOTCH_END, NOTCH_ARC_MID),
-    ])
-
-
-def _rear_wing(sign):
-    """Return a left or right outer reinforcing plate outline in XZ."""
-    start = (26.25, REAR_CUT_Z_MM)
-    segments = [
-        arc_segment(SHOULDER_BOTTOM, (27.7026041872, 15.5470762078)),
-        line_segment(SHOULDER_TOP),
-        arc_segment((OUTER_X_MM, OUTER_ARC_Z_MM), OUTER_ARC_MID),
-        line_segment((OUTER_X_MM, OUTER_TOP_Z_MM)),
-        line_segment((26.25, 3.065956502017)),
-    ]
-    return closed_path(_mirror_point(start, sign), [
-        (_mirror_point(end, sign),
-         None if mid is None else _mirror_point(mid, sign))
-        for end, mid in segments
-    ])
+def _reflect_x(point):
+    """Reflect a fixed XZ boundary point about the centerline."""
+    return -point[0], point[1]

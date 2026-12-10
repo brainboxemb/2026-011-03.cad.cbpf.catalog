@@ -106,3 +106,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Verification report planned and recorded checks | [0101-report-check-coverage.md](0101-report-check-coverage.md) |
 | Human-readable catalog titles | [0102-catalog-display-titles.md](0102-catalog-display-titles.md) |
 | Coupler guide profile ownership | [0103-coupler-guide-profile-ownership.md](0103-coupler-guide-profile-ownership.md) |
+| Tube interface profile ownership | [0104-coupler-tube-profile-ownership.md](0104-coupler-tube-profile-ownership.md) |
