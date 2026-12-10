@@ -1,6 +1,6 @@
 """Fixed-Medium receiver frame with retained markings and Free clamps."""
 from cbpf import *
-from Hub75DisplayFrame import DisplayFrameGeometry
+from hub75_display_frame import DisplayFrameGeometry
 
 
 @assembly

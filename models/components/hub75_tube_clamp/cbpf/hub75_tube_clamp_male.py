@@ -1,6 +1,6 @@
 """Male dovetail clamp in its unstressed manufacturing state."""
 from cbpf import *
-import Hub75TubeClampGeometry as clamp
+import hub75_tube_clamp_geometry as clamp
 
 FLANK_RUN_MM = clamp.DOVE_DEPTH_MM - clamp.DOVE_LAND_ROOT_MM - clamp.DOVE_LAND_HEAD_MM
 DOVE_NECK_MM = clamp.DOVE_HEAD_MM - 2 * FLANK_RUN_MM

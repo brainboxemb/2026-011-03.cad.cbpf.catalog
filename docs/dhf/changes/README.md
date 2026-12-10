@@ -95,3 +95,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Individual parameter-change latency | [0090-edit-latency-report.md](0090-edit-latency-report.md) |
 | Wood display and Corner Bracket module naming | [0091-source-naming-wood-bracket.md](0091-source-naming-wood-bracket.md) |
 | HUB75 frame tube module naming | [0092-source-naming-hub75-tube.md](0092-source-naming-hub75-tube.md) |
+| HUB75 clamp and display frame module naming | [0093-source-naming-hub75-clamp-frame.md](0093-source-naming-hub75-clamp-frame.md) |

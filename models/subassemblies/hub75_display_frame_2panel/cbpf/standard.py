@@ -1,6 +1,6 @@
 """Original fixed-Medium two-panel display without tube hardware."""
 from cbpf import *
-from Hub75DisplayFrame import DisplayFrameGeometry
+from hub75_display_frame import DisplayFrameGeometry
 
 
 @assembly
