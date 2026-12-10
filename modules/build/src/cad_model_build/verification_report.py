@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
+from urllib.parse import quote
 
 from .verification_paths import load_expectations, verification_path
 
@@ -38,6 +40,42 @@ def _expectations(repo, row):
         return None, None, f"Expectation file unavailable: {exc}"
 
 
+def _source_link(repo, scope, path, source_sha):
+    repository = os.environ.get("GITHUB_REPOSITORY", "")
+    if re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) and re.fullmatch(
+            r"[0-9a-f]{40}", source_sha or ""):
+        return f"https://github.com/{repository}/blob/{source_sha}/{quote(path)}"
+    return quote(Path(os.path.relpath(repo / path, scope)).as_posix())
+
+
+def _specification(repo, row):
+    if not row.get("source"):
+        return None
+    source = (repo / row["source"]).resolve()
+    for parent in source.parents:
+        if parent.name == "cbpf" and (parent.parent / "ci.yml").is_file():
+            spec = parent.parent / "verify" / "verification.md"
+            if spec.is_file():
+                return spec.relative_to(repo.resolve()).as_posix()
+            break
+    return None
+
+
+def _planned_parameter_checks(contract, mode):
+    """Count declared requests, not commands or model-specific test edits."""
+    if not contract:
+        return None, None
+    if mode not in ("full", "regression") or "parameters" not in contract:
+        return 0, 0
+    edits = contract.get("edits", [contract["edit"]] if "edit" in contract else [])
+    if not isinstance(edits, list):
+        return None, None
+    if "assembly" not in contract:
+        return len(edits), 0
+    selectors = contract.get("edited_reopen", edits)
+    return len(edits), len(selectors) if isinstance(selectors, list) else None
+
+
 def _evidence(folder, filename, requested, *, applicable=True):
     data = _read(folder / filename) if folder is not None else None
     if data is not None:
@@ -58,12 +96,14 @@ def _geometry_summary(bodies):
     return len(bodies), sum(body["closed"] is True for body in bodies), f"{volume:.6f}", bounds
 
 
-def _variant(scope, repo, row, profile, *, use_evidence=True):
+def _variant(scope, repo, row, profile, *, source_sha=None, use_evidence=True):
     folder = (scope / row.get("commands", f"models/{row['id']}/solidcraft.json")).parent
     evidence_folder = folder if use_evidence else None
     mode = row.get("verification", "full")
     contract, expectation_path, note = _expectations(repo, row)
     expected = contract or {}
+    specification = _specification(repo, row)
+    planned_edits, planned_reopens = _planned_parameter_checks(contract, mode)
     record = (_read(folder / "verification-scope.json") or {}) if use_evidence else {}
     measured = _read(folder / "measurements.json") if use_evidence else None
     full_geometry = mode in ("full", "regression")
@@ -90,7 +130,12 @@ def _variant(scope, repo, row, profile, *, use_evidence=True):
         "build": profile.get("status", "not recorded" if record else "not started"),
         "verification": record.get("status", "not recorded"),
         "qualification": record.get("qualification", "not recorded"),
-        "expectation_path": expectation_path, "note": note, "contract": expected,
+        "expectation_path": expectation_path,
+        "expectation_link": _source_link(repo, scope, expectation_path, source_sha) if expectation_path else None,
+        "specification": specification,
+        "specification_link": _source_link(repo, scope, specification, source_sha) if specification else None,
+        "planned_edits": planned_edits, "planned_reopens": planned_reopens,
+        "note": note, "contract": expected,
         "measured": measured, "params": params or {}, "checks": checks or {},
         "reference": reference or {}, "folder": evidence_folder,
         "changes": rpc.get("parameters.change", {}).get("count", 0) if "direct_rpc" in profile else None,
@@ -109,8 +154,11 @@ def _variant_details(scope, item):
     lines = [f"### {item['id']}", "",
              f"Build: **{item['build']}**. Verification: **{item['verification']}**. "
              f"Profile: **{item['mode']}**. Coverage: **{item['qualification']}**.", ""]
+    if item["specification"]:
+        lines += [f"[Verification specification]({item['specification_link']}): "
+                  f"`{item['specification']}`.", ""]
     if item["expectation_path"]:
-        lines += [f"Independent expectations: `{item['expectation_path']}`.", ""]
+        lines += [f"Independent expectations: [`{item['expectation_path']}`]({item['expectation_link']}).", ""]
     if item["note"]:
         lines += [_cell(item["note"]), ""]
     contract = item["contract"]
@@ -128,7 +176,10 @@ def _variant_details(scope, item):
     lines += ["", "| Verification evidence | Result |", "|---|---|"]
     nominal = ("passed" if contract and item["verification"] == "passed" else
                "not confirmed" if contract else "no contract")
-    lines.append(f"| Nominal geometry | {nominal} |")
+    measurement_path = item["folder"] / "measurements.json" if item["folder"] is not None else None
+    measurement_label = (f"[Nominal geometry]({measurement_path.relative_to(scope).as_posix()})"
+                         if measurement_path is not None and measurement_path.is_file() else "Nominal geometry")
+    lines.append(f"| {measurement_label} | {nominal} |")
     for filename, (title, status) in item["statuses"].items():
         path = item["folder"] / filename if item["folder"] is not None else None
         label = (f"[{title}]({path.relative_to(scope).as_posix()})"
@@ -138,7 +189,17 @@ def _variant_details(scope, item):
     reopens = sum(edit.get("after_persistence") == "passed" for edit in edits)
     if edits or item["params"].get("status"):
         lines += ["", f"Declared parameter sequence: {len(edits)} completed edits; edited reopens passed: {reopens}."]
+    planned_edits, planned_reopens = item["planned_edits"], item["planned_reopens"]
+    if planned_edits is not None:
+        lines += ["", f"Declared edits: {len(edits)} completed / {planned_edits} planned."]
+    if planned_reopens is not None:
+        lines += [f"Edited assembly reopens: {reopens} passed / {planned_reopens} planned."]
     tests = item["checks"].get("tests", [])
+    selected = item["record"].get("selected_model_tests")
+    if isinstance(selected, list):
+        passed = sum(test.get("status") == "passed" for test in tests)
+        lines += ["", f"Model-specific tests: {passed} passed / {len(selected)} selected; "
+                  f"{len(tests)} recorded."]
     if tests:
         lines += ["", f"Model-specific checks: {len(tests)} recorded tests, "
                   f"{sum(len(test.get('edits', [])) for test in tests)} recorded edits. "
@@ -242,7 +303,8 @@ def render_report(repo: Path, scope: Path, plan: dict, host: dict | None = None)
     lines += ["This report covers only the selected variants in this attempt. "
               "A previous run or an unselected model is not current qualification. "
               "Phase and RPC durations are inclusive and can overlap.", ""]
-    items = [_variant(scope, repo, row, profiles.get(row["id"], {}), use_evidence=identity_matches)
+    items = [_variant(scope, repo, row, profiles.get(row["id"], {}),
+                      source_sha=plan.get("source_sha"), use_evidence=identity_matches)
              for row in plan.get("models", [])]
     if not items:
         lines += ["No CAD models selected.", ""]

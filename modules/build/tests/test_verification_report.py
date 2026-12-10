@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from cad_model_build.verification_report import render_report, write_report
 
@@ -15,6 +16,7 @@ class VerificationReportTests(unittest.TestCase):
         self.owner = self.repo / "models/plate"
         (self.owner / "cbpf").mkdir(parents=True)
         (self.owner / "verify").mkdir()
+        (self.owner / "verify/verification.md").write_text("# Verification specification\n")
         (self.owner / "ci.yml").touch()
         (self.owner / "cbpf/model.py").touch()
         self.body = {"closed": True, "minimum": [0, 0, 0],
@@ -158,6 +160,50 @@ class VerificationReportTests(unittest.TestCase):
                                {"status": "failed", "failure": {"stage": "prepare_runtime", "type": "RuntimeError"}})
         self.assertIn("Pipeline failure: prepare_runtime (RuntimeError)", report)
         self.assertIn("| plate | full | not started | not recorded | not recorded |", report)
+
+    def test_planned_coverage_survives_partial_execution(self):
+        path = self.owner / "verify/model.expected.yml"
+        contract = json.loads(path.read_text())
+        contract.update({
+            "assembly": {},
+            "edits": [{"name": "width", "value": 20}, {"name": "width", "value": 30}],
+            "edited_reopen": [{"name": "width", "value": 20}],
+        })
+        self.put(path, contract)
+        self.put(self.folder / "parameter-verification.json",
+                 {"status": "failed", "edits": [{"after_persistence": "passed"}]})
+        self.put(self.folder / "verification-scope.json",
+                 {"status": "failed", "selected_model_tests": ["test_one", "test_two"]})
+        self.put(self.folder / "model-checks.json",
+                 {"status": "failed", "tests": [{"name": "test_one", "status": "passed"}]})
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("Declared edits: 1 completed / 2 planned", report)
+        self.assertIn("Edited assembly reopens: 1 passed / 1 planned", report)
+        self.assertIn("Model-specific tests: 1 passed / 2 selected; 1 recorded", report)
+        for file in ("parameter-verification.json", "model-checks.json", "verification-scope.json"):
+            (self.folder / file).unlink()
+        report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("Declared edits: 0 completed / 2 planned", report)
+        self.assertIn("Edited assembly reopens: 0 passed / 1 planned", report)
+        self.assertNotIn("selected; ", report)
+        for mode in ("baseline", "focused"):
+            self.row["verification"] = mode
+            report = render_report(self.repo, self.scope, self.plan)
+            self.assertIn("Declared edits: 0 completed / 0 planned", report)
+            self.assertIn("Edited assembly reopens: 0 passed / 0 planned", report)
+
+    def test_source_links_pin_exact_revision_and_measurements_are_local(self):
+        self.plan["source_sha"] = "a" * 40
+        self.put(self.folder / "measurements.json", [self.body])
+        with patch.dict("os.environ", {"GITHUB_REPOSITORY": "owner/catalog"}):
+            report = render_report(self.repo, self.scope, self.plan)
+        prefix = "https://github.com/owner/catalog/blob/" + "a" * 40 + "/"
+        self.assertIn(prefix + "models/plate/verify/verification.md", report)
+        self.assertIn(prefix + "models/plate/verify/model.expected.yml", report)
+        self.assertIn("[Nominal geometry](models/plate/measurements.json)", report)
+        with patch.dict("os.environ", {"GITHUB_REPOSITORY": ""}):
+            report = render_report(self.repo, self.scope, self.plan)
+        self.assertIn("[Verification specification](../../models/plate/verify/verification.md)", report)
 
     def test_empty_selection_is_not_a_passing_cad_build(self):
         self.plan["models"] = []
