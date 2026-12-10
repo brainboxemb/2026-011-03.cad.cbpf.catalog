@@ -18,4 +18,4 @@ Issue #372, parent #133. Replace avoidable dimension-driven coordinate polygons 
 
 ## Status
 
-Implemented all four direct profiles and preserved original operations, parameter and verification sources. Full qualification pending.
+Implemented all four direct profiles and preserved original operations, parameter and verification sources. Full qualification passed on exact head ae412a5e2c231c9bf04dafa766ffc4f4f786d95a, run 48531440257: 3/3 variants, 59 edits, 7/7 V2 edited reopens, all independent comparisons and Wall Hook drawing. CAD build and verification 61.30 s, total pipeline 73.46 s. PR #376 merged to DEV 9e98719794ba19261527ee5715f1df7e28237a6a.

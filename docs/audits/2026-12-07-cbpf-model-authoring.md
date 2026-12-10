@@ -230,12 +230,14 @@ Issue #372, immutable screen baseline DEV 52c24755d434f4cda344d34ffb70b1d8664f9c
 | Owner | Disposition | Evidence |
 | --- | --- | --- |
 | Flex Bench Dog | Changed: head, stem, rounded cross, engraving in owning methods, direction-based Path2D. Added two functional height inputs separately and removed fixed top-edge pick via a direct head chamfer. Root thickness remains 4 mm; physical root rounding still unapproved (#260). | Change 0107 / #374 / 48529153858; Change 0108 / #375 / 48530537592. Both exact full and permanent gates green. #373 closed. |
-| Sheet Metal Bracket | Candidate: fixed corner datum with a moved Rectangle2D, unchanged native forming sequence. | Change 0109, qualification pending |
-| Wall Hook | Candidate: nine-vertex directional outline and rounded triangular window Path2D. | Change 0109, qualification pending |
-| Wood LED Display V2 | Candidate: dimension-driven mitred glazing strip path. | Change 0109, qualification pending |
+| Sheet Metal Bracket | Accepted: fixed corner datum with a moved Rectangle2D, unchanged native forming sequence. | Change 0109 / #376 / 48531440257 (exact full passed; merged) |
+| Wall Hook | Accepted: nine-vertex directional outline and rounded triangular window Path2D. | Change 0109 / #376 / 48531440257 (exact full passed; merged) |
+| Wood LED Display V2 | Accepted: dimension-driven mitred glazing strip path. | Change 0109 / #376 / 48531440257 (exact full passed; merged) |
 | Guide Rail | Retain fixed point-defined manufacturer sections, accepted provenance #292. | No source change |
 | Corner Bracket | Retain exact common section until local-frame revolve and cut-pattern support is qualified (CBPF #840). | #331 |
-| HUB75 Panel | Fixed orientation-mark artwork may retain polygons; mirrored side trim and Stepdown review remain. | #372 |
-| Benchdog Clamp | Retained named rail section requires specific readability/identity disposition; no blanket replacement. | #372 |
+| HUB75 Panel | Retain fixed point-defined orientation marks; candidate direct dimensioned side trim with public reflection, same cut sequence. Existing housing/bay/tube/boss/pin construction methods and shared rear bay profile are cohesive. | Change 0110 (full qualification pending) |
+| Benchdog Clamp | Retain the independently defined named reference rail section: width/opening and length are editable, and the explicit named vertices support the existing three stable edge treatments. It represents the mating context rather than a new mechanical profile. See #343; no unproved rewrite of the qualified reference. | #372 |
 
 No full catalog qualification or activation is implied. Current model development remains restricted under #178. The 98-file screen is not complete owner-by-owner engineering review. Finish the bounded findings; do not make optional future design requests, isolated upstream improvements or performance targets implicit release blockers.
+
+Change 0110 also replaces the manual sign-reflection of the Flex Bench Dog logo with the public contour copy/mirror operations. The exact point-defined artwork remains appropriate. The full catalog is explicitly selected without changing any process flags; successful results are not permission to activate or publish.

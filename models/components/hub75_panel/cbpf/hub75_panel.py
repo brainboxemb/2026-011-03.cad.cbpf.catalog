@@ -218,14 +218,20 @@ class Hub75Panel:
         #  |          \   |
         #  |           +--+  front_depth_mm
         #  +--------------- > +X
-        half=self.width_mm/2
-        for sign,label in ((-1,"Left"),(1,"Right")):
-            with Sketch(f"{label} panel side trim",plane=Plane.XZ) as trim:
-                Polygon2D([(sign*x,z) for x,z in (
-                    (half,self.front_depth_mm),(half-self.rear_inset_mm,self.depth_mm),
-                    (half+5,self.depth_mm),(half+5,self.front_depth_mm),
-                )])
-            body=body-trim.extrude(self.height_mm+2,dir=Direction.BOTH)
+        half_width_mm = self.width_mm / 2
+        rise_mm = self.depth_mm - self.front_depth_mm
+        for label in ("Left", "Right"):
+            with Sketch(f"{label} panel side trim", plane=Plane.XZ) as trim:
+                profile = Path2D([
+                    Start(half_width_mm, self.front_depth_mm),
+                    LineBy(-self.rear_inset_mm, rise_mm),
+                    Right(self.rear_inset_mm + 5),
+                    Down(rise_mm),
+                    Close(),
+                ])
+                if label == "Left":
+                    profile.mirror(Axis.Y)
+            body = body - trim.extrude(self.height_mm + 2, dir=Direction.BOTH)
         return body
 
     def _rear_bore(self, diameter, depth, x, y, z):
