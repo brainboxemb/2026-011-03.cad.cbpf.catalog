@@ -39,4 +39,4 @@ from the absence of a duration. Keep the existing aggregate timing.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented elapsed time for each returned command in both existing edit paths, one additional value in the original evidence. The report lists each returned parameter-change command once, including requested values and engine-reported feature counts. Unknown historical latency remains unknown; configuration transitions and shared duplicate evidence are excluded. Existing aggregate diagnostics remain. Two report fixtures and extensions to existing edit tests cover the change. Full qualification pending.
