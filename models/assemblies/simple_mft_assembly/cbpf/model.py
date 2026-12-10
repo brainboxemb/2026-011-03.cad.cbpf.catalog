@@ -148,3 +148,22 @@ class SimpleMFTAssembly:
 
 
 model = SimpleMFTAssembly()
+
+# Assembly review separates the physical layers without moving the installed
+# components. Fixed world-space offsets are presentation distances in mm.
+model.with_exploded_view(
+    "Assembly review",
+    moves=[
+        (model.child("Worktop"), (0, 0, 110)),
+        (model.child("Right extension"), (100, 0, 110)),
+        (model.child("Guide rail"), (0, 0, 220)),
+        (model.child("Bench dog"), (0, 0, 240)),
+        (model.child("Upper rail"), (0, 100, 0)),
+        (model.child("Lower rail"), (0, -100, 0)),
+        (model.child("Left rail"), (-100, 0, 0)),
+        (model.child("Lower left bracket"), (-130, -130, -75)),
+        (model.child("Upper left bracket"), (-130, 130, -75)),
+        (model.child("Lower left insert"), (-70, -70, -30)),
+        (model.child("Upper left insert"), (-70, 70, -30)),
+    ],
+)

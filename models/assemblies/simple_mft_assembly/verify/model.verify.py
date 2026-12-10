@@ -41,7 +41,86 @@ def test_native_assembly_edits(model: NativeModelProbe) -> None:
         _check_support_rails(state)
         _check_left_corners(state)
         _check_clearance(model)
+    _check_exploded_view(model)
     _check_original_reference(model)
+
+
+def _check_exploded_view(model):
+    """Check the persisted view, displayed geometry and restored physical assembly."""
+    offsets = {
+        "Worktop": (0, 0, 110),
+        "Right extension": (100, 0, 110),
+        "Guide rail": (0, 0, 220),
+        "Bench dog": (0, 0, 240),
+        "Upper rail": (0, 100, 0),
+        "Lower rail": (0, -100, 0),
+        "Left rail": (-100, 0, 0),
+        "Lower left bracket": (-130, -130, -75),
+        "Upper left bracket": (-130, 130, -75),
+        "Lower left insert": (-70, -70, -30),
+        "Upper left insert": (-70, 70, -30),
+    }
+
+    def physical_transforms():
+        tree = query(model.backend, "component.list", {})
+        return {row["id"]: row["transform"]
+                for component in tree["components"]
+                for row in component.get("occurrences", [])}
+
+    (view,) = query(model.backend, "explode.list", {})["views"]
+    assert view["name"] == "Assembly review"
+    wanted_moves = {model.labels[label]["path"][-1]: delta
+                    for label, delta in offsets.items()}
+    assert len(view["moves"]) == len(wanted_moves) == 11
+    assert {identity: tuple(delta) for identity, delta in view["moves"]} == wanted_moves
+
+    physical = physical_transforms()
+    bom = query(model.backend, "assembly.bom", {})
+    before = {body.name: body for body in model.engine.measure()}
+    assert len(before) == 11
+    mass = query(model.backend, "assembly.mass_properties", {"every_placement": True})
+    names_by_path = {tuple(row["path"]): row["bodies"][0]["name"]
+                     for row in mass["occurrences"] if row["bodies"]}
+    moves_by_body = {names_by_path[tuple(model.labels[label]["path"])]: delta
+                     for label, delta in offsets.items()}
+    assert set(moves_by_body) == set(before)
+    try:
+        query(model.backend, "explode.show", {"view": view["id"]})
+        displayed = {body.name: body for body in model.engine.measure()}
+        assert displayed.keys() == before.keys()
+        for name, body in displayed.items():
+            source = before[name]
+            assert body.closed and source.closed
+            near(body.volume_mm3, source.volume_mm3, 0.05)
+            for actual, nominal, shift in zip(body.minimum, source.minimum,
+                                               moves_by_body[name], strict=True):
+                near(actual, nominal + shift)
+            for actual, nominal, shift in zip(body.maximum, source.maximum,
+                                               moves_by_body[name], strict=True):
+                near(actual, nominal + shift)
+        assert physical_transforms() == physical
+        assert query(model.backend, "assembly.bom", {}) == bom
+    finally:
+        query(model.backend, "explode.show", {"view": None})
+
+    restored = {body.name: body for body in model.engine.measure()}
+    assert restored.keys() == before.keys()
+    for name, body in restored.items():
+        source = before[name]
+        assert body.closed and source.closed
+        near(body.volume_mm3, source.volume_mm3, 0.05)
+        for actual, expected in zip(body.minimum + body.maximum,
+                                    source.minimum + source.maximum, strict=True):
+            near(actual, expected)
+    assert physical_transforms() == physical
+    assert query(model.backend, "assembly.bom", {}) == bom
+    _check_clearance(model)
+    model.edits[-1]["checks"].append({
+        "kind": "exploded_presentation", "view": view["name"],
+        "moves": offsets, "displayed_bodies": len(displayed),
+        "physical_transforms_unchanged": True, "bom_unchanged": True,
+        "assembled_state_restored": True,
+    })
 
 
 def _check_edited_placements(state, contract, length, thickness):
