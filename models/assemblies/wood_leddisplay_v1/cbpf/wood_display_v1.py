@@ -72,7 +72,6 @@ class Hub75DisplayCase:
              z=opening_bottom + (self.opening_height_mm - GLASS_HEIGHT_MM) / 2)
 
 
-
 def add_assembly_review(model):
     """Store the same review presentation for both panel representations."""
     # Separate the display layers along the cabinet depth axis. The wood
