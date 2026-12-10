@@ -449,3 +449,31 @@ jobs:
             build/*/models/*/reference-comparison.json
             build/*/models/*/joint-baseline.json
           if-no-files-found: warn
+
+  # Temporary research job; never integrate this job into DEV.
+  history-retrieval-diagnostic:
+    if: github.event_name == 'pull_request' && github.head_ref == 'issue/348-history-retrieval-diagnostic'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Compare exact retained history retrieval
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python modules/ci/research/history_retrieval.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: history-retrieval-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/history-retrieval-diagnostic.json
+          if-no-files-found: error
