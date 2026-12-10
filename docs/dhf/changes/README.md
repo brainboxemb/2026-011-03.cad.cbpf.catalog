@@ -89,3 +89,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Wood LED Display V1 glazing and datums | [0084-wood-v1-glazing-datums.md](0084-wood-v1-glazing-datums.md) |
 | Coupler profile ownership | [0085-coupler-profile-ownership.md](0085-coupler-profile-ownership.md) |
 | Build verification report | [0086-build-verification-report.md](0086-build-verification-report.md) |
+| Catalog verification history | [0087-catalog-verification-history.md](0087-catalog-verification-history.md) |
