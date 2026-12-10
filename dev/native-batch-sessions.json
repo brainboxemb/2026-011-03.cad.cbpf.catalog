@@ -9,8 +9,8 @@
       ],
       "estimated_seconds": 11.596,
       "returncode": 0,
-      "python_pid": 11,
-      "elapsed_seconds": 5.9389838479999995,
+      "python_pid": 10,
+      "elapsed_seconds": 3.4662482790000055,
       "process_starts": [
         {
           "role": "build",
@@ -21,12 +21,12 @@
     {
       "worker": 2,
       "variants": [
-        "wood-leddisplay-v2"
+        "wood-leddisplay-v1-detailed"
       ],
-      "estimated_seconds": 8.978,
+      "estimated_seconds": 1.0,
       "returncode": 0,
-      "python_pid": 10,
-      "elapsed_seconds": 6.338810385999999,
+      "python_pid": 11,
+      "elapsed_seconds": 10.43149664300001,
       "process_starts": [
         {
           "role": "build",
@@ -39,7 +39,7 @@
     {
       "role": "build",
       "pid": 14,
-      "startup_seconds": 0.005383213000001774,
+      "startup_seconds": 0.005597551000001033,
       "initialization": [
         {
           "request": {
@@ -95,7 +95,7 @@
     {
       "role": "build",
       "pid": 12,
-      "startup_seconds": 0.006072809999999151,
+      "startup_seconds": 0.006494158999998945,
       "initialization": [
         {
           "request": {
@@ -152,15 +152,15 @@
   "models": [
     {
       "source": "/workspace/models/assemblies/wood_leddisplay_v1/cbpf/model.py",
-      "document_id": "de2dd315b5b990389b5c5c22645e87ab-2",
-      "elapsed_seconds": 5.829899234000003,
+      "document_id": "2ff6a7819d33b1ba85de846e21fabbde-2",
+      "elapsed_seconds": 3.3768783000000013,
       "id": "wood-leddisplay-v1"
     },
     {
-      "source": "/workspace/models/assemblies/wood_leddisplay_v2/cbpf/model.py",
-      "document_id": "5df85eb5d0fdaa9622050039a2570bbe-2",
-      "elapsed_seconds": 6.215362956999996,
-      "id": "wood-leddisplay-v2"
+      "source": "/workspace/models/assemblies/wood_leddisplay_v1/cbpf/detailed.py",
+      "document_id": "1e21048bd3e5650a6c94cacccfe7a751-2",
+      "elapsed_seconds": 10.29448146,
+      "id": "wood-leddisplay-v1-detailed"
     }
   ],
   "snapshot_cli_invocations": [],
@@ -181,7 +181,7 @@
       "bytes": 88486,
       "git_blob": "f6de9a3ad14baff52c7724e5e93aeb382f33b5d6",
       "sha256": "0f9e7add4d3eb33766a1f5a9a77479a8b4af8f48d1e23d9b6865edf4a82b2d22",
-      "elapsed_seconds": 0.9205195210000028
+      "elapsed_seconds": 0.3619677269999926
     },
     {
       "path": "/output/models/wood-leddisplay-v1/exploded.png",
@@ -199,52 +199,52 @@
       "bytes": 86421,
       "git_blob": "58eebf45fec2b75a01308731af98e44e0fb13d6e",
       "sha256": "e2f05bd51b9072b07db801b9329d12908189b40a522163b3626695deb4d0343e",
-      "elapsed_seconds": 0.3453240139999991,
+      "elapsed_seconds": 0.1548392600000028,
       "exploded_view": "Assembly review",
       "view_id": 68,
       "assembled_restored": true
     },
     {
-      "path": "/output/models/wood-leddisplay-v2/model.png",
+      "path": "/output/models/wood-leddisplay-v1-detailed/model.png",
       "camera": {
-        "distance": 1100,
+        "distance": 1020,
         "fov": 0,
         "pitch": 0.25,
         "target": [
           0,
           28,
-          234
+          181
         ],
         "yaw": -0.4
       },
-      "bytes": 102037,
-      "git_blob": "7235dbc1e801664a851f11a29efa47ed68c2d3c8",
-      "sha256": "0d99ae458f8bd4f04582ec51e22789f1c5989cc9d8c62fab971456b79cdfe109",
-      "elapsed_seconds": 0.6092915979999987
+      "bytes": 88486,
+      "git_blob": "f6de9a3ad14baff52c7724e5e93aeb382f33b5d6",
+      "sha256": "0f9e7add4d3eb33766a1f5a9a77479a8b4af8f48d1e23d9b6865edf4a82b2d22",
+      "elapsed_seconds": 0.37475737399999787
     },
     {
-      "path": "/output/models/wood-leddisplay-v2/exploded.png",
+      "path": "/output/models/wood-leddisplay-v1-detailed/exploded.png",
       "camera": {
-        "distance": 2050,
+        "distance": 2000,
         "fov": 0,
         "pitch": 0.3,
         "target": [
           0,
           -300,
-          234
+          193
         ],
         "yaw": -1.2
       },
-      "bytes": 93888,
-      "git_blob": "0ca0e356c0e8489cea4b39ed905d9ab51e384ce7",
-      "sha256": "9da85c46a3732b028cfcd74af92e411d9a8464746d499f0f52e33feb9f6d9d64",
-      "elapsed_seconds": 0.23008916500000254,
+      "bytes": 107624,
+      "git_blob": "abc4354475f5bbf02e76a4c9a64e1c4971836f4c",
+      "sha256": "630e9768ea59b073aafa7337d735fb8e5d45462a36446a556c5252c5d583b0a7",
+      "elapsed_seconds": 0.19023154500000317,
       "exploded_view": "Assembly review",
-      "view_id": 80,
+      "view_id": 130,
       "assembled_restored": true
     }
   ],
   "version_probe_invocations": 1,
-  "elapsed_seconds": 6.604938855,
+  "elapsed_seconds": 10.654413791999993,
   "worker_errors": []
 }

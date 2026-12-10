@@ -3678,21 +3678,9 @@
             {
               "geometry": {
                 "type": "box",
-                "length": {
-                  "type": "dimensioned_literal",
-                  "value": 840.0,
-                  "unit": "mm"
-                },
-                "width": {
-                  "type": "dimensioned_literal",
-                  "value": 4.0,
-                  "unit": "mm"
-                },
-                "height": {
-                  "type": "dimensioned_literal",
-                  "value": 360.0,
-                  "unit": "mm"
-                }
+                "length": 840.0,
+                "width": 4.0,
+                "height": 360.0
               },
               "position": [
                 0.0,
@@ -3752,9 +3740,8 @@
                     }
                   },
                   "right": {
-                    "type": "dimensioned_literal",
-                    "value": 360.0,
-                    "unit": "mm"
+                    "type": "literal",
+                    "value": 360.0
                   }
                 },
                 "right": {

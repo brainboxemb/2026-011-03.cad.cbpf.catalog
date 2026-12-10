@@ -3676,7 +3676,7 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "aba7cfb203a07ae044baf0312593e725e1d3f80f",
+      "built_source_sha": "8719ec4b8087403c61d6ff29e0395a74308493c1",
       "built_toolchain": {
         "forge": {
           "repository": "brainboxemb/lib.py.cad.cbpf",
@@ -3740,6 +3740,75 @@
         }
       ],
       "source": "models/assemblies/wood_leddisplay_v1/cbpf/model.py",
+      "verification": "baseline"
+    },
+    {
+      "artifact_options": {},
+      "artifacts": [],
+      "built_source_sha": "8719ec4b8087403c61d6ff29e0395a74308493c1",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
+      "commands": "models/wood-leddisplay-v1-detailed/solidcraft.json",
+      "dependencies": [
+        "corner-bracket",
+        "hub75-panel"
+      ],
+      "drawings": [],
+      "execution_dependencies": [],
+      "id": "wood-leddisplay-v1-detailed",
+      "native": {
+        "png": "models/wood-leddisplay-v1-detailed/model.png",
+        "sc": "models/wood-leddisplay-v1-detailed/model.sc",
+        "step": "models/wood-leddisplay-v1-detailed/model.step",
+        "stl": null
+      },
+      "owner": "wood-leddisplay-v1",
+      "priority": 40,
+      "root": "models/assemblies/wood_leddisplay_v1",
+      "snapshot": {
+        "camera": {
+          "distance": 1020,
+          "fov": 0,
+          "pitch": 0.25,
+          "target": [
+            0,
+            28,
+            181
+          ],
+          "yaw": -0.4
+        }
+      },
+      "snapshots": [
+        {
+          "camera": {
+            "distance": 2000,
+            "fov": 0,
+            "pitch": 0.3,
+            "target": [
+              0,
+              -300,
+              193
+            ],
+            "yaw": -1.2
+          },
+          "exploded_view": "Assembly review",
+          "name": "exploded.png",
+          "path": "models/wood-leddisplay-v1-detailed/exploded.png"
+        }
+      ],
+      "source": "models/assemblies/wood_leddisplay_v1/cbpf/detailed.py",
       "verification": "baseline"
     },
     {
@@ -3822,6 +3891,6 @@
     "version": "0.57.0"
   },
   "source_ref": "dev",
-  "source_sha": "aba7cfb203a07ae044baf0312593e725e1d3f80f",
+  "source_sha": "8719ec4b8087403c61d6ff29e0395a74308493c1",
   "verification": "baseline"
 }
