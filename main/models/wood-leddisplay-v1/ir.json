@@ -43,20 +43,12 @@
               "xyz": [
                 -320.0,
                 {
-                  "type": "binary",
-                  "operator": "+",
-                  "left": {
-                    "type": "parameter",
-                    "name": "panel_recess_depth_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 25.0
-                    }
-                  },
-                  "right": {
+                  "type": "parameter",
+                  "name": "panel_recess_depth_mm",
+                  "unit": "mm",
+                  "expression": {
                     "type": "literal",
-                    "value": 14.5
+                    "value": 25.0
                   }
                 },
                 {
@@ -93,7 +85,7 @@
               "rotation": [
                 90.0,
                 0.0,
-                0.0
+                180.0
               ]
             },
             {
@@ -109,20 +101,12 @@
               "xyz": [
                 -160.0,
                 {
-                  "type": "binary",
-                  "operator": "+",
-                  "left": {
-                    "type": "parameter",
-                    "name": "panel_recess_depth_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 25.0
-                    }
-                  },
-                  "right": {
+                  "type": "parameter",
+                  "name": "panel_recess_depth_mm",
+                  "unit": "mm",
+                  "expression": {
                     "type": "literal",
-                    "value": 14.5
+                    "value": 25.0
                   }
                 },
                 {
@@ -157,7 +141,7 @@
                 }
               ],
               "rotation": [
-                90.0,
+                -90.0,
                 0.0,
                 0.0
               ]
@@ -175,20 +159,12 @@
               "xyz": [
                 0.0,
                 {
-                  "type": "binary",
-                  "operator": "+",
-                  "left": {
-                    "type": "parameter",
-                    "name": "panel_recess_depth_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 25.0
-                    }
-                  },
-                  "right": {
+                  "type": "parameter",
+                  "name": "panel_recess_depth_mm",
+                  "unit": "mm",
+                  "expression": {
                     "type": "literal",
-                    "value": 14.5
+                    "value": 25.0
                   }
                 },
                 {
@@ -225,7 +201,7 @@
               "rotation": [
                 90.0,
                 0.0,
-                0.0
+                180.0
               ]
             },
             {
@@ -241,20 +217,12 @@
               "xyz": [
                 160.0,
                 {
-                  "type": "binary",
-                  "operator": "+",
-                  "left": {
-                    "type": "parameter",
-                    "name": "panel_recess_depth_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 25.0
-                    }
-                  },
-                  "right": {
+                  "type": "parameter",
+                  "name": "panel_recess_depth_mm",
+                  "unit": "mm",
+                  "expression": {
                     "type": "literal",
-                    "value": 14.5
+                    "value": 25.0
                   }
                 },
                 {
@@ -289,7 +257,7 @@
                 }
               ],
               "rotation": [
-                90.0,
+                -90.0,
                 0.0,
                 0.0
               ]
@@ -307,20 +275,12 @@
               "xyz": [
                 320.0,
                 {
-                  "type": "binary",
-                  "operator": "+",
-                  "left": {
-                    "type": "parameter",
-                    "name": "panel_recess_depth_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 25.0
-                    }
-                  },
-                  "right": {
+                  "type": "parameter",
+                  "name": "panel_recess_depth_mm",
+                  "unit": "mm",
+                  "expression": {
                     "type": "literal",
-                    "value": 14.5
+                    "value": 25.0
                   }
                 },
                 {
@@ -357,7 +317,7 @@
               "rotation": [
                 90.0,
                 0.0,
-                0.0
+                180.0
               ]
             }
           ],
@@ -2156,7 +2116,7 @@
                                 }
                               ],
                               "direction": [
-                                -1.0,
+                                1.0,
                                 0.0,
                                 0.0
                               ]
@@ -3718,21 +3678,9 @@
             {
               "geometry": {
                 "type": "box",
-                "length": {
-                  "type": "dimensioned_literal",
-                  "value": 840.0,
-                  "unit": "mm"
-                },
-                "width": {
-                  "type": "dimensioned_literal",
-                  "value": 4.0,
-                  "unit": "mm"
-                },
-                "height": {
-                  "type": "dimensioned_literal",
-                  "value": 360.0,
-                  "unit": "mm"
-                }
+                "length": 840.0,
+                "width": 4.0,
+                "height": 360.0
               },
               "position": [
                 0.0,
@@ -3792,9 +3740,8 @@
                     }
                   },
                   "right": {
-                    "type": "dimensioned_literal",
-                    "value": 360.0,
-                    "unit": "mm"
+                    "type": "literal",
+                    "value": 360.0
                   }
                 },
                 "right": {
@@ -3918,5 +3865,57 @@
         "value": 12.0
       }
     }
-  ]
+  ],
+  "exploded_views": [
+    {
+      "name": "Assembly review",
+      "moves": [
+        {
+          "path": [
+            0,
+            3
+          ],
+          "translate": [
+            0,
+            -960,
+            0
+          ]
+        },
+        {
+          "path": [
+            0,
+            4
+          ],
+          "translate": [
+            0,
+            -640,
+            0
+          ]
+        },
+        {
+          "path": [
+            0,
+            0
+          ],
+          "translate": [
+            0,
+            -320,
+            0
+          ]
+        },
+        {
+          "path": [
+            0,
+            2
+          ],
+          "translate": [
+            0,
+            300,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "active_exploded_view": null
 }

@@ -1073,7 +1073,7 @@
             "(-(frame_wood_thickness_mm + 12 mm))"
           ],
           "dir": [
-            -1.0,
+            1.0,
             0.0,
             0.0
           ]
@@ -1356,14 +1356,14 @@
     {
       "command": "solid.box",
       "params": {
-        "length": "840 mm",
-        "width": "4 mm",
-        "height": "360 mm",
+        "length": 840.0,
+        "width": 4.0,
+        "height": 360.0,
         "operation": "new",
-        "center": [
+        "corner": [
+          -420.0,
           0.0,
-          "(-(-(4 mm * 0.5)))",
-          "(-(-(360 mm * 0.5)))"
+          0.0
         ],
         "body_name": "Box"
       }
@@ -1497,7 +1497,7 @@
         "move_grounded": true,
         "matrix": [
           [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             -320.0
@@ -1505,8 +1505,8 @@
           [
             0.0,
             0.0,
-            -1.0,
-            "(panel_recess_depth_mm + 14.5 mm)"
+            1.0,
+            "panel_recess_depth_mm"
           ],
           [
             0.0,
@@ -1540,12 +1540,12 @@
           [
             0.0,
             0.0,
-            -1.0,
-            "(panel_recess_depth_mm + 14.5 mm)"
+            1.0,
+            "panel_recess_depth_mm"
           ],
           [
             0.0,
-            1.0,
+            -1.0,
             0.0,
             "(frame_wood_thickness_mm + (opening_height_mm / 2))"
           ],
@@ -1567,7 +1567,7 @@
         "move_grounded": true,
         "matrix": [
           [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             0.0
@@ -1575,8 +1575,8 @@
           [
             0.0,
             0.0,
-            -1.0,
-            "(panel_recess_depth_mm + 14.5 mm)"
+            1.0,
+            "panel_recess_depth_mm"
           ],
           [
             0.0,
@@ -1610,12 +1610,12 @@
           [
             0.0,
             0.0,
-            -1.0,
-            "(panel_recess_depth_mm + 14.5 mm)"
+            1.0,
+            "panel_recess_depth_mm"
           ],
           [
             0.0,
-            1.0,
+            -1.0,
             0.0,
             "(frame_wood_thickness_mm + (opening_height_mm / 2))"
           ],
@@ -1637,7 +1637,7 @@
         "move_grounded": true,
         "matrix": [
           [
-            1.0,
+            -1.0,
             0.0,
             0.0,
             320.0
@@ -1645,8 +1645,8 @@
           [
             0.0,
             0.0,
-            -1.0,
-            "(panel_recess_depth_mm + 14.5 mm)"
+            1.0,
+            "panel_recess_depth_mm"
           ],
           [
             0.0,
@@ -2262,6 +2262,52 @@
     {
       "command": "component.list",
       "params": {}
+    },
+    {
+      "command": "explode.create",
+      "params": {
+        "name": "Assembly review",
+        "moves": [
+          {
+            "occurrence": 42,
+            "translate": [
+              0,
+              -960,
+              0
+            ]
+          },
+          {
+            "occurrence": 52,
+            "translate": [
+              0,
+              -640,
+              0
+            ]
+          },
+          {
+            "occurrence": 4,
+            "translate": [
+              0,
+              -320,
+              0
+            ]
+          },
+          {
+            "occurrence": 25,
+            "translate": [
+              0,
+              300,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "command": "explode.show",
+      "params": {
+        "view": null
+      }
     },
     {
       "command": "component.list",

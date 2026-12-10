@@ -2303,16 +2303,32 @@
         160
       ],
       "component": 75
+    },
+    "Panel-Left": {
+      "path": [
+        2,
+        94
+      ],
+      "component": 93,
+      "body_count": 8
+    },
+    "Panel-Right": {
+      "path": [
+        2,
+        161
+      ],
+      "component": 93,
+      "body_count": 8
     }
   },
   "interference": {
-    "boolean_ms": 3781.528,
+    "boolean_ms": 4050.154,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 23,
     "count": 0,
     "interferences": [],
-    "ms": 1286.665,
+    "ms": 1346.351,
     "pairs_candidate": 24,
     "pairs_cleared": 6,
     "pairs_excluded": 0,
@@ -2321,59 +2337,59 @@
     "skipped_pairs": 0,
     "slowest": [
       {
-        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
-        "b": "Center",
-        "boolean_ms": 480.678,
-        "ms": 480.68,
+        "a": "Box",
+        "b": "Edge (Hub75StandardDisplay:1/MechanicalFrame:1/EdgeCoupler:2)",
+        "boolean_ms": 421.697,
+        "ms": 421.703,
         "tessellate_ms": 0.0
       },
       {
-        "a": "Box",
-        "b": "Edge (Hub75StandardDisplay:1/MechanicalFrame:1/EdgeCoupler:2)",
-        "boolean_ms": 472.611,
-        "ms": 472.616,
+        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "b": "Edge",
+        "boolean_ms": 411.652,
+        "ms": 411.656,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
         "b": "Edge",
-        "boolean_ms": 411.781,
-        "ms": 411.785,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Corner",
-        "boolean_ms": 377.182,
-        "ms": 377.188,
+        "boolean_ms": 408.548,
+        "ms": 408.553,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
         "b": "Edge (Hub75StandardDisplay:1/MechanicalFrame:1/EdgeCoupler:2)",
-        "boolean_ms": 328.572,
-        "ms": 328.576,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Corner (2) (Hub75StandardDisplay:1/MechanicalFrame:1/CornerCoupler:4)",
-        "boolean_ms": 280.824,
-        "ms": 280.828,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Center",
-        "boolean_ms": 264.054,
-        "ms": 264.06,
+        "boolean_ms": 405.726,
+        "ms": 405.732,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
         "b": "Corner (2)",
-        "boolean_ms": 258.022,
-        "ms": 258.026,
+        "boolean_ms": 384.6,
+        "ms": 384.606,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "b": "Center",
+        "boolean_ms": 351.321,
+        "ms": 351.325,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box",
+        "b": "Center",
+        "boolean_ms": 346.011,
+        "ms": 346.019,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box",
+        "b": "Corner (2) (Hub75StandardDisplay:1/MechanicalFrame:1/CornerCoupler:4)",
+        "boolean_ms": 315.367,
+        "ms": 315.373,
         "tessellate_ms": 0.0
       }
     ],
