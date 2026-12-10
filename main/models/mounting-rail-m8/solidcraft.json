@@ -17,7 +17,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "MountingRailLengthDriven",
+        "name": "MountingRailM8",
         "parent": 0,
         "activate": true
       }
@@ -53,32 +53,27 @@
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.rectangle.center",
       "params": {
-        "points": [
-          [
-            -32.99778714378214,
-            0
-          ],
-          [
-            32.99778714378214,
-            0
-          ],
-          [
-            32.99778714378214,
-            "length_mm"
-          ],
-          [
-            -32.99778714378214,
-            "length_mm"
-          ]
+        "center": [
+          0,
+          "(length_mm / 2)"
         ],
-        "closed": true
+        "corner": [
+          32.99778714378214,
+          "((length_mm / 2) + (length_mm) / 2)"
+        ]
       }
     },
     {
       "command": "sketch.finish",
       "params": {}
+    },
+    {
+      "command": "sketch.inspect",
+      "params": {
+        "sketch": 3
+      }
     },
     {
       "command": "sheet.flange",
@@ -155,7 +150,7 @@
           "c1"
         ],
         "count": "(floor(((length_mm - 18.75 mm) / 50 mm)) + 1)",
-        "spacing": 50,
+        "spacing": 50.0,
         "count2": 1,
         "dir": [
           0,
@@ -267,7 +262,7 @@
           "l2",
           "a2"
         ],
-        "count": "max(1, (floor(((length_mm - 91.7 mm) / 100 mm)) + 1))",
+        "count": "if(max(0, (floor(((length_mm - 91.7 mm) / 100 mm)) + 1)), max(0, (floor(((length_mm - 91.7 mm) / 100 mm)) + 1)), 1)",
         "spacing": 100,
         "count2": 1,
         "dir": [
@@ -487,7 +482,7 @@
               "type": "parameter",
               "parameter": "length_mm",
               "operator": "lt",
-              "expression": "91.7 mm"
+              "expression": "if(max(0, (floor(((length_mm - 91.7 mm) / 100 mm)) + 1)), length_mm, length_mm + max(abs(length_mm), 1 mm))"
             },
             "effect": {
               "type": "drive_suppression",
@@ -503,7 +498,7 @@
               "type": "parameter",
               "parameter": "length_mm",
               "operator": "ge",
-              "expression": "91.7 mm"
+              "expression": "if(max(0, (floor(((length_mm - 91.7 mm) / 100 mm)) + 1)), length_mm, length_mm + max(abs(length_mm), 1 mm))"
             },
             "effect": {
               "type": "drive_suppression",

@@ -3,7 +3,7 @@
   "objects": [
     {
       "type": "component",
-      "name": "MountingRailLengthDriven",
+      "name": "MountingRailM8",
       "objects": [
         {
           "geometry": {
@@ -34,74 +34,36 @@
                                       "plane": "XY",
                                       "entities": [
                                         {
-                                          "type": "contour",
-                                          "vertices": [
-                                            {
-                                              "point": [
-                                                -32.99778714378214,
-                                                0
-                                              ],
-                                              "name": "vertex1"
-                                            },
-                                            {
-                                              "point": [
-                                                32.99778714378214,
-                                                0
-                                              ],
-                                              "name": "vertex2"
-                                            },
-                                            {
-                                              "point": [
-                                                32.99778714378214,
-                                                {
-                                                  "type": "parameter",
-                                                  "name": "length_mm",
-                                                  "unit": "mm",
-                                                  "expression": {
-                                                    "type": "literal",
-                                                    "value": 250.0
-                                                  }
-                                                }
-                                              ],
-                                              "name": "vertex3"
-                                            },
-                                            {
-                                              "point": [
-                                                -32.99778714378214,
-                                                {
-                                                  "type": "parameter",
-                                                  "name": "length_mm",
-                                                  "unit": "mm",
-                                                  "expression": {
-                                                    "type": "literal",
-                                                    "value": 250.0
-                                                  }
-                                                }
-                                              ],
-                                              "name": "vertex4"
+                                          "type": "rectangle2d",
+                                          "length": 65.99557428756428,
+                                          "width": {
+                                            "type": "parameter",
+                                            "name": "length_mm",
+                                            "unit": "mm",
+                                            "expression": {
+                                              "type": "literal",
+                                              "value": 250.0
                                             }
-                                          ],
-                                          "segments": [
-                                            {
-                                              "type": "line",
-                                              "name": "line1"
-                                            },
-                                            {
-                                              "type": "line",
-                                              "name": "line2"
-                                            },
-                                            {
-                                              "type": "line",
-                                              "name": "line3"
-                                            },
-                                            {
-                                              "type": "line",
-                                              "name": "line4"
-                                            }
-                                          ],
+                                          },
                                           "position": [
                                             0,
-                                            0
+                                            {
+                                              "type": "binary",
+                                              "operator": "/",
+                                              "left": {
+                                                "type": "parameter",
+                                                "name": "length_mm",
+                                                "unit": "mm",
+                                                "expression": {
+                                                  "type": "literal",
+                                                  "value": 250.0
+                                                }
+                                              },
+                                              "right": {
+                                                "type": "literal",
+                                                "value": 2.0
+                                              }
+                                            }
                                           ]
                                         }
                                       ]
@@ -200,7 +162,7 @@
                                               "value": 1.0
                                             }
                                           },
-                                          "spacing": 50,
+                                          "spacing": 50.0,
                                           "count2": 1,
                                           "spacing2": null,
                                           "direction": [
@@ -329,7 +291,7 @@
                                         "arguments": [
                                           {
                                             "type": "literal",
-                                            "value": 1.0
+                                            "value": 0.0
                                           },
                                           {
                                             "type": "binary",
@@ -383,7 +345,8 @@
                                       "alignment": "start",
                                       "alignment2": "start",
                                       "reversed": false,
-                                      "reversed2": false
+                                      "reversed2": false,
+                                      "auto_suppress": true
                                     }
                                   ]
                                 },
@@ -547,7 +510,55 @@
       {
         "feature": "feature:@sheet:0/0:4",
         "parameter": "length_mm",
-        "below": 91.7
+        "count": {
+          "type": "function",
+          "name": "max",
+          "arguments": [
+            {
+              "type": "literal",
+              "value": 0.0
+            },
+            {
+              "type": "binary",
+              "operator": "+",
+              "left": {
+                "type": "function",
+                "name": "floor",
+                "arguments": [
+                  {
+                    "type": "binary",
+                    "operator": "/",
+                    "left": {
+                      "type": "binary",
+                      "operator": "-",
+                      "left": {
+                        "type": "parameter",
+                        "name": "length_mm",
+                        "unit": "mm",
+                        "expression": {
+                          "type": "literal",
+                          "value": 250.0
+                        }
+                      },
+                      "right": {
+                        "type": "literal",
+                        "value": 91.7
+                      }
+                    },
+                    "right": {
+                      "type": "literal",
+                      "value": 100.0
+                    }
+                  }
+                ]
+              },
+              "right": {
+                "type": "literal",
+                "value": 1.0
+              }
+            }
+          ]
+        }
       }
     ]
   }

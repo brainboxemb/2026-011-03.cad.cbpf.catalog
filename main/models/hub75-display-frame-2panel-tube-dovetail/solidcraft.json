@@ -78,117 +78,47 @@
             40.0
           ],
           [
-            10.876562499999999,
+            16.8765625,
             40.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          10.876562499999999,
-          40.0
-        ],
-        "end": [
-          16.8765625,
-          34.0
-        ],
-        "through": [
-          15.119203187119284,
-          38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            34.0
           ],
           [
             16.8765625,
-            24.2409375
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          24.2409375
-        ],
-        "end": [
-          26.8765625,
-          14.240937500000001
-        ],
-        "through": [
-          19.805494688134523,
-          17.169869688134526
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            26.8765625,
-            14.240937500000001
-          ],
-          [
-            34.0,
             14.2409375
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          34.0,
-          14.2409375
-        ],
-        "end": [
-          40.0,
-          8.2409375
-        ],
-        "through": [
-          38.242640687119284,
-          12.483578187119285
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
+          ],
           [
             40.0,
-            8.2409375
+            14.2409375
           ],
           [
             40.0,
             0
-          ],
-          [
-            0,
-            0
           ]
         ],
-        "closed": false
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l2",
+        "b": "l3",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l3",
+        "b": "l4",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l4",
+        "b": "l5",
+        "radius": 6.0
       }
     },
     {
@@ -977,7 +907,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "EdgeTubeReceiver",
+        "name": "EdgeCouplerTubeReceiver",
         "parent": 3,
         "activate": true
       }
@@ -1020,245 +950,151 @@
       "params": {
         "points": [
           [
-            0,
+            -16.8765625,
             40.0
           ],
           [
-            10.876562499999999,
+            16.8765625,
             40.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          10.876562499999999,
-          40.0
-        ],
-        "end": [
-          16.8765625,
-          34.0
-        ],
-        "through": [
-          15.119203187119284,
-          38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            34.0
           ],
           [
             16.8765625,
-            12.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          12.855
-        ],
-        "end": [
-          26.8765625,
-          2.8550000000000004
-        ],
-        "through": [
-          19.805494688134523,
-          5.783932188134525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            26.8765625,
-            2.8550000000000004
+            2.855
           ],
           [
-            34.0,
+            40.0,
+            2.855
+          ],
+          [
+            40.0,
+            -15.1352578125
+          ],
+          [
+            16.8765625,
+            -15.1352578125
+          ],
+          [
+            16.8765625,
+            -40.0
+          ],
+          [
+            -16.8765625,
+            -40.0
+          ],
+          [
+            -16.8765625,
+            -15.1352578125
+          ],
+          [
+            -40.0,
+            -15.1352578125
+          ],
+          [
+            -40.0,
+            2.855
+          ],
+          [
+            -16.8765625,
             2.855
           ]
         ],
-        "closed": false
+        "closed": true
       }
     },
     {
-      "command": "sketch.arc.three_point",
+      "command": "sketch.fillet",
       "params": {
-        "start": [
-          34.0,
-          2.855
-        ],
-        "end": [
-          40.0,
-          -3.145
-        ],
-        "through": [
-          38.242640687119284,
-          1.0976406871192854
-        ],
-        "connect": true
+        "a": "l12",
+        "b": "l1",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.fillet",
       "params": {
-        "points": [
-          [
-            40.0,
-            -3.145
-          ],
-          [
-            40.0,
-            -9.1352578125
-          ]
-        ],
-        "closed": false
+        "a": "l1",
+        "b": "l2",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.arc.three_point",
+      "command": "sketch.fillet",
       "params": {
-        "start": [
-          40.0,
-          -9.1352578125
-        ],
-        "end": [
-          34.0,
-          -15.1352578125
-        ],
-        "through": [
-          38.242640687119284,
-          -13.377898499619286
-        ],
-        "connect": true
+        "a": "l2",
+        "b": "l3",
+        "radius": 10.0
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.fillet",
       "params": {
-        "points": [
-          [
-            34.0,
-            -15.1352578125
-          ],
-          [
-            26.8765625,
-            -15.1352578125
-          ]
-        ],
-        "closed": false
+        "a": "l3",
+        "b": "l4",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.arc.three_point",
+      "command": "sketch.fillet",
       "params": {
-        "start": [
-          26.8765625,
-          -15.1352578125
-        ],
-        "end": [
-          16.8765625,
-          -25.1352578125
-        ],
-        "through": [
-          19.805494688134523,
-          -18.064190000634525
-        ],
-        "connect": true
+        "a": "l4",
+        "b": "l5",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.fillet",
       "params": {
-        "points": [
-          [
-            16.8765625,
-            -25.1352578125
-          ],
-          [
-            16.8765625,
-            -34.0
-          ]
-        ],
-        "closed": false
+        "a": "l5",
+        "b": "l6",
+        "radius": 10.0
       }
     },
     {
-      "command": "sketch.arc.three_point",
+      "command": "sketch.fillet",
       "params": {
-        "start": [
-          16.8765625,
-          -34.0
-        ],
-        "end": [
-          10.876562499999999,
-          -40.0
-        ],
-        "through": [
-          15.119203187119284,
-          -38.242640687119284
-        ],
-        "connect": true
+        "a": "l6",
+        "b": "l7",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.line",
+      "command": "sketch.fillet",
       "params": {
-        "points": [
-          [
-            10.876562499999999,
-            -40.0
-          ],
-          [
-            0,
-            -40.0
-          ],
-          [
-            0,
-            40.0
-          ]
-        ],
-        "closed": false
+        "a": "l7",
+        "b": "l8",
+        "radius": 6.0
       }
     },
     {
-      "command": "sketch.mirror",
+      "command": "sketch.fillet",
       "params": {
-        "entities": [
-          "l1",
-          "a1",
-          "l2",
-          "a2",
-          "l3",
-          "a3",
-          "l4",
-          "a4",
-          "l5",
-          "a5",
-          "l6",
-          "a6",
-          "l7",
-          "l8"
-        ],
-        "line": "y"
+        "a": "l8",
+        "b": "l9",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l9",
+        "b": "l10",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l10",
+        "b": "l11",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l11",
+        "b": "l12",
+        "radius": 10.0
       }
     },
     {
@@ -1278,8 +1114,7 @@
         "direction": "negative",
         "operation": "new",
         "distance": 9,
-        "body_name": "Edge",
-        "profiles": "all"
+        "body_name": "Edge"
       }
     },
     {
@@ -3455,7 +3290,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "CornerTubeReceiver",
+        "name": "CornerCouplerTubeReceiver",
         "parent": 3,
         "activate": true
       }
@@ -3494,411 +3329,155 @@
       }
     },
     {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -2.85,
-          13.5
-        ],
-        "end": [
-          3.15,
-          19.5
-        ],
-        "through": [
-          -1.0926406871192855,
-          17.742640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
       "command": "sketch.line",
       "params": {
         "points": [
           [
-            3.15,
+            -2.85,
             19.5
           ],
           [
-            10.876562499999999,
+            16.8765625,
             19.5
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          10.876562499999999,
-          19.5
-        ],
-        "end": [
-          16.8765625,
-          13.5
-        ],
-        "through": [
-          15.119203187119284,
-          17.742640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            13.5
           ],
           [
             16.8765625,
-            12.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          12.855
-        ],
-        "end": [
-          26.8765625,
-          2.855
-        ],
-        "through": [
-          19.805494688134523,
-          5.783932188134525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            26.8765625,
             2.855
-          ],
-          [
-            34.0,
-            2.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          34.0,
-          2.855
-        ],
-        "end": [
-          40.0,
-          -3.145
-        ],
-        "through": [
-          38.242640687119284,
-          1.0976406871192854
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            40.0,
-            -3.145
           ],
           [
             40.0,
-            -9.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          40.0,
-          -9.1352578125
-        ],
-        "end": [
-          34.0,
-          -15.1352578125
-        ],
-        "through": [
-          38.242640687119284,
-          -13.377898499619286
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            34.0,
-            -15.1352578125
-          ],
-          [
-            26.8765625,
-            -15.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          26.8765625,
-          -15.1352578125
-        ],
-        "end": [
-          16.8765625,
-          -25.1352578125
-        ],
-        "through": [
-          19.805494688134523,
-          -18.064190000634525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            -25.1352578125
-          ],
-          [
-            16.8765625,
-            -34.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          -34.0
-        ],
-        "end": [
-          10.876562499999999,
-          -40.0
-        ],
-        "through": [
-          15.119203187119284,
-          -38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            10.876562499999999,
-            -40.0
-          ],
-          [
-            3.15,
-            -40.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          3.15,
-          -40.0
-        ],
-        "end": [
-          -2.85,
-          -34.0
-        ],
-        "through": [
-          -1.0926406871192855,
-          -38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -2.85,
-            -34.0
-          ],
-          [
-            -2.85,
-            -25.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -2.85,
-          -25.1352578125
-        ],
-        "end": [
-          -12.85,
-          -15.1352578125
-        ],
-        "through": [
-          -5.778932188134524,
-          -18.064190000634525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -12.85,
-            -15.1352578125
-          ],
-          [
-            -13.5,
-            -15.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -13.5,
-          -15.1352578125
-        ],
-        "end": [
-          -19.5,
-          -9.1352578125
-        ],
-        "through": [
-          -17.742640687119284,
-          -13.377898499619286
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -19.5,
-            -9.1352578125
-          ],
-          [
-            -19.5,
-            -3.145
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -19.5,
-          -3.145
-        ],
-        "end": [
-          -13.5,
-          2.855
-        ],
-        "through": [
-          -17.742640687119284,
-          1.0976406871192854
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -13.5,
             2.855
           ],
           [
-            -12.85,
-            2.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -12.85,
-          2.855
-        ],
-        "end": [
-          -2.85,
-          12.855
-        ],
-        "through": [
-          -5.778932188134524,
-          5.783932188134525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
+            40.0,
+            -15.1352578125
+          ],
           [
-            -2.85,
-            12.855
+            16.8765625,
+            -15.1352578125
+          ],
+          [
+            16.8765625,
+            -40.0
           ],
           [
             -2.85,
-            13.5
+            -40.0
+          ],
+          [
+            -2.85,
+            -15.1352578125
+          ],
+          [
+            -19.5,
+            -15.1352578125
+          ],
+          [
+            -19.5,
+            2.855
+          ],
+          [
+            -2.85,
+            2.855
           ]
         ],
-        "closed": false
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l12",
+        "b": "l1",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l1",
+        "b": "l2",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l2",
+        "b": "l3",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l3",
+        "b": "l4",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l4",
+        "b": "l5",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l5",
+        "b": "l6",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l6",
+        "b": "l7",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l7",
+        "b": "l8",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l8",
+        "b": "l9",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l9",
+        "b": "l10",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l10",
+        "b": "l11",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l11",
+        "b": "l12",
+        "radius": 10.0
       }
     },
     {
@@ -4461,7 +4040,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "CornerTubeReceiver",
+        "name": "CornerCouplerTubeReceiver",
         "parent": 3,
         "activate": true
       }
@@ -4500,411 +4079,155 @@
       }
     },
     {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -2.85,
-          13.5
-        ],
-        "end": [
-          3.15,
-          19.5
-        ],
-        "through": [
-          -1.0926406871192855,
-          17.742640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
       "command": "sketch.line",
       "params": {
         "points": [
           [
-            3.15,
+            -2.85,
             19.5
           ],
           [
-            10.876562499999999,
+            16.8765625,
             19.5
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          10.876562499999999,
-          19.5
-        ],
-        "end": [
-          16.8765625,
-          13.5
-        ],
-        "through": [
-          15.119203187119284,
-          17.742640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            13.5
           ],
           [
             16.8765625,
-            12.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          12.855
-        ],
-        "end": [
-          26.8765625,
-          2.855
-        ],
-        "through": [
-          19.805494688134523,
-          5.783932188134525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            26.8765625,
             2.855
-          ],
-          [
-            34.0,
-            2.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          34.0,
-          2.855
-        ],
-        "end": [
-          40.0,
-          -3.145
-        ],
-        "through": [
-          38.242640687119284,
-          1.0976406871192854
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            40.0,
-            -3.145
           ],
           [
             40.0,
-            -9.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          40.0,
-          -9.1352578125
-        ],
-        "end": [
-          34.0,
-          -15.1352578125
-        ],
-        "through": [
-          38.242640687119284,
-          -13.377898499619286
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            34.0,
-            -15.1352578125
-          ],
-          [
-            26.8765625,
-            -15.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          26.8765625,
-          -15.1352578125
-        ],
-        "end": [
-          16.8765625,
-          -25.1352578125
-        ],
-        "through": [
-          19.805494688134523,
-          -18.064190000634525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            16.8765625,
-            -25.1352578125
-          ],
-          [
-            16.8765625,
-            -34.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          16.8765625,
-          -34.0
-        ],
-        "end": [
-          10.876562499999999,
-          -40.0
-        ],
-        "through": [
-          15.119203187119284,
-          -38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            10.876562499999999,
-            -40.0
-          ],
-          [
-            3.15,
-            -40.0
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          3.15,
-          -40.0
-        ],
-        "end": [
-          -2.85,
-          -34.0
-        ],
-        "through": [
-          -1.0926406871192855,
-          -38.242640687119284
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -2.85,
-            -34.0
-          ],
-          [
-            -2.85,
-            -25.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -2.85,
-          -25.1352578125
-        ],
-        "end": [
-          -12.85,
-          -15.1352578125
-        ],
-        "through": [
-          -5.778932188134524,
-          -18.064190000634525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -12.85,
-            -15.1352578125
-          ],
-          [
-            -13.5,
-            -15.1352578125
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -13.5,
-          -15.1352578125
-        ],
-        "end": [
-          -19.5,
-          -9.1352578125
-        ],
-        "through": [
-          -17.742640687119284,
-          -13.377898499619286
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -19.5,
-            -9.1352578125
-          ],
-          [
-            -19.5,
-            -3.145
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -19.5,
-          -3.145
-        ],
-        "end": [
-          -13.5,
-          2.855
-        ],
-        "through": [
-          -17.742640687119284,
-          1.0976406871192854
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
-          [
-            -13.5,
             2.855
           ],
           [
-            -12.85,
-            2.855
-          ]
-        ],
-        "closed": false
-      }
-    },
-    {
-      "command": "sketch.arc.three_point",
-      "params": {
-        "start": [
-          -12.85,
-          2.855
-        ],
-        "end": [
-          -2.85,
-          12.855
-        ],
-        "through": [
-          -5.778932188134524,
-          5.783932188134525
-        ],
-        "connect": true
-      }
-    },
-    {
-      "command": "sketch.line",
-      "params": {
-        "points": [
+            40.0,
+            -15.1352578125
+          ],
           [
-            -2.85,
-            12.855
+            16.8765625,
+            -15.1352578125
+          ],
+          [
+            16.8765625,
+            -40.0
           ],
           [
             -2.85,
-            13.5
+            -40.0
+          ],
+          [
+            -2.85,
+            -15.1352578125
+          ],
+          [
+            -19.5,
+            -15.1352578125
+          ],
+          [
+            -19.5,
+            2.855
+          ],
+          [
+            -2.85,
+            2.855
           ]
         ],
-        "closed": false
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l12",
+        "b": "l1",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l1",
+        "b": "l2",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l2",
+        "b": "l3",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l3",
+        "b": "l4",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l4",
+        "b": "l5",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l5",
+        "b": "l6",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l6",
+        "b": "l7",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l7",
+        "b": "l8",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l8",
+        "b": "l9",
+        "radius": 10.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l9",
+        "b": "l10",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l10",
+        "b": "l11",
+        "radius": 6.0
+      }
+    },
+    {
+      "command": "sketch.fillet",
+      "params": {
+        "a": "l11",
+        "b": "l12",
+        "radius": 10.0
       }
     },
     {
@@ -5612,7 +4935,7 @@
     {
       "command": "component.create",
       "params": {
-        "name": "Hub75TubeClampMaleFree",
+        "name": "Hub75TubeClampMale",
         "parent": 3,
         "activate": true
       }
@@ -5779,7 +5102,7 @@
             6.0
           ],
           [
-            -7.45,
+            -7.449999999999999,
             5.4
           ],
           [
@@ -5787,7 +5110,7 @@
             5.4
           ],
           [
-            -6.8500000000000005,
+            -6.85,
             6.0
           ],
           [
@@ -5799,7 +5122,7 @@
             -6.0
           ],
           [
-            -6.8500000000000005,
+            -6.85,
             -6.0
           ],
           [
@@ -5811,7 +5134,7 @@
             -5.4
           ],
           [
-            -8.049999999999999,
+            -8.05,
             -6.0
           ],
           [
@@ -5891,8 +5214,8 @@
             -5.4
           ],
           [
-            -6.3500000000000005,
-            -6.1
+            -6.35,
+            -6.1000000000000005
           ],
           [
             -7.25,
@@ -5963,8 +5286,8 @@
             5.4
           ],
           [
-            -6.3500000000000005,
-            6.1
+            -6.35,
+            6.1000000000000005
           ],
           [
             -7.25,
@@ -7622,7 +6945,7 @@
           ],
           [
             -84.85,
-            2
+            2.0
           ]
         ],
         "closed": true
@@ -7694,7 +7017,7 @@
           ],
           [
             84.85,
-            2
+            2.0
           ]
         ],
         "closed": true
@@ -8921,19 +8244,19 @@
     {
       "command": "appearance.list",
       "params": {
-        "body": "Edge (Hub75TubeDisplay:1/MechanicalFrame:1/EdgeTubeReceiver:2)"
+        "body": "Edge (Hub75TubeDisplay:1/MechanicalFrame:1/EdgeCouplerTubeReceiver:2)"
       }
     },
     {
       "command": "appearance.list",
       "params": {
-        "body": "Corner (Hub75TubeDisplay:1/MechanicalFrame:1/CornerTubeReceiver:3)"
+        "body": "Corner (Hub75TubeDisplay:1/MechanicalFrame:1/CornerCouplerTubeReceiver:3)"
       }
     },
     {
       "command": "appearance.list",
       "params": {
-        "body": "Corner (2) (Hub75TubeDisplay:1/MechanicalFrame:1/CornerTubeReceiver:4)"
+        "body": "Corner (2) (Hub75TubeDisplay:1/MechanicalFrame:1/CornerCouplerTubeReceiver:4)"
       }
     },
     {

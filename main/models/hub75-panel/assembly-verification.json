@@ -509,13 +509,13 @@
   },
   "placement_labels": {},
   "interference": {
-    "boolean_ms": 223.426,
+    "boolean_ms": 286.409,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 8,
     "count": 0,
     "interferences": [],
-    "ms": 157.833,
+    "ms": 200.267,
     "pairs_candidate": 7,
     "pairs_cleared": 3,
     "pairs_excluded": 0,
@@ -526,29 +526,29 @@
       {
         "a": "Box",
         "b": "Body5",
-        "boolean_ms": 66.182,
-        "ms": 66.184,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Body6",
-        "boolean_ms": 63.183,
-        "ms": 63.188,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Body3",
-        "boolean_ms": 54.9,
-        "ms": 54.907,
+        "boolean_ms": 87.141,
+        "ms": 87.145,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
         "b": "Body4",
-        "boolean_ms": 39.161,
-        "ms": 39.165,
+        "boolean_ms": 83.042,
+        "ms": 83.046,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box",
+        "b": "Body6",
+        "boolean_ms": 75.618,
+        "ms": 75.622,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box",
+        "b": "Body3",
+        "boolean_ms": 40.608,
+        "ms": 40.614,
         "tessellate_ms": 0.0
       }
     ],
@@ -606,10 +606,10 @@
       "walls": [
         {
           "center_mm": [
-            -72,
-            -152
+            -71.99999999999999,
+            -152.0
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999876,
           "axis": "z",
           "area_mm2": 122.5221134900017,
           "axial_center_mm": 8.499999999999998,
@@ -618,18 +618,106 @@
             -152.00000000000003,
             8.499999999999998
           ],
+          "faces": [
+            {
+              "center_mm": [
+                -71.99999999999999,
+                -152.0
+              ],
+              "radius_mm": 1.4999999999999876,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.5221134900017,
+              "centroid_mm": [
+                -72.00000000000001,
+                -152.00000000000003,
+                8.499999999999998
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              -72,
+              -152
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             -72.0,
             -152.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                -72,
+                -152,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 155,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -72,
+                    -152,
+                    16
+                  ]
+                },
+                "point": [
+                  -72.0,
+                  -152.0,
+                  2.0
+                ]
+              }
+            }
           ]
         },
         {
           "center_mm": [
-            -72,
-            0
+            -72.0,
+            5.10702591327572e-15
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999902,
           "axis": "z",
           "area_mm2": 122.52211349000154,
           "axial_center_mm": 8.499999999999998,
@@ -638,18 +726,106 @@
             2.294750516537835e-15,
             8.499999999999998
           ],
+          "faces": [
+            {
+              "center_mm": [
+                -72.0,
+                5.10702591327572e-15
+              ],
+              "radius_mm": 1.4999999999999902,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.52211349000154,
+              "centroid_mm": [
+                -72.0,
+                2.294750516537835e-15,
+                8.499999999999998
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              -72,
+              0
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             -72.0,
             0.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                -72,
+                0,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 157,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -72,
+                    0,
+                    16
+                  ]
+                },
+                "point": [
+                  -72.0,
+                  0.0,
+                  2.0
+                ]
+              }
+            }
           ]
         },
         {
           "center_mm": [
-            -72,
-            152
+            -71.99999999999997,
+            152.0
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999876,
           "axis": "z",
           "area_mm2": 122.52211349000162,
           "axial_center_mm": 8.500000000000004,
@@ -658,18 +834,106 @@
             152.00000000000006,
             8.500000000000004
           ],
+          "faces": [
+            {
+              "center_mm": [
+                -71.99999999999999,
+                152.0
+              ],
+              "radius_mm": 1.4999999999999876,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.52211349000162,
+              "centroid_mm": [
+                -72.0,
+                152.00000000000006,
+                8.500000000000004
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              -72,
+              152
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             -72.0,
             152.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                -72,
+                152,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 159,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    -72,
+                    152,
+                    16
+                  ]
+                },
+                "point": [
+                  -72.0,
+                  152.0,
+                  2.0
+                ]
+              }
+            }
           ]
         },
         {
           "center_mm": [
-            72,
-            -152
+            72.00000000000003,
+            -152.0
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999876,
           "axis": "z",
           "area_mm2": 122.52211349000164,
           "axial_center_mm": 8.499999999999998,
@@ -678,18 +942,106 @@
             -152.0,
             8.499999999999998
           ],
+          "faces": [
+            {
+              "center_mm": [
+                72.00000000000001,
+                -152.0
+              ],
+              "radius_mm": 1.4999999999999876,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.52211349000164,
+              "centroid_mm": [
+                72.00000000000001,
+                -152.0,
+                8.499999999999998
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              72,
+              -152
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             72.0,
             -152.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                72,
+                -152,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 161,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    72,
+                    -152,
+                    16
+                  ]
+                },
+                "point": [
+                  72.0,
+                  -152.0,
+                  2.0
+                ]
+              }
+            }
           ]
         },
         {
           "center_mm": [
-            72,
-            0
+            72.0,
+            5.10702591327572e-15
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999902,
           "axis": "z",
           "area_mm2": 122.52211349000089,
           "axial_center_mm": 8.499999999999998,
@@ -698,18 +1050,106 @@
             2.866425206622699e-15,
             8.499999999999998
           ],
+          "faces": [
+            {
+              "center_mm": [
+                72.0,
+                5.10702591327572e-15
+              ],
+              "radius_mm": 1.4999999999999902,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.52211349000089,
+              "centroid_mm": [
+                72.0,
+                2.866425206622699e-15,
+                8.499999999999998
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              72,
+              0
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             72.0,
             0.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                72,
+                0,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 163,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    72,
+                    0,
+                    16
+                  ]
+                },
+                "point": [
+                  72.0,
+                  0.0,
+                  2.0
+                ]
+              }
+            }
           ]
         },
         {
           "center_mm": [
-            72,
-            152
+            72.00000000000001,
+            152.0
           ],
-          "radius_mm": 1.5,
+          "radius_mm": 1.4999999999999876,
           "axis": "z",
           "area_mm2": 122.52211349000122,
           "axial_center_mm": 8.500000000000005,
@@ -718,10 +1158,98 @@
             152.00000000000006,
             8.500000000000005
           ],
+          "faces": [
+            {
+              "center_mm": [
+                72.00000000000001,
+                152.0
+              ],
+              "radius_mm": 1.4999999999999876,
+              "axis_vector": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "area_mm2": 122.52211349000122,
+              "centroid_mm": [
+                72.00000000000003,
+                152.00000000000006,
+                8.500000000000004
+              ]
+            }
+          ],
+          "expected": {
+            "center_mm": [
+              72,
+              152
+            ],
+            "radius_mm": 1.5,
+            "z_interval_mm": [
+              2,
+              15
+            ],
+            "blind_from": "high"
+          },
+          "expected_area_mm2": 122.52211349000193,
+          "limits": {
+            "radius_mm": 0.0001,
+            "center_mm": 0.0001,
+            "axis_component": 0.0001,
+            "area_absolute_mm2": 0.01,
+            "area_relative": 1e-07,
+            "axial_centroid_mm": 0.0001,
+            "bore_floor_mm": 0.0001
+          },
           "floor_hit_mm": [
             72.0,
             152.0,
             2.0
+          ],
+          "bore_rays": [
+            {
+              "origin": [
+                72,
+                152,
+                16
+              ],
+              "dir": [
+                0,
+                0,
+                -1
+              ],
+              "hit": {
+                "body": "Box",
+                "component": "Hub75Panel",
+                "depth": 14.0,
+                "face": 165,
+                "normal": [
+                  -0.0,
+                  -0.0,
+                  1.0
+                ],
+                "occurrence": [
+                  2
+                ],
+                "occurrence_name": "Hub75Panel:1",
+                "pixel": {
+                  "dir": [
+                    0,
+                    0,
+                    -1
+                  ],
+                  "origin": [
+                    72,
+                    152,
+                    16
+                  ]
+                },
+                "point": [
+                  72.0,
+                  152.0,
+                  2.0
+                ]
+              }
+            }
           ]
         }
       ]

@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+  "source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+  "plan_sha256": "64709248800ee37222b2f04b83cf0108d01c3134bc437affc6a4d439700ea766",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "version": "84e953381052c73319491a52aea43ddcc3c7234a",
-    "snapshot": "step0121"
+    "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17",
+    "snapshot": "step0128"
   },
   "solidcraft": {
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
@@ -14,30 +15,51 @@
       "/usr/share/fonts"
     ]
   },
+  "runtime_image": {
+    "id": "sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849",
+    "repo_digests": [
+      "ghcr.io/brainboxemb/cad-solidcraft@sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849"
+    ]
+  },
   "verification": "baseline",
   "variant_count": 52,
-  "elapsed_seconds": 128.747927823,
+  "elapsed_seconds": 145.74993840999997,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "AMD EPYC 9V74 80-Core Processor",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
-    "forge_wheel": {
+    "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 6.801074509999999,
+      "elapsed_seconds": 9.819417480000027,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 7.889936632000001,
+      "elapsed_seconds": 8.892639773999974,
+      "failures": 0
+    },
+    "forge_wheel": {
+      "count": 1,
+      "elapsed_seconds": 9.818799745000035,
+      "failures": 0
+    },
+    "docker_inspect": {
+      "count": 1,
+      "elapsed_seconds": 0.05188684900002727,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 114.05145859899999,
+      "elapsed_seconds": 135.923110511,
+      "failures": 0
+    },
+    "finalize_plan": {
+      "count": 1,
+      "elapsed_seconds": 0.005909868000003371,
       "failures": 0
     }
   }

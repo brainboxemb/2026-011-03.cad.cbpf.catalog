@@ -7,14 +7,28 @@
   },
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "snapshot": "step0121",
-    "version": "84e953381052c73319491a52aea43ddcc3c7234a"
+    "snapshot": "step0128",
+    "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
   },
   "models": [
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/benchdog-clamp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -80,12 +94,42 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/bolted-flange/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "bolted-flange",
+      "model_tests": {
+        "model": [
+          "test_bolt_circle",
+          "test_bolt_count",
+          "test_bolt_diameter",
+          "test_bore_diameter",
+          "test_flange_diameter",
+          "test_hub_diameter",
+          "test_hub_height",
+          "test_parameter_sequence",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/bolted-flange/model.png",
         "sc": "models/bolted-flange/model.sc",
@@ -105,12 +149,36 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "bracket",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_height",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/bracket/model.png",
         "sc": "models/bracket/model.sc",
@@ -130,7 +198,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/corner-bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -196,7 +278,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/corner-bracket-chamfer/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -262,7 +358,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/corner-bracket-sharp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -328,12 +438,35 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/csg-cube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "csg-cube",
+      "model_tests": {
+        "model": [
+          "test_scale_up",
+          "test_scale_down"
+        ],
+        "regression": [
+          "test_scale_up"
+        ]
+      },
       "native": {
         "png": "models/csg-cube/model.png",
         "sc": "models/csg-cube/model.sc",
@@ -355,12 +488,38 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/flex-bench-dog/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "flex-bench-dog",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_installed_checkbox",
+          "test_height_sequence"
+        ],
+        "regression": [
+          "test_parameter_sequence",
+          "test_installed_checkbox",
+          "test_height_sequence"
+        ]
+      },
       "native": {
         "png": "models/flex-bench-dog/model.png",
         "sc": "models/flex-bench-dog/model.sc",
@@ -396,7 +555,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/guide-rail/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -421,7 +594,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/guide-rail-makita/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -446,7 +633,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hinge/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -497,7 +698,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-display-frame-2panel/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -583,7 +798,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-display-frame-2panel-tube/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -669,7 +898,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-display-frame-2panel-tube-dovetail/solidcraft.json",
       "dependencies": [
         "hub75-panel",
@@ -761,7 +1004,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-center/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -848,7 +1105,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-left/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -935,7 +1206,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-left-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1022,7 +1307,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-left-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1109,7 +1408,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-right/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1196,7 +1509,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-right-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1283,7 +1610,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-corner-right-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1370,7 +1711,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-edge/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1457,7 +1812,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-edge-tube/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1544,7 +1913,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-coupler-edge-tube-receiver/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1625,12 +2008,34 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-frame-tube-10mm/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "hub75-frame-tube-10mm",
+      "model_tests": {
+        "model": [
+          "test_tube_length"
+        ],
+        "regression": [
+          "test_tube_length"
+        ]
+      },
       "native": {
         "png": "models/hub75-frame-tube-10mm/model.png",
         "sc": "models/hub75-frame-tube-10mm/model.sc",
@@ -1691,7 +2096,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-panel/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1726,7 +2145,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-panel-basic/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1761,7 +2194,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-screen/solidcraft.json",
       "dependencies": [
         "hub75-panel"
@@ -1798,7 +2245,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-screen-2panel/solidcraft.json",
       "dependencies": [
         "hub75-panel"
@@ -1857,7 +2318,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-tube-clamp/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -1944,7 +2419,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/hub75-tube-clamp-male/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2025,7 +2514,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/latch/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2091,7 +2594,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/latch-hook/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2157,7 +2674,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/mft-rail-corner-assembly/solidcraft.json",
       "dependencies": [
         "mounting-rail-m8",
@@ -2229,7 +2760,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/mft-rail-corner-bracket/solidcraft.json",
       "dependencies": [
         "mounting-rail-m8"
@@ -2286,7 +2831,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/mft-rail-corner-insert/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2352,7 +2911,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/mounting-rail-m8/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2433,12 +3006,35 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/plastic-enclosure/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "plastic-enclosure",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/plastic-enclosure/model.png",
         "sc": "models/plastic-enclosure/model.sc",
@@ -2458,12 +3054,35 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/plastic-enclosure-pi/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "plastic-enclosure-pi",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/plastic-enclosure-pi/model.png",
         "sc": "models/plastic-enclosure-pi/model.sc",
@@ -2483,12 +3102,41 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/plate/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "plate",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_length",
+          "test_width",
+          "test_fillet",
+          "test_hole_diameter",
+          "test_hole_spacing_x",
+          "test_hole_spacing_y",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/plate/model.png",
         "sc": "models/plate/model.sc",
@@ -2508,7 +3156,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/sample-plate/solidcraft.json",
       "dependencies": [],
       "drawings": [
@@ -2522,6 +3184,15 @@
       ],
       "execution_dependencies": [],
       "id": "sample-plate",
+      "model_tests": {
+        "model": [
+          "test_plate_dimensions",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/sample-plate/model.png",
         "sc": "models/sample-plate/model.sc",
@@ -2541,12 +3212,52 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/sheet-metal-bracket/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "sheet-metal-bracket",
+      "model_tests": {
+        "model": [
+          "test_bend_radius",
+          "test_blank_depth",
+          "test_blank_width",
+          "test_end_flange_angle",
+          "test_end_flange_height",
+          "test_hem_length",
+          "test_k_factor",
+          "test_long_flange_angle",
+          "test_long_flange_height",
+          "test_thickness"
+        ],
+        "regression": [
+          "test_bend_radius",
+          "test_blank_depth",
+          "test_blank_width",
+          "test_end_flange_angle",
+          "test_end_flange_height",
+          "test_hem_length",
+          "test_k_factor",
+          "test_long_flange_angle",
+          "test_long_flange_height",
+          "test_thickness"
+        ]
+      },
       "native": {
         "png": "models/sheet-metal-bracket/model.png",
         "sc": "models/sheet-metal-bracket/model.sc",
@@ -2609,7 +3320,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/simple-box/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2623,7 +3348,7 @@
       },
       "owner": "simple-box",
       "priority": 100,
-      "root": "models/simple-box",
+      "root": "models/simple_box",
       "snapshot": {
         "camera": null
       },
@@ -2644,13 +3369,27 @@
           "path": "models/simple-box/top.png"
         }
       ],
-      "source": "models/simple-box/cbpf/model.py",
+      "source": "models/simple_box/cbpf/model.py",
       "verification": "baseline"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/simple-mft/solidcraft.json",
       "dependencies": [],
       "drawings": [],
@@ -2675,7 +3414,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/simple-mft-assembly/solidcraft.json",
       "dependencies": [
         "simple-mft",
@@ -2763,12 +3516,41 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/vent-plate/solidcraft.json",
       "dependencies": [],
       "drawings": [],
       "execution_dependencies": [],
       "id": "vent-plate",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_row_count",
+          "test_pitch",
+          "test_thickness",
+          "test_length",
+          "test_width",
+          "test_fillet",
+          "test_combined_parameters"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/vent-plate/model.png",
         "sc": "models/vent-plate/model.sc",
@@ -2790,7 +3572,21 @@
       "artifacts": [
         "stl"
       ],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/wall-hook/solidcraft.json",
       "dependencies": [],
       "drawings": [
@@ -2804,6 +3600,16 @@
       ],
       "execution_dependencies": [],
       "id": "wall-hook",
+      "model_tests": {
+        "model": [
+          "test_parameter_sequence",
+          "test_combined_parameters",
+          "test_window_radius"
+        ],
+        "regression": [
+          "test_combined_parameters"
+        ]
+      },
       "native": {
         "png": "models/wall-hook/model.png",
         "sc": "models/wall-hook/model.sc",
@@ -2854,7 +3660,21 @@
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/wood-leddisplay-v1/solidcraft.json",
       "dependencies": [
         "corner-bracket",
@@ -2871,7 +3691,7 @@
       },
       "owner": "wood-leddisplay-v1",
       "priority": 40,
-      "root": "models/assemblies/wood_leddisplay_V1",
+      "root": "models/assemblies/wood_leddisplay_v1",
       "snapshot": {
         "camera": {
           "distance": 1020,
@@ -2886,13 +3706,27 @@
         }
       },
       "snapshots": [],
-      "source": "models/assemblies/wood_leddisplay_V1/cbpf/model.py",
+      "source": "models/assemblies/wood_leddisplay_v1/cbpf/model.py",
       "verification": "baseline"
     },
     {
       "artifact_options": {},
       "artifacts": [],
-      "built_source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+      "built_source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
+      "built_toolchain": {
+        "forge": {
+          "repository": "brainboxemb/lib.py.cad.cbpf",
+          "snapshot": "step0128",
+          "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17"
+        },
+        "solidcraft": {
+          "allowed_paths": [
+            "/usr/share/fonts"
+          ],
+          "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
+          "version": "0.57.0"
+        }
+      },
       "commands": "models/wood-leddisplay-v2/solidcraft.json",
       "dependencies": [
         "corner-bracket",
@@ -2909,7 +3743,7 @@
       },
       "owner": "wood-leddisplay-v2",
       "priority": 40,
-      "root": "models/assemblies/wood_leddisplay_V2",
+      "root": "models/assemblies/wood_leddisplay_v2",
       "snapshot": {
         "camera": {
           "distance": 1100,
@@ -2924,7 +3758,7 @@
         }
       },
       "snapshots": [],
-      "source": "models/assemblies/wood_leddisplay_V2/cbpf/model.py",
+      "source": "models/assemblies/wood_leddisplay_v2/cbpf/model.py",
       "verification": "baseline"
     }
   ],
@@ -2938,6 +3772,6 @@
     "version": "0.57.0"
   },
   "source_ref": "main",
-  "source_sha": "1406306940079163fd1e4afed89d9a1b7fa65be8",
+  "source_sha": "7f2d8b38974e02d6f182c2e23d7dfa99ac52d80f",
   "verification": "baseline"
 }
