@@ -15,4 +15,4 @@ Rename Hub75TubeClampFemale.py, Hub75TubeClampMale.py, Hub75TubeClampGeometry.py
 
 ## Status
 
-Source and contract review completed. Five modules renamed atomically, shared ring module retains its exact blob; changed Python files differ only in module imports (11 files). Two live metadata files updated. No case-folded flat-root destination collision. Full seven-case qualification pending.
+Source and contract review completed. Five modules renamed atomically, shared ring module retains its exact blob; changed Python files differ only in module imports (11 files). Two live metadata files updated. No case-folded flat-root destination collision. PR #358 full seven-case qualification passed (run 48508534400; CAD 93.73 s, pipeline 104.65 s; eight clamp parameter edits and two independent STEP comparisons). Integrated at DEV c2e54e669e1335798ba5e74a306ac61e29cad224; CI 48509007843, qualification 48509022601 and cleanup 48509011227 all passed. Windows execution not verified.

@@ -2,9 +2,9 @@
 import math
 
 from cbpf import *
-import Hub75CouplerDimensions as dims
+import hub75_coupler_dimensions as dims
 
-from Hub75CouplerReferenceFeatures import (
+from hub75_coupler_reference_features import (
     cut_reference_marks, cut_corner_reference_holes,
 )
 
