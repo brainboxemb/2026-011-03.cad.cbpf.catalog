@@ -29,12 +29,37 @@ about Z to follow the rail intersection.
 | MA-04 | Lower bracket bore stations 12.5/62.5 mm on both arms; upper X arm 31.5/56.5 mm, upper Y arm 12.5/62.5 mm. Screw access R7 and screw bore R2.75 at (20,20) mm in each bracket local frame. | Check bracket bore axes, volume and installation datums at every edit; 4.2 mm transverse slot half-width accepts nominal M8 shank radius 4 mm. |
 | MA-05 | Original seven-body STEP retained; worktop, extension, guide and three rails match their independent profiles except the accepted 17 additional left-rail openings. Installed dog has current approved logo and installed volume 11654.439532946024 mm³. | Pinned STEP and exact independent profile observations on current and reference geometry, analytical opening delta and eleven logo rays. Reference profile checks use their existing 0.05 mm / mm³ acceptance. |
 
+| MA-06 | Stored native Assembly review view separates all eleven occurrences without changing physical placements, volumes or BOM. | On the reopened document after restoring both nominal parameter values, select the stored view, compare each displayed body envelope with the assembled envelope plus its exact offset, and verify physical transforms and BOM remain unchanged. Restore assembled in a finally block; verify original envelopes and complete interference. |
+
 The full independent [nominal YAML](model.expected.yml) gives the exact
 body envelopes, volumes, materials and poses. Materials and appearance
 are inspected at the nominal and baseline reopen gate; the four edit
 states do not independently repeat those presentation checks or save
 and reopen each edit. The historical STEP comparison uses independent
 profile observations, not the superseded sampled assembly comparison.
+
+## Assembly review view
+
+The following fixed offsets are world-space presentation distances in mm,
+not design parameters or physical occurrence positions.
+
+| Member | X | Y | Z |
+| --- | ---: | ---: | ---: |
+| Worktop | 0 | 0 | 110 |
+| Right extension | 100 | 0 | 110 |
+| Guide rail | 0 | 0 | 220 |
+| Bench dog | 0 | 0 | 240 |
+| Upper rail | 0 | 100 | 0 |
+| Lower rail | 0 | −100 | 0 |
+| Left rail | −100 | 0 | 0 |
+| Lower left bracket | −130 | −130 | −75 |
+| Upper left bracket | −130 | 130 | −75 |
+| Lower left insert | −70 | −70 | −30 |
+| Upper left insert | −70 | 70 | −30 |
+
+The saved assembly opens assembled. The view is selectable in SolidCraft;
+the generic exploded snapshot and Pages review remain separate work (#45).
+The model does not export physically displaced design geometry.
 
 ## Reference and limits
 
