@@ -1,0 +1,154 @@
+"""History reports distinguish observed attempts from full qualification."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from cad_model_build.plan import plan_digest
+from cad_model_ci.verification_history import (
+    artifact_names, collect_records, currency, latest_records, render,
+    relevant_change, run_identity,
+)
+
+
+SHA = "a" * 40
+OTHER = "b" * 40
+REPO = "example/catalog"
+
+
+def run(number=10, *, conclusion="success", attempt=1, ref="dev"):
+    return {"id": number, "run_attempt": attempt, "head_sha": SHA,
+            "head_branch": ref, "run_started_at": f"2026-12-10T07:{number:02}:00Z",
+            "conclusion": conclusion, "status": "completed", "event": "push",
+            "path": ".github/workflows/ci.yml", "display_title": "CI dev",
+            "repository": {"id": 1, "full_name": REPO},
+            "head_repository": {"id": 1, "full_name": REPO}}
+
+
+class VerificationHistoryTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.scope = self.root / "archive"
+        self.scope.mkdir()
+        self.identity = ("independent", "dev", SHA)
+
+    def put(self, path, value):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value), encoding="utf-8")
+
+    def build(self, *, profile="full", status="passed", independent=True):
+        self.plan = {"schema": 1, "source_sha": SHA, "source_ref": "dev",
+                     "namespace": "dev", "publication_previews": not independent,
+                     "verification": profile, "forge": {"version": OTHER},
+                     "solidcraft": {"version": "0.57.0"}, "models": [
+                         {"id": "plate", "owner": "plate", "verification": profile,
+                          "built_source_sha": SHA},
+                         {"id": "other", "owner": "other", "verification": profile,
+                          "built_source_sha": SHA}]}
+        self.put(self.scope / "build-plan.json", self.plan)
+        self.put(self.scope / "host-performance.json", {
+            "schema": 1, "status": status, "source_sha": SHA,
+            "plan_sha256": plan_digest(self.plan), "variant_count": 2,
+            "verification": profile, "forge": self.plan["forge"],
+            "solidcraft": self.plan["solidcraft"]})
+        self.put(self.scope / "qualification-selection.json", {"source_sha": SHA})
+        self.put(self.scope / "models/plate/verification-scope.json",
+                 {"status": status, "qualification": "performed",
+                  "profile": profile, "model_contract": True})
+        self.put(self.scope / "models/plate/measurements.json", [{"name": "plate"}])
+        self.put(self.scope / "performance.json",
+                 {"source_sha": SHA, "models": [{"id": "plate", "elapsed_seconds": 63.7}]})
+
+    def test_independent_full_and_unstarted_variant(self):
+        self.build()
+        first, later = collect_records(run(), self.identity, "dev", [self.scope])
+        self.assertTrue(first["full"])
+        self.assertTrue(first["independent_full"])
+        self.assertEqual(first["seconds"], 63.7)
+        self.assertFalse(later["full"])
+        self.assertEqual(later["result"], "not recorded")
+
+    def test_candidate_full_is_not_independent(self):
+        self.build(independent=False)
+        row = collect_records(run(), ("candidate", "dev", SHA), "dev", [self.scope])[0]
+        self.assertTrue(row["full"])
+        self.assertFalse(row["independent_full"])
+
+    def test_failed_or_focused_does_not_replace_full(self):
+        self.build()
+        full = collect_records(run(10), self.identity, "dev", [self.scope])[0]
+        self.build(profile="focused", independent=False)
+        focused = collect_records(run(11), ("permanent", "dev", SHA), "dev", [self.scope])[0]
+        self.build(status="failed")
+        failed = collect_records(run(12, conclusion="failure"), self.identity, "dev", [self.scope])[0]
+        result = latest_records([focused, full, failed])["plate"]
+        self.assertEqual(result["latest"], failed)
+        self.assertEqual(result["full"], full)
+        self.assertEqual(result["independent"], full)
+        self.assertEqual(result["profiles"]["focused"], focused)
+
+    def test_wrong_plan_digest_is_rejected(self):
+        self.build()
+        self.plan["forge"]["version"] = SHA
+        self.put(self.scope / "build-plan.json", self.plan)
+        with self.assertRaisesRegex(ValueError, "Host completion"):
+            collect_records(run(), self.identity, "dev", [self.scope])
+
+    def test_split_archive_bound_by_digest_not_folder_name(self):
+        self.build(independent=False)
+        other = self.root / "performance"
+        other.mkdir()
+        for name in ("host-performance.json", "performance.json"):
+            (self.scope / name).rename(other / name)
+        row = collect_records(run(), ("permanent", "dev", SHA), "dev", [self.scope, other])[0]
+        self.assertTrue(row["full"])
+        self.assertEqual(row["seconds"], 63.7)
+
+    def test_rerun_does_not_use_ambiguous_legacy_archive(self):
+        a = {"name": "cad-performance-10", "expired": False,
+             "workflow_run": {"id": 10, "head_sha": SHA, "head_branch": "dev",
+                              "repository_id": 1, "head_repository_id": 1}}
+        self.assertEqual(artifact_names(run(), ("permanent", "dev", SHA), [a]),
+                         [a["name"]])
+        self.assertEqual(artifact_names(run(attempt=2), ("permanent", "dev", SHA), [a]), [])
+        a["name"] += "-2"
+        self.assertEqual(artifact_names(run(attempt=2), ("permanent", "dev", SHA), [a]),
+                         [a["name"]])
+
+    def test_pr_base_identity_and_dispatched_source(self):
+        row = run(ref="issue/example")
+        row.update(event="pull_request", display_title="CI 12/merge")
+        pr = {"head": {"ref": "issue/example", "repo": {"full_name": REPO}},
+              "base": {"ref": "dev", "repo": {"full_name": REPO}}}
+        with patch("cad_model_ci.verification_history._json", return_value=pr):
+            self.assertEqual(run_identity(row, REPO, "dev", "api", "token"),
+                             ("candidate", "issue/example", SHA))
+            self.assertIsNone(run_identity(row, REPO, "main", "api", "token"))
+        row = run()
+        row.update(event="workflow_dispatch", display_title=f"Catalog qualification {OTHER}")
+        self.assertEqual(run_identity(row, REPO, "dev", "api", "token"),
+                         ("independent", "dev", OTHER))
+
+    def test_currency_uses_dependencies_and_not_unrelated_docs(self):
+        dep = SimpleNamespace(id="dep", root=self.root / "models/dep",
+                              dependencies=(), watch=())
+        owner = SimpleNamespace(id="plate", root=self.root / "models/plate",
+                                dependencies=("dep",), watch=())
+        owners = {"plate": owner, "dep": dep}
+        self.assertTrue(relevant_change(("models/dep/verify/check.py",), owner, owners, self.root))
+        self.assertTrue(relevant_change(("modules/build/source.py",), owner, owners, self.root))
+        self.assertFalse(relevant_change(("docs/notes.md", "models/unrelated/model.py"), owner, owners, self.root))
+        row = {"source_sha": SHA}
+        with patch("cad_model_ci.verification_history.changed_paths", return_value=None):
+            self.assertIn("unknown", currency(self.root, owner, owners, row, OTHER, {}))
+        self.assertEqual(currency(self.root, owner, owners, row, SHA, {}), "exact revision")
+
+    def test_inventory_contains_parked_unselected_variants(self):
+        variant = SimpleNamespace(id="unbuilt", qualification_only=True)
+        owner = SimpleNamespace(id="owner", process=False, variants=(variant,))
+        report = render(self.root, [owner], [], SHA, REPO, "dev", 5, [])
+        self.assertIn("| unbuilt | parked, qualification only | — | — | — | unknown |", report)
