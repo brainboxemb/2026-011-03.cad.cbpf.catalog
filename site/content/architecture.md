@@ -114,7 +114,7 @@ flowchart TD
     P --> S["gh-pages"]
 ```
 
-The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. At the Change 0112 deployment boundary DEV build publication works; the trusted renderer and default-branch dispatcher require normal stable promotion. DEV automatic Pages dispatch is held back until that renderer is active. Rolling TEST publication is separately disabled. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
+The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. Promotion #385 activated the trusted MAIN renderer and default-branch dispatcher. Change 0115 restores automatic stable Pages dispatch from successful ordinary permanent builds. Rolling TEST publication is separately disabled. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
 
 ## 3. Workflow execution
 
@@ -162,7 +162,7 @@ flowchart TD
 | Bind dispatch | Merge result SHA and remote ref → CI request | DEV implementation waits up to ten ref checks; no dispatch on stale ref. A completed merge is not rolled back; report and recover with exact source. |
 | Cleanup dispatch | Merged source → branch-cleanup workflow | Independent from CAD build. |
 
-Code: [workflow](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/merge-policy.yml), [dispatch](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/__main__.py), [branch policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/policy.py); tests: [policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/tests/test_policy.py). Issue-comment dispatch uses the default branch; the DEV correction becomes active after promotion.
+Code: [workflow](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/merge-policy.yml), [dispatch](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/__main__.py), [branch policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/policy.py); tests: [policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/tests/test_policy.py). Issue-comment dispatch uses the default branch; promotion #385 activated the corrected dispatcher.
 
 ### 3.3 Ordinary permanent build — build
 
@@ -188,7 +188,7 @@ flowchart TD
 | Select | Successful ordinary DEV ancestor + diff, or MAIN inventory → scope | DEV incremental, MAIN all active owners; missing safe history means full selection. |
 | Execute | Selected items and profile → results and plan | DEV baseline; MAIN full unless exact receipt permits baseline. |
 | Publish | Completed plan, host report and live ref → build branch commit | No plan means no CAD publication. Check plan digest, source, pins and mode; preserve sibling scopes. DEV updates selected output; MAIN replaces entire scope. |
-| Dispatch | Successful MAIN job → Pages workflow | Separate job; DEV automatic dispatch awaits stable renderer. |
+| Dispatch | Successful ordinary permanent build → MAIN Pages workflow | Separate job; no PR or qualification dispatch. |
 
 Code: [source guard](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/workflow.py), [ordinary history](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/history.py), [selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/selection.py), [publisher](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/src/cad_model_build/publish.py). Tests: [guard](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_workflow.py), [history](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_history.py), [publication](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/tests/test_publish.py). Cancelled DEV runs do not advance the successful ordinary baseline.
 
@@ -275,13 +275,14 @@ EXP uses the same CI runner, build pipeline and publisher. A matching
 regression verification for CAD. Exactly one model owner is active and
 selected; its public variants and internal qualification cases are verified.
 Software-only requests remain possible and produce no CAD plan. A temporary
-PR to EXP uses the persistent request and never publishes. After squash,
+PR to EXP uses the persistent request, retains its actual temporary source
+ref and SHA with explicit EXP base routing, and never publishes. After squash,
 the request still matches. Ordinary EXP CI checks exact source freshness
 and replaces the whole EXP output scope, excluding internal cases and
 preserving MAIN, DEV and TEST. It never schedules DEV qualification or
 retains promotion evidence. The stable assembler already supports the
-optional EXP scope. Automatic EXP Pages dispatch and live reconciliation of
-the existing branch require stable renderer activation. No direct source
+optional EXP scope. Permanent Pages dispatch uses the stable renderer;
+live reconciliation of the historical EXP source remains separate. No direct source
 reset or history rewrite is part of the restoration.
 
 Implementation: [CI selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/__main__.py), [publication](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/src/cad_model_build/publish.py), [merge policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/policy.py). Tests: [EXP selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_verification_mode.py), [isolated real Git publication](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/tests/test_publish.py), [merge policy tests](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/tests/test_policy.py).

@@ -5,10 +5,10 @@ Start with [Repository and CI Architecture](../site/content/architecture.md) for
 Root `ci.yml` defines branch roles, toolchain pins and execution settings. Root `build.yml` selects work for a matching branch; model-local `ci.yml` defines the model sources, variants, dependencies and verification groups. The same build pipeline serves CI and local use.
 
 The temporary reduced-catalog freeze ended with Change 0111 after complete
-catalog qualification. Change 0112 restores ordinary permanent publication
-and the trusted MAIN Pages workflow through normal promotion. DEV automatic
-Pages dispatch is enabled only after the stable renderer is live; rolling
-TEST publication remains separately disabled.
+catalog qualification. Promotion #385 restored the trusted MAIN renderer
+and ordinary stable build publication. Change 0115 restores automatic Pages
+dispatch for successful ordinary permanent builds. Rolling TEST publication
+remains separately disabled. EXP source reconciliation is tracked in #383.
 
 ## Workflow responsibilities
 
@@ -16,7 +16,7 @@ TEST publication remains separately disabled.
 | --- | --- | --- | --- |
 | ci.yml / ci | PR to dev or main | Verify exact PR head using selected scope | Artifacts only |
 | ci.yml / test-output (proposed) | Explicit MAIN dispatch for a successful same-repository DEV PR | Check and publish the selected review candidate | build/test, dispatch Pages |
-| ci.yml / build | Permanent dev/main/exp push or explicit ordinary dispatch | Build selected models and publish | build/dev, build/main or isolated build/exp; Pages separately gated |
+| ci.yml / build | Permanent dev/main/exp push or explicit ordinary dispatch | Build selected models and publish | build/dev, build/main or isolated build/exp; dispatch stable Pages on success |
 | ci.yml / schedule-qualification | Permanent DEV build event | Dispatch independent impacted qualification, without waiting for publication | Actions dispatch only |
 | ci.yml / catalog-qualification | Explicit qualification dispatch on DEV | Full or impacted regression verification at exact immutable source SHA | Artifacts only |
 | pages.yml | Site PR or explicit dispatch | Build and verify website from prepared CAD output | gh-pages on dispatch only |
@@ -119,7 +119,7 @@ workflow files or a new job merely to reorganize code. Any further removal
 of workflow jobs or qualification gates requires a demonstrated equivalent
 policy, including exact-source evidence and independent qualification.
 
-On the current EXP CBPF runner, `ci.yml` is the only dependency-pin source.
+In the CBPF build pipeline, `ci.yml` is the only dependency-pin source.
 A matching `build.yml` must not contain legacy `qualification.forge.ref` overrides,
 and the current build CLI does not offer `--forge-ref`. For historical SCPF
 replay, use the historical checkout and its own runner instead.
@@ -135,7 +135,7 @@ rerun the model's design assertions on the host.
 
 ## Publication boundaries
 
-Permanent build publication is enabled after the complete qualified inventory is restored. Ordinary builds must match the requested merge source, workflow event, checkout and current remote branch before selection. Independent qualification uses the same requested source; historical explicit qualification retains its immutable source. MAIN Pages dispatch is restored first, followed by DEV dispatch after the stable renderer is live. EXP publication is restricted to a complete full/regression build of its single active owner from the exact EXP ref. It replaces only build/exp, never DEV, MAIN or TEST. The active stable dispatcher and existing divergent EXP branch must be reconciled before live use; automatic Pages dispatch for EXP remains part of that activation. The offline scope tests check that full replacements of
+Permanent build publication is enabled after the complete qualified inventory is restored. Ordinary builds must match the requested merge source, workflow event, checkout and current remote branch before selection. Independent qualification uses the same requested source; historical explicit qualification retains its immutable source. Successful ordinary permanent builds dispatch the trusted MAIN Pages workflow after the publisher returns successfully. EXP publication is restricted to a complete full/regression build of its single active owner from the exact EXP ref. It replaces only build/exp, never DEV, MAIN or TEST. The active stable dispatcher is restored; the existing divergent EXP branch must still be reconciled before live use. The offline scope tests check that full replacements of
 main, dev or exp preserve all sibling scopes. A rolling test review candidate
 requires an explicit matching temporary-branch build selection and a build
 plan at the exact checked-out SHA. It never uses EXP as a temporary source.

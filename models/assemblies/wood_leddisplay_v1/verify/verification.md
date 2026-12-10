@@ -6,6 +6,10 @@ and [glazing](../scpf/assemblies/glass_frame.py), the clarified bracket-seat
 binding recorded in [verification.md](../../../../docs/dhf/history/design/models/assemblies/wood_leddisplay_V1/verification.md), and the pinned
 production STEP define the independent expectations.
 
+The Basic representation is the original 23-body clearance model. The Detailed
+representation uses the same cabinet and the purchased panel's eight-body
+geometry, rather than a second cabinet design.
+
 Dimensions are in mm and volumes in mm³. Nominal and edited geometry use
 0.0001 mm and 0.05 mm³ acceptance tolerances. The independent production
 reference uses 0.05 mm deviation, 0.05 mm³ volume tolerance and 0.25 mm
@@ -21,6 +25,72 @@ sample spacing. These are verification limits, not manufacturing tolerances.
 | V1-06 | Eight brackets share one native definition; width and radius edits preserve the intended seats and poses. Four bore axes per bracket at local 24/42 from the corner, changing to 25/43 for 13 mm plywood. Bore radius 2.7. Bottom and roof have two R4 longitudinal outside corners. | Bracket tests, native local cylinder axes and analytic rounded board volumes |
 | V1-07 | Twelve root inputs editable at the specific qualified values below. Restore nominal after each changed state. Preserve all physical geometry, ownership and fit; independently reopen the five existing representative states. | 24 full native transactions, named model checks and persistence contract |
 | V1-08 | Nominal geometry matches the immutable 23-body production STEP at the stated tolerances; retain independent profiles and existing linked-definition comparison proof. | Full STEP comparison and reference contract |
+| V1-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed wood frame without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 23 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
+
+## Detailed representation
+
+The Detailed variant retains the same twelve root cabinet dimensions and
+five linked panel occurrences. It contains 58 closed bodies: the same
+18 non-panel bodies and five sets of eight purchased panel bodies
+(housing including locator pins, two data connectors, one power connector
+and four orientation marks). The panel geometry is fixed; the cabinet's
+existing twelve input edits and restores move the relevant occurrences.
+
+| ID | Independent expected result | Verification |
+|---|---|---|
+| V1-D01 | 23 physical placements, 58 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all body bounds, volumes and applicable colors; complete interference with no positive-volume overlaps. |
+| V1-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=100; gaps 57.5, 61.73 and 65 mm respectively. | Check the independently located native body bounds and rear board plane at nominal and all existing edited states. |
+| V1-D03 | All twelve cabinet edits and restores retain the independent physical expectations and full assembly fit; same five representative edited reopens as Basic. | Independent nominal multi-body expectations and compact rigid translations in detailed.expected.yml, parameter transactions, save/reopen and complete interference checks. |
+| V1-D04 | At recess=27, the five eight-body panel occurrences retain their signed frames, LED/window gap 11 mm and the independent rear interface gaps. All 58 bodies follow the four stored group offsets; physical transforms and BOM remain unchanged. | The named Detailed recess test reuses the existing parameter transaction, checks all observed rear limits, selects the stored view, checks every displayed and restored body and verifies complete interference after restoration. |
+
+The Detailed checks derive panel-local geometry from the accepted purchased
+panel specification and the independently defined cabinet frames. Cabinet
+dimensions, bracket axes and edited states retain the Basic expectations.
+The original production STEP describes the Basic envelope, not the
+Detailed representation; its independent comparison remains required
+for Basic. No new Detailed production STEP or measured plug clearance is
+claimed. The purchased panel's separate verification covers its mounting
+bores and socket geometry. Mating connectors, cable bends, actual fasteners,
+insertion access and electrical chain assignment remain outside this
+check.
+
+
+## Panel orientation and front clearance
+
+The LED front face is local Z=0. The electronics are behind it along
+local +Z, which points along cabinet +Y on every panel. The five
+occurrence origins are at Y=25 nominal and Y=27 in the existing recess
+edit. The Basic envelope remains 14.5 mm deep and its front is 9 mm
+behind the window at nominal dimensions (11 mm at recess=27).
+
+| Panels (left to right in world X) | Local X | Local Y | Local Z |
+|---|---|---|---|
+| 1, 3, 5 | −X | +Z | +Y |
+| 2, 4 | +X | −Z | +Y |
+
+Verify the signed occurrence frames at nominal and all existing
+edited/reopened states, with direction tolerance 1e−8. The recess test
+also checks the front origin and window clearance directly. This
+alternation follows the existing five-panel screen layout; it does not
+yet qualify the actual data-chain assignment, mating plugs, cable
+routing or Detailed rear geometry. The original Basic-envelope STEP
+reference remains unchanged.
+
+## Assembly review view
+
+The stored presentation uses the following fixed world Y offsets (mm).
+These are display distances, not physical geometry or root parameters.
+
+| Group | Offset Y |
+|---|---:|
+| GlassFrame | −960 |
+| Window | −640 |
+| HUB75Panels | −320 |
+| WoodFrame | 0 |
+| CornerBrackets | +300 |
+
+The saved model opens assembled. The exploded PNG is a separate
+presentation artifact; physical STEP and fit verification stay assembled.
 
 ## Qualified input states
 

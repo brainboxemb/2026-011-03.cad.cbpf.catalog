@@ -154,13 +154,12 @@ duration. Maintain the normal qualification and merge gates throughout.
 
 ## Branch model
 
-Catalog restoration (#178, Changes 0111–0112): the complete qualified
-owner inventory is restored to DEV. Ordinary permanent build publication
-and exact stable promotion checks are enabled. Restore the trusted MAIN
-Pages renderer through normal promotion before enabling automatic DEV
-Pages dispatch. Rolling TEST publication remains disabled pending its
-separate authorization policy. Qualification never publishes. No
-unqualified owner is activated.
+Catalog restoration (#178, Changes 0111–0115): the complete qualified
+inventory is restored and the stable renderer accepted by #385. Successful
+ordinary permanent builds dispatch the stable Pages workflow. The existing
+historical EXP source requires controlled reconciliation before live use.
+Rolling TEST publication remains separately disabled. Qualification never
+publishes. No unqualified owner is activated.
 
 Permanent source branches are `main`, `dev` and `exp`. MAIN and DEV retain
 their ordinary verification policy. EXP is an isolated experiment lane;
@@ -411,7 +410,7 @@ The page data boundary is explicit:
 Shared layouts must not branch on model names. Model-specific content belongs in
 model-owned metadata/resources. Pages never runs Forge or SolidCraft.
 
-Pages runs separately from CAD CI. The accepted stable renderer is activated through normal promotion; DEV automatic dispatch remains disabled until that renderer is active. When enabled, CI dispatches `pages.yml` after publication and finishes without waiting. That
+Pages runs separately from CAD CI. Successful ordinary permanent builds dispatch the accepted stable `pages.yml` after publication and finish without waiting. That
 workflow assembles the stable root, `/dev/` and any committed TEST or EXP scopes from exact recorded source and generated revisions, then publishes the complete tree to `ci.yml.generated.pages_branch` (`gh-pages`).
 
 ## Item impact

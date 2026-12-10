@@ -23,6 +23,67 @@ verification tolerances, not manufacturing tolerances.
 | V2-06 | Cabinet depth and side depth are separate inputs: rear and shelf follow cabinet depth; side walls, bottom and roof follow side depth. Roof extends 10 front and 1 rear at nominal state; rear panel thickness remains inside cabinet depth. | Existing full edit states; named analytic checks |
 | V2-07 | All 14 named root parameters editable at the specific qualified states below. Restore each to nominal; all 26 physical bodies, identity, interference and applicable geometry remain checked. | Existing 28 edit/restore transactions and seven edited reopens |
 | V2-08 | Nominal 26-body reference parity, including the documented original rear-board discrepancy and separately pinned source correction. | Full STEP/profile contract; no replacement of historical reference |
+| V2-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed cabinet and storage compartment without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 26 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
+
+## Detailed representation
+
+The Detailed variant retains the same independent V2 cabinet and fourteen
+root dimensions. Five linked purchased panel occurrences replace the five
+Basic envelopes. There are 61 closed bodies: 21 original non-panel bodies
+and five sets of eight detailed panel bodies. No panel geometry is modified.
+
+| ID | Independent expected result | Verification |
+|---|---|---|
+| V2-D01 | 26 physical placements, 61 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all bounds, volumes, applicable colors and complete interference with no positive-volume overlaps. |
+| V2-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=111; respective gaps 68.5, 72.73 and 76 mm. | Verify independent native body bounds and rear-board plane in nominal and edited states. |
+| V2-D03 | All fourteen cabinet inputs can be edited and restored at the same states as Basic, with seven representative edited reopens. | Native parameter verification using independent nominal multi-body geometry and explicit compact translations, complete assembly checks and save/reopen. |
+| V2-D04 | At recess=27, the five eight-body panel occurrences retain their signed frames, LED/window gap 11 mm and the independent rear interface gaps. All 61 bodies follow the four stored group offsets; physical transforms and BOM remain unchanged. | The named Detailed recess test reuses the existing parameter transaction, checks all observed rear limits, selects the stored view, checks every displayed and restored body and verifies complete interference after restoration. |
+
+Panel geometry comes from the independently specified purchased component.
+The storage and rear-board design retain the accepted V2 expectations.
+The original production STEP, including its documented rear-board correction,
+remains the independent reference for Basic only. No new Detailed production
+STEP is claimed. Mating connectors, actual fasteners, insertion access,
+cable bend radii and electrical chain assignment remain outside these checks.
+
+
+## Panel orientation and front clearance
+
+The LED front face is local Z=0. The electronics are behind it along
+local +Z, which points along cabinet +Y on every panel. The five
+occurrence origins are at Y=25 nominal and Y=27 in the existing recess
+edit. The Basic envelope remains 14.5 mm deep and its front is 9 mm
+behind the window at nominal dimensions (11 mm at recess=27).
+
+| Panels (left to right in world X) | Local X | Local Y | Local Z |
+|---|---|---|---|
+| 1, 3, 5 | −X | +Z | +Y |
+| 2, 4 | +X | −Z | +Y |
+
+Verify the signed occurrence frames at nominal and all existing
+edited/reopened states, with direction tolerance 1e−8. The recess test
+also checks the front origin and window clearance directly. This
+alternation follows the existing five-panel screen layout; it does not
+yet qualify the actual data-chain assignment, mating plugs, cable
+routing. The Detailed variant separately checks the purchased rear geometry
+in the cabinet. The original Basic-envelope STEP
+reference remains unchanged.
+
+## Assembly review view
+
+The stored presentation uses the following fixed world Y offsets (mm).
+These are display distances, not physical geometry or root parameters.
+
+| Group | Offset Y |
+|---|---:|
+| GlassFrame | −960 |
+| Window | −640 |
+| HUB75Panels | −320 |
+| WoodFrameV2 (including shelf and dividers) | 0 |
+| CornerBrackets | +300 |
+
+The saved model opens assembled. The exploded PNG is a separate
+presentation artifact; physical STEP and fit verification stay assembled.
 
 ## Qualified input states (not continuous ranges)
 
@@ -59,8 +120,8 @@ directly: clear bay widths (not divider centers), shelf fit and volume,
 vertical stack, panel pitch, separate depth datums, bracket seats, mitred glazing and rounded cut areas.
 It imports no model code and uses the existing model-owned test adapter.
 In full verification, REUSE_ASSEMBLY_EDITS attaches each named assertion to
-its existing edit observation: no extra parameter transaction or native
-query is required by these assertions. Focused verification can exercise
+its existing edit observation: no extra parameter transaction is required.
+V2-09 adds native presentation queries and verifies restoration. Focused verification can exercise
 all fourteen named changed states directly. Full verification additionally preserves
 all 28 states, seven edited reopens, native interference and reference checks.
 

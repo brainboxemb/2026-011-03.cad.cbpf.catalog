@@ -117,3 +117,20 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Exact merge dispatch and stable Pages restoration | [0112-exact-dispatch-stable-pages.md](0112-exact-dispatch-stable-pages.md) |
 | Repository and CI architecture | [0113-ci-architecture.md](0113-ci-architecture.md) |
 | Restore isolated EXP architecture | [0114-restore-exp-lane.md](0114-restore-exp-lane.md) |
+| Restore permanent Pages dispatch | [0115-restore-pages-dispatch.md](0115-restore-pages-dispatch.md) |
+| EXP reconciliation (EXP branch record) | [0116-exp-reconcile.md](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/6cf99228adae1311e871c209b8901f0963211efc/docs/dhf/changes/0116-exp-reconcile.md) |
+| Exact EXP candidate plan routing | [0117-exp-candidate-plan.md](0117-exp-candidate-plan.md) |
+| Corner Bracket principal seat axis | [0118-corner-bracket-principal-axis.md](0118-corner-bracket-principal-axis.md) |
+| Simple MFT native assembly review view | [0119-mft-exploded-view.md](0119-mft-exploded-view.md) |
+| Live exploded snapshot selection | [0120-live-exploded-snapshot.md](0120-live-exploded-snapshot.md) |
+| Wood LED Display V1 assembly review | [0121-wood-v1-exploded-view.md](0121-wood-v1-exploded-view.md) |
+| Wood LED Display V2 assembly review | [0122-wood-v2-exploded-view.md](0122-wood-v2-exploded-view.md) |
+| Display assembly view composition | [0123-display-view-composition.md](0123-display-view-composition.md) |
+| MFT assembly view composition | [0124-mft-view-composition.md](0124-mft-view-composition.md) |
+| Separate occluded MFT review members | [0125-mft-review-projection.md](0125-mft-review-projection.md) |
+| Orient HUB75 panel fronts towards glazing | [0126-panel-front-orientation.md](0126-panel-front-orientation.md) |
+| V1 detailed panel integration | [0127-v1-detailed-panel-integration.md](0127-v1-detailed-panel-integration.md) |
+| Compact multi-body placement edits | [0128-compact-multi-body-edits.md](0128-compact-multi-body-edits.md) |
+| V2 detailed panel integration and rear review | [0129-v2-detailed-panel-integration.md](0129-v2-detailed-panel-integration.md) |
+| Detailed assembly review verification | [0130-detailed-assembly-review.md](0130-detailed-assembly-review.md) |
+| Refresh S128 scheduling weights | [0131-refresh-s128-scheduling-weights.md](0131-refresh-s128-scheduling-weights.md) |
