@@ -226,11 +226,15 @@ class AssemblyVerificationTests(unittest.TestCase):
 
     def test_multi_body_linked_component_does_not_need_child_components(self):
         self.multi_body_fixture()
+        for index, placement in enumerate(self.contract["placements"]):
+            placement["label"] = f"Panel-{index + 1}"
         identities, matched, labels = self.verify()
         self.assertEqual(identities, [(1, 2, (2,)), (1, 3, (3,))])
         self.assertEqual(len(matched), 4)
-        self.assertEqual(set(labels), {p["label"] for p in self.contract["placements"]})
-        self.assertTrue(all(row["body_count"] == 2 for row in labels.values()))
+        self.assertEqual(labels, {
+            "Panel-1": {"path": [2], "component": 1, "body_count": 2},
+            "Panel-2": {"path": [3], "component": 1, "body_count": 2},
+        })
         self.mass["occurrences"][0]["bodies"].reverse()
         self.verify()
         self.tree["components"][1]["children"] = [{"id": 9}]
