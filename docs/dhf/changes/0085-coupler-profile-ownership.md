@@ -33,4 +33,4 @@ initial screen, not an engineering acceptance of all models.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the three exact Path2D lists inside their owning sketch methods. Original argument expressions have been substituted directly, preserving every element and its order. Strengthened the mandatory skill and AGENTS guidance. Full qualification pending.
