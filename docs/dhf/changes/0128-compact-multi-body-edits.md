@@ -14,4 +14,4 @@ The accepted full PR uses 3697 lines of V1 Detailed expectation YAML because com
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Implemented. The V1 Detailed sidecar decreases from 3697 to 1228 lines (66.8%). A source-to-source comparison resolved all 24 prior explicit assembly states and compared 552 placements with the compact expansion, including 15 translated panel occurrences. All non-coordinate fields matched exactly; maximum coordinate difference was 0 mm in the independent comparison. No measured candidate output was used. Full CI and permanent qualification pending.
