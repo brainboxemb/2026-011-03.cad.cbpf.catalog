@@ -4,6 +4,7 @@ group: display-case
 priority: 40
 title: Wood LED Display V1
 source_files:
+  - cbpf/wood_display_v1.py
   - cbpf/wood_display_v1_assemblies.py
   - cbpf/wood_display_v1_parts.py
   - cbpf/wood_display_v1_materials.py
@@ -30,3 +31,18 @@ extra_views:
       src: exploded.png
       alt: Exploded V1 cabinet showing the glazing, window, panels, frame and corner brackets
       caption: Assembly review — glazing and panel groups separated from the cabinet
+
+variants:
+  wood-leddisplay-v1:
+    title: Wood LED Display V1
+    tagline: Lightweight panel envelopes for cabinet layout
+  wood-leddisplay-v1-detailed:
+    title: Wood LED Display V1 — Detailed
+    tagline: Purchased panel housings and rear connector envelopes
+    description: >
+      The same V1 cabinet with five linked Detailed HUB75 panels. The
+      LED faces, grid and cabinet geometry are unchanged. Housing,
+      mounting features, locator pins and connector envelopes are
+      visible when inspecting the panel bodies. No mating plugs,
+      wiring or mounting hardware are specified.
+    parameters: Same twelve cabinet inputs; fixed purchased panel dimensions
