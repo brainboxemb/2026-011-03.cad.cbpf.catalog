@@ -41,6 +41,7 @@ existing twelve input edits and restores move the relevant occurrences.
 | V1-D01 | 23 physical placements, 58 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all body bounds, volumes and applicable colors; complete interference with no positive-volume overlaps. |
 | V1-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=100; gaps 57.5, 61.73 and 65 mm respectively. | Check the independently located native body bounds and rear board plane at nominal and all existing edited states. |
 | V1-D03 | All twelve cabinet edits and restores retain the independent physical expectations and full assembly fit; same five representative edited reopens as Basic. | Independent nominal multi-body expectations and compact rigid translations in detailed.expected.yml, parameter transactions, save/reopen and complete interference checks. |
+| V1-D04 | At recess=27, the five eight-body panel occurrences retain their signed frames, LED/window gap 11 mm and the independent rear interface gaps. All 58 bodies follow the four stored group offsets; physical transforms and BOM remain unchanged. | The named Detailed recess test reuses the existing parameter transaction, checks all observed rear limits, selects the stored view, checks every displayed and restored body and verifies complete interference after restoration. |
 
 The Detailed checks derive panel-local geometry from the accepted purchased
 panel specification and the independently defined cabinet frames. Cabinet
@@ -52,6 +53,7 @@ claimed. The purchased panel's separate verification covers its mounting
 bores and socket geometry. Mating connectors, cable bends, actual fasteners,
 insertion access and electrical chain assignment remain outside this
 check.
+
 
 ## Panel orientation and front clearance
 
