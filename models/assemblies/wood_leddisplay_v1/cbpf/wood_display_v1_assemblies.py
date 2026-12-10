@@ -8,7 +8,6 @@ import hub75_panel
 
 PANEL_COUNT = 5
 PANEL_PITCH_MM = 160.0
-PANEL_DEPTH_MM = 14.5
 
 
 @assembly
@@ -20,18 +19,20 @@ class HUB75Panels:
     panel_recess_depth_mm = 25.0
 
     def build(self):
-        # Rotation about X maps local panel depth onto -Y. Place the
-        # panel origin at the rearward Y station so the envelope spans
-        # the retained recess plane to recess + panel depth.
-        panel_origin_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
+        # The LED face (local Z=0) faces the window at Y=0.
+        # Panel depth (+local Z) points into the cabinet (+world Y).
+        # Alternate upright/inverted panels as in the five-panel screen:
+        # front elevation, world X increasing:
+        #       [up] [down] [up] [down] [up]
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
         panel = hub75_panel.Hub75Panel.with_material(wood_display_v1_materials.PANEL_ENVELOPE)
         for column in range(PANEL_COUNT):
+            rotation = (90, 0, 180) if column % 2 == 0 else (-90, 0, 0)
             panel.instance(
                 name=f"Panel-{column + 1}", render_detail=hub75_panel.RenderDetail.BASIC
             ).at(
                 x=(column - PANEL_COUNT // 2) * PANEL_PITCH_MM,
-                y=panel_origin_y, z=panel_center_z, rotation=(90, 0, 0),
+                y=self.panel_recess_depth_mm, z=panel_center_z, rotation=rotation,
             )
 
 
