@@ -2,14 +2,14 @@
 
 Side view, not to scale:
 
-         +-------+   Z = +20 mm, working head
+         +-------+   Z = above_worktop_mm, working head
          |       |
        +-+       +-+ stop collar
 -------+-----------+------- Z = 0, worktop datum
         /         \\
        /     |     \\  tapered insertion stem
       /      |      \\ four flexible legs
-      +------+------+ Z = -20 mm
+      +------+------+ Z = -insertion_length_mm
 
 The slots stop 4 mm below the worktop. The free stem has diametral
 interference at its lower end; the Installed representation uses the nominal bore diameter.
@@ -27,16 +27,16 @@ class FlexBenchDog:
     hole_diameter_mm = 20.0
     interference_mm = 0.20
     rim_diameter_mm = 22.0
+    above_worktop_mm = 20.0
+    insertion_length_mm = 20.0
     slot_width_mm = 1.5
     slot_corner_radius_mm = 0.5
     installed = 0  # 0 = Free, 1 = Installed
 
     # Fixed design dimensions (mm).
-    ABOVE_WORKTOP_MM = 20.0
     RIM_THICKNESS_MM = 1.5
     RIM_SEAT_CHAMFER_MM = 1.0
-    INSERTION_LENGTH_MM = 20.0
-    SLOT_LENGTH_MM = 16.0
+    SLOT_ROOT_THICKNESS_MM = 4.0
     TOP_CHAMFER_MM = 0.6
     BOTTOM_CHAMFER_MM = 1.0
     LOGO_RADIUS_MM = 4.0
@@ -47,9 +47,6 @@ class FlexBenchDog:
         dog = self._build_head()
         dog = self._add_insertion_stem(dog)
         dog = self._cut_flex_slots(dog)
-        dog = dog.chamfer(self.TOP_CHAMFER_MM,
-                          edges=[(num(self.hole_diameter_mm / 2), 0,
-                                  self.ABOVE_WORKTOP_MM)])
         return self._engrave_logo(dog)
 
     def _build_head(self):
@@ -61,8 +58,10 @@ class FlexBenchDog:
                           edges=Edges.from_faces(Faces.BOTTOM))
 
         upper = Cylinder(d=self.hole_diameter_mm,
-                         h=self.ABOVE_WORKTOP_MM - self.RIM_THICKNESS_MM,
+                         h=self.above_worktop_mm - self.RIM_THICKNESS_MM,
                          anchor=Anchor.BOTTOM).at(z=self.RIM_THICKNESS_MM)
+        upper = upper.chamfer(self.TOP_CHAMFER_MM,
+                              edges=Edges.from_faces(Faces.TOP))
         return rim + upper
 
     def _add_insertion_stem(self, dog):
@@ -73,8 +72,8 @@ class FlexBenchDog:
         stem_diameter_mm = (self.hole_diameter_mm
                             + self.interference_mm * (1 - self.installed))
         insert = Cone(d=stem_diameter_mm,
-                      top_d=self.hole_diameter_mm, h=self.INSERTION_LENGTH_MM,
-                      anchor=Anchor.BOTTOM).at(z=-self.INSERTION_LENGTH_MM)
+                      top_d=self.hole_diameter_mm, h=self.insertion_length_mm,
+                      anchor=Anchor.BOTTOM).at(z=-self.insertion_length_mm)
         dog = dog + insert
         return dog.chamfer(self.BOTTOM_CHAMFER_MM,
                            edges=Edges.from_faces(Faces.BOTTOM))
@@ -98,7 +97,7 @@ class FlexBenchDog:
         arm_length_mm = (slot_span_mm - slot_width_mm) / 2
         corner_radius_mm = self.slot_corner_radius_mm
         with Sketch("Flex cross", plane=Plane.XY,
-                    offset=-self.INSERTION_LENGTH_MM) as slots:
+                    offset=-self.insertion_length_mm) as slots:
             Path2D([
                 Start(-slot_span_mm / 2, -slot_width_mm / 2),
                 Right(arm_length_mm),
@@ -115,7 +114,8 @@ class FlexBenchDog:
                 Close(),
             ])
         # The roof remains flat at Z=-4.
-        return dog - slots.extrude(self.SLOT_LENGTH_MM)
+        slot_length_mm = self.insertion_length_mm - self.SLOT_ROOT_THICKNESS_MM
+        return dog - slots.extrude(slot_length_mm)
 
     def _engrave_logo(self, dog):
         """Engrave the three-face BrainBox cube in the working head."""
@@ -140,7 +140,7 @@ class FlexBenchDog:
         apothem_mm = radius_mm * sqrt(3) / 2
         inset_mm = width_mm / sqrt(3)
         with Sketch("BrainBox logo", plane=Plane.XY,
-                    origin=(0, 0, self.ABOVE_WORKTOP_MM),
+                    origin=(0, 0, self.above_worktop_mm),
                     rotation=(0, 0, 90)) as logo:
             RegularPolygon2D(sides=6, across_flats=2 * apothem_mm + width_mm)
             # Right diamond, offset inwards by half the stroke width.
