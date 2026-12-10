@@ -39,7 +39,7 @@ def _expectations(repo, row):
 
 
 def _evidence(folder, filename, requested):
-    data = _read(folder / filename)
+    data = _read(folder / filename) if folder is not None else None
     if data is not None:
         status = data.get("status", "recorded") if isinstance(data, dict) else "recorded"
     else:
@@ -59,7 +59,7 @@ def _geometry_summary(bodies):
 
 def _variant(scope, repo, row, profile, *, use_evidence=True):
     folder = (scope / row.get("commands", f"models/{row['id']}/solidcraft.json")).parent
-    evidence_folder = folder if use_evidence else scope / ".untrusted-evidence"
+    evidence_folder = folder if use_evidence else None
     mode = row.get("verification", "full")
     contract, expectation_path, note = _expectations(repo, row)
     expected = contract or {}
@@ -121,8 +121,9 @@ def _variant_details(scope, item):
                "not confirmed" if contract else "no contract")
     lines.append(f"| Nominal geometry | {nominal} |")
     for filename, status in item["statuses"].items():
-        path = item["folder"] / filename
-        label = f"[{filename}]({path.relative_to(scope).as_posix()})" if path.is_file() else filename
+        path = item["folder"] / filename if item["folder"] is not None else None
+        label = (f"[{filename}]({path.relative_to(scope).as_posix()})"
+                 if path is not None and path.is_file() else filename)
         lines.append(f"| {label} | {_cell(status)} |")
     edits = item["params"].get("edits", [])
     reopens = sum(edit.get("after_persistence") == "passed" for edit in edits)
