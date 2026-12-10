@@ -11,4 +11,4 @@ Issue #383, maintainer approved 2026-12-10. Base DEV a3a6c9861e654c6ae1b08b1bb60
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented candidate: explicit EXP configuration, one-owner persistent EXP selection and PR routing, exact ordinary source guard, isolated complete publisher, merge/cleanup policy, and existing module regressions including a real local Git publication test. The existing stable assembler consumes optional EXP scope without another renderer. Auto Pages dispatch and actual EXP reconciliation remain separate activation steps. Full candidate qualification pending.

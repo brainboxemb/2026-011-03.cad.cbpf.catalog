@@ -25,6 +25,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #383: restore the isolated EXP route with explicit root branch configuration, read-only experimental PRs, governed integration and isolated complete EXP publication (Change 0114). Preserve existing divergent EXP history. Activate the accepted stable dispatcher/renderer first and then reconcile EXP through a controlled change; no automatic experiment activation or merging EXP into DEV/MAIN.
+
 - #381: maintain the single [Repository and CI Architecture](../../site/content/architecture.md) with workflow and selection diagrams, code/test links and performance rationale. Full work-branch requests use discovered `all`, not duplicated IDs. Change 0113 adds website navigation and documentation; verify Pages rendering and publish through normal stable renderer activation. Review finer CI impact only as a separate qualified change.
 
 - Resume new CAD model authoring as the primary model work. #133 remains a separate owner-specific source review, not a catalog-wide development freeze. Initial screen covered all 98 model Python files; the Center guide, Edge rounded-end and tube interface profiles were corrected in Changes 0103–0104.

@@ -51,7 +51,7 @@ CI depends on build, not the reverse. Pages consumes generated artifacts, not th
 
 ### Configuration differences from SCPF
 
-CBPF pins a library commit and snapshot rather than a released SCPF tag. SolidCraft has a pinned image and version. The font allowed-path setting permits container font access; execution.native_workers configures isolated workers; execution.import_paths declares model import roots. None registers model IDs. The explicit experimental branch was removed when ordinary CBPF main/dev lanes replaced former EXP integration in [PR #3](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/3). The current parser defaults to exp; the explicit key would resolve identically. Experimental tooling requires explicit local selection and forbids publication; merge policy rejects EXP integration. This is not an activation instruction.
+CBPF pins a library commit and snapshot rather than a released SCPF tag. SolidCraft has a pinned image and version. The font allowed-path setting permits container font access; execution.native_workers configures isolated workers; execution.import_paths declares model import roots. None registers model IDs. The explicit experimental branch was removed when ordinary CBPF main/dev lanes replaced former EXP integration in [PR #3](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/pull/3). Change 0114 restores `experimental: exp` and the isolated route without changing the existing main/dev verification policy. The parser default remains compatible with historical source. The historical divergent EXP ref is preserved until controlled reconciliation.
 
 ### Full and targeted requests
 
@@ -81,14 +81,14 @@ tasks:
   - test
 ```
 
-Use lists for genuine subsets or deliberate parked-owner investigations only. All is resolved at execution by discovery, excluding parked model owners. Selected owners expand into declared variants and internal qualification cases. Internal cases are checked but never published. Permanent CI ignores the stale work-branch build file.
+Use lists for genuine subsets or deliberate parked-owner investigations only. All is resolved at execution by discovery, excluding parked model owners. Selected owners expand into declared variants and internal qualification cases. Internal cases are checked but never published. DEV and MAIN ignore the stale work-branch build file. EXP uses the persistent explicit request described in section 3.7.
 
 Implementation: [load_build and full_selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/config.py), [discovery and select](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/items.py), [project and model inventory](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/src/cad_model_build/config.py). Tests: [config](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_config.py), [selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_selection.py).
 
 ## 2. Source branches and end-to-end execution
 
-Main is accepted source, dev is development. Temporary branches use configured prefixes.
-The maintainer-authorized /merge workflow owns the merge method: temporary to DEV is squash; DEV to MAIN is a merge commit; MAIN to DEV is only for actual MAIN-only content. Never merge generated branches into source.
+Main is accepted source, dev is development, and exp is an isolated experiment lane. Temporary branches use configured prefixes.
+The maintainer-authorized /merge workflow owns the merge method: temporary to DEV or EXP is squash; DEV to MAIN is a merge commit; MAIN to DEV is only for actual MAIN-only content. EXP never merges into DEV or MAIN, and permanent source lanes do not merge wholesale into EXP. Transfer accepted experimental changes using a fresh DEV-based change and independent qualification. Never merge generated branches into source.
 
 ```mermaid
 flowchart TD
@@ -254,6 +254,37 @@ flowchart LR
 ```
 
 Input: merged PR or authorized sweep and branch inventory. Confirm same-repository merge and branch policy before deletion. Never delete permanent, generated or unmerged branches. API failure is reported rather than treated as success. Code: [workflow](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/branch-cleanup.yml), [service](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/branch-cleanup/src/cad_model_branch_cleanup/service.py); tests: [policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/branch-cleanup/tests/test_policy.py), [service](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/branch-cleanup/tests/test_service.py).
+
+### 3.7 Isolated EXP execution
+
+```mermaid
+flowchart TD
+    A["Temporary PR targeting EXP"] --> B["Persistent branch: exp selection"]
+    B --> C["Read-only exact-head verification"]
+    C --> D["Authorized squash into EXP"]
+    D --> E["Exact EXP checkout and source guard"]
+    E --> F{"One active selected owner; full or regression?"}
+    F -- No --> G["Reject CAD publication"]
+    F -- Yes --> H["Build and verify selected owner"]
+    H --> I["Replace build/exp only"]
+    I --> J["Stable Pages assembler: optional /exp/"]
+```
+
+EXP uses the same CI runner, build pipeline and publisher. A matching
+`build.yml` uses `branch: exp`, explicit module/model lists and full or
+regression verification for CAD. Exactly one model owner is active and
+selected; its public variants and internal qualification cases are verified.
+Software-only requests remain possible and produce no CAD plan. A temporary
+PR to EXP uses the persistent request and never publishes. After squash,
+the request still matches. Ordinary EXP CI checks exact source freshness
+and replaces the whole EXP output scope, excluding internal cases and
+preserving MAIN, DEV and TEST. It never schedules DEV qualification or
+retains promotion evidence. The stable assembler already supports the
+optional EXP scope. Automatic EXP Pages dispatch and live reconciliation of
+the existing branch require stable renderer activation. No direct source
+reset or history rewrite is part of the restoration.
+
+Implementation: [CI selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/__main__.py), [publication](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/src/cad_model_build/publish.py), [merge policy](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/src/cad_model_merge_policy/policy.py). Tests: [EXP selection](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_verification_mode.py), [isolated real Git publication](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/tests/test_publish.py), [merge policy tests](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/merge-policy/tests/test_policy.py).
 
 ## 4. Selection decisions and verification profiles
 

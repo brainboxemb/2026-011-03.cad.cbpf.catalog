@@ -162,14 +162,16 @@ Pages dispatch. Rolling TEST publication remains disabled pending its
 separate authorization policy. Qualification never publishes. No
 unqualified owner is activated.
 
-Permanent source branches are `main` and `dev`. The imported S107 tree is the
-initial baseline; there is no active `exp` branch in this repository. All
-unqualified model owners stay process-disabled. The former exp verification
-policy is now owned by the normal CBPF dev lane.
+Permanent source branches are `main`, `dev` and `exp`. MAIN and DEV retain
+their ordinary verification policy. EXP is an isolated experiment lane;
+its current historical source must be reconciled with accepted infrastructure
+before activating it. Do not reset or force-push EXP. Keep exactly one active
+model owner on an experimental CAD request, with full or regression
+verification; other owners stay process-disabled.
 
 Required integration:
 
-- short-lived branch -> `dev`: squash;
+- short-lived branch -> `dev` or `exp`: squash;
 - `dev` -> `main`: merge commit when promoting accepted development;
 - `main` -> `dev`: merge commit only when `main` contains actual content
   that is not already present on `dev`, for example a stable-branch hotfix.
@@ -193,14 +195,16 @@ Never bypass the policy. This rule exists specifically to prevent an agent from
 selecting the wrong merge method.
 
 Do not create a `main` -> `dev` PR merely to copy the promotion merge
-commit back into `dev`.
+commit back into `dev`. Never merge EXP into DEV or MAIN, or merge an entire
+permanent source lane into EXP. Deliver proven experimental changes as a fresh,
+DEV-based change, with its normal independent qualification.
 
 Temporary branches use only configured prefixes from root `ci.yml`.
 
-After a successful same-repository short-lived PR is merged into `dev`, its
+After a successful same-repository short-lived PR is merged into `dev` or `exp`, its
 source branch is removed by `modules/branch-cleanup`.
 
-`main` and `dev` are never cleanup candidates.
+`main`, `dev` and `exp` are never cleanup candidates.
 
 The generated `build` branch is not a source branch. It stores generated
 technical output for the permanent source scopes and is never a cleanup
@@ -363,7 +367,10 @@ independent qualification, but inspect the actual evidence before promotion.
 
 ### dev and main
 
-Permanent lanes ignore work-branch `build.yml`. Follow the independent
+DEV and MAIN ignore work-branch `build.yml`. EXP and its temporary PRs
+instead use the persistent matching `branch: exp` request, with explicit
+module/model selection and one active owner for CAD. EXP never participates
+in independent DEV qualification. Follow the independent
 ordinary-build and qualification baselines and exact promotion-evidence
 rules in the architecture. Missing or unsafe evidence falls back to full.
 Never treat a successful ordinary build as independent qualification.
