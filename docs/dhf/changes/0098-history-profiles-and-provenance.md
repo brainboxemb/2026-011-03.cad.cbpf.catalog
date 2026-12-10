@@ -15,4 +15,4 @@ Expose latest recorded attempts for baseline, focused, regression and full in th
 
 ## Status
 
-Reserved before implementation.
+Existing report now renders per-profile attempts and one exact provenance row per displayed run/attempt. Independent selection checks compare selected owners and full-model overrides with the plan. Extended existing history fixtures; exact-head CI tests pending. No change to workflows, build decisions or CAD evidence.

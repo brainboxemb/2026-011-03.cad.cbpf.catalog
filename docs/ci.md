@@ -286,7 +286,12 @@ It reads up to 100 recent workflow records and their retained artifacts. Each
 configured variant appears, including parked variants and variants used only
 for qualification. The overview keeps the latest recorded attempt, latest
 successful full run and independent full qualification separate, with exact
-run/attempt links, dates, source revisions and individual timings. An earlier
+run/attempt links, dates, source revisions and individual timings. The next
+table shows the latest recorded attempt for each verification profile. A run
+provenance table gives the exact CBPF pin, configured SolidCraft image and
+version, observed runtime digest when retained, and plan SHA-256. Independent
+qualification is identified only when its selection matches the resolved owner
+and verification profile inventory. An earlier
 successful full run is not replaced by a failed or reduced check. The current
 owner watches and transitive dependencies determine whether an ancestor's
 inputs have changed; missing history and non-ancestor candidates remain

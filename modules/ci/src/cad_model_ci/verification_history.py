@@ -86,6 +86,26 @@ def artifact_names(run, identity, artifacts):
     return result
 
 
+def independent_selection_matches(selection, plan):
+    """Match the actual independent owner selection and verification overrides."""
+    if (selection.get("source_sha") != plan.get("source_sha")
+            or selection.get("verification") != plan.get("verification")):
+        return False
+    selected = selection.get("models")
+    overrides = selection.get("full_models")
+    if (not isinstance(selected, list) or not isinstance(overrides, list)
+            or not all(isinstance(item, str) for item in selected + overrides)):
+        return False
+    owners = {model["owner"] for model in plan["models"]}
+    if (len(set(selected)) != len(selected) or set(selected) != owners
+            or len(set(overrides)) != len(overrides) or not set(overrides) <= owners
+            or (overrides and plan["verification"] != "regression")):
+        return False
+    return all(model["verification"] == (
+        "full" if model["owner"] in overrides else plan["verification"])
+        for model in plan["models"])
+
+
 def collect_records(run, identity, branch, archives):
     """Combine the existing plan, completion and per-variant evidence files."""
     kind, ref, sha = identity
@@ -137,12 +157,18 @@ def collect_records(run, identity, branch, archives):
         selections = [read_json(p) for root in archives
                       for p in root.rglob("qualification-selection.json")]
         independent_selection = (len(selections) == 1
-                                 and selections[0].get("source_sha") == sha)
+                                 and independent_selection_matches(selections[0], plan))
 
     performance = evidence("performance.json")
     if performance and performance.get("source_sha") != sha:
         raise ValueError("Performance does not match source")
     profiles = {item["id"]: item for item in performance.get("models", [])}
+    provenance = {
+        "forge": plan.get("forge") or {},
+        "solidcraft": plan.get("solidcraft") or {},
+        "runtime_image": host.get("runtime_image") or {},
+        "plan_sha256": plan_digest(plan),
+    }
     rows = []
     seen = set()
     for model in plan["models"]:
@@ -172,6 +198,7 @@ def collect_records(run, identity, branch, archives):
             "coverage": scope.get("qualification", "not recorded"),
             "seconds": timing.get("elapsed_seconds"), "full": full,
             "independent_full": full and kind == "independent" and independent_selection,
+            **provenance,
         })
     return rows
 
@@ -240,6 +267,14 @@ def render(repo, models, records, target, repository, branch, window, notes):
                 f"{row['kind']}, {row['profile']}, {row['result']} "
                 f"(CI {row['workflow']}), {seconds}, `{row['source_sha'][:8]}`")
 
+    def cell(value):
+        return str(value).replace("|", "&#124;").replace("\n", " ")
+
+    def code(value):
+        return f"`{cell(value)}`" if value else "unknown"
+
+    displayed = {}
+    profile_rows = []
     lines = ["# Catalog verification overview", "",
              f"Lane: `{branch}`; target revision: `{target}`.",
              f"Search window: {window} recent workflow records; "
@@ -259,6 +294,33 @@ def render(repo, models, records, target, repository, branch, window, notes):
             lines.append(f"| {variant.id} | {selection} | {link(group.get('latest'))} | "
                          f"{link(group.get('full'))} | {link(group.get('independent'))} | "
                          f"{currency(repo, owner, owners, group.get('full'), target, cache)} |")
+            per_profile = group.get("profiles", {})
+            profile_rows.append(f"| {variant.id} | " + " | ".join(
+                link(per_profile.get(profile)) for profile in PROFILES) + " |")
+            for row in (group.get("latest"), group.get("full"),
+                        group.get("independent"), *per_profile.values()):
+                if row is not None:
+                    displayed[(row["run"], row["attempt"])] = row
+    lines += ["", "## Latest recorded attempt by verification profile", "",
+              "Each cell shows the latest recorded attempt for that profile, whether or not it passed. "
+              "A missing record is not a failed test.", "",
+              "| Variant | Baseline | Focused | Regression | Full |",
+              "|---|---|---|---|---|", *profile_rows,
+              "", "## Run provenance", "",
+              "The table identifies the exact plan and configured toolchain for each displayed run. "
+              "The observed runtime digest comes from its host report, not from the configured image tag.", "",
+              "| Run / attempt | Started (UTC) | Source ref / SHA | CBPF snapshot / SHA | "
+              "SolidCraft version / configured image | Observed runtime digest | Plan SHA-256 |",
+              "|---|---|---|---|---|---|---|"]
+    for row in sorted(displayed.values(), key=lambda x: (x["date"], x["run"], x["attempt"]), reverse=True):
+        forge, solidcraft = row.get("forge", {}), row.get("solidcraft", {})
+        digests = row.get("runtime_image", {}).get("repo_digests") or []
+        observed = ", ".join(code(digest) for digest in digests) if digests else "unknown"
+        lines.append(f"| {link(row)} | {cell(row['date'])} | "
+                     f"{code(row['source_ref'])} / {code(row['source_sha'])} | "
+                     f"{code(forge.get('snapshot'))} / {code(forge.get('version'))} | "
+                     f"{code(solidcraft.get('version'))} / {code(solidcraft.get('image'))} | "
+                     f"{observed} | {code(row.get('plan_sha256'))} |")
     lines += ["", "## History limits", "",
               "Currency uses the current declared dependency and watch inventory and Git ancestry. "
               "A non-ancestor candidate, including a squash-merged PR, may remain unknown. "
