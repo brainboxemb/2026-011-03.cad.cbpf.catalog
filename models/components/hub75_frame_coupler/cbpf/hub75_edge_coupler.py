@@ -173,18 +173,49 @@ class EdgeGeometry:
         return body
 
     def _rounded_ends(self, body, stock_body, half, outer, inside_x, inside_top, inside_bottom):
-        """Cut six exact tangent wedges in one applied native extrusion."""
-        radius = cadmath.min(dims.GUIDE_RADIUS_MM, self.wall_mm/2-dims.GUIDE_MARGIN_MM)
-        # Historical stock back datum is at +guide_depth in Y. Its local
-        # vertical axis is -Z; cut inward to Y=0, not through the rear base.
-        # This is the same interval as source feature 138, traversed in reverse.
+        """Cut six exact tangent wedges in one applied extrusion."""
+        wall = self.wall_mm
+        radius = cadmath.min(dims.GUIDE_RADIUS_MM, wall / 2 - dims.GUIDE_MARGIN_MM)
+        # Work in arm-local coordinates: s along the arm, t across the wall.
+        # The smaller tip circle is internally tangent to the outside round.
+        # Compute the three wedge vertices and one point on each arc.
+        u = half - outer
+        center_distance = outer - radius
+        cos_theta = (outer - wall + radius) / center_distance
+        sin_theta = cadmath.sqrt(1 - cos_theta * cos_theta)
+        cos_start = (outer - wall) / outer
+        sin_start = cadmath.sqrt(1 - cos_start * cos_start)
+        run = center_distance * sin_theta
+        a = (u + run, 0)
+        b = (u + outer * sin_start, 0)
+        c = (u + outer * sin_theta, wall - outer + outer * cos_theta)
+        # Normalize the sum of the two unit radial directions. Their
+        # midpoint gives an exact through-point on the outside circle.
+        dx = sin_start + sin_theta
+        dy = cos_start + cos_theta
+        norm = cadmath.sqrt(2 + 2 * (sin_start * sin_theta + cos_start * cos_theta))
+        outer_mid = (u + outer * (dx / norm),
+                     wall - outer + outer * (dy / norm))
+        tip_mid = (u + run + radius * cadmath.sqrt((1 + cos_theta) / 2),
+                   radius - radius * cadmath.sqrt((1 - cos_theta) / 2))
+
+        # The stock back datum is at +guide_depth in Y; local vertical is -Z.
+        # Map the same local wedge onto the three right-hand guide ends,
+        # reflect each across the sketch Y axis, then cut inward to Y=0.
+        # Do not cut through the retained rear base.
         with Sketch("Rounded guide ends", plane=stock_body.back) as ends:
             for frame in (
-                lambda s, t: (s, -(inside_bottom-t)),
-                lambda s, t: (inside_x+t, s),
-                lambda s, t: (s, -(inside_top+t)),
+                lambda s, t: (s, -(inside_bottom-t)),  # lower horizontal guide
+                lambda s, t: (inside_x+t, s),          # vertical guide
+                lambda s, t: (s, -(inside_top+t)),     # upper horizontal guide
             ):
-                right = Path2D(_tip_cut(half, self.wall_mm, outer, radius, frame))
+                right = Path2D([
+                    Start(*frame(*a)),
+                    LineTo(*frame(*b)),
+                    ArcTo(through=frame(*outer_mid), end=frame(*c)),
+                    ArcTo(through=frame(*tip_mid), end=frame(*a)),
+                    Close(),
+                ])
                 ends.mirror(right, Axis.Y)
         return body - ends.extrude(self.guide_depth_mm, dir=Direction.NEGATIVE)
 
@@ -213,35 +244,6 @@ def _rib_path(inside_x, top, bottom, r):
         LineTo(-inside_x, bottom-r),
         ArcBy(through=(-q*r, d*r), end=(-r, r)),
         LineTo(-extent, bottom), Close(),
-    ]
-
-
-def _tip_cut(half, wall, outer, radius, frame):
-    """Two tangent circles using dimensionless directions and exact arc points."""
-    u = half - outer
-    center_distance = outer - radius
-    cos_theta = (outer - wall + radius) / center_distance
-    sin_theta = cadmath.sqrt(1 - cos_theta * cos_theta)
-    cos_start = (outer - wall) / outer
-    sin_start = cadmath.sqrt(1 - cos_start * cos_start)
-    run = center_distance * sin_theta
-    a = (u + run, 0)
-    b = (u + outer * sin_start, 0)
-    c = (u + outer * sin_theta, wall - outer + outer * cos_theta)
-    # Normalize the sum of two unit radial directions, not lengths.
-    dx = sin_start + sin_theta
-    dy = cos_start + cos_theta
-    # Both radial directions have unit length, so |a+b|² = 2+2(a·b).
-    # Avoid duplicating the expanded expressions unnecessarily.
-    norm = cadmath.sqrt(2 + 2 * (sin_start * sin_theta + cos_start * cos_theta))
-    outer_mid = (u + outer * (dx / norm),
-                 wall - outer + outer * (dy / norm))
-    tip_mid = (u + run + radius * cadmath.sqrt((1 + cos_theta) / 2),
-               radius - radius * cadmath.sqrt((1 - cos_theta) / 2))
-    return [
-        Start(*frame(*a)), LineTo(*frame(*b)),
-        ArcTo(through=frame(*outer_mid), end=frame(*c)),
-        ArcTo(through=frame(*tip_mid), end=frame(*a)), Close(),
     ]
 
 

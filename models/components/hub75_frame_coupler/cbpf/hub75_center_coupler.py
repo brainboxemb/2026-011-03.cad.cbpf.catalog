@@ -72,31 +72,64 @@ class CenterCoupler:
         return base
 
     def _build_guides(self, base):
-        """Create one tangent wall contour on the original mounting face."""
-        # The two arm-tip transitions share the same tangent circle geometry.
-        # Local sketch frame: guide follows the outside arm edge and the
-        # panel rib clearance inside it; reflect to all four quadrants.
-        #        outside arm
-        #       +-----------)
-        #       |  wall    /
-        #       +---------)  rounded inner clearance
+        """Create a rounded guide wall around the panel rib and bay."""
+        # Local sketch frame on the back of the base: negative u/v quadrant.
+        # The path follows the outside from the horizontal tip to the
+        # vertical tip, then returns along the rib and rounded bay clearance.
+        #
+        #       negative v
+        #            |
+        #            |    vertical tip
+        #            |   /---.
+        #            |   |   |
+        #            |   |   '----.
+        #            |   '---.     '----. horizontal tip
+        #            |       '----------'
+        #            +-------------------------- negative u
+        #
+        # Each arm tip uses two internally tangent arcs.
         half_size_mm, _, _, outer_radius_mm, inner_radius_mm = (
             self._rounded_base_dimensions()
         )
         with Sketch("Guides", plane=base.back) as sketch:
-            guide = Path2D(_guide_wall_path(
-                half_size_mm=half_size_mm,
-                rib_x_mm=dims.RIB_X_MM,
-                rib_z_mm=dims.RIB_Z_MM,
-                bay_radius_mm=dims.BAY_RADIUS_MM,
-                fit_mm=self.fit_mm,
-                wall_mm=self.wall_mm,
-                outer_radius_mm=outer_radius_mm,
-                inner_radius_mm=inner_radius_mm,
-                tip_radius_mm=cadmath.min(
-                    dims.GUIDE_RADIUS_MM, self.wall_mm / 2 - dims.GUIDE_MARGIN_MM
+            tip_radius_mm = cadmath.min(
+                dims.GUIDE_RADIUS_MM, self.wall_mm / 2 - dims.GUIDE_MARGIN_MM
+            )
+            inside_x = dims.RIB_X_MM + self.fit_mm
+            inside_z = dims.RIB_Z_MM + self.fit_mm
+            outside_x = inside_x + self.wall_mm
+            outside_z = inside_z + self.wall_mm
+            horizontal = _tangent_tip(
+                half_size_mm, outside_z, self.wall_mm, outer_radius_mm, tip_radius_mm
+            )
+            vertical = _tangent_tip(
+                half_size_mm, outside_x, self.wall_mm, outer_radius_mm, tip_radius_mm
+            )
+            bay_x = dims.RIB_X_MM + dims.BAY_RADIUS_MM
+            bay_z = dims.RIB_Z_MM + dims.BAY_RADIUS_MM
+            bay_clearance = dims.BAY_RADIUS_MM - self.fit_mm
+            inner_inset = inner_radius_mm * (1 - DIAGONAL)
+
+            guide = Path2D([
+                Start(*horizontal.inner_start),
+                ArcTo(through=horizontal.tip_through, end=horizontal.contact),
+                ArcTo(through=horizontal.outer_through, end=horizontal.outer_end),
+                LineTo(-outside_x - inner_radius_mm, -outside_z),
+                ArcTo(
+                    through=(-outside_x - inner_inset, -outside_z - inner_inset),
+                    end=(-outside_x, -outside_z - inner_radius_mm),
                 ),
-            ))
+                LineTo(*_swap(vertical.outer_end)),
+                ArcTo(through=_swap(vertical.outer_through), end=_swap(vertical.contact)),
+                ArcTo(through=_swap(vertical.tip_through), end=_swap(vertical.inner_start)),
+                LineTo(-inside_x, -bay_z),
+                ArcTo(
+                    through=(-bay_x + bay_clearance * DIAGONAL,
+                             -bay_z + bay_clearance * DIAGONAL),
+                    end=(-bay_x, -inside_z),
+                ),
+                Close(),
+            ])
             reflected = sketch.mirror(guide, Axis.Y)
             sketch.mirror(guide, Axis.X)
             sketch.mirror(reflected, Axis.X)
@@ -307,78 +340,6 @@ class _TipPoints(NamedTuple):
     outer_through: tuple
     outer_end: tuple
 
-
-
-def _guide_wall_path(
-    *,
-    half_size_mm,
-    rib_x_mm,
-    rib_z_mm,
-    bay_radius_mm,
-    fit_mm,
-    wall_mm,
-    outer_radius_mm,
-    inner_radius_mm,
-    tip_radius_mm,
-):
-    """Return one closed guide contour in the negative sketch quadrant.
-
-    The outside is the rounded cross; the inside clears the panel rib and
-    its rounded bay. Each arm tip has two tangent arcs. The two remaining
-    arcs are simple quarter circles. Dimensions remain symbolic so native
-    parameter edits update the actual points, not a frozen numeric profile.
-
-    Local sketch coordinates (u right, v up), not world X/Z:
-
-       negative v
-            |
-            |    vertical tip
-            |   /---.
-            |   |   |
-            |   |   |
-            |   |   '----.
-            |   '---.     '----. horizontal tip
-            |       '----------'
-            +-------------------------- negative u
-
-    The contour begins at the horizontal tip's inner edge, follows the
-    outside toward the vertical tip, and returns along the rib clearance.
-    """
-    inside_x = rib_x_mm + fit_mm
-    inside_z = rib_z_mm + fit_mm
-    outside_x = inside_x + wall_mm
-    outside_z = inside_z + wall_mm
-    horizontal = _tangent_tip(
-        half_size_mm, outside_z, wall_mm, outer_radius_mm, tip_radius_mm
-    )
-    vertical = _tangent_tip(
-        half_size_mm, outside_x, wall_mm, outer_radius_mm, tip_radius_mm
-    )
-    bay_x = rib_x_mm + bay_radius_mm
-    bay_z = rib_z_mm + bay_radius_mm
-    bay_clearance = bay_radius_mm - fit_mm
-    inner_inset = inner_radius_mm * (1 - DIAGONAL)
-
-    return [
-        Start(*horizontal.inner_start),
-        ArcTo(through=horizontal.tip_through, end=horizontal.contact),
-        ArcTo(through=horizontal.outer_through, end=horizontal.outer_end),
-        LineTo(-outside_x - inner_radius_mm, -outside_z),
-        ArcTo(
-            through=(-outside_x - inner_inset, -outside_z - inner_inset),
-            end=(-outside_x, -outside_z - inner_radius_mm),
-        ),
-        LineTo(*_swap(vertical.outer_end)),
-        ArcTo(through=_swap(vertical.outer_through), end=_swap(vertical.contact)),
-        ArcTo(through=_swap(vertical.tip_through), end=_swap(vertical.inner_start)),
-        LineTo(-inside_x, -bay_z),
-        ArcTo(
-            through=(-bay_x + bay_clearance * DIAGONAL,
-                     -bay_z + bay_clearance * DIAGONAL),
-            end=(-bay_x, -inside_z),
-        ),
-        Close(),
-    ]
 
 
 def _tangent_tip(
