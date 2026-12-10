@@ -135,11 +135,14 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(set(result.models), {"hub75-panel", "benchdog-clamp"})
         self.assertEqual(result.modules, ())
         source_change = expand_model_dependents(changed_selection(
-            branch="dev", paths=("models/components/hub75_panel/cbpf/HubPanel.py",),
+            branch="dev", paths=("models/components/hub75_panel/cbpf/hub75_panel.py",),
             modules=modules, models=models), models)
-        self.assertTrue({"hub75-panel", "wood-leddisplay-v1", "wood-leddisplay-v2"} <= set(source_change.models))
+        self.assertEqual(set(source_change.models), {
+            "hub75-panel", "wood-leddisplay-v1", "wood-leddisplay-v2",
+            "hub75-display-frame-2panel", "hub75-screen", "hub75-screen-2panel",
+        })
         local_change = expand_model_dependents(changed_selection(
-            branch="dev", paths=("models/assemblies/wood_leddisplay_V1/cbpf/WoodDisplayV1Assemblies.py",),
+            branch="dev", paths=("models/assemblies/wood_leddisplay_v1/cbpf/wood_display_v1_assemblies.py",),
             modules=modules, models=models), models)
         self.assertIn("wood-leddisplay-v1", local_change.models)
         self.assertNotIn("wood-leddisplay-v2", local_change.models)

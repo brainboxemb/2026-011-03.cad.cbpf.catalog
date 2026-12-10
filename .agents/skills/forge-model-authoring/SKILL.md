@@ -115,7 +115,8 @@ construction order and native editability.
 ### Components and assemblies
 
 Use physical product names for components and assemblies. Reusable Python
-modules use lowercase snake_case filenames and ordinary imports; component
+modules use lowercase snake_case filenames and ordinary imports; owner and
+group directory names use lowercase snake_case as well. Component
 and assembly classes use PascalCase. Keep stable physical definition names,
 parameter names and public variant IDs distinct from source filenames. Male and Female
 can be different parts; Free and Installed describe states of a part.

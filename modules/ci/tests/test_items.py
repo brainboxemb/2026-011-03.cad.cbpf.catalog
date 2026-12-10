@@ -4,6 +4,7 @@ import unittest
 
 from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
 from cad_model_ci.items import discover_models, discover_modules, select
+from cad_model_ci.config import load_project
 
 
 class ItemTests(unittest.TestCase):
@@ -264,6 +265,16 @@ qualifications:
 
             with self.assertRaisesRegex(Exception, "unknown model dependency"):
                 discover_models(repo, self.project())
+
+    def test_catalog_source_names_follow_snake_case(self):
+        repo = Path(__file__).resolve().parents[3]
+        project = load_project(repo)
+        owners = discover_models(repo, project)
+        for owner in owners:
+            for name in owner.root.relative_to(repo / project.models_root).parts:
+                self.assertRegex(name, r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
+            for source in (owner.root / "cbpf").rglob("*.py"):
+                self.assertRegex(source.stem, r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
 
     def test_selection_returns_only_requested_item(self):
         items = (

@@ -21,4 +21,4 @@ Use lowercase snake_case for source owner/group directories; retain established 
 
 ## Status
 
-Reserved before implementation.
+Three entire owner trees moved with original tree SHAs. Existing catalog configuration/metadata (71 files), 32 Python files under moved roots and 103 current model Markdown files inspected for old path references; four intentional links into DHF history retained. Previously audited module tests and live docs reviewed for affected source paths. No public ID or geometry edit. Naming and selection checks updated. Full three-case qualification pending; remote code search reported incomplete results, so no claim of exhaustive external-link discovery.
