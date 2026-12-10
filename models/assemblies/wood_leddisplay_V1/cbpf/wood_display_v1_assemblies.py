@@ -1,9 +1,9 @@
 """Local subassemblies of Wood LED Display V1."""
 from cbpf import *
 
-import WoodDisplayV1Parts
-import WoodDisplayV1Materials
-import CornerBracket
+import wood_display_v1_parts
+import wood_display_v1_materials
+import corner_bracket
 import HubPanel
 
 PANEL_COUNT = 5
@@ -25,7 +25,7 @@ class HUB75Panels:
         # the retained recess plane to recess + panel depth.
         panel_origin_y = self.panel_recess_depth_mm + PANEL_DEPTH_MM
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
-        panel = HubPanel.Hub75Panel.with_material(WoodDisplayV1Materials.PANEL_ENVELOPE)
+        panel = HubPanel.Hub75Panel.with_material(wood_display_v1_materials.PANEL_ENVELOPE)
         for column in range(PANEL_COUNT):
             panel.instance(
                 name=f"Panel-{column + 1}", render_detail=HubPanel.RenderDetail.BASIC
@@ -66,7 +66,7 @@ class CornerBrackets:
             ("BottomLeft", -outer_half, 0, 270),
         ):
             for side, y in (("Front", front_y), ("Rear", rear_y)):
-                CornerBracket.CornerBracket.instance(
+                corner_bracket.corner_bracket.instance(
                     name=f"{corner}-{side}",
                     arm_width_mm=self.bracket_width_mm,
                     inner_corner_size_mm=self.corner_radius_mm,
@@ -88,8 +88,8 @@ class GlassFrame:
         bottom = self.opening_bottom_z_mm
         top = bottom + self.opening_height_mm
         center = bottom + self.opening_height_mm / 2
-        horizontal = WoodDisplayV1Parts.GlassStrip.with_material(WoodDisplayV1Materials.GLAZING_HORIZONTAL)
-        vertical = WoodDisplayV1Parts.GlassStrip.with_material(WoodDisplayV1Materials.GLAZING_VERTICAL)
+        horizontal = wood_display_v1_parts.GlassStrip.with_material(wood_display_v1_materials.GLAZING_HORIZONTAL)
+        vertical = wood_display_v1_parts.GlassStrip.with_material(wood_display_v1_materials.GLAZING_VERTICAL)
         # Bottom strip faces up; flip the top strip about X and offset Y
         # by its depth so both still occupy the same front-to-rear span.
         for name, y, z, angle in (
@@ -141,23 +141,23 @@ class WoodFrame:
         opening_top = opening_bottom + self.opening_height_mm
         side_center = (self.opening_width_mm + self.frame_wood_thickness_mm) / 2
 
-        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.BOTTOM_PLY).instance(
+        wood_display_v1_parts.Board.with_material(wood_display_v1_materials.BOTTOM_PLY).instance(
             name="Bottom", width_mm=outer_width, depth_mm=self.cabinet_depth_mm,
             height_mm=self.frame_wood_thickness_mm, corner_radius_mm=self.corner_radius_mm,
             _rounded_edge="bottom",
         )
-        side = WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.SIDE_PLY)
+        side = wood_display_v1_parts.Board.with_material(wood_display_v1_materials.SIDE_PLY)
         for name, x in (("Left", -side_center), ("Right", side_center)):
             side.instance(
                 name=name, width_mm=self.frame_wood_thickness_mm,
                 depth_mm=self.cabinet_depth_mm, height_mm=self.opening_height_mm,
             ).at(x=x, z=opening_bottom)
-        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.ROOF_PLY).instance(
+        wood_display_v1_parts.Board.with_material(wood_display_v1_materials.ROOF_PLY).instance(
             name="Roof", width_mm=outer_width, depth_mm=roof_rear - roof_front,
             height_mm=self.frame_wood_thickness_mm, corner_radius_mm=self.corner_radius_mm,
             _rounded_edge="top",
         ).at(y=roof_front, z=opening_top)
-        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.REAR_PLY).instance(
+        wood_display_v1_parts.Board.with_material(wood_display_v1_materials.REAR_PLY).instance(
             name="Rear", width_mm=outer_width, depth_mm=self.panel_wood_thickness_mm,
             height_mm=opening_top,
         ).at(y=rear_y)
