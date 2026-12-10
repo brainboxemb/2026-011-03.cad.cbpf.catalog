@@ -1,17 +1,45 @@
-# Simple MFT assembly — verification requirements
+# Simple MFT assembly — verification specification
 
-| ID | Requirement and acceptance | Evidence |
+The assembly combines the 805 × 555 mm perforated MDF worktop with a
+195 mm right extension, an 800 mm Festool guide, three M8 support rails,
+two left corner brackets and inserts, and one installed FlexBenchDog.
+The worktop is centered in XY and its underside defines world Z=0.
+
+## Layout and acceptance
+
+| Component | Nominal position or dimensions |
+| --- | --- |
+| Worktop / extension | 805 × 555 × 18 mm / 195 × 555 × 18 mm; extension from X=402.5 to 597.5 mm |
+| Guide | 800 × 184.2 × 10.5 mm; center X=414 mm, bottom Z=18 mm |
+| Long rails | 1000 mm; start X=−384.5 mm, Y=±259.5 mm, center Z=−13.5 mm |
+| Left cross rail | 519 mm; start (−384.5, −259.5, −13.5) mm |
+| Brackets / inserts | Both left rail intersections; bottom Z=−33 / −26.8 mm |
+| Bench dog | Grid column +4, row −3 at (304, −228, 18) mm |
+
+All three C-openings face outward. The long rails and the corner inserts
+each share one native definition; the left rail and the two brackets
+have distinct definitions. The upper bracket and insert are rotated −90°
+about Z to follow the rail intersection.
+
+| ID | Expected result | Inspection and acceptance |
 | --- | --- | --- |
-| MA-01 | Eleven closed bodies with the prescribed occurrence poses, linked upper/lower rails and linked inserts; no unintended interference. | Independent assembly YAML at nominal and all four edited states. |
-| MA-02 | Guide rail 800 → 820 → 800 mm; worktop thickness 18 → 20 → 18 mm. Guide and installed dog follow top datum, worktop and extension volume follow thickness. | Native edit sequence and independent dimensions/volumes. |
-| MA-03 | Upper/lower rail length 1000 mm, left rail 519 mm; respective opening counts 40/40/21, envelope Z −27..0, independent folded area minus complete opening areas. | Local cylindrical axes and analytic volume for each edited state. |
-| MA-04 | Two left corner bracket/insert sets fit at the original rail ends; lower stations 12.5/62.5 mm and upper 31.5/56.5 mm, with specified bore radii. | Native occurrence, geometry and bore checks; nominal M8 slot half-width arithmetic, not physical load proof. |
-| MA-05 | Original seven-body STEP remains immutable; complete independent profiles verify worktop, extension, guide and three rails, including the left rail's 17 added openings. Current installed dog is independently checked by volume and eleven logo rays; its historical difference is intentional. | Pinned STEP and owner-local profile checks, with explicit differences. |
+| MA-01 | Eleven closed bodies at the specified world poses; linked and distinct definitions as specified; no unintended overlapping material. | Nominal and saved/reopened assembly contract: inventory, component ownership, frames, bounds, volumes, materials, appearance and complete interference. At every root edit independently check all eleven frames, envelopes, volume and stable ownership, plus complete interference. Dimensions ≤0.0001 mm, frame directions ≤1e−8, volumes ≤0.05 mm³. |
+| MA-02 | Guide length 800 → 820 → 800 mm; thickness 18 → 20 → 18 mm. Guide and installed dog follow the worktop top datum; worktop and extension volume follow thickness. | Four native edit transactions, independent geometry and full placement/clearance checks; no regeneration from Python. |
+| MA-03 | Long rails 1000 mm each, 40 complete openings each; left rail 519 mm, 21 complete openings. All rail Z bounds −27..0 mm. | Independent physical station enumeration, local cylindrical axes, analytical folded section area minus cut area × 1.25 mm, at every edit. |
+| MA-04 | Lower bracket bore stations 12.5/62.5 mm on both arms; upper X arm 31.5/56.5 mm, upper Y arm 12.5/62.5 mm. Screw access R7 and screw bore R2.75 at (20,20) mm in each bracket local frame. | Check bracket bore axes, volume and installation datums at every edit; 4.2 mm transverse slot half-width accepts nominal M8 shank radius 4 mm. |
+| MA-05 | Original seven-body STEP retained; worktop, extension, guide and three rails match their independent profiles except the accepted 17 additional left-rail openings. Installed dog has current approved logo and installed volume 11654.439532946024 mm³. | Pinned STEP and exact independent profile observations on current and reference geometry, analytical opening delta and eleven logo rays. Reference profile checks use their existing 0.05 mm / mm³ acceptance. |
 
-The full YAML defines exact geometry, material, appearance, placement, contact and existing tolerance acceptance (0.0001 mm and 0.05 mm³ for the Python geometric comparisons). No new physical fit or load certification is claimed. The four edit transactions remain unchanged. The current reference checks are independent profile observations, not the superseded sampled assembly comparison.
+The full independent [nominal YAML](model.expected.yml) gives the exact
+body envelopes, volumes, materials and poses. Materials and appearance
+are inspected at the nominal and baseline reopen gate; the four edit
+states do not independently repeat those presentation checks or save
+and reopen each edit. The historical STEP comparison uses independent
+profile observations, not the superseded sampled assembly comparison.
 
-## Executable evidence
+## Reference and limits
 
-`model.expected.yml`, `model.verify.py`, `mft_profiles.py` and `rail_profiles.py` are the current contract and checks.
-
-[Historical verification record](../../../../docs/dhf/history/design/models/assemblies/simple_mft_assembly/qualification.md) is retained unchanged.
+[Retained production reference](../reference/README.md) and
+[historical verification record](../../../../docs/dhf/history/design/models/assemblies/simple_mft_assembly/qualification.md).
+The source-derived worktop dimensions and the nominal bolt/slot fit
+are not a manufacturer drawing, physical load proof or printed-part
+fit test. No physical motion of the installed dog is simulated.

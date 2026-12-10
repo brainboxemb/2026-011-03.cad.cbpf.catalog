@@ -1,12 +1,18 @@
 # Latch Hook — retained references
 
-Original native source: `hook.sc` and `hook.json` (JSON Git blob
-`c4e282f9bc94b0922564f1d54129b391c3c22e33`). Source features are the
-flat outline, sheet base and one fold. The historical SCPF reconstruction
-also implements the two physical mounting holes.
+| File | Git blob | Bytes |
+| --- | --- | ---: |
+| [hook.sc](hook.sc) | `49eee7cec2e6bf1b4c4640cd001a906dfbad72f0` | 33426 |
+| [hook.json](hook.json) | `c4e282f9bc94b0922564f1d54129b391c3c22e33` | 6692 |
+| [production-commands.json](production-commands.json) | `fa880ce8d8ebc7c9d2897f532bb061a7f674eaaf` | 4255 |
+| [production-reference.step](production-reference.step) | `ddba3a5ee6ced117a103a03bdf0045e853c694e3` | 46634 |
 
-Production STEP blob `ddba3a5ee6ced117a103a03bdf0045e853c694e3`, commands blob `fa880ce8d8ebc7c9d2897f532bb061a7f674eaaf`,
-from [historical build e510a554](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/tree/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/latch-hook),
+Source features are the flat outline, sheet base and one fold.
+The source sketch contains the mounting circles; the original sheet-base
+loop selects the outer contour. The production reconstruction makes the
+two mounting holes physical before folding.
+
+The production STEP and command export are from [historical build e510a554](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/tree/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/latch-hook),
 published 2026-11-28 10:13:07 UTC. Source
 `f11194fff7f49c36d2eeecdca1a41e2384bd6cbe`, model
 `models/components/latch_hook/scpf/model.py`. Forge v0.26.0
@@ -25,3 +31,5 @@ PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main
 ```
 Never publish or overwrite the retained fixture. Fresh historical replay
 not yet executed.
+
+Current [verification specification](../verify/verification.md).

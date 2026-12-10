@@ -23,6 +23,12 @@ def _selection(repo, project, branch, modules, models):
     event = os.environ.get("GITHUB_EVENT_NAME", "")
     base = os.environ.get("GITHUB_BASE_REF", "")
 
+    experimental = project.experimental_branch
+    if branch == experimental and event == "pull_request" and base != experimental:
+        raise ValueError("EXP cannot be promoted; reproduce accepted changes on DEV")
+    if base == experimental and branch in {project.stable_branch, project.development_branch}:
+        raise ValueError("EXP changes require a temporary branch")
+
     if branch == project.stable_branch:
         return full_selection(branch)
 
@@ -70,11 +76,13 @@ def _selection(repo, project, branch, modules, models):
             models=models,
         )
 
-    selection = load_build(repo, branch)
-    if branch == project.experimental_branch:
+    experimental_work = branch == experimental or base == experimental
+    # The request persists after a temporary-to-EXP squash merge.
+    selection = load_build(repo, experimental if experimental_work else branch)
+    if experimental_work:
         if (selection is None or selection.modules is None or selection.models is None
                 or selection.output_scope is not None):
-            raise ValueError("EXP requires explicit module/model selection without publication")
+            raise ValueError("EXP requires explicit module/model selection and no rolling TEST request")
         if ("test" in selection.tasks) != bool(selection.modules):
             raise ValueError("EXP requires selected modules exactly when the test task is enabled")
         if ("build" in selection.tasks) != bool(selection.models):
@@ -82,8 +90,9 @@ def _selection(repo, project, branch, modules, models):
         if "build" in selection.tasks and selection.verification not in ("full", "regression"):
             raise ValueError("EXP model builds require full or regression verification")
         active = {model.id for model in models if model.process}
-        if not set(selection.models) <= active:
-            raise ValueError("EXP selection must contain only active models")
+        if "build" in selection.tasks and (len(active) != 1 or set(selection.models) != active):
+            raise ValueError("EXP CAD builds require exactly one active and selected model owner")
+        return replace(selection, branch=branch)
     return selection or full_selection(branch)
 
 
@@ -118,7 +127,7 @@ def qualification_selection(repo, project, branch, modules, models, *, scope, so
 
 
 def _output_namespace(project, branch: str, selection) -> str:
-    if branch == project.experimental_branch:
+    if project.experimental_branch in (branch, os.environ.get("GITHUB_BASE_REF", "").strip()):
         return project.experimental_branch
 
     if selection.output_scope == "test":
@@ -152,6 +161,8 @@ def model_selection(project, branch, selection, models, *, qualification=False):
     """Honor explicit development verification scopes; expand normal impacts."""
     permanent = {project.stable_branch, project.development_branch}
     target = os.environ.get("GITHUB_BASE_REF", "").strip()
+    if not qualification and project.experimental_branch in (branch, target):
+        return selection
     if (not qualification and project.forge.snapshot
             and branch not in permanent
             and target in ("", project.development_branch)

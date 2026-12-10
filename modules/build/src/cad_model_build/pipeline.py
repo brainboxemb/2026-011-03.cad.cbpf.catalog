@@ -16,6 +16,7 @@ from .forge import build_wheel
 from .native import pull_runtime, run_native_batch
 from .performance import ModelProfile, phase, runtime_environment
 from .plan import plan_digest, resolve_plan, write_plan
+from .verification_report import write_report
 
 
 def _prepare_output(repo: Path, output_root: Path) -> None:
@@ -41,6 +42,7 @@ def execute(
     namespace: str,
     selected_ids: tuple[str, ...],
     source_ref: str | None = None,
+    source_base_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
     full_models: tuple[str, ...] = (),
@@ -64,6 +66,7 @@ def execute(
         selected_ids=selected_ids,
         namespace=namespace,
         source_ref=source_ref,
+        source_base_ref=source_base_ref,
         verification=verification,
         qualification=qualification,
         full_models=full_models,
@@ -76,6 +79,7 @@ def execute(
     report_path = output_root / "host-performance.json"
     plan_path = write_plan(output_root, plan)
     if not plan["models"]:
+        write_report(repo, output_root, plan)
         return plan_path
 
     profile = ModelProfile()
@@ -130,5 +134,12 @@ def execute(
         report_path.write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Host performance: {json.dumps(report)}", flush=True)
+        try:
+            write_report(repo, output_root, plan, report)
+        except Exception as exc:
+            if passed:
+                raise
+            # Preserve the original build failure while exposing report failure.
+            print(f"Verification report failed: {exc}", flush=True)
 
     return plan_path

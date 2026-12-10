@@ -1,4 +1,4 @@
-"""MFT rail bracket: independent interfaces and retained bevel/union volumes."""
+"""Verify bracket interfaces and independent analytic volume in each design state."""
 
 from __future__ import annotations
 
@@ -8,58 +8,47 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from cad_model_build.model_probe import Body, NativeModelProbe
 
-DEFAULTS = {
-    "arm_length_mm": 75,
-    "wall_thickness_mm": 5,
-    "top_gusset_leg_mm": 55,
-    "top_gusset_thickness_mm": 5,
-    "bottom_gusset_leg_mm": 55,
-    "bottom_gusset_thickness_mm": 5,
-    "foot_thickness_mm": 6,
-    "rail_bolt_diameter_mm": 8.5,
-    "rail_hole_first_mm": 12.5,
-    "rail_hole_second_mm": 62.5,
-    "mft_screw_diameter_mm": 5.5,
-    "mft_screw_head_diameter_mm": 10.5,
-    "mft_screw_x_mm": 20,
-    "mft_screw_y_mm": 20,
-    "screwdriver_clearance_diameter_mm": 14,
-}
-
 CHANGES = (
-    ("arm_length_mm", 80, 52413.07342572093),
-    ("foot_thickness_mm", 7, 56322.54243066171),
-    ("wall_thickness_mm", 6, 60281.56236143986),
-    ("rail_bolt_diameter_mm", 9, 60116.62874712639),
-    ("rail_hole_second_mm", 65, 60116.62874712639),
-    ("top_gusset_thickness_mm", 6, 61017.37045268362),
-    ("screwdriver_clearance_diameter_mm", 15, 60903.487718991),
-    ("mft_screw_x_mm", 19, 60903.487718991),
-    ("mft_screw_y_mm", 19, 60903.487718991),
-    ("bottom_gusset_thickness_mm", 6, 61651.27313222657),
+    ("arm_length_mm", 80),
+    ("foot_thickness_mm", 7),
+    ("wall_thickness_mm", 6),
+    ("rail_bolt_diameter_mm", 9),
+    ("rail_hole_second_mm", 65),
+    ("top_gusset_thickness_mm", 6),
+    ("screwdriver_clearance_diameter_mm", 15),
+    ("mft_screw_x_mm", 19),
+    ("mft_screw_y_mm", 19),
+    ("bottom_gusset_thickness_mm", 6),
 )
 
 
 def test_parameter_sequence(model: NativeModelProbe) -> None:
     """Check all ten bracket cumulative design states against independent expectations."""
-    p = DEFAULTS.copy()
-    changes = tuple((row[0], row[1]) for row in CHANGES)
-    for row, body in zip(CHANGES, model.edit_sequence(changes), strict=True):
-        p[row[0]] = row[1]
-        _check_design(body, p, row[2])
+    p = {name: row["value"] for name, row in model.contract["parameters"].items()}
+    # Confirm the analytic design also agrees with the independent nominal contract.
+    assert isclose(
+        _volume_mm3(p), model.contract["bodies"][0]["volume_mm3"],
+        rel_tol=0, abs_tol=model.contract["tolerance_mm3"],
+    )
+    for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
+        p[name] = value
+        _check_design(body, p, model.contract)
 
 
-def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
+def _check_design(body: Body, p: dict[str, float], contract: dict) -> None:
     """Check the requested state's independent envelope, surfaces and material."""
     foot = p["foot_thickness_mm"]
     wall = p["wall_thickness_mm"]
     arm = p["arm_length_mm"]
     top = 27 + foot
-    assert all(isclose(a, b, rel_tol=0, abs_tol=0.0001)
+    assert all(isclose(a, b, rel_tol=0, abs_tol=body.tolerance)
                for actual, expected in ((body.minimum, (-18, -18, 0)),
                                         (body.maximum, (arm, arm, top)))
                for a, b in zip(actual, expected, strict=True))
-    assert isclose(body.volume, volume, rel_tol=0, abs_tol=0.01)
+    assert isclose(
+        body.volume, _volume_mm3(p), rel_tol=0,
+        abs_tol=contract["tolerance_mm3"],
+    )
     bore = p["mft_screw_diameter_mm"] / 2
     head = p["mft_screw_head_diameter_mm"] / 2
     underside = top - p["top_gusset_thickness_mm"]
@@ -87,4 +76,34 @@ def _check_design(body: Body, p: dict[str, float], volume: float) -> None:
     cones = [{"apex_mm": [*screw, underside + head], "axis": [0, 0, -1],
               "half_angle_deg": 45, "area_mm2": pi * (head + bore) * (head - bore) * sqrt(2)}]
     body.require_cylindrical_walls(walls, cones=cones)
-    body.require_presentation({"material": "PETG prototype", "density_g_cm3": 1.27, "color": "#30343B"})
+    body.require_presentation(contract["presentation"])
+
+
+def _volume_mm3(p: dict[str, float]) -> float:
+    """Calculate volume from the design, not from the measured CAD body.
+
+    Valid for the tested states: each hole is inside its own plate, the
+    two gussets do not overlap one another and the countersink fits the
+    upper plate thickness.
+    """
+    arm = p["arm_length_mm"]
+    wall = p["wall_thickness_mm"]
+    foot = p["foot_thickness_mm"]
+    top_thickness = p["top_gusset_thickness_mm"]
+    bottom_thickness = p["bottom_gusset_thickness_mm"]
+    # Account for the overlap between the perpendicular walls only once.
+    walls = (2 * arm * wall - wall**2) * (27 + foot)
+    # Only the triangular area outside both walls adds material.
+    top = (p["top_gusset_leg_mm"] - 2 * wall)**2 / 2 * top_thickness
+    bottom = (p["bottom_gusset_leg_mm"] - 2 * wall)**2 / 2 * bottom_thickness
+    support = (2 * arm * 18 + pi * 18**2 / 4) * foot
+
+    rail_bores = 4 * pi * (p["rail_bolt_diameter_mm"] / 2)**2 * wall
+    core = p["mft_screw_diameter_mm"] / 2
+    head = p["mft_screw_head_diameter_mm"] / 2
+    screw_bore = pi * core**2 * top_thickness
+    # Extra countersink volume beyond the cylindrical through bore.
+    countersink = pi * (head - core) * (head**2 + head * core - 2 * core**2) / 3
+    driver_access = pi * (p["screwdriver_clearance_diameter_mm"] / 2)**2 * bottom_thickness
+
+    return walls + top + bottom + support - rail_bores - screw_bore - countersink - driver_access

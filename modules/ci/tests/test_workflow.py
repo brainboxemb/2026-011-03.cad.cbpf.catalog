@@ -12,7 +12,7 @@ from cad_model_build.plan import resolve_plan, source_sha
 from cad_model_ci.items import discover_models
 
 from cad_model_ci.workflow import (pages_route, rolling_source, test_output, qualification_summary,
-                                   review_request, stage_review_candidate)
+                                   review_request, stage_review_candidate, require_permanent_source)
 
 
 class WorkflowAdapterTests(unittest.TestCase):
@@ -23,6 +23,34 @@ class WorkflowAdapterTests(unittest.TestCase):
         loader = patch("cad_model_ci.workflow.load_project", return_value=self.project)
         loader.start()
         self.addCleanup(loader.stop)
+
+    def test_permanent_source_checks_event_checkout_and_remote_ref(self):
+        repo = Path(".")
+        sha = "a" * 40
+        with patch("cad_model_ci.workflow.source_sha", return_value=sha), patch(
+                "cad_model_ci.workflow.subprocess.check_output",
+                return_value=f"{sha}\trefs/heads/dev\n") as remote:
+            require_permanent_source(repo, branch="dev", event_sha=sha)
+            require_permanent_source(repo, branch="dev", event_sha=sha, requested_sha=sha)
+            remote.assert_called_with(
+                ["git", "-C", str(repo), "ls-remote", "--heads", "origin", "refs/heads/dev"],
+                text=True)
+            with self.assertRaisesRegex(ValueError, "event revision"):
+                require_permanent_source(repo, branch="dev", event_sha=sha,
+                                         requested_sha="b" * 40)
+            remote.return_value = f"{sha}\trefs/heads/exp\n"
+            require_permanent_source(repo, branch="exp", event_sha=sha, requested_sha=sha)
+            with self.assertRaisesRegex(ValueError, "configured permanent"):
+                require_permanent_source(repo, branch="topic", event_sha=sha)
+            remote.return_value = f"{'b' * 40}\trefs/heads/dev\n"
+            with self.assertRaisesRegex(ValueError, "ref moved or is stale"):
+                require_permanent_source(repo, branch="dev", event_sha=sha)
+            remote.return_value = ""
+            with self.assertRaisesRegex(ValueError, "ref moved or is stale"):
+                require_permanent_source(repo, branch="dev", event_sha=sha)
+        with patch("cad_model_ci.workflow.source_sha", return_value="b" * 40):
+            with self.assertRaisesRegex(ValueError, "checked-out source"):
+                require_permanent_source(repo, branch="main", event_sha=sha)
 
     def test_rolling_candidate_routes_and_missing_build(self):
         with TemporaryDirectory() as tmp:

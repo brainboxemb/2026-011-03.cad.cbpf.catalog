@@ -33,22 +33,32 @@ Keep test results and development history separate. Follow the shared
 [Python coding style](https://github.com/brainboxemb/meta.cad.solidcraft/blob/main/docs/python-coding-style.md): primary tests before implementation helpers, meaningful docstrings,
 explicit types where available and useful failure diagnostics. See the
 [Bolted Flange pilot](../models/basic/bolted_flange/verify/verification.md).
-Cylindrical wall evidence records the actual radius, transverse centre, axis
-vector, area and centroid of every matched face. Wall-level radius and centre
-are area-weighted observations. The independent expected wall and applied
-limits are stored separately. For accessible bores the recorded rays and hits
-show the actual clearance or floor measurement. No extra CAD query is needed
-for these records.
-
-An incomplete build records the failing stage and error in
-`verification-scope.json`. Saved-parameter evidence retains each completed
-edit separately. Its top-level edit fields describe the current attempt only;
-an unmeasured optional feature is not reported using the previous edit's
-measurements. The requested parameter changes are retained even if the native
-edit fails.
-
 Machine-generated JSON is evidence under `build/`, never a human-authored test
 contract. Do not copy observed candidate output to make a test pass.
+
+## One source for nominal test values
+
+The runner loads the independent expected YAML before calling the model's
+Python tests. In these tests, `model.contract` is the loaded YAML; it is
+not the CAD model or the measured results. Read the nominal parameter
+values, independent nominal reference measurements and shared tolerances
+from it. For example:
+
+```python
+nominal = {name: row["value"] for name, row in model.contract["parameters"].items()}
+changes = {"thickness_mm": 12}
+expected = {**nominal, **changes}
+body = next(model.edit_sequence((changes,)))
+```
+
+Calculate the expected changed geometry from `expected` and the
+independent design formulas. Use the existing contract limits for the
+same measured quantities. Keep special limits (such as angle tolerance
+in degrees) separate from the millimeter limit. Keep the requested
+edit values, formulas and independent changed-state reference values in
+Python. Do not copy nominal defaults into Python or obtain expectations
+from the actual model. The Verification Specification remains a readable
+description with numeric examples; it does not supply executable data.
 
 ## SMART requirements and verification scope
 
@@ -135,7 +145,7 @@ expressions. Units are millimeters, cubic millimeters, degrees and g/cm³.
 | `joint_motion` | Actual design-required native joint travel, limits, poses and reopen/restore checks. |
 | `reference_step` | Independent STEP file, pinned Git blob, body count, comparison tolerances and spacing; optional documented source correction or complete profile proof. Full and regression. |
 | `model_checks` | Boolean requiring the matching Python test file. |
-| `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full and regression. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
+| `edit` / `edits` | Existing native user-parameter edit states; one change or atomic `changes` map and independent expected geometry. Full only. Prefer concise Python design checks for new behavior rather than duplicated large literal edit tables. |
 | `edited_reopen` | Existing explicit selection of changed parameter states that must be saved and reopened. |
 | `native_commands` | Historical native operation-count witnesses. Do not add these for ordinary product geometry unless a real design requirement justifies them. |
 
@@ -255,19 +265,8 @@ group; regression runs the regression group. An undeclared group means all
 tests run. Explicit groups currently support single-source, single-body
 models; existing assemblies and other owners keep their full checks.
 Nominal, generic saved-document and reference checks retain their existing
-mode rules. The build plan records the configured groups. After saving the
-nominal model, the native runner reads its independent contract and resolves
-the test functions once, before running the verification checks. It prints
-the selected group and names, and records them in verification-scope.json.
-Both reports use the actual verification mode as their profile, and distinguish
-independent execution from shared assembly edits. The model-checks report
-records the selected names and actual results; a
-failed run may contain only the tests reached. Baseline does not import the
-Python tests. Assemblies using shared edit observations reuse the same
-loaded test functions; the parameter edit order determines their execution order.
-The scope is created before the native build and marked passed only after verification.
-A verification error records a failed scope and its error; a build failure before
-verification leaves the scope not started. Neither is successful qualification.
+mode rules. The build plan records the configured groups and the native
+model-checks report records which functions actually ran.
 
 ## Running and reviewing tests
 
@@ -285,7 +284,7 @@ For host unit tests without CAD:
 
 ```bash
 PYTHONPATH=modules/build/src python -m unittest discover -s modules/build/tests
-PYTHONPATH=modules/ci/src:modules/build/src python -m unittest discover -s modules/ci/tests
+PYTHONPATH=modules/ci/src python -m unittest discover -s modules/ci/tests
 ```
 
 | Mode | Purpose |

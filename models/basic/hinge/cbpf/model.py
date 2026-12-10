@@ -1,8 +1,19 @@
-from cbpf import Anchor, AnchorFrame, Axis, Box, Cylinder, component
+from cbpf import *
 
 
 @component
 class HingeLeaf:
+    """Plate and cylindrical knuckle with a shared local hinge axis."""
+
+    # Section looking along +X (not to scale):
+    # Z ^                            ___
+    #   |                           /   \
+    #   |                         (   +   ) knuckle_y_mm, knuckle_z_mm
+    #   | +---------------------+  \___/
+    #   | |       plate         | /
+    #   +-------------------------------> Y
+    #     0                 width_mm
+    # The plate and knuckle extend from X=0 along +X.
     length_mm = 40
     width_mm = 30
     thickness_mm = 3
@@ -12,9 +23,14 @@ class HingeLeaf:
     knuckle_z_mm = 4
 
     def anchors(self):
-        # Joint Z is the outward bottom-rim normal (-X), not extrusion +X.
+        # Use the same fixed construction datum as the cylinder center.
+        # Joint Z is the outward end normal (-X), not extrusion +X.
+        # Joint X clocks the mating orientation toward local -Z.
         return {
-            "hinge_axis": AnchorFrame(origin=(0, 33, 4), z=(-1, 0, 0), x=(0, 0, -1))
+            "hinge_axis": AnchorFrame(
+                origin=(0, self.knuckle_y_mm, self.knuckle_z_mm),
+                z=(-1, 0, 0), x=(0, 0, -1),
+            )
         }
 
     def build(self):
@@ -30,6 +46,8 @@ class HingeLeaf:
         return plate + knuckle
 
 
+# Both leaves use the same local datum. The native revolute joint
+# keeps the axes coincident and opposing; Leaf A stays grounded.
 leaf_a = HingeLeaf(name="LeafA")
 leaf_b = HingeLeaf(name="LeafB").attach(
     leaf_a,

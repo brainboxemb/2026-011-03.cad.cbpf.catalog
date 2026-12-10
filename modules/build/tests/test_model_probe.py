@@ -271,7 +271,9 @@ class ModelProbeTests(unittest.TestCase):
                                  {"parameters": rows(1, 2)["user"], "tolerance_mm": 1e-4},
                                  None)
         profile = ModelProfile()
-        with profile.activate(), patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row):
+        with (profile.activate(),
+              patch("cad_model_build.model_probe.asdict", side_effect=lambda row: row),
+              patch("cad_model_build.model_probe.perf_counter", side_effect=[10, 10.25, 20, 20.5])):
             states = list(probe.edit_sequence((("a", 3), ("b", 4))))
         phases = profile.report()["phases"]
         self.assertEqual(phases["verify_document_reset_open"]["count"], 1)
@@ -284,6 +286,7 @@ class ModelProbeTests(unittest.TestCase):
         self.assertEqual(probe.edits[1]["parameters"]["user"], rows(3, 4)["user"])
         self.assertEqual(probe.edits[0]["geometry"], self.measured)
         self.assertIs(states[1].observations, probe.edits[1]["checks"])
+        self.assertEqual([row["change_elapsed_seconds"] for row in probe.edits], [0.25, 0.5])
 
     @patch("cad_model_build.model_probe._parameter_table")
     @patch("cad_model_build.model_probe.query")

@@ -43,6 +43,31 @@ class VerificationModeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     _selection(repo, self.project(), "exp", (), models)
 
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "exp"}, clear=True)
+    def test_exp_pr_uses_persistent_request_without_dev_impact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "build.yml").write_text(
+                "schema: 1\nbranch: exp\nmodules: []\nmodels: [part]\n"
+                "tasks: [build]\nverification: full\n")
+            part = ModelConfig("part", Path("models/part"), (), (), ())
+            parked = ModelConfig("other", Path("models/other"), (), (), (), process=False)
+            selection = _selection(repo, self.project(), "issue/1-exp", (), (part, parked))
+            self.assertEqual(selection.branch, "issue/1-exp")
+            self.assertEqual(selection.models, ("part",))
+            self.assertEqual(_output_namespace(self.project(), selection.branch, selection), "exp")
+            self.assertIs(model_selection(self.project(), selection.branch, selection, (part, parked)), selection)
+            with self.assertRaisesRegex(ValueError, "exactly one"):
+                _selection(repo, self.project(), "issue/1-exp", (), (part, ModelConfig(
+                    "other", Path("models/other"), (), (), ())))
+            with self.assertRaisesRegex(ValueError, "temporary branch"):
+                _selection(repo, self.project(), "dev", (), (part,))
+
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "dev"}, clear=True)
+    def test_exp_cannot_be_promoted_to_dev(self):
+        with self.assertRaisesRegex(ValueError, "cannot be promoted"):
+            _selection(Path("."), self.project(), "exp", (), ())
+
     @patch("cad_model_ci.__main__.discover_modules")
     @patch("cad_model_ci.__main__.current_branch", return_value="exp")
     @patch("cad_model_ci.__main__.load_project")

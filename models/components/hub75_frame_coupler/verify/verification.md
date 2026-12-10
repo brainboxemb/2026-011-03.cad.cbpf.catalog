@@ -1,39 +1,144 @@
-# HUB75 Frame Coupler — design verification
+# HUB75 Frame Coupler — Verification Specification
 
-## Design intent and independent basis
+## Model and dimensions
 
-Center, Edge, Corner Left/Right and their tube rail/receiver interfaces share a panel mounting datum. Current public entries use plain geometry. Independent source replay uses original sketch points, loft and native features; plain Center volumes restore the removed marking volume from the patterned source oracle. Reference source provenance and historic Small/Large controls are retained below.
+The couplers join HUB75 panels at their center, edges and corners. The
+standard parts provide the panel mounting and guide geometry. Tube rails
+slide into a female-slot clamp; tube receivers accept a male dovetail
+clamp. All variants use a shared panel mounting datum. Left and right
+corner parts are separate handed designs.
 
-## Requirements and proof
+Ten plain variants are selected by [ci.yml](../ci.yml). Optional rear
+markings and tapered blind holes are retained in ten historical patterned
+contracts; they are not extra standalone catalog products. Assemblies
+using patterned parts have their own verification contracts.
 
-| Family | Nominal volume (mm³) | Current edited coverage | Reference |
-| --- | ---: | --- | --- |
-| [Center plain](center/variants/plain.expected.yml) | 17837.386443570107 | Small/Large/Medium restore | Analytic/source replay volume and bounds; no STEP field in plain contract |
-| [Edge](edge/model.expected.yml) | 11788.368618484608 | Small/Large/Medium restore | Pinned STEP |
-| [Corner left](corner/left.expected.yml) / [right](corner/right.expected.yml) | 12743.41449385784 / 12743.41449385785 | Small/Large/Medium restore each | Pinned STEP |
-| [Edge rail](edge/tube.expected.yml) | 14890.093727429927 | Nominal only | Pinned STEP |
-| [Corner left rail](corner/left_tube.expected.yml) / [right rail](corner/right_tube.expected.yml) | 11288.770235304111 / 11288.770235304137 | Nominal only | Pinned STEP |
-| [Edge receiver](edge/tube_receiver.expected.yml) | 14502.135374091771 | Fit changes and restore | Pinned STEP |
-| [Corner left receiver](corner/left_tube_receiver.expected.yml) / [right receiver](corner/right_tube_receiver.expected.yml) | 11150.298530399888 / 11150.298530399898 | Fit changes and restore each | Pinned STEP |
+| Parameter (mm) | Medium default | Applies to |
+| --- | ---: | --- |
+| `size_mm` | 80 | All |
+| `wall_mm` | 4 | All |
+| `base_depth_mm` | 3 | All |
+| `guide_depth_mm` | 6 | All |
+| `fit_mm` | 0.25 | All |
+| `screw_d_mm` | 3.4 | All |
+| `screw_x_mm` | 8 | All |
+| `key_height_mm` | 4 | Center and Edge family only |
+| `dovetail_fit_mm` | 0.2 | Receivers only |
 
-## Coverage and limitations
+## Independent nominal expectations
 
-CO-01: every declared active variant is one closed body with exact variant YAML bounds (coordinate error ≤0.0001 mm) and volume (≤0.05 mm³). CO-02: nominal user parameters and red #B80D0A must match each contract. CO-03: for base variants, independent atomic size/wall/base/guide states 60/2/2/4, 100/6/4/10, 80/4/3/6; receiver fit 0.1/0.3/0.2. Exact edited bounds and volumes live in YAML. CO-04: where declared, compare the pinned independent nominal STEP at 0.05 mm and 0.05 mm³, spacing 0.25 mm. CO-05: existing STL chord 0.04 mm is an export setting; historical mesh qualification is not a recurring full physical print/fit test.
+Coordinates are in the part's established local frame (X, Y, Z in mm).
+Volumes shown here are rounded to six decimal places; the linked YAML
+contains the exact independent expectations and limits.
 
-Ten public variants are selected by [ci.yml](../ci.yml); the ten additional patterned contracts are retained but not standalone active public entries. Patterned consumers have their own active contracts. Small/Large physical fit, configuration behavior and elastic preload are not established by these discrete volume/bounds edits. No new pattern or geometry is authorized.
+| Variant | Minimum → maximum (mm) | Volume (mm³) |
+| --- | --- | ---: |
+| [Center](center/variants/plain.expected.yml) | (−40, −3, −40) → (40, 6, 40) | 17837.386444 |
+| [Edge](edge/model.expected.yml) | (−40, −3, −40) → (40, 6, 3.855) | 11788.368618 |
+| [Corner left](corner/left.expected.yml) | (−19.5, −3, −40) → (40, 6, 19.5) | 12743.414494 |
+| [Corner right](corner/right.expected.yml) | (−40, −3, −40) → (19.5, 6, 19.5) | 12743.414494 |
+| [Edge rail](edge/tube.expected.yml) | (−40, −3, −40) → (40, 6, 18) | 14890.093727 |
+| [Corner left rail](corner/left_tube.expected.yml) | (−19.5, −3, −40) → (40, 6, 19.5) | 11288.770235 |
+| [Corner right rail](corner/right_tube.expected.yml) | (−40, −3, −40) → (19.5, 6, 19.5) | 11288.770235 |
+| [Edge receiver](edge/tube_receiver.expected.yml) | (−40, −3, −40) → (40, 6, 18) | 14502.135374 |
+| [Corner left receiver](corner/left_tube_receiver.expected.yml) | (−19.5, −3, −40) → (40, 6, 19.5) | 11150.298530 |
+| [Corner right receiver](corner/right_tube_receiver.expected.yml) | (−40, −3, −40) → (19.5, 6, 19.5) | 11150.298530 |
 
-Exact current numeric expectations are in the variant YAML; inherited tolerances are verification limits, not manufacturing tolerances. See the [verification guide](../../../../docs/verification.md).
+The independent geometry is derived from the retained original source
+coordinates and replayed CAD features. See [reference assets and provenance](../reference/README.md).
+The retained Center STEP is the patterned design, not the current plain
+variant. For plain Center, the source replay volume of 17601.706933330777
+mm³ plus 26.24 mm³ of marking material and 209.43951023931956 mm³ of
+blind-hole material gives 17837.3864435701 mm³ at Medium. The plain
+Small/Large expectations come from the independent corrected-source replay
+of the plain and patterned bodies, not from candidate measurements. Do not compare the plain body against the patterned STEP.
 
-## Historical evidence
+## Requirements and inspection
 
-[qualification.md](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/qualification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_frame_coupler/verify/qualification.md))
+| ID | Expected result | Inspection and pass limit |
+| --- | --- | --- |
+| CO-01 | Every selected variant is one closed body with the listed bounds and volume. | Measure each body in SolidCraft; coordinate error ≤0.0001 mm, volume error ≤0.05 mm³. |
+| CO-02 | Each listed nominal editable parameter has the specified value and unit; part color #B80D0A. | Check parameter table and appearance against variant YAML. Retain the existing separate construction-count checks where declared. |
+| CO-03 | Standard members respond to the three coupled dimension states below; receivers respond to the three dovetail fit states. | Change the parameters in the opened model, verify each state's independent bounds and volume using the same CO-01 limits, check the parameter table and retained appearance. |
+| CO-04 | Nine plain variants with a retained independent nominal STEP match its geometry. | Compare surfaces and volumes: distance limit 0.05 mm, volume difference ≤0.05 mm³, sample spacing 0.25 mm. Plain Center uses independent bounds and volume instead. |
+| CO-05 | STL export uses the existing 0.04 mm chord setting. | Check the configured export setting. Historical mesh qualification is not a recurring physical print or fit test. |
 
-[center/verification.md](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/center/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_frame_coupler/verify/center/verification.md))
+## Standard size changes
 
-[center/stl-verification.md](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/center/stl-verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_frame_coupler/verify/center/stl-verification.md))
+Apply Small, Large and then restore Medium as a single transaction of
+the four coupled dimensions per state.
 
-[edge/verification.md](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/edge/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_frame_coupler/verify/edge/verification.md))
+| State | Size | Wall | Base depth | Guide depth |
+| --- | ---: | ---: | ---: | ---: |
+| Small | 60 | 2 | 2 | 4 |
+| Large | 100 | 6 | 4 | 10 |
+| Medium | 80 | 4 | 3 | 6 |
 
-[corner/verification.md](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/corner/verification.md) ([original context](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/5bf70a41f0212b3f150732ca377e9be79fe97250/models/components/hub75_frame_coupler/verify/corner/verification.md))
+| Member | Small volume (mm³) | Large volume (mm³) | Restored Medium (mm³) |
+| --- | ---: | ---: | ---: |
+| Center | 6694.433406 | 41058.948087 | 17837.386444 |
+| Edge | 4219.675425 | 28480.572408 | 11788.368618 |
+| Corner left/right | 5577.961839 | 27170.473707 | 12743.414494 |
 
-Historical source and evidence remain unchanged; old paths refer to their pinned original context.
+The exact changed bounds are in each linked YAML. The base depth extends
+towards −Y; Small has a 4.4 mm positive Y extent including its locator.
+Edge's maximum Z changes from 1.855 (Small) to 5.855 (Large), then
+3.855 mm. Left/right corner cut boundaries remain at 19.5 mm in their
+respective handed directions.
+
+The model uses native rounded Path2D corners and symbolic radius bounds.
+The minimum available arm span must accommodate the neighboring convex
+radius, concave radius and 0.25 mm straight segment. For these size states:
+
+| Member | Small inner radius | Medium | Large |
+| --- | ---: | ---: | ---: |
+| Center / Edge | 8.8734375 | 10 | 10 |
+| Corner | 8.8734375 | 10 | 8.395 |
+
+All radii are in mm. Outer radii remain 6 mm. Medium independent source
+and nominal references are unchanged. The Small and Corner Large edit
+volumes intentionally supersede the defective legacy reversed-tangent
+geometry. See [independent corrected source replay](rounded-profile-reference.py).
+
+The four historical patterned standalone size contracts also passed their
+three native edits against the independent corrected source. Small
+volumes (Center, Edge, Corner L/R) are 6610.99371798616,
+4169.739115522141 and 5544.899815693839 mm³ respectively; Corner Large
+27064.958402647168 mm³. Full selected standalone and assembly
+qualification remains required. These one-time checks did not add
+catalog variants.
+
+## Tube interface changes
+
+Tube rail variants have nominal Medium checks only. The three receiver
+variants keep Medium size and change only `dovetail_fit_mm` in the
+following order. Outer bounds remain as specified above.
+
+| Dovetail fit (mm) | Edge receiver (mm³) | Corner left/right receiver (mm³) |
+| --- | ---: | ---: |
+| 0.1 | 14516.783441 | 11156.750001 |
+| 0.3 | 14483.710216 | 11138.590276 |
+| 0.2 (restore) | 14502.135374 | 11150.298530 |
+
+## Execution and limitations
+
+Run the ten variants together in full verification: twelve standard
+size transactions and nine receiver fit transactions (21 total), plus
+nine independent STEP comparisons. Existing YAML edits run only in
+full mode. They are checked in memory after opening the nominal saved
+model; no edited save/reopen checkpoint is declared.
+
+The numerical limits are CAD verification limits, not manufacturing
+tolerances. Small/Large volume and bounds alone do not prove continuous parameter
+ranges or installed physical fit. The corrected rounded profiles address
+the known model defect in #11/#12 at the supported size states. No
+independent reference replacement, configuration table, panel-pin
+suppression, elastic preload or other tube sizes are qualified here.
+
+## References
+
+- [Independent reference inventory](../reference/README.md)
+- [Verification guide](../../../../docs/verification.md)
+- [Historical qualification](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/qualification.md)
+- [Center](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/center/verification.md) and [STL history](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/center/stl-verification.md)
+- [Edge](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/edge/verification.md) and [Corner](../../../../docs/dhf/history/design/models/components/hub75_frame_coupler/corner/verification.md)

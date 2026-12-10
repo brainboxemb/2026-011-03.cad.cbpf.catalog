@@ -1,4 +1,10 @@
-# Independent STEP reference
+# Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [production-reference.step](production-reference.step) | Independent historical Fillet production geometry; provenance below. | `cb81b2c38c4b41e1f157286b97285809602c8407` |
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |
@@ -12,8 +18,8 @@
 | SolidCraft | 0.50.0 |
 | Runtime | `ghcr.io/brainboxemb/cad-solidcraft:v0.3.8` |
 | Runtime digest | `sha256:f4a6f4c3ee4cf3bc036c2ac36077a1e5c70586919cb997e02494b7a0687a4ed7` |
-| Evidence | [CI 46133468672](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/46133468672), [build plan](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/build-plan.json), [native commands](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/corner-bracket/solidcraft.json) |
-| Parameters | Original entrypoint defaults; evaluated native inputs in the pinned command JSON. |
+| Evidence | [CI 46133468672](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/actions/runs/46133468672), [build plan](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/build-plan.json), [SolidCraft commands](https://github.com/brainboxemb/2026-011-02.cad.solidcraft/blob/e510a554cd7effb2f944bcf232b37a90fce4c2e0/main/models/corner-bracket/solidcraft.json) |
+| Parameters | Original entrypoint defaults; evaluated SolidCraft inputs in the pinned command JSON. |
 | Export timestamp | Not established; publication time is verified. |
 
 ### Retrieval and regeneration
@@ -32,4 +38,4 @@ PYTHONPATH=modules/build/src python -m cad_model_build --repo . --namespace main
 
 Generated result: `build/main/models/corner-bracket/model.step`. Verify against the
 unchanged retained asset; do not overwrite or publish it. The archived bytes
-match the recorded blob. Fresh historical native replay is not yet demonstrated.
+match the recorded blob. Fresh historical SolidCraft replay is not yet demonstrated.
