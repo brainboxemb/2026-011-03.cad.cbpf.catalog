@@ -14,4 +14,4 @@ Declare the same four named group movements as V1 on the independent V2 assembly
 
 ## Status
 
-Reserved. Model-owned presentation distances follow the V1 candidate for consistency; the initial V2 camera is centered on its taller frame. Implementation and qualification pending.
+Accepted via #393. Exact candidate `99887e91f6a1ef24f2a8b9d3dec6aef29efba5fa`, full 48578978056: 28 edits, 14 named checks, 26 bodies and independent STEP; 36.30 s CAD / 50.85 s pipeline. DEV `3619d4ae42a249c8713320fb5d774cb9f90456ba`; ordinary 48579398790, full 48579426139 (47.58 s / 62.23 s) and cleanup 48579405244 passed. Inspected V2 PNG 235b4cbf2d1f5a4b1a5dc07efe0bea31d69acf9e, build 756b0df474b6c3b69c353ec5ca55889ee9590e94 and exact generated gallery. Ordinary PNG and STEP byte-identical. First composition superseded by 0123.
