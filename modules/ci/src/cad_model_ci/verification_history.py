@@ -88,7 +88,8 @@ def artifact_names(run, identity, artifacts):
 
 def independent_selection_matches(selection, plan):
     """Match the actual independent owner selection and verification overrides."""
-    if (selection.get("source_sha") != plan.get("source_sha")
+    if (not isinstance(selection, dict)
+            or selection.get("source_sha") != plan.get("source_sha")
             or selection.get("verification") != plan.get("verification")):
         return False
     selected = selection.get("models")
@@ -258,12 +259,15 @@ def render(repo, models, records, target, repository, branch, window, notes):
     owners = {model.id: model for model in models}
     cache = {}
 
+    def run_link(row):
+        url = f"https://github.com/{repository}/actions/runs/{row['run']}/attempts/{row['attempt']}"
+        return f"[{row['date'][:10]} #{row['run']}.{row['attempt']}]({url})"
+
     def link(row):
         if not row:
             return "—"
-        url = f"https://github.com/{repository}/actions/runs/{row['run']}/attempts/{row['attempt']}"
         seconds = "—" if row["seconds"] is None else f"{row['seconds']:.2f} s"
-        return (f"[{row['date'][:10]} #{row['run']}.{row['attempt']}]({url}) "
+        return (f"{run_link(row)} "
                 f"{row['kind']}, {row['profile']}, {row['result']} "
                 f"(CI {row['workflow']}), {seconds}, `{row['source_sha'][:8]}`")
 
@@ -316,7 +320,7 @@ def render(repo, models, records, target, repository, branch, window, notes):
         forge, solidcraft = row.get("forge", {}), row.get("solidcraft", {})
         digests = row.get("runtime_image", {}).get("repo_digests") or []
         observed = ", ".join(code(digest) for digest in digests) if digests else "unknown"
-        lines.append(f"| {link(row)} | {cell(row['date'])} | "
+        lines.append(f"| {run_link(row)} | {cell(row['date'])} | "
                      f"{code(row['source_ref'])} / {code(row['source_sha'])} | "
                      f"{code(forge.get('snapshot'))} / {code(forge.get('version'))} | "
                      f"{code(solidcraft.get('version'))} / {code(solidcraft.get('image'))} | "
