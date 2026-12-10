@@ -19,7 +19,14 @@ class WorkflowBoundaryTests(unittest.TestCase):
         dispatch = next(s for s in jobs["publish-test"]["steps"] if s.get("name") == "Dispatch Pages")
         self.assertEqual(dispatch["if"], "${{ false }}")
         dispatch = next(s for s in jobs["build"]["steps"] if s.get("name") == "Dispatch Pages")
-        self.assertEqual(dispatch["if"], "github.ref_name == 'main'")
+        self.assertEqual(dispatch["if"], "success()")
+        self.assertEqual(dispatch["run"], "gh workflow run pages.yml --ref main")
+        self.assertIn("github.event_name != 'pull_request'", jobs["build"]["if"])
+        self.assertIn("inputs.mode != 'qualification'", jobs["build"]["if"])
+        for branch in ("main", "dev", "exp"):
+            self.assertIn(f"github.ref_name == '{branch}'", jobs["build"]["if"])
+        self.assertFalse(any(s.get("name") == "Dispatch Pages"
+                             for s in jobs["qualification"]["steps"]))
         publish = next(s for s in jobs["build"]["steps"] if s.get("name") == "Publish build scope")
         self.assertEqual(publish["if"], "success()")
         self.assertFalse(any(s.get("name", "").startswith("Refuse stable promotion")

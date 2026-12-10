@@ -1,9 +1,9 @@
 schema: 1
-branch: issue/383-restore-exp-lane
+branch: issue/178-restore-pages-dispatch
 
-modules: all
-models: all
+modules:
+  - ci
+  - pages
+models: []
 tasks:
   - test
-  - build
-verification: full
