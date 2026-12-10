@@ -20,3 +20,6 @@ Use a temporary draft PR with the existing verify job and a second clean checkou
 ## Status
 
 Read-only draft diagnostic prepared with separate exact DEV checkout, authenticated CLI invocation, logged report and one retained diagnostic artifact. No permanent workflow or model change; never merge.
+
+### Diagnostic correction
+Run 48515496844 was rejected by the existing workflow boundary tests before CLI execution: full history and pull-request read permissions do not belong in the PR verification job. Restore that job byte-for-byte from accepted DEV and isolate the research in a temporary read-only job. No tests or normal gates are changed. This draft must not be merged.
