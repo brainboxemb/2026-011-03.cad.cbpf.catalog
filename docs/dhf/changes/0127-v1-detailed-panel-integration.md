@@ -15,4 +15,4 @@ Add a real Detailed representation of the existing V1 cabinet alongside the orig
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Accepted via #399. Exact candidate `4f3a219e825e14b90cb22377f5137f66ab28dec1`, full 48589610446 (48 total edit/restore transactions; Basic 12 named checks and independent STEP; Detailed 58-body assembly evidence), CAD 72.73 s / pipeline 88.07 s. DEV `8719ec4b8087403c61d6ff29e0395a74308493c1`; ordinary 48590325791, independent full 48590350447 (117.25 s / 129.02 s), cleanup 48590331204 passed. Build `b0103e1833f574e97583c48055df8491a8604425` contains inspected Detailed exploded PNG `abc4354475f5bbf02e76a4c9a64e1c4971836f4c`. Detailed and Basic assembled PNGs identical because glazing conceals the panels. The new variant pages initially omitted extra_views and the historical alias because metadata is variant-owned; repaired in 0129. The 3697-line explicit YAML is superseded by equivalent compact states in 0128. No Detailed production STEP or mating-hardware fit evidence claimed.

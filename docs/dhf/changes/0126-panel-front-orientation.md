@@ -14,4 +14,4 @@ Hub75Panel owns local front Z=0 and rear +Z; both cabinet Basic occurrences curr
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Accepted via #398. Exact candidate `486c048e655418613a687eea95bf96ccd1d4c415`, full 48587046037 (52 edits, 26 named checks, two independent STEP comparisons; CAD 77.51 s / pipeline 88.70 s). DEV `aba7cfb203a07ae044baf0312593e725e1d3f80f`; ordinary 48587839606, independent full 48587865739 (62.69 s / 76.73 s), cleanup 48587844370 passed. Exact generated build `c6fc78d2d5a0244ed45df62978e1ab8718a74e97`; both exploded images inspected and ordinary PNG blobs unchanged. Serialized STEP bytes changed with orientation, but independent geometry comparisons passed. Corrected LED front Y=25 nominal and rear +Y; parity follows the existing screen, not independently verified electrical chain assignment.
