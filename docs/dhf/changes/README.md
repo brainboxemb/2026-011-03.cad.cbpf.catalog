@@ -120,3 +120,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Restore permanent Pages dispatch | [0115-restore-pages-dispatch.md](0115-restore-pages-dispatch.md) |
 | Historical i004 isolated EXP experiment | [0020-i004-isolated-ci.md](0020-i004-isolated-ci.md) |
 | Reconcile isolated EXP source | [0116-exp-reconcile.md](0116-exp-reconcile.md) |
+| Exact EXP candidate plan routing | [0117-exp-candidate-plan.md](0117-exp-candidate-plan.md) |

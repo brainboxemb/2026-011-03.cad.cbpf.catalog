@@ -60,6 +60,7 @@ def resolve_plan(
     selected_ids: tuple[str, ...],
     namespace: str,
     source_ref: str | None = None,
+    source_base_ref: str | None = None,
     verification: str = "full",
     qualification: bool = False,
     full_models: tuple[str, ...] = (),
@@ -73,9 +74,16 @@ def resolve_plan(
         project.experimental_branch,
     }
     experimental = project.experimental_branch
-    if namespace == experimental and source_ref != experimental:
-        raise BuildConfigError(f"experiment output requires source ref {experimental}")
-    if source_ref == experimental and namespace != experimental:
+    if namespace == experimental:
+        # A PR candidate retains its real temporary source identity. The
+        # permanent publisher still requires the exact experimental ref.
+        if source_base_ref is None:
+            if source_ref != experimental:
+                raise BuildConfigError(f"experiment output requires source ref {experimental}")
+        elif (source_base_ref != experimental or not source_ref
+              or source_ref in allowed | {project.build_branch}):
+            raise BuildConfigError("experiment PR output requires a temporary source targeting EXP")
+    elif experimental in (source_ref, source_base_ref):
         raise BuildConfigError(f"experiment source requires output namespace {experimental}")
     if namespace not in allowed:
         raise BuildConfigError(

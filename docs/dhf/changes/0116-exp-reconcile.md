@@ -14,3 +14,5 @@ The historical catalog has 37 owners and obsolete source paths; current shared t
 ## Status
 
 Candidate implemented using exact accepted shared infrastructure and parked catalog inventory, retaining all original active-owner blobs, root ci.yml, EXP-only historical records and integration fixtures. All 32 other owners explicitly parked. Candidate full one-owner qualification pending.
+
+Actual first candidate CI 48554462058: all five shared software suites passed (531 passed, one skip), correct one-owner full selection. Build-plan resolver rejected the actual temporary EXP PR ref before runtime preparation. Shared fix Change 0117 / #388 prepared on DEV; transfer the exact candidate source/test blobs from 43a02142673ea794a3d6366f7cc47ace4d988b8f and qualify both branches. No EXP integration until shared DEV acceptance and actual EXP candidate pass. Active S121 source, model and expectations remain unchanged.

@@ -18,6 +18,7 @@ work with that pin.
 
 ## Remaining work
 
+- First candidate selected the correct single owner and all software suites passed, but the shared build-plan guard rejected the actual temporary EXP PR source. Change 0117 / #388 fixes this on DEV; identical candidate files are transferred here. Require DEV acceptance and exact EXP candidate success.
 - Qualify all five shared software modules and the single full CAD owner
   on the exact candidate. Only then integrate through the normal EXP PR.
 - Verify ordinary EXP exact-source CI, complete isolated build/exp and
