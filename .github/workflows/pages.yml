@@ -1,5 +1,5 @@
 name: Pages
-# Proposed production workflow. Both jobs remain frozen until acceptance.
+# Website only; the stable source supplies the trusted publisher.
 # The current stable source provides the renderer; build plans own CAD provenance.
 
 on:
@@ -21,7 +21,7 @@ permissions:
 jobs:
   verify:
     name: pages
-    if: github.event_name == 'pull_request' && false
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Check out pull request renderer
@@ -76,7 +76,7 @@ jobs:
 
   assemble:
     name: pages-build
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && false
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

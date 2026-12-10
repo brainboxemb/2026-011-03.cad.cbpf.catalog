@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
+import time
 from urllib import error, request
 
 from .policy import MergePolicyError, is_main_governance, merge_method
@@ -132,14 +134,38 @@ def merge_required(pr: dict) -> bool:
     return True
 
 
-def dispatch_workflow(repository: str, workflow: str, ref: str, token: str) -> None:
+def dispatch_workflow(repository: str, workflow: str, ref: str, token: str,
+                      *, source_sha: str | None = None) -> None:
+    body = {"ref": ref}
+    if source_sha is not None:
+        if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+            raise MergePolicyError("invalid dispatch source SHA")
+        body["inputs"] = {"source_sha": source_sha}
     api(
         repository,
         f"actions/workflows/{workflow}/dispatches",
         token,
         method="POST",
-        body={"ref": ref},
+        body=body,
     )
+
+
+def dispatch_merged_revision(repository: str, base: str, sha: str, token: str) -> None:
+    """Bind the CI request to the merge result, not a possibly stale ref."""
+    if base not in {"dev", "main"} or not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise MergePolicyError("invalid merged revision")
+    # GitHub can acknowledge the merge before the branch ref has propagated.
+    # A bounded wait avoids dispatching against that previous revision.
+    for attempt in range(10):
+        current = api(repository, f"git/ref/heads/{base}", token)["object"]["sha"]
+        if current == sha:
+            dispatch_workflow(repository, "ci.yml", base, token, source_sha=sha)
+            dispatch_workflow(repository, "branch-cleanup.yml", base, token)
+            return
+        if attempt < 9:
+            time.sleep(1)
+    raise MergePolicyError(f"merge completed but {base} did not advertise {sha}; "
+                           "dispatch CI manually with the exact source SHA")
 
 
 def main() -> None:
@@ -188,8 +214,7 @@ def main() -> None:
     if not result.get("merged"):
         raise MergePolicyError(result.get("message", "GitHub did not merge PR"))
 
-    dispatch_workflow(args.repository, "ci.yml", base, token)
-    dispatch_workflow(args.repository, "branch-cleanup.yml", base, token)
+    dispatch_merged_revision(args.repository, base, result["sha"], token)
     print(result["sha"])
 
 

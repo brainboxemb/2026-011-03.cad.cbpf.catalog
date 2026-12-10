@@ -12,21 +12,38 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("lib.py.solidcraft.forge", text)
         self.assertNotIn("python -m scpf", text)
 
-    def test_only_permanent_dev_build_publication_is_enabled(self):
+    def test_stable_pages_activation_keeps_test_publication_frozen(self):
         import yaml
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
         self.assertIn("false &&", jobs["publish-test"]["if"])
-        for job in ("publish-test", "build"):
-            dispatch = next(s for s in jobs[job]["steps"] if s.get("name") == "Dispatch Pages")
-            self.assertEqual(dispatch["if"], "${{ false }}")
+        dispatch = next(s for s in jobs["publish-test"]["steps"] if s.get("name") == "Dispatch Pages")
+        self.assertEqual(dispatch["if"], "${{ false }}")
+        dispatch = next(s for s in jobs["build"]["steps"] if s.get("name") == "Dispatch Pages")
+        self.assertEqual(dispatch["if"], "github.ref_name == 'main'")
         publish = next(s for s in jobs["build"]["steps"] if s.get("name") == "Publish build scope")
-        self.assertEqual(publish["if"], "github.ref_name == 'dev'")
-        gate = next(s for s in jobs["verify"]["steps"] if s.get("name", "").startswith("Refuse stable promotion"))
-        self.assertEqual(gate["if"], "github.base_ref == 'main' && github.head_ref == 'dev'")
-        self.assertIn("exit 1", gate["run"])
+        self.assertEqual(publish["if"], "success()")
+        self.assertFalse(any(s.get("name", "").startswith("Refuse stable promotion")
+                             for s in jobs["verify"]["steps"]))
         pages = yaml.safe_load(Path(".github/workflows/pages.yml").read_text())
-        self.assertIn("&& false", pages["jobs"]["assemble"]["if"])
-        self.assertIn("&& false", pages["jobs"]["verify"]["if"])
+        self.assertEqual(pages["jobs"]["assemble"]["if"],
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
+        self.assertEqual(pages["jobs"]["verify"]["if"], "github.event_name == 'pull_request'")
+        self.assertEqual(pages["jobs"]["verify"].get("permissions", pages["permissions"]),
+                         {"contents": "read"})
+
+    def test_permanent_source_is_checked_before_work_and_dispatch(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        steps = jobs["build"]["steps"]
+        guard = next(s for s in steps if s.get("name") == "Require exact permanent source")
+        run = next(s for s in steps if s.get("name") == "Run selected project items")
+        self.assertLess(steps.index(guard), steps.index(run))
+        self.assertEqual(guard["env"]["REQUESTED_SOURCE_SHA"], "${{ inputs.source_sha }}")
+        self.assertIn("permanent-source", guard["run"])
+        schedule = jobs["schedule-qualification"]["steps"]
+        self.assertEqual(schedule[0]["env"]["SOURCE_SHA"], "${{ inputs.source_sha || github.sha }}")
+        self.assertIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', schedule[0]["run"])
+        self.assertEqual(schedule[1]["env"]["SOURCE_SHA"], schedule[0]["env"]["SOURCE_SHA"])
 
     def test_pr_verify_is_read_only_and_publish_jobs_are_explicit(self):
         text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
