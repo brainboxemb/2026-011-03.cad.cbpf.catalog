@@ -2,11 +2,11 @@
 
 from cbpf import BOTTOM, Box, Material, assembly, component
 
-from FlexBenchDog import FlexBenchDog
-from MountingRailM8 import (
+from flex_bench_dog import FlexBenchDog
+from mounting_rail_m8 import (
     MountingRailM8, PROFILE_HEIGHT_MM, PROFILE_WIDTH_MM,
 )
-from SimpleMFT import SimpleMFT
+from simple_mft import SimpleMFT
 from mft_rail_corner_bracket import MFTRailCornerBracket
 from mft_rail_corner_insert import MFTRailCornerInsert
 from models.components.guide_rail.cbpf.component import GuideRail, GuideRailProfile
