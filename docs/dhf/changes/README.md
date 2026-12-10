@@ -109,3 +109,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Tube interface profile ownership | [0104-coupler-tube-profile-ownership.md](0104-coupler-tube-profile-ownership.md) |
 | Bounded history retrieval diagnostic | [0105-history-retrieval-diagnostic.md](0105-history-retrieval-diagnostic.md) |
 | Bounded history retrieval | [0106-bounded-history-retrieval.md](0106-bounded-history-retrieval.md) |
+| Flex Bench Dog construction | [0107-flex-bench-dog-construction.md](0107-flex-bench-dog-construction.md) |

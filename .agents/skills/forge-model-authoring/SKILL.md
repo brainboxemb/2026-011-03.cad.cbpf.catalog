@@ -125,8 +125,12 @@ physical component definitions. Reuse shared geometry only for the same
 design intent. Keep material and presentation choices outside reusable
 geometry wherever the existing model contract allows.
 
-Keep build() readable as a construction sequence. Extract cohesive
-model-local operations only when they clarify the engineering intent.
+Keep build() readable as a top-level mechanical construction sequence.
+Extract cohesive model-local methods for meaningful engineering steps even
+when called once, for example build the head, add the insertion stem, cut
+the flexible slots and engrave the logo. Reuse is not a prerequisite.
+Keep simple CAD calls inline; avoid both excessive detail in build() and
+unnecessary fragmentation into trivial helpers.
 Keep a sketch profile, its reflections and its extrusion in the owning
 construction method. Do not extract a Path2D element list into a separate
 function just to call it once. A genuinely reused profile (for example two

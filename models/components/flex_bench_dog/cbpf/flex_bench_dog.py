@@ -44,6 +44,16 @@ class FlexBenchDog:
     LOGO_DEPTH_MM = 0.6
 
     def build(self):
+        dog = self._build_head()
+        dog = self._add_insertion_stem(dog)
+        dog = self._cut_flex_slots(dog)
+        dog = dog.chamfer(self.TOP_CHAMFER_MM,
+                          edges=[(num(self.hole_diameter_mm / 2), 0,
+                                  self.ABOVE_WORKTOP_MM)])
+        return self._engrave_logo(dog)
+
+    def _build_head(self):
+        """Join the working head to the worktop stop collar."""
         # Stop collar: 45 degree lower seat.
         rim = Cylinder(d=self.rim_diameter_mm, h=self.RIM_THICKNESS_MM,
                        anchor=Anchor.BOTTOM, name="FlexBenchDog")
@@ -53,8 +63,10 @@ class FlexBenchDog:
         upper = Cylinder(d=self.hole_diameter_mm,
                          h=self.ABOVE_WORKTOP_MM - self.RIM_THICKNESS_MM,
                          anchor=Anchor.BOTTOM).at(z=self.RIM_THICKNESS_MM)
-        dog = rim + upper
+        return rim + upper
 
+    def _add_insertion_stem(self, dog):
+        """Join the tapered stem and chamfer its insertion end."""
         # Free: tapered stem with diametral interference.
         # Installed: nominal cylindrical envelope for assembly fit.
         # The same feature history is used in both representations.
@@ -64,9 +76,11 @@ class FlexBenchDog:
                       top_d=self.hole_diameter_mm, h=self.INSERTION_LENGTH_MM,
                       anchor=Anchor.BOTTOM).at(z=-self.INSERTION_LENGTH_MM)
         dog = dog + insert
-        dog = dog.chamfer(self.BOTTOM_CHAMFER_MM,
-                          edges=Edges.from_faces(Faces.BOTTOM))
+        return dog.chamfer(self.BOTTOM_CHAMFER_MM,
+                           edges=Edges.from_faces(Faces.BOTTOM))
 
+    def _cut_flex_slots(self, dog):
+        """Cut the four flexible legs with one rounded cross profile."""
         # Cross-slot profile viewed in XY; four material quadrants.
         #
         #                 +Y
@@ -80,32 +94,31 @@ class FlexBenchDog:
         # One closed cross contour avoids intersecting sketch loops.
         # Cut upward from the free end, leaving a 4 mm solid root.
         slot_span_mm = self.hole_diameter_mm + self.interference_mm + 2.0
-        half_span_mm = slot_span_mm / 2
-        half_width_mm = self.slot_width_mm / 2
+        slot_width_mm = self.slot_width_mm
+        arm_length_mm = (slot_span_mm - slot_width_mm) / 2
+        corner_radius_mm = self.slot_corner_radius_mm
         with Sketch("Flex cross", plane=Plane.XY,
                     offset=-self.INSERTION_LENGTH_MM) as slots:
-            Polygon2D((
-                (-half_span_mm, -half_width_mm),
-                (-half_width_mm, -half_width_mm, self.slot_corner_radius_mm),
-                (-half_width_mm, -half_span_mm),
-                (half_width_mm, -half_span_mm),
-                (half_width_mm, -half_width_mm, self.slot_corner_radius_mm),
-                (half_span_mm, -half_width_mm),
-                (half_span_mm, half_width_mm),
-                (half_width_mm, half_width_mm, self.slot_corner_radius_mm),
-                (half_width_mm, half_span_mm),
-                (-half_width_mm, half_span_mm),
-                (-half_width_mm, half_width_mm, self.slot_corner_radius_mm),
-                (-half_span_mm, half_width_mm),
-            ))
-        dog = dog - slots.extrude(self.SLOT_LENGTH_MM)
+            Path2D([
+                Start(-slot_span_mm / 2, -slot_width_mm / 2),
+                Right(arm_length_mm),
+                Down(arm_length_mm, radius=corner_radius_mm),
+                Right(slot_width_mm),
+                Up(arm_length_mm),
+                Right(arm_length_mm, radius=corner_radius_mm),
+                Up(slot_width_mm),
+                Left(arm_length_mm),
+                Up(arm_length_mm, radius=corner_radius_mm),
+                Left(slot_width_mm),
+                Down(arm_length_mm),
+                Left(arm_length_mm, radius=corner_radius_mm),
+                Close(),
+            ])
+        # The roof remains flat at Z=-4.
+        return dog - slots.extrude(self.SLOT_LENGTH_MM)
 
-        # The four concave corners are rounded in the cut profile itself.
-        # The roof remains flat at Z=-4 in this equivalent construction.
-        dog = dog.chamfer(self.TOP_CHAMFER_MM,
-                          edges=[(num(self.hole_diameter_mm / 2), 0,
-                                  self.ABOVE_WORKTOP_MM)])
-
+    def _engrave_logo(self, dog):
+        """Engrave the three-face BrainBox cube in the working head."""
         # BrainBox isometric cube: one hexagonal outline, three uncut
         # rhombus faces. The 90 degree frame matches the supplied logo
         # (two upper spokes and one downward spoke).
@@ -143,6 +156,4 @@ class FlexBenchDog:
                     (-radius_mm / 2 + inset_mm / 2, sign * (apothem_mm - width_mm / 2)),
                     (-radius_mm + 3 * inset_mm / 2, sign * width_mm / 2),
                 ))
-        dog = dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 0)])
-
-        return dog
+        return dog - logo.extrude(-self.LOGO_DEPTH_MM, profiles=[(0, 0)])
