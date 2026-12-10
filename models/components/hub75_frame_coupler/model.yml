@@ -13,7 +13,7 @@ description: >
   checks. Optional rear markings and tapered blind holes are retained in
   qualification sources, not additional catalog products. Configuration tables,
   panel-pin suppression and physical installed fit are not qualified.
-source_files: [cbpf/Hub75CouplerAppearance.py, cbpf/Hub75CouplerDimensions.py]
+source_files: [cbpf/hub75_coupler_appearance.py, cbpf/hub75_coupler_dimensions.py]
 variant_groups:
   - title: Standard
     variants:
@@ -33,70 +33,70 @@ variant_groups:
       - hub75-frame-coupler-corner-right-tube-receiver
 variants:
   hub75-frame-coupler-center:
-    source_files: [cbpf/Hub75CenterCoupler.py]
+    source_files: [cbpf/hub75_center_coupler.py]
     title: HUB75 Frame Coupler — Center
     tagline: Parametric standard member; reference markings off
     description: >
       Shared mounting geometry. Reference markings are optional at creation; configuration tables remain pending.
     parameters: 80 mm default size; 4 mm wall; 3 mm base; 6 mm guide; editable dimensions
   hub75-frame-coupler-edge:
-    source_files: [cbpf/Hub75EdgeCoupler.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_edge_coupler.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Edge
     tagline: Parametric standard member; reference markings off
     description: >
       Shared mounting geometry. Reference markings are optional at creation; configuration tables remain pending.
     parameters: 80 mm default size; 4 mm wall; 3 mm base; 6 mm guide; editable dimensions
   hub75-frame-coupler-corner-left:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Left
     tagline: Parametric standard member; reference markings off
     description: >
       Shared mounting geometry. Reference markings are optional at creation; configuration tables remain pending.
     parameters: 80 mm default size; 4 mm wall; 3 mm base; 6 mm guide; editable dimensions
   hub75-frame-coupler-corner-right:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Right
     tagline: Parametric standard member; reference markings off
     description: >
       Shared mounting geometry. Reference markings are optional at creation; configuration tables remain pending.
     parameters: 80 mm default size; 4 mm wall; 3 mm base; 6 mm guide; editable dimensions
   hub75-frame-coupler-edge-tube:
-    source_files: [cbpf/Hub75EdgeCoupler.py, cbpf/Hub75EdgeTubeComponents.py, cbpf/Hub75EdgeTubeInterfaces.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_edge_coupler.py, cbpf/hub75_edge_tube_components.py, cbpf/hub75_edge_tube_interfaces.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Edge Tube Rail
     tagline: Medium slide rail for the female-slot tube clamp
     description: >
       Uses the shared mounting geometry and source-derived tube interface. Other sizes and installed physical fit are not qualified.
     parameters: Medium 80 mm size; 4 mm wall; 3 mm base; 6 mm guide
   hub75-frame-coupler-corner-left-tube:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CornerTubeComponents.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_corner_tube_components.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Left Tube Rail
     tagline: Medium slide rail for the female-slot tube clamp
     description: >
       Uses the shared mounting geometry and source-derived tube interface. Other sizes and installed physical fit are not qualified.
     parameters: Medium 80 mm size; 4 mm wall; 3 mm base; 6 mm guide
   hub75-frame-coupler-corner-right-tube:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CornerTubeComponents.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_corner_tube_components.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Right Tube Rail
     tagline: Medium slide rail for the female-slot tube clamp
     description: >
       Uses the shared mounting geometry and source-derived tube interface. Other sizes and installed physical fit are not qualified.
     parameters: Medium 80 mm size; 4 mm wall; 3 mm base; 6 mm guide
   hub75-frame-coupler-edge-tube-receiver:
-    source_files: [cbpf/Hub75EdgeCoupler.py, cbpf/Hub75EdgeTubeComponents.py, cbpf/Hub75EdgeTubeInterfaces.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_edge_coupler.py, cbpf/hub75_edge_tube_components.py, cbpf/hub75_edge_tube_interfaces.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Edge Tube Receiver
     tagline: Medium female receiver for the male-dovetail tube clamp
     description: >
       Uses the shared mounting geometry and source-derived tube interface. Other sizes and installed physical fit are not qualified.
     parameters: Medium 80 mm size; 4 mm wall; 3 mm base; 6 mm guide
   hub75-frame-coupler-corner-left-tube-receiver:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CornerTubeComponents.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_corner_tube_components.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Left Tube Receiver
     tagline: Medium female receiver for the male-dovetail tube clamp
     description: >
       Uses the shared mounting geometry and source-derived tube interface. Other sizes and installed physical fit are not qualified.
     parameters: Medium 80 mm size; 4 mm wall; 3 mm base; 6 mm guide
   hub75-frame-coupler-corner-right-tube-receiver:
-    source_files: [cbpf/Hub75CornerCoupler.py, cbpf/Hub75CornerTubeComponents.py, cbpf/Hub75CouplerTubeInterfaces.py, cbpf/Hub75CouplerReferenceFeatures.py]
+    source_files: [cbpf/hub75_corner_coupler.py, cbpf/hub75_corner_tube_components.py, cbpf/hub75_coupler_tube_interfaces.py, cbpf/hub75_coupler_reference_features.py]
     title: HUB75 Frame Coupler — Corner Right Tube Receiver
     tagline: Medium female receiver for the male-dovetail tube clamp
     description: >

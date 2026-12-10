@@ -1,6 +1,6 @@
 """Edge-coupler tube interface and source-specific rear reinforcement."""
 from cbpf import *
-from Hub75CouplerTubeInterfaces import (
+from hub75_coupler_tube_interfaces import (
     FOOT_REAR_Y_MM, FOOT_START_Z_MM, FOOT_WIDTH_MM,
     add_dovetail_receivers, add_slide_rails, arc_segment, chamfer_rail_entries,
     closed_path, cut_boxes, line_segment,

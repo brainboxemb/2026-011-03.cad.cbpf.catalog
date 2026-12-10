@@ -9,7 +9,7 @@ from typing import NamedTuple
 
 from cbpf import *
 
-import Hub75CouplerDimensions as dims
+import hub75_coupler_dimensions as dims
 
 
 

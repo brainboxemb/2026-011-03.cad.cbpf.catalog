@@ -7,9 +7,9 @@ markings are deliberately outside this first geometry qualification.
 import math
 
 from cbpf import *
-import Hub75CouplerDimensions as dims
+import hub75_coupler_dimensions as dims
 
-from Hub75CouplerReferenceFeatures import (
+from hub75_coupler_reference_features import (
     cut_reference_marks, cut_edge_reference_holes,
 )
 

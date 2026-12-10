@@ -1,6 +1,6 @@
 """Optional rear reference marks and blind holes for Edge and Corner."""
 from cbpf import *
-import Hub75CouplerDimensions as dims
+import hub75_coupler_dimensions as dims
 
 
 def cut_reference_marks(body, rear_face, base_depth_mm, rays):
