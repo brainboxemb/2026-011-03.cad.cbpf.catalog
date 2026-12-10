@@ -2,6 +2,7 @@
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
+from time import perf_counter
 
 from .assembly_verification import verify_local_cylinder_axes
 from .parameter_verification import (
@@ -162,9 +163,11 @@ class NativeModelProbe:
             request, values = _edit_request(authored, expected)
             if not any(expected[name]["value"] != value for name, value in values.items()):
                 raise RuntimeError(f"Focused test requires a changed native parameter: {values}")
+            started = perf_counter()
             with phase("parameter_edit"):
                 response = query(self.backend, "parameters.change", request)
-            edit = {**identity, "native_response": response, "checks": []}
+            edit = {**identity, "native_response": response, "checks": [],
+                    "change_elapsed_seconds": perf_counter() - started}
             self.edits.append(edit)
             if self.labels is None:
                 _verify_edit_result(response, values, expected)

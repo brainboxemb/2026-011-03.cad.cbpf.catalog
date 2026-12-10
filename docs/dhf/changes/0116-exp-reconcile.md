@@ -13,4 +13,4 @@ The historical catalog has 37 owners and obsolete source paths; current shared t
 
 ## Status
 
-Reserved; candidate not yet implemented.
+Candidate implemented using exact accepted shared infrastructure and parked catalog inventory, retaining all original active-owner blobs, root ci.yml, EXP-only historical records and integration fixtures. All 32 other owners explicitly parked. Candidate full one-owner qualification pending.

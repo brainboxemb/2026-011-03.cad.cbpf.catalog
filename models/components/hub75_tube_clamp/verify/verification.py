@@ -20,8 +20,21 @@ def verify_clamp(model: NativeModelProbe, volumes: list[float]) -> None:
         r = (p["tube_d_mm"] - p["clamp_interference_mm"])/2
         bounds = [-r-4.05,-8,-6,(r+1)/sqrt(2)+1,8,6]
         assert all(isclose(a, b, abs_tol=0.0001, rel_tol=0)
-                   for a, b in zip(body.minimum + body.maximum, bounds, strict=True))
-        assert isclose(body.volume, volume, abs_tol=0.05, rel_tol=0)
-        body.require_cylindrical_walls([{"axis": "z", "center_mm": [0,0], "radius_mm": r,
-                                        "axial_interval_mm": [-6,6], "sweep_deg": 270,
-                                        "through": True}])
+                   for a, b in zip(body.minimum + body.maximum, bounds, strict=True)), (
+            f"Edit {change}: bounds {body.minimum + body.maximum}, expected {bounds}; "
+            f"volume {body.volume}, expected {volume}"
+        )
+        assert isclose(body.volume, volume, abs_tol=0.05, rel_tol=0), (
+            f"Edit {change}: volume {body.volume}, expected {volume}"
+        )
+        # The two semicircular lips must retain their 1 mm radius while
+        # their centers follow the independently derived bore radius.
+        lip_center_mm = (r + 1) / sqrt(2)
+        body.require_cylindrical_walls([
+            {"axis": "z", "center_mm": [0, 0], "radius_mm": r,
+             "axial_interval_mm": [-6, 6], "sweep_deg": 270,
+             "through": True, "radial_direction": [-1, 0]},
+            *({"axis": "z", "center_mm": [lip_center_mm, sign * lip_center_mm],
+               "radius_mm": 1, "axial_interval_mm": [-6, 6], "sweep_deg": 180}
+              for sign in (-1, 1)),
+        ])

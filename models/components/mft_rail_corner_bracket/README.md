@@ -39,7 +39,11 @@ Until the physical MFT underside and intended hardware are measured:
 - countersink: Ø10.5 mm / 90°;
 - prototype material: PETG.
 
-The top plate is flush with Z=0, which is the intended MFT underside plane.
+The support-foot underside is local Z=0. The lower gusset sits at Z=6..11 mm,
+the upper gusset at Z=28..33 mm, and the worktop underside is Z=33 mm.
+The upper countersink opens downward; a coaxial Ø14 mm hole in the lower
+gusset provides screwdriver access. The assembly places the bracket at Z=-33 mm
+when the worktop underside is world Z=0.
 
 The bracket also acts as a load-bearing foot. Two 6 mm-thick plastic shoes run
 under the first 75 mm of both rail profiles, so the metal rails genuinely rest

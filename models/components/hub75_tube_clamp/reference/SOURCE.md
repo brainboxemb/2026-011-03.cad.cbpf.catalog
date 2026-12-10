@@ -49,7 +49,9 @@ The parent document also carries an imported STEP representation for the linked
 component. That STEP payload is evidence of the linked result only; it is not
 the source used to reconstruct the Forge model.
 
-## Source parameters and physical state
+## Historical source parameters and physical state
+
+The configuration and three-parameter catalog description below belongs to the retained source and legacy SCPF implementation. The current CBPF model implements Free only with two editable parameters; it does not implement these configuration rows. See the final migration section and current verification specification.
 
 The source defines:
 

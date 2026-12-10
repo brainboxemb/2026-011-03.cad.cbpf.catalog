@@ -26,6 +26,27 @@ cylindrical_walls:
     radius_mm: 12
     z_interval_mm: [8, 22]
 
+  - center_mm: [-34, -19]
+    radius_mm: 6
+    z_interval_mm: [0, 8]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, -0.7071067811865476]
+  - center_mm: [-34, 19]
+    radius_mm: 6
+    z_interval_mm: [0, 8]
+    sweep_deg: 90
+    radial_direction: [-0.7071067811865476, 0.7071067811865476]
+  - center_mm: [34, -19]
+    radius_mm: 6
+    z_interval_mm: [0, 8]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, -0.7071067811865476]
+  - center_mm: [34, 19]
+    radius_mm: 6
+    z_interval_mm: [0, 8]
+    sweep_deg: 90
+    radial_direction: [0.7071067811865476, 0.7071067811865476]
+
 parameters:
   width_mm:
     unit: "mm"

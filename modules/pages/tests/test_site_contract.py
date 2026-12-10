@@ -68,12 +68,12 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("simple-box", page)
         self.assertNotIn("simple-mft", page)
 
-    def test_active_catalog_metadata_and_supplementary_sources(self):
-        # Catch a broken published variant before the full site is assembled.
+    def test_catalog_metadata_and_supplementary_sources(self):
+        # Parked owners retain public presentation metadata for later activation.
+        # Internal qualification cases never need public metadata.
         for ci_path in sorted((ROOT / "models").rglob("ci.yml")):
             ci = yaml.safe_load(ci_path.read_text(encoding="utf-8"))
-            if (not isinstance(ci, dict) or ci.get("kind") == "group"
-                    or ci.get("process", True) is False):
+            if not isinstance(ci, dict) or ci.get("kind") == "group":
                 continue
             model_path = ci_path.with_name("model.yml")
             root = yaml.safe_load(model_path.read_text(encoding="utf-8"))
@@ -84,6 +84,8 @@ class SiteContractTests(unittest.TestCase):
                     for key in ("title", "parameters"):
                         self.assertIsInstance(variant.get(key), str)
                         self.assertTrue(variant[key].strip(), f"missing {key}")
+                    # Titles are engineering labels, not Python class identifiers.
+                    self.assertNotRegex(variant["title"], r"[a-z][A-Z]")
                     _extra_source_files(model_path, root, variant, variant_id)
 
     def test_variant_presentation_adapter_preserves_explicit_values(self):
@@ -326,8 +328,11 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("workflow_run:", workflow)
         jobs = yaml.safe_load(workflow)["jobs"]
         self.assertEqual(jobs["assemble"]["if"],
-                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && false")
-        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request' && false")
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
+        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request'")
+        self.assertEqual(jobs["assemble"]["permissions"], {"contents": "write"})
+        self.assertEqual(yaml.safe_load(workflow)["permissions"], {"contents": "read"})
+        self.assertNotIn("cad_model_pages.publish", str(jobs["verify"]["steps"]))
 
     @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_publishes_configured_gh_pages_branch(self):

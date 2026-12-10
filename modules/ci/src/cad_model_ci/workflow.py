@@ -23,6 +23,27 @@ def _permanent_branches(project):
     return {project.stable_branch, project.development_branch, project.experimental_branch}
 
 
+def require_permanent_source(repo: Path, *, branch: str, event_sha: str,
+                             requested_sha: str = "") -> None:
+    """Reject stale dispatches before ordinary CI selects a baseline."""
+    project = load_project(repo)
+    if branch not in _permanent_branches(project):
+        raise ValueError("ordinary source CI requires a configured permanent branch")
+    expected = requested_sha or event_sha
+    if not re.fullmatch(r"[0-9a-f]{40}", expected) or expected != event_sha:
+        raise ValueError("requested source does not match workflow event revision")
+    if source_sha(repo) != expected:
+        raise ValueError("checked-out source does not match workflow revision")
+    ref = f"refs/heads/{branch}"
+    remote = subprocess.check_output(
+        ["git", "-C", str(repo), "ls-remote", "--heads", "origin", ref],
+        text=True,
+    ).split()
+    if remote != [expected, ref]:
+        raise ValueError(f"permanent source ref moved or is stale: {branch}, expected {expected}")
+    print(f"Verified permanent source: {branch} {expected}", flush=True)
+
+
 def test_output(repo: Path, branch: str) -> dict[str, str]:
     project = load_project(repo)
     selection = load_build(repo, branch)
@@ -242,7 +263,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("test-output", "pages-route",
                                             "rolling-source", "qualification-summary",
-                                            "review-request", "stage-review-candidate"))
+                                            "review-request", "stage-review-candidate",
+                                            "permanent-source"))
     parser.add_argument("--pr", type=int)
     parser.add_argument("--run", type=int)
     parser.add_argument("--attempt", type=int)
@@ -253,6 +275,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     repo = Path.cwd()
     branch = os.environ.get("GITHUB_HEAD_REF", "")
+    if args.command == "permanent-source":
+        require_permanent_source(repo, branch=os.environ["GITHUB_REF_NAME"],
+                                 event_sha=os.environ["GITHUB_SHA"],
+                                 requested_sha=args.sha or "")
+        return
     if args.command == "review-request":
         outputs = review_request(project=load_project(repo),
                                  repository=os.environ["GITHUB_REPOSITORY"],

@@ -1,4 +1,15 @@
-# Independent STEP reference
+# Reference files
+
+## Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [production-reference.step](production-reference.step) | Retained historical production geometry; see provenance below. | `f87bd1aee2550576a062562db10febfcb99bf8fd` |
+| [restored-reference.step](restored-reference.step) | Independent corrected geometry used for current acceptance; see restoration provenance below. | `f4da31253e08aed2ce2bd698beef67992d97cc4b` |
+
+The blob IDs identify the retained bytes, not a fresh regeneration.
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |
@@ -48,6 +59,12 @@ SolidCraft 0.54.1, runtime v0.3.11 digest
 `sha256:558ed1e01eee94607f0eb568dc2e37c77c1c66c4385a3f90a8d5cdb551ab5039`.
 Replay the exact historical diagnostic build selection in its pinned checkout
 (`build.yml`, original workflow and probe); nominal and five cumulative
-edits plus atomic restore are recorded in `../cbpf/verification.md`.
+edits plus atomic restore are recorded in [restoration record](../verify/restoration.md).
 Nominal volume 23844.172022030103 mm³. Retrieve the retained bytes by Git
 blob; new native replay remains unexecuted during this cleanup.
+
+The retained native command fixtures [production-replay.json](production-replay.json)
+(`3e40bc2825ac499647a3d8f7c9ecd5664da498ec`) and
+[restored-replay.json](restored-replay.json)
+(`fb0e8fc4b55c1eddb8bbe5e99fbf109e1cf55b7f`) remain independent reference
+assets; their bytes are unchanged.

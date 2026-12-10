@@ -56,5 +56,4 @@ The supplied fold contract is also used directly:
 - fixed/stays side: left;
 - sheet rule: 2 mm, R2.1, K=0.44.
 
-No bend angle, blank length or transition radius is re-derived in the SCPF
-model while the native source is available.
+The current CBPF model uses these fixed values directly, creates the sheet base, cuts the two mounting holes, then folds the hook. See the [verification specification](verify/verification.md) and [reference inventory](reference/README.md).

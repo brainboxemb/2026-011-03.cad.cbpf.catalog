@@ -5,6 +5,7 @@ import json
 from dataclasses import asdict
 from math import isclose
 from pathlib import Path
+from time import perf_counter
 
 from .measurements import assembly_body_expectations, verify_measurements
 from .cylindrical_verification import _verify_cylindrical_walls, verify_cylindrical_walls
@@ -66,14 +67,16 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
             # Only completed edits retain their own observations. The top-level
             # fields describe the current attempt, including a failed attempt.
             for key in list(report):
-                if key in ("change", "after", "requested_changes") or key.startswith("after_"):
+                if key in ("change", "after", "requested_changes", "change_elapsed_seconds") or key.startswith("after_"):
                     del report[key]
             edit = expand_placement_edit(contract, authored_edit)
             zero_counter_issue = _zero_counter_issue(contract, edit)
             request, values = _edit_request(edit, expected)
             report["requested_changes"] = values
+            started = perf_counter()
             with phase("parameter_edit"):
                 changed = _query(backend, "parameters.change", request)
+            report["change_elapsed_seconds"] = perf_counter() - started
             report["change"] = changed
             # Assembly contracts may observe geometry before checking counters.
             # Missing counters remain a failure unless the specific edit opts in.
@@ -164,7 +167,7 @@ def verify_saved_parameters(*, saved: Path, batch: SnapshotBatch, contract: dict
                         edit_file.unlink()
                     report["after_persistence"] = "passed"
             report["edits"].append({key: report[key] for key in
-                ("requested_changes", "change", "after", "after_geometry", "after_holes", "after_planar_faces", "after_cylindrical_walls", "after_conical_faces", "after_presentation", "after_appearance", "after_assembly", "after_assembly_reopened", "after_persistence", "after_edit_telemetry") if key in report})
+                ("requested_changes", "change", "change_elapsed_seconds", "after", "after_geometry", "after_holes", "after_planar_faces", "after_cylindrical_walls", "after_conical_faces", "after_presentation", "after_appearance", "after_assembly", "after_assembly_reopened", "after_persistence", "after_edit_telemetry") if key in report})
         report["status"] = "passed"
     except Exception as exc:
         report["error"] = {"type": type(exc).__name__, "message": str(exc)}

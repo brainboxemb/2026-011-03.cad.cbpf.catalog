@@ -152,6 +152,8 @@ class SavedEditEvidenceTests(unittest.TestCase):
             evidence = Path(tmp) / "parameter-verification.json"
             with (patch("cad_model_build.parameter_verification.reset_document"),
                   patch("cad_model_build.parameter_verification._query", side_effect=query),
+                  patch("cad_model_build.parameter_verification.perf_counter",
+                        side_effect=[10, 10.25, 20, 20.5]),
                   patch("cad_model_build.parameter_verification._parameter_table",
                         side_effect=[table(50), table(60), table(70)])):
                 if fail_second:
@@ -172,6 +174,8 @@ class SavedEditEvidenceTests(unittest.TestCase):
         self.assertNotIn("after_planar_faces", second)
         self.assertNotIn("after_planar_faces", report)
         self.assertEqual(second["requested_changes"], {"size_mm": 70})
+        self.assertEqual(first["change_elapsed_seconds"], 0.25)
+        self.assertEqual(second["change_elapsed_seconds"], 0.5)
 
     def test_failed_edit_does_not_inherit_previous_observations(self):
         report = self.run_edits(fail_second=True)
@@ -180,7 +184,7 @@ class SavedEditEvidenceTests(unittest.TestCase):
         self.assertEqual(report["requested_changes"], {"size_mm": 70})
         self.assertEqual(len(report["edits"]), 1)
         self.assertIn("after_planar_faces", report["edits"][0])
-        for key in ("change", "after", "after_geometry", "after_planar_faces"):
+        for key in ("change", "change_elapsed_seconds", "after", "after_geometry", "after_planar_faces"):
             self.assertNotIn(key, report)
 
 

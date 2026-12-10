@@ -19,6 +19,12 @@ parameters:
   rim_diameter_mm:
     unit: "mm"
     value: 22
+  above_worktop_mm:
+    unit: "mm"
+    value: 20
+  insertion_length_mm:
+    unit: "mm"
+    value: 20
   slot_width_mm:
     unit: "mm"
     value: 1.5
@@ -33,7 +39,7 @@ native_commands:
   "solid.cylinder": 2
   "solid.cone": 1
   "solid.chamfer": 3
-  "solid.fillet": 1
+  "sketch.fillet": 4
   "solid.extrude": 2
   "config.configure": 1
   "config.rule": 1

@@ -3,3 +3,9 @@ id: csg-cube
 builder: forge
 source: cbpf/model.py
 process: false
+verification:
+  model:
+    - test_scale_up
+    - test_scale_down
+  regression:
+    - test_scale_up

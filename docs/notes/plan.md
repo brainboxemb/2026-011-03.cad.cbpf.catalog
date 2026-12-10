@@ -1,39 +1,31 @@
 # EXP work plan
 
-This branch is the isolated i004 CI and build experiment
-([issue #177](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/177),
-[Change 0020](../dhf/changes/0020-i004-isolated-ci.md)).
-Normal CAD deliveries and functional step identifiers belong to the
-[current DEV plan](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/notes/plan.md).
-Do not duplicate or change that plan here.
+This branch is the isolated experimental lane, governed by the shared
+[Repository and CI Architecture](../../site/content/architecture.md).
+Normal catalog deliveries belong to the [DEV plan](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/notes/plan.md).
+
+## Current experiment
+
+[#383](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/issues/383) / Change 0116 restores the shared
+accepted CI, build, merge and Pages architecture. The original i004
+experiment remains at immutable source 122ec9e2055ef0308813921fadf8a3e650f93757;
+its historical source, reports and opt-in integration fixtures remain
+accessible. Bolted Flange is the sole active owner, with its exact historical
+source, independent verification and CBPF S121 pin. The parked catalog uses
+accepted DEV 018bb0f7224597e29bf2b345eb3cc852f2531575 inventory, not qualified at
+S121. Do not activate a second owner or assume its newer library features
+work with that pin.
 
 ## Remaining work
 
-1. Review the [proposed production configuration](../dhf/architecture/i004-ci-comparison.md)
-   and the explicit TEST publication authorization policy with the maintainer.
-   Both proposed production workflows remain frozen.
-2. After approval, start a separate acceptance change from then-current DEV.
-   Transfer only the reviewed infrastructure, reconcile new shared changes,
-   preserve its models, test contracts, pins and normal integration gates.
-   Do not merge the EXP tree, its activation flags or its one-job workflow.
-3. Restore only the 32 owners temporarily parked by Change 0021 (#178) when
-   explicitly authorized. Check the intended inventory against the 33-owner,
-   52-case (49 public) previously qualified selection. Keep the existing
-   publication and promotion freeze until the intended catalog passes full
-   qualification at the exact accepted source and toolchain.
-4. Approve the production activation sequence. MAIN must contain the reviewed
-   stable publisher and Pages renderer before enabling the new TEST/Pages
-   dispatch. Publish only accepted complete DEV/MAIN scopes and the requested
-   review scope. All source integrations use the normal PR and /merge policy.
-   The outstanding repository-level MAIN freeze limitation remains in #178.
+- Qualify all five shared software modules and the single full CAD owner
+  on the exact candidate. Only then integrate through the normal EXP PR.
+- Verify ordinary EXP exact-source CI, complete isolated build/exp and
+  stable Pages /exp/ publication. Confirm MAIN/DEV/TEST build siblings and
+  permanent source refs remain unchanged.
+- Choose subsequent experiments deliberately; change their pin and active
+  owner as an explicit work request. Deliver proven changes separately on DEV.
 
-## Experiment boundary
-
-Only Bolted Flange is active on EXP; root ci.yml retains the S121 experiment
-pin. Ordinary output is local `build/exp`. Publication is disabled. The
-disposable transfer and paired timing tests use exact S128 DEV fixtures;
-they are not release qualification. Use the opt-in commands in
-[CI](../ci.md) only for their intended evidence. Do not rebuild the complete
-catalog or keep adding experiment iterations merely to fill a work block.
-The next production action requires an explicit reviewed acceptance
-configuration. See Change 0020 and #177 for measured results.
+Historical i004 opt-in tests must be run from their immutable historical
+checkout, not the refreshed EXP candidate. See the [original experiment
+instructions](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/122ec9e2055ef0308813921fadf8a3e650f93757/docs/ci.md).

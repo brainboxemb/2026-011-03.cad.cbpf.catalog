@@ -1,4 +1,16 @@
-# Independent STEP reference
+# Reference files
+
+## Reference files
+
+| File | Purpose and provenance | Git blob |
+| --- | --- | --- |
+| [Wall-Hook-Drawing.json](Wall-Hook-Drawing.json) | Retained historical engineering drawing inspection JSON; exact export timestamp not established. | `8dd436eeb7eab52c08503609acd43b52f783c0f1` |
+| [production-reference.step](production-reference.step) | Retained historical production geometry; see provenance below. | `21eb544aef8ff4e80de28eb5db09ba4c9ea92eed` |
+| [youtube-u6nd9k8c_t0-original.jpg](youtube-u6nd9k8c_t0-original.jpg) | Original tutorial image associated with [YouTube video](https://www.youtube.com/watch?v=u6nD9K8C_T0); retrieval timestamp not established. | `98669f26ec22ee6d5fd80d67f3437ac554441be5` |
+
+The blob IDs identify the retained bytes, not a fresh regeneration.
+
+## STEP provenance
 
 | Field | Verified provenance |
 | --- | --- |

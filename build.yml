@@ -1,6 +1,15 @@
 schema: 1
 branch: exp
-modules: [ci, build, pages]
-models: [bolted-flange]
-tasks: [test, build]
+
+modules:
+  - branch-cleanup
+  - build
+  - ci
+  - merge-policy
+  - pages
+models:
+  - bolted-flange
+tasks:
+  - test
+  - build
 verification: full

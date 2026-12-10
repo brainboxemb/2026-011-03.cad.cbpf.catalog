@@ -101,7 +101,9 @@ def render(root: Path) -> str:
             for name, row in sorted(phases.items(), key=lambda item: (-item[1]["elapsed_seconds"], item[0])):
                 lines.append(f"| {name} | {row['count']} | {row['failures']} | "
                              f"{row['elapsed_seconds']:.2f} |")
-        lines.extend(["", "| SolidCraft RPC | Calls | Total seconds |",
+        lines.extend(["", "Direct RPC timings cover catalog-issued SolidCraft calls only. "
+                      "Individual commands inside model generation (execute_model) are not measured here.", "",
+                      "| Direct SolidCraft RPC | Calls | Total seconds |",
                       "|---|---:|---:|"])
         for name, row in sorted(totals.items(), key=lambda item: -item[1]["elapsed_seconds"]):
             lines.append(f"| {name} | {row['count']} | {row['elapsed_seconds']:.2f} |")
@@ -120,6 +122,9 @@ def main(argv=None):
     parser.add_argument("--github-output", type=Path, required=True)
     args = parser.parse_args(argv)
     text = render(args.root)
+    reports = sorted(args.root.glob("*/verification-report.md"))
+    if reports:
+        text += "\n" + "\n".join(path.read_text(encoding="utf-8") for path in reports)
     with args.github_output.open("a", encoding="utf-8") as output:
         output.write(f"available={'true' if text else 'false'}\n")
     if text:
