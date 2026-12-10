@@ -66,7 +66,7 @@ class CornerBrackets:
             ("BottomLeft", -outer_half, 0, 270),
         ):
             for side, y in (("Front", front_y), ("Rear", rear_y)):
-                corner_bracket.corner_bracket.instance(
+                corner_bracket.CornerBracket.instance(
                     name=f"{corner}-{side}",
                     arm_width_mm=self.bracket_width_mm,
                     inner_corner_size_mm=self.corner_radius_mm,
