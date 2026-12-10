@@ -15,4 +15,4 @@ Rename HubPanel.py to hub75_panel.py (physical acronym retained as hub75 in file
 
 ## Status
 
-Reserved before implementation.
+Final mixed-case Python module renamed using exact original blob. Seven import and qualified module-reference consumers updated; source_files metadata updated. No case-folded collision. All 98 maintained CBPF Python filenames lowercase snake_case after this change; full eleven-case qualification pending.
