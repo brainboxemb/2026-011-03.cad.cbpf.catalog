@@ -36,4 +36,4 @@ qualification separately from Windows compatibility.
 
 ## Status
 
-Reserved; implementation pending.
+Implemented the three exact blob renames and all seven direct import sites, three live source_files fields and Flex Bench Dog verification source link in one Git tree. No physical class, geometry, reference or parameter changes. Full seven-case qualification pending.
