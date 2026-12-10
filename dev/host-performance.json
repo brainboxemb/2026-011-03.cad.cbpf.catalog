@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "f3ae18552119214230020b62634cf06d05142995",
-  "plan_sha256": "9bb71a24c34e74d5ef60647b1dbbb99df1f86a7b433a328c5431a913b0a5225f",
+  "source_sha": "6187830da642ed6c44842d65dfe490dba298cf17",
+  "plan_sha256": "753633f2882ad44410fbef84e82a94fc5c7c2094a7e9efd97e6d9ec63813b817",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
     "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17",
@@ -23,43 +23,43 @@
   },
   "verification": "baseline",
   "variant_count": 52,
-  "elapsed_seconds": 129.27423455500002,
+  "elapsed_seconds": 143.186570599,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
     "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 8.597324062000013,
+      "elapsed_seconds": 7.852873236000001,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 8.179800755000002,
+      "elapsed_seconds": 7.6770922850000005,
       "failures": 0
     },
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 8.59680289900001,
+      "elapsed_seconds": 7.852479465999998,
       "failures": 0
     },
     "docker_inspect": {
       "count": 1,
-      "elapsed_seconds": 0.034705778999992276,
+      "elapsed_seconds": 0.05290721099999729,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 120.671012228,
+      "elapsed_seconds": 135.326247498,
       "failures": 0
     },
     "finalize_plan": {
       "count": 1,
-      "elapsed_seconds": 0.004392606999999771,
+      "elapsed_seconds": 0.005827318000001469,
       "failures": 0
     }
   }
