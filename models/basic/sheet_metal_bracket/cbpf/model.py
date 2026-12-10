@@ -1,5 +1,5 @@
 """Native reconstruction of the retained SolidCraft sheet bracket."""
-from cbpf import Anchor, Edges, Polygon2D, Sketch
+from cbpf import *
 
 width_mm = 120
 depth_mm = 60
@@ -25,8 +25,7 @@ hem_length_mm = 8
 # Start at the fixed lower-left datum. Apply the inside long flanges
 # first, then the inclined end flange, then the inward return hem.
 with Sketch("Base") as blank:
-    Polygon2D([(0, 0), (width_mm, 0),
-               (width_mm, depth_mm), (0, depth_mm)])
+    Rectangle2D(width_mm, depth_mm).move(x=width_mm / 2, y=depth_mm / 2)
 
 sheet = blank.sheet_metal(
     thickness=thickness_mm,
