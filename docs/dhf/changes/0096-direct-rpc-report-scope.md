@@ -15,4 +15,4 @@ Correct both report renderers to label direct RPC measurements accurately and st
 
 ## Status
 
-Both report renderers now explicitly distinguish recorded direct RPC timings from aggregate generation phase. Existing numeric rows unchanged; existing fixtures assert scope and retained results. Full build tests and Bolted Flange qualification pending.
+Both report renderers now explicitly distinguish recorded direct RPC timings from aggregate generation phase. Existing numeric rows unchanged; existing fixtures assert scope and retained results. PR #361 passed 296 build tests and full Bolted Flange (run 48511584633, CAD 6.50 s, pipeline 17.00 s). Integrated DEV ff1278d70b4a169d5d624ff0a964bf5c4681bec9; permanent CI 48511779119, qualification 48511798380 (296 tests and full Bolted Flange, CAD 6.26 s) and cleanup 48511782968 passed.

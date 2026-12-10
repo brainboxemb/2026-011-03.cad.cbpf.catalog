@@ -256,7 +256,11 @@ snake_case (e.g. latch_hook.py). Classes use PascalCase; preserve established
 physical names and acronym spelling. Functions and variables use snake_case;
 fixed constants use UPPER_SNAKE_CASE. Check case-folded reusable module names
 across all flat import roots. Do not retain duplicate aliases for a renamed
-module. Existing mixed-case modules are tracked by #351. Do not spell out
+module. Model owner and group directory names also use lowercase snake_case (e.g.
+wood_leddisplay_v1). Keep public model IDs, URLs and physical display labels
+unchanged when renaming source paths. Preserve established acronym and version
+spelling in physical classes and labels, such as HUB75, MFT and V1/V2;
+filenames and directory names use their lowercase equivalents. Do not spell out
 repository-relative `models.components...cbpf` imports. For shared design
 dimensions use a module import and qualify the constants, rather than a
 long list of imported names. Verification/tooling imports remain explicit. Keep
