@@ -12,4 +12,4 @@ Issue #381. Maintainer requested a readable repository and CI architecture, flow
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented candidate: single website-backed architecture page, GitHub/agent/manual navigation, flowcharts, step responsibilities and rationale, exact source/test references and full selection examples. Removed redundant inventory from the work request; CI and Pages software tests only. Root project configuration and all executable policy unchanged. Exact candidate CI and Pages preview pending.

@@ -115,3 +115,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Symmetric profiles and full catalog qualification | [0110-symmetric-profiles-full-qualification.md](0110-symmetric-profiles-full-qualification.md) |
 | Restore qualified DEV catalog | [0111-restore-qualified-catalog.md](0111-restore-qualified-catalog.md) |
 | Exact merge dispatch and stable Pages restoration | [0112-exact-dispatch-stable-pages.md](0112-exact-dispatch-stable-pages.md) |
+| Repository and CI architecture | [0113-ci-architecture.md](0113-ci-architecture.md) |
