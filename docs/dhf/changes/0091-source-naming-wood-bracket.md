@@ -12,4 +12,4 @@ Follow the mandatory Forge model-authoring skill and S128 guide. Review actual i
 
 ## Status
 
-Seven modules renamed atomically, five retaining exact blobs and two assembly modules changing module references only. Five entrypoints, three metadata files and one verification source link updated. Full five-case qualification pending.
+Seven modules renamed atomically, five retaining exact blobs and two assembly modules changing module references only. Five entrypoints, three metadata files and one verification source link updated. Full five-case qualification passed in PR #356 (run 48505618327; CAD build and verification 63.30 s, total build pipeline 74.91 s). Integrated DEV 1bd42ea4cb39859289e90b0ccc80edd8e348719f; permanent CI 48506916628, qualification 48506930830 and cleanup 48506920983 passed. Windows execution remains unverified.

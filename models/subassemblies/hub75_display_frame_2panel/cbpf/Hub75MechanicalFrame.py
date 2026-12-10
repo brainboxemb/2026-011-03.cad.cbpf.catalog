@@ -6,8 +6,8 @@ from Hub75EdgeCoupler import EdgeCoupler
 from Hub75CornerCoupler import CornerCoupler
 from Hub75EdgeTubeComponents import EdgeCouplerTubeRail, EdgeCouplerTubeReceiver
 from Hub75CornerTubeComponents import CornerCouplerTubeRail, CornerCouplerTubeReceiver
-from Hub75FrameTube10mm import Hub75FrameTube10mm
-from Hub75FrameTubeMaterials import ALUMINIUM
+from hub75_frame_tube_10mm import Hub75FrameTube10mm
+from hub75_frame_tube_materials import ALUMINIUM
 from Hub75TubeClampFemale import Hub75TubeClampFemale
 from Hub75TubeClampMale import Hub75TubeClampMale
 

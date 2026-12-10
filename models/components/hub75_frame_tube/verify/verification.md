@@ -2,7 +2,7 @@
 
 ## 1. Model description
 
-The [HUB75 Frame Tube](../cbpf/component.py) is a hollow aluminium tube
+The [HUB75 Frame Tube](../cbpf/hub75_frame_tube_10mm.py) is a hollow aluminium tube
 supporting the HUB75 display frame. It is centred at the origin along X.
 The outside diameter is 10 mm, the wall thickness 1 mm and the inside
 diameter 8 mm. Only the length is editable; nominal length is 360 mm.
