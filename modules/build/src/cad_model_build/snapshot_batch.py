@@ -65,13 +65,53 @@ class SnapshotBatch:
             self._sessions[role] = (engine, backend)
         return self._sessions[role]
 
-    def snapshot(self, target: Path, camera: dict | None) -> bool:
-        """Render in the existing model process when the native camera is supported."""
+    def snapshot(self, target: Path, camera: dict | None, *,
+                 exploded_view: str | None = None) -> bool:
+        """Capture a native PNG, selecting a stored view only for this capture."""
+        if exploded_view is not None:
+            if not isinstance(exploded_view, str) or not exploded_view.strip():
+                raise RuntimeError("snapshot exploded view must be non-empty text")
+            exploded_view = exploded_view.strip()
         if not supports_snapshot_camera(camera):
+            if exploded_view is not None:
+                raise RuntimeError("exploded snapshot requires a supported native camera")
             return False
         engine, backend = self.session("build")
         target.parent.mkdir(parents=True, exist_ok=True)
         started = perf_counter()
+        if exploded_view is None:
+            self._capture_snapshot(engine, backend, target, camera)
+        else:
+            views = query(backend, "explode.list", {})["views"]
+            matches = [view for view in views if view["name"] == exploded_view]
+            if len(matches) != 1:
+                raise RuntimeError(f"Expected one exploded view {exploded_view!r}, found {len(matches)}")
+            # Active presentation does not survive save/reopen. Select and
+            # capture in the same live document, then restore its physical view.
+            try:
+                query(backend, "explode.show", {"view": matches[0]["id"]})
+                self._capture_snapshot(engine, backend, target, camera)
+            finally:
+                query(backend, "explode.show", {"view": None})
+
+        png = target.read_bytes()
+        if not png.startswith(b"\\x89PNG\\r\\n\\x1a\\n") or len(png) < 24:
+            raise RuntimeError(f"Invalid native PNG: {target}")
+        if struct.unpack(">II", png[16:24]) != (1280, 800):
+            raise RuntimeError(f"Unexpected native PNG dimensions: {target}")
+        blob = hashlib.sha1(f"blob {len(png)}\\0".encode() + png).hexdigest()
+        self.native_snapshots.append({
+            "path": str(target), "camera": camera, "bytes": len(png),
+            "git_blob": blob, "sha256": hashlib.sha256(png).hexdigest(),
+            "elapsed_seconds": perf_counter() - started,
+            **({"exploded_view": exploded_view, "view_id": matches[0]["id"],
+                "assembled_restored": True} if exploded_view is not None else {}),
+        })
+        return True
+
+    @staticmethod
+    def _capture_snapshot(engine, backend, target: Path, camera: dict | None) -> None:
+        """Use the existing native screenshot operation in the active document."""
         if camera is None:
             engine.screenshot(target, view="iso", width=1280, height=800,
                               grid=False, axes=False)
@@ -88,18 +128,6 @@ class SnapshotBatch:
             if len(images) != 1:
                 raise RuntimeError("Expected one native PNG preview")
             target.write_bytes(base64.b64decode(images[0], validate=True))
-        png = target.read_bytes()
-        if not png.startswith(b"\x89PNG\r\n\x1a\n") or len(png) < 24:
-            raise RuntimeError(f"Invalid native PNG: {target}")
-        if struct.unpack(">II", png[16:24]) != (1280, 800):
-            raise RuntimeError(f"Unexpected native PNG dimensions: {target}")
-        blob = hashlib.sha1(f"blob {len(png)}\0".encode() + png).hexdigest()
-        self.native_snapshots.append({
-            "path": str(target), "camera": camera, "bytes": len(png),
-            "git_blob": blob, "sha256": hashlib.sha256(png).hexdigest(),
-            "elapsed_seconds": perf_counter() - started,
-        })
-        return True
 
     def run_snapshot_cli(self, command, **kwargs):
         """Count CLI presentation process invocations separately from MCP starts."""
