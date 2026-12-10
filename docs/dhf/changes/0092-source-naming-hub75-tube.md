@@ -16,4 +16,4 @@ Rename Hub75FrameTube10mm.py to hub75_frame_tube_10mm.py and Hub75FrameTubeMater
 
 ## Status
 
-Reserved. Source and contract review completed; implementation and qualification pending. The existing tube verification does not require edited reopen or independent STEP comparison; no new claim is made for those checks.
+Source and contract review completed. All 98 maintained CBPF Python files were read; the standalone entrypoint and MechanicalFrame are the only consumers of the two renamed modules. Exact original blobs retained; two import-only source edits, two metadata paths and one broken verification link corrected. No flat-root destination collision. Full six-case qualification pending. The existing tube verification does not require edited reopen or independent STEP comparison; no new claim is made for those checks.
