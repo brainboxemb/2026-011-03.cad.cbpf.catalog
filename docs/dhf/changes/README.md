@@ -131,3 +131,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Orient HUB75 panel fronts towards glazing | [0126-panel-front-orientation.md](0126-panel-front-orientation.md) |
 | V1 detailed panel integration | [0127-v1-detailed-panel-integration.md](0127-v1-detailed-panel-integration.md) |
 | Compact multi-body placement edits | [0128-compact-multi-body-edits.md](0128-compact-multi-body-edits.md) |
+| V2 detailed panel integration and rear review | [0129-v2-detailed-panel-integration.md](0129-v2-detailed-panel-integration.md) |
