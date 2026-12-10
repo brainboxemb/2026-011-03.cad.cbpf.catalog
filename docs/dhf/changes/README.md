@@ -133,3 +133,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Compact multi-body placement edits | [0128-compact-multi-body-edits.md](0128-compact-multi-body-edits.md) |
 | V2 detailed panel integration and rear review | [0129-v2-detailed-panel-integration.md](0129-v2-detailed-panel-integration.md) |
 | Detailed assembly review verification | [0130-detailed-assembly-review.md](0130-detailed-assembly-review.md) |
+| Refresh S128 scheduling weights | [0131-refresh-s128-scheduling-weights.md](0131-refresh-s128-scheduling-weights.md) |
