@@ -21,6 +21,23 @@ sample spacing. These are verification limits, not manufacturing tolerances.
 | V1-06 | Eight brackets share one native definition; width and radius edits preserve the intended seats and poses. Four bore axes per bracket at local 24/42 from the corner, changing to 25/43 for 13 mm plywood. Bore radius 2.7. Bottom and roof have two R4 longitudinal outside corners. | Bracket tests, native local cylinder axes and analytic rounded board volumes |
 | V1-07 | Twelve root inputs editable at the specific qualified values below. Restore nominal after each changed state. Preserve all physical geometry, ownership and fit; independently reopen the five existing representative states. | 24 full native transactions, named model checks and persistence contract |
 | V1-08 | Nominal geometry matches the immutable 23-body production STEP at the stated tolerances; retain independent profiles and existing linked-definition comparison proof. | Full STEP comparison and reference contract |
+| V1-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed wood frame without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 23 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
+
+## Assembly review view
+
+The stored presentation uses the following fixed world Y offsets (mm).
+These are display distances, not physical geometry or root parameters.
+
+| Group | Offset Y |
+|---|---:|
+| GlassFrame | −220 |
+| Window | −150 |
+| HUB75Panels | −75 |
+| WoodFrame | 0 |
+| CornerBrackets | +200 |
+
+The saved model opens assembled. The exploded PNG is a separate
+presentation artifact; physical STEP and fit verification stay assembled.
 
 ## Qualified input states
 
