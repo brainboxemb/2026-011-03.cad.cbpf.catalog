@@ -136,12 +136,12 @@ def _check_assembly_review(state):
     """Verify all 26 displayed bodies and restore the physical assembly."""
     backend = state.part("Window").backend
     groups = (
-        (("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"), (0, -220, 0)),
-        (("Window",), (0, -150, 0)),
-        (tuple(f"Panel-{i}" for i in range(1, 6)), (0, -75, 0)),
+        (("GlassBottom", "GlassTop", "GlassLeft", "GlassRight"), (0, -960, 0)),
+        (("Window",), (0, -640, 0)),
+        (tuple(f"Panel-{i}" for i in range(1, 6)), (0, -320, 0)),
         (tuple(f"{corner}-{side}"
                for corner in ("TopLeft", "TopRight", "BottomRight", "BottomLeft")
-               for side in ("Front", "Rear")), (0, 200, 0)),
+               for side in ("Front", "Rear")), (0, 300, 0)),
     )
     stationary = {"Bottom", "Left", "Right", "Roof", "Rear",
                   "Shelf", "DividerLeft", "DividerRight"}

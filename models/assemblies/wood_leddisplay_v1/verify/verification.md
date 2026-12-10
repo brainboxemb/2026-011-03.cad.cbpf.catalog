@@ -30,11 +30,11 @@ These are display distances, not physical geometry or root parameters.
 
 | Group | Offset Y |
 |---|---:|
-| GlassFrame | −220 |
-| Window | −150 |
-| HUB75Panels | −75 |
+| GlassFrame | −960 |
+| Window | −640 |
+| HUB75Panels | −320 |
 | WoodFrame | 0 |
-| CornerBrackets | +200 |
+| CornerBrackets | +300 |
 
 The saved model opens assembled. The exploded PNG is a separate
 presentation artifact; physical STEP and fit verification stay assembled.
