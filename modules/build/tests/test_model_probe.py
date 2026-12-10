@@ -193,6 +193,66 @@ class ModelProbeTests(unittest.TestCase):
         self.measured[0]["maximum"][0] = 9
         self.assertEqual(self.state().part("Board").size[0], 9)
 
+    def _multi_body_state(self):
+        self.measured.append({"name": "Detail", "closed": True,
+                              "minimum": [1, 0, 0], "maximum": [2, 1, 1],
+                              "volume_mm3": 1})
+        self.mass["occurrences"][0]["bodies"].append({"name": "Detail"})
+        self.labels["Board"]["body_count"] = 2
+
+    def test_multi_body_placement_exposes_actual_individual_bodies(self):
+        self._multi_body_state()
+        state = self.state()
+        self.assertEqual(list(state.placements), ["Board"])
+        bodies = state.bodies("Board")
+        self.assertEqual([body.body["name"] for body in bodies], ["B", "Detail"])
+        self.assertEqual([body.volume for body in bodies], [24, 1])
+        self.assertEqual([body.placement["path"] for body in bodies], [[1], [1]])
+        self.assertEqual(state.parts, {})
+        with self.assertRaisesRegex(RuntimeError, "has 2 bodies"):
+            state.part("Board")
+        observations = []
+        state.set_observations(observations)
+        self.assertTrue(all(body.observations is observations for body in bodies))
+
+    def test_multi_body_placement_rejects_bad_native_inventory(self):
+        from copy import deepcopy
+
+        self._multi_body_state()
+        original = deepcopy((self.measured, self.mass, self.labels))
+        for defect in ("count", "component", "open", "duplicate", "missing", "extra"):
+            measured, mass, labels = deepcopy(original)
+            if defect == "count":
+                labels["Board"]["body_count"] = 1
+            elif defect == "component":
+                mass["occurrences"][0]["component"] = 99
+            elif defect == "open":
+                measured[1]["closed"] = False
+            elif defect == "duplicate":
+                mass["occurrences"][0]["bodies"][1]["name"] = "B"
+            elif defect == "missing":
+                measured.pop()
+            else:
+                measured.append({**measured[0], "name": "unowned"})
+            with self.subTest(defect=defect), self.assertRaises(RuntimeError):
+                AssemblyState(measured, mass, labels, object(), 1e-4)
+
+    def test_shared_multi_body_check_records_every_body_without_an_extra_edit(self):
+        self._multi_body_state()
+
+        def test_board(model):
+            state = model.edit("width", 2)
+            for body in state.bodies("Board"):
+                body._record("observed_volume", body.volume)
+
+        checks = self.shared(test_board)
+        self.observe_shared(checks)
+        checks.finish()
+        evidence = checks.report["tests"][0]["edits"]
+        self.assertEqual(len(evidence), 1)
+        self.assertEqual([item["body"] for item in evidence[0]["checks"]],
+                         ["B", "Detail"])
+
     def test_wrong_ownership_or_open_geometry_rejected(self):
         self.mass["occurrences"][0]["component"] = 9
         with self.assertRaisesRegex(RuntimeError, "ownership"):
