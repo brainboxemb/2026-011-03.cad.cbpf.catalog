@@ -11,4 +11,4 @@ Issue #383; actual EXP PR #387, run 48554462058. All five module suites passed a
 
 ## Status
 
-Reserved; implementation pending.
+Implemented shared optional PR base identity in the existing runner, pipeline and plan guard. Source identity remains the actual candidate, and publisher is unchanged. Existing module tests extended for valid EXP PR, missing/wrong base, permanent sources and cross-scope rejection. Candidate qualification pending.

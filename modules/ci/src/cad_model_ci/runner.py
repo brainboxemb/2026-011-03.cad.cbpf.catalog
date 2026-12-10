@@ -57,6 +57,9 @@ def execute(
             test_module(module)
 
     if "build" in selection.tasks and models:
+        source_base_ref = (os.environ.get("GITHUB_BASE_REF") or None
+                           if os.environ.get("GITHUB_EVENT_NAME") == "pull_request"
+                           else None)
         plan = execute_build(
             repo=repo,
             project=project,
@@ -64,6 +67,7 @@ def execute(
             selected_ids=tuple(model.id for model in models),
             namespace=namespace,
             source_ref=selection.branch,
+            source_base_ref=source_base_ref,
             verification=selection.verification or "full",
             qualification=qualification,
             full_models=selection.full_models,

@@ -54,6 +54,32 @@ class BuildPlanTests(unittest.TestCase):
                         resolve_plan(**kwargs, namespace=namespace, source_ref=source)
 
     @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
+    def test_experiment_pr_plan_preserves_temporary_source(self, _source_sha):
+        model = ModelConfig(
+            "box", Path("models/box"),
+            (ModelVariant("box", Path("cbpf/model.py")),), (), ())
+        kwargs = dict(repo=Path("."), project=self.project(), models=(model,),
+                      selected_ids=("box",), namespace="exp",
+                      source_ref="issue/383-experiment", verification="full")
+        plan = resolve_plan(**kwargs, source_base_ref="exp")
+        self.assertEqual(plan["namespace"], "exp")
+        self.assertEqual(plan["source_ref"], "issue/383-experiment")
+        self.assertEqual(plan["source_sha"], "b" * 40)
+        self.assertEqual(plan["models"][0]["built_source_sha"], "b" * 40")
+        for override in (
+            {}, {"source_base_ref": "dev"}, {"source_base_ref": "main"},
+            {"source_base_ref": "exp", "source_ref": "dev"},
+            {"source_base_ref": "exp", "source_ref": "main"},
+            {"source_base_ref": "exp", "source_ref": "build"},
+            {"source_base_ref": "exp", "source_ref": "exp"},
+            {"source_base_ref": "exp", "source_ref": None},
+            {"source_base_ref": "exp", "namespace": "dev"},
+            {"source_base_ref": "exp", "namespace": "test"},
+        ):
+            with self.subTest(override=override), self.assertRaisesRegex(BuildConfigError, "experiment"):
+                resolve_plan(**{**kwargs, **override})
+
+    @patch("cad_model_build.plan.source_sha", return_value="b" * 40)
     def test_exp_regression_uses_same_isolated_namespace(self, _source_sha):
         project = replace(self.project(), forge=ForgePin(
             "brainboxemb/lib.py.cad.cbpf", "a" * 40, "step0121"))

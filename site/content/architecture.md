@@ -275,7 +275,8 @@ EXP uses the same CI runner, build pipeline and publisher. A matching
 regression verification for CAD. Exactly one model owner is active and
 selected; its public variants and internal qualification cases are verified.
 Software-only requests remain possible and produce no CAD plan. A temporary
-PR to EXP uses the persistent request and never publishes. After squash,
+PR to EXP uses the persistent request, retains its actual temporary source
+ref and SHA with explicit EXP base routing, and never publishes. After squash,
 the request still matches. Ordinary EXP CI checks exact source freshness
 and replaces the whole EXP output scope, excluding internal cases and
 preserving MAIN, DEV and TEST. It never schedules DEV qualification or

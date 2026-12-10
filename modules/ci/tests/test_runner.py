@@ -29,6 +29,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(command[:3], [os.sys.executable, "-m", "unittest"])
         self.assertIn(str(Path("modules/build/src").resolve()), env["PYTHONPATH"])
 
+    @patch.dict(os.environ, {}, clear=True)
     @patch("cad_model_ci.runner._run")
     @patch("cad_model_ci.runner.execute_build")
     def test_build_uses_selected_inventory_without_another_process(self, build, run):
@@ -39,8 +40,19 @@ class RunnerTests(unittest.TestCase):
         run.assert_not_called()
         build.assert_called_once_with(
             repo=Path("."), project=self.project, models=models, selected_ids=("box",),
-            namespace="dev", source_ref="dev", verification="full",
+            namespace="dev", source_ref="dev", source_base_ref=None, verification="full",
             qualification=False, full_models=())
+
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request", "GITHUB_BASE_REF": "exp"}, clear=True)
+    @patch("cad_model_ci.runner.execute_build")
+    def test_experiment_pr_passes_real_source_and_base(self, build):
+        execute(repo=Path("."), project=self.project,
+                selection=BuildSelection("issue/383-experiment", (), ("box",),
+                                         ("build",), verification="full"),
+                namespace="exp", modules=(), models=(self.box,))
+        self.assertEqual(build.call_args.kwargs["namespace"], "exp")
+        self.assertEqual(build.call_args.kwargs["source_ref"], "issue/383-experiment")
+        self.assertEqual(build.call_args.kwargs["source_base_ref"], "exp")
 
     @patch("cad_model_ci.runner.execute_build")
     def test_independent_qualification_uses_existing_runner_without_publication_previews(self, build):
