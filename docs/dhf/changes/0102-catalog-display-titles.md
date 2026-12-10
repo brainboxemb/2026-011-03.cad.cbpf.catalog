@@ -15,4 +15,4 @@ Use ordinary engineering titles with spaces and consistent capitalization: CSG C
 
 ## Status
 
-Reserved before implementation.
+Eight presentation files updated; no CAD identity or source edits. Existing Pages metadata test now includes parked public variants and checks titles for concatenated Python-style words; exact-head tests pending.
