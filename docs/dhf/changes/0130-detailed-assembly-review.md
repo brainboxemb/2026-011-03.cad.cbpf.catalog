@@ -14,4 +14,4 @@ The existing named Basic presentation checks prove the exact four group moves an
 
 ## Status
 
-Reserved. Implementation and qualification pending.
+Implemented and merged via #402. Exact candidate `bec6c012e353a2ff895e10ce602ff0f61c6c3e75`, full 48596959129: 309 build tests, 104 original edit/restore transactions, 26 Basic named checks and both independent Basic STEP comparisons, one new named Detailed check per owner (58/61 displayed and restored bodies, signed frames and rear gaps). CAD 269.78 s / pipeline 285.52 s, three workers/six SolidCraft processes. DEV `5954a9e062d974c7092a69961d5b4a2565651950`; ordinary 48598212582 and independent full 48598231523 pending. No new parameter transaction or CAD geometry change. Final acceptance awaits permanent evidence. Performance remains open #10.
