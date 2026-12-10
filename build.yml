@@ -1,9 +1,12 @@
 schema: 1
-branch: issue/178-restore-pages-dispatch
+branch: issue/383-exp-candidate-plan
 
 modules:
+  - build
   - ci
-  - pages
-models: []
+models:
+  - bolted-flange
 tasks:
   - test
+  - build
+verification: full
