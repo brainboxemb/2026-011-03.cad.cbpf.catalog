@@ -10,7 +10,7 @@ from unittest.mock import patch
 from cad_model_build.plan import plan_digest
 from cad_model_ci.verification_history import (
     artifact_names, collect_records, currency, independent_selection_matches,
-    latest_records, read_attempt, render, relevant_change, retrieve, run_identity,
+    latest_records, read_attempt, render, relevant_change, retrieve, retrieve_runs, run_identity,
 )
 
 
@@ -223,6 +223,35 @@ class VerificationHistoryTests(unittest.TestCase):
         self.assertEqual(group["latest"]["workflow"], "failure")
         self.assertEqual(group["full"]["attempt"], 1)
         self.assertEqual(group["full"]["workflow"], "success")
+
+    def test_parallel_retrieval_preserves_rows_and_unavailable_notes(self):
+        self.build(independent=False)
+        runs = [run(number) for number in (10, 11, 12, 13)]
+
+        def fetch(url, token):
+            number = int(url.split("/runs/")[1].split("/")[0])
+            metadata = {"id": number, "head_sha": SHA, "head_branch": "dev",
+                        "repository_id": 1, "head_repository_id": 1}
+            artifacts = [] if number == 11 else [
+                {"name": f"cad-performance-{number}-1", "expired": False,
+                 "workflow_run": metadata}]
+            return {"artifacts": artifacts}
+
+        def download(args, **kwargs):
+            if args[3] == "12":
+                raise OSError("download unavailable")
+            shutil.copytree(self.scope, Path(args[args.index("--dir") + 1]))
+
+        with patch("cad_model_ci.verification_history._json", side_effect=fetch), patch(
+                "cad_model_ci.verification_history.subprocess.run", side_effect=download):
+            serial = retrieve_runs(runs, REPO, "dev", "token", workers=1)
+            parallel = retrieve_runs(runs, REPO, "dev", "token", workers=4)
+        self.assertEqual(serial, parallel)
+        self.assertEqual([row["run"] for row in parallel[0]], [10, 10, 13, 13])
+        self.assertEqual(parallel[2], [
+            "Run 11, attempt 1: no identifiable retained artifact.",
+            "Run 12, attempt 1: evidence unavailable (OSError).",
+        ])
 
     def test_pr_base_identity_and_dispatched_source(self):
         row = run(ref="issue/example")

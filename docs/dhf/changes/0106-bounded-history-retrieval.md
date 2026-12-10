@@ -25,4 +25,4 @@ evidence validation, history window, report interface and promotion boundaries.
 
 ## Status
 
-Reserved; acceptance pending.
+Copied the two exact measured research source blobs, with the correct test-only branch selection. Ordinary CI and permanent gates pending.
