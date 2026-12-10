@@ -12,7 +12,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("lib.py.solidcraft.forge", text)
         self.assertNotIn("python -m scpf", text)
 
-    def test_publication_is_frozen_on_dev(self):
+    def test_only_permanent_dev_build_publication_is_enabled(self):
         import yaml
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
         self.assertIn("false &&", jobs["publish-test"]["if"])
@@ -20,7 +20,7 @@ class WorkflowBoundaryTests(unittest.TestCase):
             dispatch = next(s for s in jobs[job]["steps"] if s.get("name") == "Dispatch Pages")
             self.assertEqual(dispatch["if"], "${{ false }}")
         publish = next(s for s in jobs["build"]["steps"] if s.get("name") == "Publish build scope")
-        self.assertEqual(publish["if"], "${{ false }}")
+        self.assertEqual(publish["if"], "github.ref_name == 'dev'")
         gate = next(s for s in jobs["verify"]["steps"] if s.get("name", "").startswith("Refuse stable promotion"))
         self.assertEqual(gate["if"], "github.base_ref == 'main' && github.head_ref == 'dev'")
         self.assertIn("exit 1", gate["run"])

@@ -129,7 +129,7 @@ rerun the model's design assertions on the host.
 
 ## Publication boundaries
 
-DEV publication is frozen during reduced catalog operation. Direct publication of EXP output is disabled. The offline scope tests check that full replacements of
+DEV permanent build publication is enabled after the complete qualified inventory is restored. Automatic Pages dispatch remains frozen pending the stable workflow review. Direct publication of EXP output is disabled. The offline scope tests check that full replacements of
 main, dev or exp preserve all sibling scopes. A rolling test review candidate
 requires an explicit matching temporary-branch build selection and a build
 plan at the exact checked-out SHA. It never uses EXP as a temporary source.

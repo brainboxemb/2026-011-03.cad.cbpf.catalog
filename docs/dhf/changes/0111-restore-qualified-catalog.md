@@ -10,4 +10,4 @@ Issue #178, maintainer approval 2026-12-10. Base DEV 061c9772bd917adeaae3c3182da
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented candidate: restored 32 parked owner flags, all 33 owners and five software modules explicitly selected. Only permanent DEV build publication enabled, without Pages dispatch. Existing model geometry, verification expectations and toolchain pins unchanged. Candidate full qualification pending.
