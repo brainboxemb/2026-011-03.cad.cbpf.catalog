@@ -23,6 +23,23 @@ verification tolerances, not manufacturing tolerances.
 | V2-06 | Cabinet depth and side depth are separate inputs: rear and shelf follow cabinet depth; side walls, bottom and roof follow side depth. Roof extends 10 front and 1 rear at nominal state; rear panel thickness remains inside cabinet depth. | Existing full edit states; named analytic checks |
 | V2-07 | All 14 named root parameters editable at the specific qualified states below. Restore each to nominal; all 26 physical bodies, identity, interference and applicable geometry remain checked. | Existing 28 edit/restore transactions and seven edited reopens |
 | V2-08 | Nominal 26-body reference parity, including the documented original rear-board discrepancy and separately pinned source correction. | Full STEP/profile contract; no replacement of historical reference |
+| V2-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed cabinet and storage compartment without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 26 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
+
+## Assembly review view
+
+The stored presentation uses the following fixed world Y offsets (mm).
+These are display distances, not physical geometry or root parameters.
+
+| Group | Offset Y |
+|---|---:|
+| GlassFrame | −220 |
+| Window | −150 |
+| HUB75Panels | −75 |
+| WoodFrameV2 (including shelf and dividers) | 0 |
+| CornerBrackets | +200 |
+
+The saved model opens assembled. The exploded PNG is a separate
+presentation artifact; physical STEP and fit verification stay assembled.
 
 ## Qualified input states (not continuous ranges)
 
@@ -59,8 +76,8 @@ directly: clear bay widths (not divider centers), shelf fit and volume,
 vertical stack, panel pitch, separate depth datums, bracket seats, mitred glazing and rounded cut areas.
 It imports no model code and uses the existing model-owned test adapter.
 In full verification, REUSE_ASSEMBLY_EDITS attaches each named assertion to
-its existing edit observation: no extra parameter transaction or native
-query is required by these assertions. Focused verification can exercise
+its existing edit observation: no extra parameter transaction is required.
+V2-09 adds native presentation queries and verifies restoration. Focused verification can exercise
 all fourteen named changed states directly. Full verification additionally preserves
 all 28 states, seven edited reopens, native interference and reference checks.
 
