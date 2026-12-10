@@ -6,6 +6,10 @@ and [glazing](../scpf/assemblies/glass_frame.py), the clarified bracket-seat
 binding recorded in [verification.md](../../../../docs/dhf/history/design/models/assemblies/wood_leddisplay_V1/verification.md), and the pinned
 production STEP define the independent expectations.
 
+The Basic representation is the original 23-body clearance model. The Detailed
+representation uses the same cabinet and the purchased panel's eight-body
+geometry, rather than a second cabinet design.
+
 Dimensions are in mm and volumes in mm³. Nominal and edited geometry use
 0.0001 mm and 0.05 mm³ acceptance tolerances. The independent production
 reference uses 0.05 mm deviation, 0.05 mm³ volume tolerance and 0.25 mm
@@ -22,6 +26,32 @@ sample spacing. These are verification limits, not manufacturing tolerances.
 | V1-07 | Twelve root inputs editable at the specific qualified values below. Restore nominal after each changed state. Preserve all physical geometry, ownership and fit; independently reopen the five existing representative states. | 24 full native transactions, named model checks and persistence contract |
 | V1-08 | Nominal geometry matches the immutable 23-body production STEP at the stated tolerances; retain independent profiles and existing linked-definition comparison proof. | Full STEP comparison and reference contract |
 | V1-09 | Stored Assembly review view separates the glazing, window, five panels and eight brackets from the fixed wood frame without changing the physical assembly. | In the existing panel-recess changed state, select the persisted native view, verify four exact group moves, all 23 body envelopes and volumes, physical transforms and BOM. Restore assembled in a finally block and verify original envelopes and complete interference. |
+
+## Detailed representation
+
+The Detailed variant retains the same twelve root cabinet dimensions and
+five linked panel occurrences. It contains 58 closed bodies: the same
+18 non-panel bodies and five sets of eight purchased panel bodies
+(housing including locator pins, two data connectors, one power connector
+and four orientation marks). The panel geometry is fixed; the cabinet's
+existing twelve input edits and restores move the relevant occurrences.
+
+| ID | Independent expected result | Verification |
+|---|---|---|
+| V1-D01 | 23 physical placements, 58 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all body bounds, volumes and applicable colors; complete interference with no positive-volume overlaps. |
+| V1-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=100; gaps 57.5, 61.73 and 65 mm respectively. | Check the independently located native body bounds and rear board plane at nominal and all existing edited states. |
+| V1-D03 | All twelve cabinet edits and restores retain the independent physical expectations and full assembly fit; same five representative edited reopens as Basic. | Explicit multi-body placement expectations in detailed.expected.yml, native parameter transactions, save/reopen and complete interference checks. |
+
+The Detailed checks derive panel-local geometry from the accepted purchased
+panel specification and the independently defined cabinet frames. Cabinet
+dimensions, bracket axes and edited states retain the Basic expectations.
+The original production STEP describes the Basic envelope, not the
+Detailed representation; its independent comparison remains required
+for Basic. No new Detailed production STEP or measured plug clearance is
+claimed. The purchased panel's separate verification covers its mounting
+bores and socket geometry. Mating connectors, cable bends, actual fasteners,
+insertion access and electrical chain assignment remain outside this
+check.
 
 ## Panel orientation and front clearance
 

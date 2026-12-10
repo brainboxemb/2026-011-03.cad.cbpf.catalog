@@ -1,0 +1,3697 @@
+# Independent V1 Detailed representation expectations.
+# Cabinet: model.expected.yml (same accepted geometry and edit states).
+# Panels: ../../../components/hub75_panel/verify/detailed.expected.yml, nominal
+# local body envelopes mapped through the independently specified signed frames.
+# Panel-local bores and socket geometry are covered by the purchased component.
+# Repeated whole placement rows are shared by YAML anchors, not observed output.
+tolerance_mm: 0.0001
+tolerance_mm3: 0.05
+unordered_bodies: true
+
+assembly: &nominal_assembly
+  linked_bore_definitions: [bracket]
+  placements:
+    - &window_1
+      label: "Window"
+      definition: "Board"
+      definition_key: "window"
+      parent_definition: "Hub75DisplayCase"
+      no_children: true
+      frame:
+        origin: [0, 12, 13]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-420, 12, 13]
+      maximum: [420, 16, 373]
+      volume_mm3: 1209600
+      material: "Plexiglass"
+      density_g_cm3: 1.19
+      color: "#B7DAEF"
+    - &glassbottom_2
+      label: "GlassBottom"
+      definition: "GlassStrip"
+      definition_key: "horizontal"
+      parent_definition: "GlassFrame"
+      no_children: true
+      frame:
+        origin: [0, 0, 12]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-422, 0, 12]
+      maximum: [422, 12, 24]
+      volume_mm3: 119808
+      material: "PINE glazing horizontal"
+      density_g_cm3: 0.55
+      color: "#E3BF80"
+    - &glasstop_3
+      label: "GlassTop"
+      definition: "GlassStrip"
+      definition_key: "horizontal"
+      parent_definition: "GlassFrame"
+      no_children: true
+      frame:
+        origin: [0, 12, 374]
+        x: [1, 0, 0]
+        "y": [0, -1, 0]
+        z: [0, 0, -1]
+      closed: true
+      minimum: [-422, 0, 362]
+      maximum: [422, 12, 374]
+      volume_mm3: 119808
+      material: "PINE glazing horizontal"
+      density_g_cm3: 0.55
+      color: "#E3BF80"
+    - &glassleft_4
+      label: "GlassLeft"
+      definition: "GlassStrip"
+      definition_key: "vertical"
+      parent_definition: "GlassFrame"
+      no_children: true
+      frame:
+        origin: [-422, 0, 193]
+        x: [0, 0, -1]
+        "y": [0, 1, 0]
+        z: [1, 0, 0]
+      closed: true
+      minimum: [-422, 0, 12]
+      maximum: [-410, 12, 374]
+      volume_mm3: 50400
+      material: "PINE glazing vertical"
+      density_g_cm3: 0.55
+      color: "#A9793E"
+    - &glassright_5
+      label: "GlassRight"
+      definition: "GlassStrip"
+      definition_key: "vertical"
+      parent_definition: "GlassFrame"
+      no_children: true
+      frame:
+        origin: [422, 0, 193]
+        x: [0, 0, 1]
+        "y": [0, 1, 0]
+        z: [-1, 0, 0]
+      closed: true
+      minimum: [410, 0, 12]
+      maximum: [422, 12, 374]
+      volume_mm3: 50400
+      material: "PINE glazing vertical"
+      density_g_cm3: 0.55
+      color: "#A9793E"
+    - &topleft_front_6
+      label: "TopLeft-Front"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [-434, 12, 386]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-446, 0, 326]
+      maximum: [-374, 24, 398]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &topleft_rear_7
+      label: "TopLeft-Rear"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [-434, 88, 386]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-446, 76, 326]
+      maximum: [-374, 100, 398]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &topright_front_8
+      label: "TopRight-Front"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [434, 12, 386]
+        x: [0, 0, -1]
+        "y": [0, 1, 0]
+        z: [1, 0, 0]
+      closed: true
+      minimum: [374, 0, 326]
+      maximum: [446, 24, 398]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &topright_rear_9
+      label: "TopRight-Rear"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [434, 88, 386]
+        x: [0, 0, -1]
+        "y": [0, 1, 0]
+        z: [1, 0, 0]
+      closed: true
+      minimum: [374, 76, 326]
+      maximum: [446, 100, 398]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &bottomright_front_10
+      label: "BottomRight-Front"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [434, 12, 0]
+        x: [-1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, -1]
+      closed: true
+      minimum: [374, 0, -12]
+      maximum: [446, 24, 60]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &bottomright_rear_11
+      label: "BottomRight-Rear"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [434, 88, 0]
+        x: [-1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, -1]
+      closed: true
+      minimum: [374, 76, -12]
+      maximum: [446, 100, 60]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &bottomleft_front_12
+      label: "BottomLeft-Front"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [-434, 12, 0]
+        x: [0, 0, 1]
+        "y": [0, 1, 0]
+        z: [-1, 0, 0]
+      closed: true
+      minimum: [-446, 0, -12]
+      maximum: [-374, 24, 60]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &bottomleft_rear_13
+      label: "BottomLeft-Rear"
+      definition: "CornerBracket"
+      definition_key: "bracket"
+      parent_definition: "CornerBrackets"
+      no_children: true
+      frame:
+        origin: [-434, 88, 0]
+        x: [0, 0, 1]
+        "y": [0, 1, 0]
+        z: [-1, 0, 0]
+      closed: true
+      minimum: [-446, 76, -12]
+      maximum: [-374, 100, 60]
+      volume_mm3: 35136.38448349045
+      local_cylinder_axes:
+        - axis: "z"
+          point_mm: [24, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -24]
+          radius_mm: 2.7
+        - axis: "z"
+          point_mm: [42, 0, 0]
+          radius_mm: 2.7
+        - axis: "x"
+          point_mm: [0, 0, -42]
+          radius_mm: 2.7
+    - &bottom_14
+      label: "Bottom"
+      definition: "Board"
+      definition_key: "bottom"
+      parent_definition: "WoodFrame"
+      no_children: true
+      frame:
+        origin: [0, 0, 0]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-434, 0, 0]
+      maximum: [434, 100, 12]
+      volume_mm3: 1040913.2741228718
+      material: "LIGHTPLY bottom"
+      density_g_cm3: 0.55
+      color: "#CBA36B"
+    - &left_15
+      label: "Left"
+      definition: "Board"
+      definition_key: "side"
+      parent_definition: "WoodFrame"
+      no_children: true
+      frame:
+        origin: [-428, 0, 12]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-434, 0, 12]
+      maximum: [-422, 100, 374]
+      volume_mm3: 434400
+      material: "LIGHTPLY side board"
+      density_g_cm3: 0.55
+      color: "#CBA36B"
+    - &right_16
+      label: "Right"
+      definition: "Board"
+      definition_key: "side"
+      parent_definition: "WoodFrame"
+      no_children: true
+      frame:
+        origin: [428, 0, 12]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [422, 0, 12]
+      maximum: [434, 100, 374]
+      volume_mm3: 434400
+      material: "LIGHTPLY side board"
+      density_g_cm3: 0.55
+      color: "#CBA36B"
+    - &roof_17
+      label: "Roof"
+      definition: "Board"
+      definition_key: "roof"
+      parent_definition: "WoodFrame"
+      no_children: true
+      frame:
+        origin: [0, -10, 374]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-434, -10, 374]
+      maximum: [434, 110, 386]
+      volume_mm3: 1249095.9289474462
+      material: "LIGHTPLY roof"
+      density_g_cm3: 0.55
+      color: "#CBA36B"
+    - &rear_18
+      label: "Rear"
+      definition: "Board"
+      definition_key: "rear"
+      parent_definition: "WoodFrame"
+      no_children: true
+      frame:
+        origin: [0, 100, 0]
+        x: [1, 0, 0]
+        "y": [0, 1, 0]
+        z: [0, 0, 1]
+      closed: true
+      minimum: [-434, 100, 0]
+      maximum: [434, 109, 374]
+      volume_mm3: 2921688
+      material: "LIGHTPLY rear"
+      density_g_cm3: 0.55
+      color: "#A87D4D"
+    - &panel_1_19
+      label: "Panel-1"
+      definition: "Hub75Panel"
+      definition_key: "panel"
+      parent_definition: "HUB75Panels"
+      no_children: true
+      frame:
+        origin: [-320, 25, 193]
+        x: [-1, 0, 0]
+        "y": [0, 0, 1]
+        z: [0, 1, 0]
+      bodies:
+        - closed: true
+          minimum: [-399.85, 25, 33.145]
+          maximum: [-240.15, 42.5, 352.855]
+          volume_mm3: 321824.066089855
+          color: "#B8B8B8"
+        - closed: true
+          minimum: [-333.95, 27.63, 74.75]
+          maximum: [-306.05, 38.27, 84.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-333.95, 27.63, 301.75]
+          maximum: [-306.05, 38.27, 311.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-353.449375, 28, 151.029]
+          maximum: [-340.449375, 35, 171.029]
+          volume_mm3: 1819.9999999999998
+        - closed: true
+          minimum: [-286.2, 27, 298.94]
+          maximum: [-277.8, 27.1, 314.06]
+          volume_mm3: 5.538960000000001
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-286.2, 27, 65.92341025]
+          maximum: [-277.8, 27.1, 81.04341025]
+          volume_mm3: 5.538960000000002
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-375.3734375, 27, 227.96375]
+          maximum: [-357.3734375, 27.1, 237.96375]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-375.3734375, 27, 68.48341025]
+          maximum: [-357.3734375, 27.1, 78.48341025]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+    - &panel_2_20
+      label: "Panel-2"
+      definition: "Hub75Panel"
+      definition_key: "panel"
+      parent_definition: "HUB75Panels"
+      no_children: true
+      frame:
+        origin: [-160, 25, 193]
+        x: [1, 0, 0]
+        "y": [0, 0, -1]
+        z: [0, 1, 0]
+      bodies:
+        - closed: true
+          minimum: [-239.85, 25, 33.145]
+          maximum: [-80.15, 42.5, 352.855]
+          volume_mm3: 321824.066089855
+          color: "#B8B8B8"
+        - closed: true
+          minimum: [-173.95, 27.63, 301.75]
+          maximum: [-146.05, 38.27, 311.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-173.95, 27.63, 74.75]
+          maximum: [-146.05, 38.27, 84.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-139.550625, 28, 214.971]
+          maximum: [-126.550625, 35, 234.971]
+          volume_mm3: 1819.9999999999998
+        - closed: true
+          minimum: [-202.2, 27, 71.94]
+          maximum: [-193.8, 27.1, 87.06]
+          volume_mm3: 5.538960000000001
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-202.2, 27, 304.95658975]
+          maximum: [-193.8, 27.1, 320.07658975]
+          volume_mm3: 5.538960000000002
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-122.6265625, 27, 148.03625]
+          maximum: [-104.6265625, 27.1, 158.03625]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-122.6265625, 27, 307.51658975]
+          maximum: [-104.6265625, 27.1, 317.51658975]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+    - &panel_3_21
+      label: "Panel-3"
+      definition: "Hub75Panel"
+      definition_key: "panel"
+      parent_definition: "HUB75Panels"
+      no_children: true
+      frame:
+        origin: [0, 25, 193]
+        x: [-1, 0, 0]
+        "y": [0, 0, 1]
+        z: [0, 1, 0]
+      bodies:
+        - closed: true
+          minimum: [-79.85, 25, 33.145]
+          maximum: [79.85, 42.5, 352.855]
+          volume_mm3: 321824.066089855
+          color: "#B8B8B8"
+        - closed: true
+          minimum: [-13.95, 27.63, 74.75]
+          maximum: [13.95, 38.27, 84.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-13.95, 27.63, 301.75]
+          maximum: [13.95, 38.27, 311.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [-33.449375, 28, 151.029]
+          maximum: [-20.449375, 35, 171.029]
+          volume_mm3: 1819.9999999999998
+        - closed: true
+          minimum: [33.8, 27, 298.94]
+          maximum: [42.2, 27.1, 314.06]
+          volume_mm3: 5.538960000000001
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [33.8, 27, 65.92341025]
+          maximum: [42.2, 27.1, 81.04341025]
+          volume_mm3: 5.538960000000002
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-55.3734375, 27, 227.96375]
+          maximum: [-37.3734375, 27.1, 237.96375]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [-55.3734375, 27, 68.48341025]
+          maximum: [-37.3734375, 27.1, 78.48341025]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+    - &panel_4_22
+      label: "Panel-4"
+      definition: "Hub75Panel"
+      definition_key: "panel"
+      parent_definition: "HUB75Panels"
+      no_children: true
+      frame:
+        origin: [160, 25, 193]
+        x: [1, 0, 0]
+        "y": [0, 0, -1]
+        z: [0, 1, 0]
+      bodies:
+        - closed: true
+          minimum: [80.15, 25, 33.145]
+          maximum: [239.85, 42.5, 352.855]
+          volume_mm3: 321824.066089855
+          color: "#B8B8B8"
+        - closed: true
+          minimum: [146.05, 27.63, 301.75]
+          maximum: [173.95, 38.27, 311.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [146.05, 27.63, 74.75]
+          maximum: [173.95, 38.27, 84.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [180.449375, 28, 214.971]
+          maximum: [193.449375, 35, 234.971]
+          volume_mm3: 1819.9999999999998
+        - closed: true
+          minimum: [117.8, 27, 71.94]
+          maximum: [126.2, 27.1, 87.06]
+          volume_mm3: 5.538960000000001
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [117.8, 27, 304.95658975]
+          maximum: [126.2, 27.1, 320.07658975]
+          volume_mm3: 5.538960000000002
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [197.3734375, 27, 148.03625]
+          maximum: [215.3734375, 27.1, 158.03625]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [197.3734375, 27, 307.51658975]
+          maximum: [215.3734375, 27.1, 317.51658975]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+    - &panel_5_23
+      label: "Panel-5"
+      definition: "Hub75Panel"
+      definition_key: "panel"
+      parent_definition: "HUB75Panels"
+      no_children: true
+      frame:
+        origin: [320, 25, 193]
+        x: [-1, 0, 0]
+        "y": [0, 0, 1]
+        z: [0, 1, 0]
+      bodies:
+        - closed: true
+          minimum: [240.15, 25, 33.145]
+          maximum: [399.85, 42.5, 352.855]
+          volume_mm3: 321824.066089855
+          color: "#B8B8B8"
+        - closed: true
+          minimum: [306.05, 27.63, 74.75]
+          maximum: [333.95, 38.27, 84.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [306.05, 27.63, 301.75]
+          maximum: [333.95, 38.27, 311.25]
+          volume_mm3: 2768.8607279999997
+        - closed: true
+          minimum: [286.550625, 28, 151.029]
+          maximum: [299.550625, 35, 171.029]
+          volume_mm3: 1819.9999999999998
+        - closed: true
+          minimum: [353.8, 27, 298.94]
+          maximum: [362.2, 27.1, 314.06]
+          volume_mm3: 5.538960000000001
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [353.8, 27, 65.92341025]
+          maximum: [362.2, 27.1, 81.04341025]
+          volume_mm3: 5.538960000000002
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [264.6265625, 27, 227.96375]
+          maximum: [282.6265625, 27.1, 237.96375]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+        - closed: true
+          minimum: [264.6265625, 27, 68.48341025]
+          maximum: [282.6265625, 27.1, 78.48341025]
+          volume_mm3: 7.85
+          color: "#FFFFFF"
+  contacts: []
+
+parameters:
+  opening_width_mm:
+    unit: "mm"
+    value: 844
+  opening_height_mm:
+    unit: "mm"
+    value: 362
+  panel_recess_depth_mm:
+    unit: "mm"
+    value: 25
+  frame_wood_thickness_mm:
+    unit: "mm"
+    value: 12
+  panel_wood_thickness_mm:
+    unit: "mm"
+    value: 9
+  cabinet_depth_mm:
+    unit: "mm"
+    value: 100
+  roof_front_overhang_mm:
+    unit: "mm"
+    value: 10
+  roof_rear_overhang_mm:
+    unit: "mm"
+    value: 1
+  corner_radius_mm:
+    unit: "mm"
+    value: 4
+  bracket_width_mm:
+    unit: "mm"
+    value: 24
+  glazing_wood_width_mm:
+    unit: "mm"
+    value: 12
+  glazing_wood_depth_mm:
+    unit: "mm"
+    value: 12
+
+edits:
+  - name: "frame_wood_thickness_mm"
+    value: 13
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - &window_24
+          label: "Window"
+          definition: "Board"
+          definition_key: "window"
+          parent_definition: "Hub75DisplayCase"
+          no_children: true
+          frame:
+            origin: [0, 12, 14]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-420, 12, 14]
+          maximum: [420, 16, 374]
+          volume_mm3: 1209600
+          material: "Plexiglass"
+          density_g_cm3: 1.19
+          color: "#B7DAEF"
+        - &glassbottom_25
+          label: "GlassBottom"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 13]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-422, 0, 13]
+          maximum: [422, 12, 25]
+          volume_mm3: 119808
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glasstop_26
+          label: "GlassTop"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 12, 375]
+            x: [1, 0, 0]
+            "y": [0, -1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [-422, 0, 363]
+          maximum: [422, 12, 375]
+          volume_mm3: 119808
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glassleft_27
+          label: "GlassLeft"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [-422, 0, 194]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [-422, 0, 13]
+          maximum: [-410, 12, 375]
+          volume_mm3: 50400
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &glassright_28
+          label: "GlassRight"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [422, 0, 194]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [410, 0, 13]
+          maximum: [422, 12, 375]
+          volume_mm3: 50400
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &topleft_front_29
+          label: "TopLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-435, 12, 388]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-447, 0, 328]
+          maximum: [-375, 24, 400]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &topleft_rear_30
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-435, 88, 388]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-447, 76, 328]
+          maximum: [-375, 100, 400]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &topright_front_31
+          label: "TopRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [435, 12, 388]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [375, 0, 328]
+          maximum: [447, 24, 400]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &topright_rear_32
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [435, 88, 388]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [375, 76, 328]
+          maximum: [447, 100, 400]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &bottomright_front_33
+          label: "BottomRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [435, 12, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [375, 0, -12]
+          maximum: [447, 24, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &bottomright_rear_34
+          label: "BottomRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [435, 88, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [375, 76, -12]
+          maximum: [447, 100, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &bottomleft_front_35
+          label: "BottomLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-435, 12, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-447, 0, -12]
+          maximum: [-375, 24, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &bottomleft_rear_36
+          label: "BottomLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-435, 88, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-447, 76, -12]
+          maximum: [-375, 100, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [25, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -25]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [43, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -43]
+              radius_mm: 2.7
+        - &bottom_37
+          label: "Bottom"
+          definition: "Board"
+          definition_key: "bottom"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-435, 0, 0]
+          maximum: [435, 100, 13]
+          volume_mm3: 1130313.274122872
+          material: "LIGHTPLY bottom"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &left_38
+          label: "Left"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [-428.5, 0, 13]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-435, 0, 13]
+          maximum: [-422, 100, 375]
+          volume_mm3: 470600
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &right_39
+          label: "Right"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [428.5, 0, 13]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [422, 0, 13]
+          maximum: [435, 100, 375]
+          volume_mm3: 470600
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &roof_40
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 375]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-435, -10, 375]
+          maximum: [435, 110, 388]
+          volume_mm3: 1356375.9289474462
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &rear_41
+          label: "Rear"
+          definition: "Board"
+          definition_key: "rear"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 100, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-435, 100, 0]
+          maximum: [435, 109, 375]
+          volume_mm3: 2936250
+          material: "LIGHTPLY rear"
+          density_g_cm3: 0.55
+          color: "#A87D4D"
+        - &panel_1_42
+          label: "Panel-1"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-320, 25, 194]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-399.85, 25, 34.145]
+              maximum: [-240.15, 42.5, 353.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-333.95, 27.63, 75.75]
+              maximum: [-306.05, 38.27, 85.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-333.95, 27.63, 302.75]
+              maximum: [-306.05, 38.27, 312.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-353.449375, 28, 152.029]
+              maximum: [-340.449375, 35, 172.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-286.2, 27, 299.94]
+              maximum: [-277.8, 27.1, 315.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-286.2, 27, 66.92341025]
+              maximum: [-277.8, 27.1, 82.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 27, 228.96375]
+              maximum: [-357.3734375, 27.1, 238.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 27, 69.48341025]
+              maximum: [-357.3734375, 27.1, 79.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_2_43
+          label: "Panel-2"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-160, 25, 194]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-239.85, 25, 34.145]
+              maximum: [-80.15, 42.5, 353.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-173.95, 27.63, 302.75]
+              maximum: [-146.05, 38.27, 312.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-173.95, 27.63, 75.75]
+              maximum: [-146.05, 38.27, 85.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-139.550625, 28, 215.971]
+              maximum: [-126.550625, 35, 235.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-202.2, 27, 72.94]
+              maximum: [-193.8, 27.1, 88.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-202.2, 27, 305.95658975]
+              maximum: [-193.8, 27.1, 321.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 27, 149.03625]
+              maximum: [-104.6265625, 27.1, 159.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 27, 308.51658975]
+              maximum: [-104.6265625, 27.1, 318.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_3_44
+          label: "Panel-3"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [0, 25, 194]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-79.85, 25, 34.145]
+              maximum: [79.85, 42.5, 353.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-13.95, 27.63, 75.75]
+              maximum: [13.95, 38.27, 85.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-13.95, 27.63, 302.75]
+              maximum: [13.95, 38.27, 312.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-33.449375, 28, 152.029]
+              maximum: [-20.449375, 35, 172.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [33.8, 27, 299.94]
+              maximum: [42.2, 27.1, 315.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [33.8, 27, 66.92341025]
+              maximum: [42.2, 27.1, 82.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 27, 228.96375]
+              maximum: [-37.3734375, 27.1, 238.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 27, 69.48341025]
+              maximum: [-37.3734375, 27.1, 79.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_4_45
+          label: "Panel-4"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [160, 25, 194]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [80.15, 25, 34.145]
+              maximum: [239.85, 42.5, 353.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [146.05, 27.63, 302.75]
+              maximum: [173.95, 38.27, 312.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [146.05, 27.63, 75.75]
+              maximum: [173.95, 38.27, 85.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [180.449375, 28, 215.971]
+              maximum: [193.449375, 35, 235.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [117.8, 27, 72.94]
+              maximum: [126.2, 27.1, 88.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [117.8, 27, 305.95658975]
+              maximum: [126.2, 27.1, 321.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 27, 149.03625]
+              maximum: [215.3734375, 27.1, 159.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 27, 308.51658975]
+              maximum: [215.3734375, 27.1, 318.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_5_46
+          label: "Panel-5"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [320, 25, 194]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [240.15, 25, 34.145]
+              maximum: [399.85, 42.5, 353.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [306.05, 27.63, 75.75]
+              maximum: [333.95, 38.27, 85.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [306.05, 27.63, 302.75]
+              maximum: [333.95, 38.27, 312.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [286.550625, 28, 152.029]
+              maximum: [299.550625, 35, 172.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [353.8, 27, 299.94]
+              maximum: [362.2, 27.1, 315.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [353.8, 27, 66.92341025]
+              maximum: [362.2, 27.1, 82.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 27, 228.96375]
+              maximum: [282.6265625, 27.1, 238.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 27, 69.48341025]
+              maximum: [282.6265625, 27.1, 79.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+      contacts: []
+  - name: "frame_wood_thickness_mm"
+    value: 12
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "corner_radius_mm"
+    value: 5
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - &topleft_front_47
+          label: "TopLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 12, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 0, 326]
+          maximum: [-374, 24, 398]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topleft_rear_48
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 88, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 76, 326]
+          maximum: [-374, 100, 398]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_front_49
+          label: "TopRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 12, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 0, 326]
+          maximum: [446, 24, 398]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_rear_50
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 88, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 76, 326]
+          maximum: [446, 100, 398]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_front_51
+          label: "BottomRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 12, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [374, 0, -12]
+          maximum: [446, 24, 60]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_rear_52
+          label: "BottomRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 88, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [374, 76, -12]
+          maximum: [446, 100, 60]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_front_53
+          label: "BottomLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 12, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-446, 0, -12]
+          maximum: [-374, 24, 60]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_rear_54
+          label: "BottomLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 88, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-446, 76, -12]
+          maximum: [-374, 100, 60]
+          volume_mm3: 35182.89299351899
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottom_55
+          label: "Bottom"
+          definition: "Board"
+          definition_key: "bottom"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 0, 0]
+          maximum: [434, 100, 12]
+          volume_mm3: 1040526.9908169872
+          material: "LIGHTPLY bottom"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - *left_15
+        - *right_16
+        - &roof_56
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 374]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, -10, 374]
+          maximum: [434, 110, 386]
+          volume_mm3: 1248632.3889803847
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "corner_radius_mm"
+    value: 4
+    assembly: *nominal_assembly
+  - name: "bracket_width_mm"
+    value: 26
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - &topleft_front_57
+          label: "TopLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 13, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 0, 326]
+          maximum: [-374, 26, 398]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topleft_rear_58
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 87, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 74, 326]
+          maximum: [-374, 100, 398]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_front_59
+          label: "TopRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 13, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 0, 326]
+          maximum: [446, 26, 398]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_rear_60
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 87, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 74, 326]
+          maximum: [446, 100, 398]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_front_61
+          label: "BottomRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 13, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [374, 0, -12]
+          maximum: [446, 26, 60]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_rear_62
+          label: "BottomRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 87, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [374, 74, -12]
+          maximum: [446, 100, 60]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_front_63
+          label: "BottomLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 13, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-446, 0, -12]
+          maximum: [-374, 26, 60]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_rear_64
+          label: "BottomLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 87, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-446, 74, -12]
+          maximum: [-374, 100, 60]
+          volume_mm3: 38256.53174226175
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - *roof_17
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "bracket_width_mm"
+    value: 24
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "opening_width_mm"
+    value: 854
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - &glassbottom_65
+          label: "GlassBottom"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-427, 0, 12]
+          maximum: [427, 12, 24]
+          volume_mm3: 121248
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glasstop_66
+          label: "GlassTop"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 12, 374]
+            x: [1, 0, 0]
+            "y": [0, -1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [-427, 0, 362]
+          maximum: [427, 12, 374]
+          volume_mm3: 121248
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glassleft_67
+          label: "GlassLeft"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [-427, 0, 193]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [-427, 0, 12]
+          maximum: [-415, 12, 374]
+          volume_mm3: 50400
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &glassright_68
+          label: "GlassRight"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [427, 0, 193]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [415, 0, 12]
+          maximum: [427, 12, 374]
+          volume_mm3: 50400
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &topleft_front_69
+          label: "TopLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-439, 12, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-451, 0, 326]
+          maximum: [-379, 24, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topleft_rear_70
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-439, 88, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-451, 76, 326]
+          maximum: [-379, 100, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_front_71
+          label: "TopRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [439, 12, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [379, 0, 326]
+          maximum: [451, 24, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_rear_72
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [439, 88, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [379, 76, 326]
+          maximum: [451, 100, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_front_73
+          label: "BottomRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [439, 12, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [379, 0, -12]
+          maximum: [451, 24, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomright_rear_74
+          label: "BottomRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [439, 88, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [379, 76, -12]
+          maximum: [451, 100, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_front_75
+          label: "BottomLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-439, 12, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-451, 0, -12]
+          maximum: [-379, 24, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottomleft_rear_76
+          label: "BottomLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-439, 88, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-451, 76, -12]
+          maximum: [-379, 100, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottom_77
+          label: "Bottom"
+          definition: "Board"
+          definition_key: "bottom"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-439, 0, 0]
+          maximum: [439, 100, 12]
+          volume_mm3: 1052913.274122872
+          material: "LIGHTPLY bottom"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &left_78
+          label: "Left"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [-433, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-439, 0, 12]
+          maximum: [-427, 100, 374]
+          volume_mm3: 434400
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &right_79
+          label: "Right"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [433, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [427, 0, 12]
+          maximum: [439, 100, 374]
+          volume_mm3: 434400
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &roof_80
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 374]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-439, -10, 374]
+          maximum: [439, 110, 386]
+          volume_mm3: 1263495.9289474462
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &rear_81
+          label: "Rear"
+          definition: "Board"
+          definition_key: "rear"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 100, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-439, 100, 0]
+          maximum: [439, 109, 374]
+          volume_mm3: 2955348
+          material: "LIGHTPLY rear"
+          density_g_cm3: 0.55
+          color: "#A87D4D"
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "opening_width_mm"
+    value: 844
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "opening_height_mm"
+    value: 366
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - &window_82
+          label: "Window"
+          definition: "Board"
+          definition_key: "window"
+          parent_definition: "Hub75DisplayCase"
+          no_children: true
+          frame:
+            origin: [0, 12, 15]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-420, 12, 15]
+          maximum: [420, 16, 375]
+          volume_mm3: 1209600
+          material: "Plexiglass"
+          density_g_cm3: 1.19
+          color: "#B7DAEF"
+        - *glassbottom_2
+        - &glasstop_83
+          label: "GlassTop"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 12, 378]
+            x: [1, 0, 0]
+            "y": [0, -1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [-422, 0, 366]
+          maximum: [422, 12, 378]
+          volume_mm3: 119808
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glassleft_84
+          label: "GlassLeft"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [-422, 0, 195]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [-422, 0, 12]
+          maximum: [-410, 12, 378]
+          volume_mm3: 50976
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &glassright_85
+          label: "GlassRight"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [422, 0, 195]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [410, 0, 12]
+          maximum: [422, 12, 378]
+          volume_mm3: 50976
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &topleft_front_86
+          label: "TopLeft-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 12, 390]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 0, 330]
+          maximum: [-374, 24, 402]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topleft_rear_87
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 88, 390]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 76, 330]
+          maximum: [-374, 100, 402]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_front_88
+          label: "TopRight-Front"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 12, 390]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 0, 330]
+          maximum: [446, 24, 402]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &topright_rear_89
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 88, 390]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 76, 330]
+          maximum: [446, 100, 402]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - &left_90
+          label: "Left"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [-428, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 0, 12]
+          maximum: [-422, 100, 378]
+          volume_mm3: 439200
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &right_91
+          label: "Right"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [428, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [422, 0, 12]
+          maximum: [434, 100, 378]
+          volume_mm3: 439200
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &roof_92
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 378]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, -10, 378]
+          maximum: [434, 110, 390]
+          volume_mm3: 1249095.9289474462
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &rear_93
+          label: "Rear"
+          definition: "Board"
+          definition_key: "rear"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 100, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 100, 0]
+          maximum: [434, 109, 378]
+          volume_mm3: 2952936
+          material: "LIGHTPLY rear"
+          density_g_cm3: 0.55
+          color: "#A87D4D"
+        - &panel_1_94
+          label: "Panel-1"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-320, 25, 195]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-399.85, 25, 35.145]
+              maximum: [-240.15, 42.5, 354.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-333.95, 27.63, 76.75]
+              maximum: [-306.05, 38.27, 86.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-333.95, 27.63, 303.75]
+              maximum: [-306.05, 38.27, 313.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-353.449375, 28, 153.029]
+              maximum: [-340.449375, 35, 173.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-286.2, 27, 300.94]
+              maximum: [-277.8, 27.1, 316.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-286.2, 27, 67.92341025]
+              maximum: [-277.8, 27.1, 83.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 27, 229.96375]
+              maximum: [-357.3734375, 27.1, 239.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 27, 70.48341025]
+              maximum: [-357.3734375, 27.1, 80.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_2_95
+          label: "Panel-2"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-160, 25, 195]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-239.85, 25, 35.145]
+              maximum: [-80.15, 42.5, 354.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-173.95, 27.63, 303.75]
+              maximum: [-146.05, 38.27, 313.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-173.95, 27.63, 76.75]
+              maximum: [-146.05, 38.27, 86.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-139.550625, 28, 216.971]
+              maximum: [-126.550625, 35, 236.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-202.2, 27, 73.94]
+              maximum: [-193.8, 27.1, 89.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-202.2, 27, 306.95658975]
+              maximum: [-193.8, 27.1, 322.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 27, 150.03625]
+              maximum: [-104.6265625, 27.1, 160.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 27, 309.51658975]
+              maximum: [-104.6265625, 27.1, 319.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_3_96
+          label: "Panel-3"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [0, 25, 195]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-79.85, 25, 35.145]
+              maximum: [79.85, 42.5, 354.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-13.95, 27.63, 76.75]
+              maximum: [13.95, 38.27, 86.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-13.95, 27.63, 303.75]
+              maximum: [13.95, 38.27, 313.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-33.449375, 28, 153.029]
+              maximum: [-20.449375, 35, 173.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [33.8, 27, 300.94]
+              maximum: [42.2, 27.1, 316.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [33.8, 27, 67.92341025]
+              maximum: [42.2, 27.1, 83.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 27, 229.96375]
+              maximum: [-37.3734375, 27.1, 239.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 27, 70.48341025]
+              maximum: [-37.3734375, 27.1, 80.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_4_97
+          label: "Panel-4"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [160, 25, 195]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [80.15, 25, 35.145]
+              maximum: [239.85, 42.5, 354.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [146.05, 27.63, 303.75]
+              maximum: [173.95, 38.27, 313.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [146.05, 27.63, 76.75]
+              maximum: [173.95, 38.27, 86.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [180.449375, 28, 216.971]
+              maximum: [193.449375, 35, 236.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [117.8, 27, 73.94]
+              maximum: [126.2, 27.1, 89.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [117.8, 27, 306.95658975]
+              maximum: [126.2, 27.1, 322.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 27, 150.03625]
+              maximum: [215.3734375, 27.1, 160.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 27, 309.51658975]
+              maximum: [215.3734375, 27.1, 319.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_5_98
+          label: "Panel-5"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [320, 25, 195]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [240.15, 25, 35.145]
+              maximum: [399.85, 42.5, 354.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [306.05, 27.63, 76.75]
+              maximum: [333.95, 38.27, 86.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [306.05, 27.63, 303.75]
+              maximum: [333.95, 38.27, 313.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [286.550625, 28, 153.029]
+              maximum: [299.550625, 35, 173.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [353.8, 27, 300.94]
+              maximum: [362.2, 27.1, 316.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [353.8, 27, 67.92341025]
+              maximum: [362.2, 27.1, 83.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 27, 229.96375]
+              maximum: [282.6265625, 27.1, 239.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 27, 70.48341025]
+              maximum: [282.6265625, 27.1, 80.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+      contacts: []
+  - name: "opening_height_mm"
+    value: 362
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "cabinet_depth_mm"
+    value: 105
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - *topleft_front_6
+        - &topleft_rear_99
+          label: "TopLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 93, 386]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-446, 81, 326]
+          maximum: [-374, 105, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - *topright_front_8
+        - &topright_rear_100
+          label: "TopRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 93, 386]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [374, 81, 326]
+          maximum: [446, 105, 398]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - *bottomright_front_10
+        - &bottomright_rear_101
+          label: "BottomRight-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [434, 93, 0]
+            x: [-1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [374, 81, -12]
+          maximum: [446, 105, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - *bottomleft_front_12
+        - &bottomleft_rear_102
+          label: "BottomLeft-Rear"
+          definition: "CornerBracket"
+          definition_key: "bracket"
+          parent_definition: "CornerBrackets"
+          no_children: true
+          frame:
+            origin: [-434, 93, 0]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [-446, 81, -12]
+          maximum: [-374, 105, 60]
+          volume_mm3: 35136.38448349045
+          local_cylinder_axes:
+            - axis: "z"
+              point_mm: [24, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -24]
+              radius_mm: 2.7
+            - axis: "z"
+              point_mm: [42, 0, 0]
+              radius_mm: 2.7
+            - axis: "x"
+              point_mm: [0, 0, -42]
+              radius_mm: 2.7
+        - &bottom_103
+          label: "Bottom"
+          definition: "Board"
+          definition_key: "bottom"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 0, 0]
+          maximum: [434, 105, 12]
+          volume_mm3: 1092958.9378290153
+          material: "LIGHTPLY bottom"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &left_104
+          label: "Left"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [-428, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 0, 12]
+          maximum: [-422, 105, 374]
+          volume_mm3: 456120
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &right_105
+          label: "Right"
+          definition: "Board"
+          definition_key: "side"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [428, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [422, 0, 12]
+          maximum: [434, 105, 374]
+          volume_mm3: 456120
+          material: "LIGHTPLY side board"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &roof_106
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 374]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, -10, 374]
+          maximum: [434, 115, 386]
+          volume_mm3: 1301141.5926535898
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &rear_107
+          label: "Rear"
+          definition: "Board"
+          definition_key: "rear"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 105, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 105, 0]
+          maximum: [434, 114, 374]
+          volume_mm3: 2921688
+          material: "LIGHTPLY rear"
+          density_g_cm3: 0.55
+          color: "#A87D4D"
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "cabinet_depth_mm"
+    value: 100
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "panel_recess_depth_mm"
+    value: 27
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - *roof_17
+        - *rear_18
+        - &panel_1_108
+          label: "Panel-1"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-320, 27, 193]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-399.85, 27, 33.145]
+              maximum: [-240.15, 44.5, 352.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-333.95, 29.63, 74.75]
+              maximum: [-306.05, 40.27, 84.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-333.95, 29.63, 301.75]
+              maximum: [-306.05, 40.27, 311.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-353.449375, 30, 151.029]
+              maximum: [-340.449375, 37, 171.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-286.2, 29, 298.94]
+              maximum: [-277.8, 29.1, 314.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-286.2, 29, 65.92341025]
+              maximum: [-277.8, 29.1, 81.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 29, 227.96375]
+              maximum: [-357.3734375, 29.1, 237.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-375.3734375, 29, 68.48341025]
+              maximum: [-357.3734375, 29.1, 78.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_2_109
+          label: "Panel-2"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [-160, 27, 193]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-239.85, 27, 33.145]
+              maximum: [-80.15, 44.5, 352.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-173.95, 29.63, 301.75]
+              maximum: [-146.05, 40.27, 311.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-173.95, 29.63, 74.75]
+              maximum: [-146.05, 40.27, 84.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-139.550625, 30, 214.971]
+              maximum: [-126.550625, 37, 234.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [-202.2, 29, 71.94]
+              maximum: [-193.8, 29.1, 87.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-202.2, 29, 304.95658975]
+              maximum: [-193.8, 29.1, 320.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 29, 148.03625]
+              maximum: [-104.6265625, 29.1, 158.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-122.6265625, 29, 307.51658975]
+              maximum: [-104.6265625, 29.1, 317.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_3_110
+          label: "Panel-3"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [0, 27, 193]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [-79.85, 27, 33.145]
+              maximum: [79.85, 44.5, 352.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [-13.95, 29.63, 74.75]
+              maximum: [13.95, 40.27, 84.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-13.95, 29.63, 301.75]
+              maximum: [13.95, 40.27, 311.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [-33.449375, 30, 151.029]
+              maximum: [-20.449375, 37, 171.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [33.8, 29, 298.94]
+              maximum: [42.2, 29.1, 314.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [33.8, 29, 65.92341025]
+              maximum: [42.2, 29.1, 81.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 29, 227.96375]
+              maximum: [-37.3734375, 29.1, 237.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [-55.3734375, 29, 68.48341025]
+              maximum: [-37.3734375, 29.1, 78.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_4_111
+          label: "Panel-4"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [160, 27, 193]
+            x: [1, 0, 0]
+            "y": [0, 0, -1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [80.15, 27, 33.145]
+              maximum: [239.85, 44.5, 352.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [146.05, 29.63, 301.75]
+              maximum: [173.95, 40.27, 311.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [146.05, 29.63, 74.75]
+              maximum: [173.95, 40.27, 84.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [180.449375, 30, 214.971]
+              maximum: [193.449375, 37, 234.971]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [117.8, 29, 71.94]
+              maximum: [126.2, 29.1, 87.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [117.8, 29, 304.95658975]
+              maximum: [126.2, 29.1, 320.07658975]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 29, 148.03625]
+              maximum: [215.3734375, 29.1, 158.03625]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [197.3734375, 29, 307.51658975]
+              maximum: [215.3734375, 29.1, 317.51658975]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+        - &panel_5_112
+          label: "Panel-5"
+          definition: "Hub75Panel"
+          definition_key: "panel"
+          parent_definition: "HUB75Panels"
+          no_children: true
+          frame:
+            origin: [320, 27, 193]
+            x: [-1, 0, 0]
+            "y": [0, 0, 1]
+            z: [0, 1, 0]
+          bodies:
+            - closed: true
+              minimum: [240.15, 27, 33.145]
+              maximum: [399.85, 44.5, 352.855]
+              volume_mm3: 321824.066089855
+              color: "#B8B8B8"
+            - closed: true
+              minimum: [306.05, 29.63, 74.75]
+              maximum: [333.95, 40.27, 84.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [306.05, 29.63, 301.75]
+              maximum: [333.95, 40.27, 311.25]
+              volume_mm3: 2768.8607279999997
+            - closed: true
+              minimum: [286.550625, 30, 151.029]
+              maximum: [299.550625, 37, 171.029]
+              volume_mm3: 1819.9999999999998
+            - closed: true
+              minimum: [353.8, 29, 298.94]
+              maximum: [362.2, 29.1, 314.06]
+              volume_mm3: 5.538960000000001
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [353.8, 29, 65.92341025]
+              maximum: [362.2, 29.1, 81.04341025]
+              volume_mm3: 5.538960000000002
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 29, 227.96375]
+              maximum: [282.6265625, 29.1, 237.96375]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+            - closed: true
+              minimum: [264.6265625, 29, 68.48341025]
+              maximum: [282.6265625, 29.1, 78.48341025]
+              volume_mm3: 7.85
+              color: "#FFFFFF"
+      contacts: []
+  - name: "panel_recess_depth_mm"
+    value: 25
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "glazing_wood_depth_mm"
+    value: 13
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - &window_113
+          label: "Window"
+          definition: "Board"
+          definition_key: "window"
+          parent_definition: "Hub75DisplayCase"
+          no_children: true
+          frame:
+            origin: [0, 13, 13]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-420, 13, 13]
+          maximum: [420, 17, 373]
+          volume_mm3: 1209600
+          material: "Plexiglass"
+          density_g_cm3: 1.19
+          color: "#B7DAEF"
+        - &glassbottom_114
+          label: "GlassBottom"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-422, 0, 12]
+          maximum: [422, 13, 24]
+          volume_mm3: 129792
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glasstop_115
+          label: "GlassTop"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 13, 374]
+            x: [1, 0, 0]
+            "y": [0, -1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [-422, 0, 362]
+          maximum: [422, 13, 374]
+          volume_mm3: 129792
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glassleft_116
+          label: "GlassLeft"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [-422, 0, 193]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [-422, 0, 12]
+          maximum: [-410, 13, 374]
+          volume_mm3: 54600
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &glassright_117
+          label: "GlassRight"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [422, 0, 193]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [410, 0, 12]
+          maximum: [422, 13, 374]
+          volume_mm3: 54600
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - *roof_17
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "glazing_wood_depth_mm"
+    value: 12
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "panel_wood_thickness_mm"
+    value: 10
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - &roof_118
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -10, 374]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, -10, 374]
+          maximum: [434, 111, 386]
+          volume_mm3: 1259505.0616886748
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - &rear_119
+          label: "Rear"
+          definition: "Board"
+          definition_key: "rear"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, 100, 0]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, 100, 0]
+          maximum: [434, 110, 374]
+          volume_mm3: 3246320
+          material: "LIGHTPLY rear"
+          density_g_cm3: 0.55
+          color: "#A87D4D"
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "panel_wood_thickness_mm"
+    value: 9
+    assembly: *nominal_assembly
+  - name: "roof_front_overhang_mm"
+    value: 12
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - &roof_120
+          label: "Roof"
+          definition: "Board"
+          definition_key: "roof"
+          parent_definition: "WoodFrame"
+          no_children: true
+          frame:
+            origin: [0, -12, 374]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-434, -12, 374]
+          maximum: [434, 110, 386]
+          volume_mm3: 1269914.1944299035
+          material: "LIGHTPLY roof"
+          density_g_cm3: 0.55
+          color: "#CBA36B"
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "roof_front_overhang_mm"
+    value: 10
+    zero_counter_issue: "brainboxemb/lib.py.cad.forge.DEV#494"
+    assembly: *nominal_assembly
+  - name: "roof_rear_overhang_mm"
+    value: 2
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - *glassbottom_2
+        - *glasstop_3
+        - *glassleft_4
+        - *glassright_5
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - *roof_118
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "roof_rear_overhang_mm"
+    value: 1
+    assembly: *nominal_assembly
+  - name: "glazing_wood_width_mm"
+    value: 13
+    assembly:
+      linked_bore_definitions: [bracket]
+      placements:
+        - *window_1
+        - &glassbottom_121
+          label: "GlassBottom"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 0, 12]
+            x: [1, 0, 0]
+            "y": [0, 1, 0]
+            z: [0, 0, 1]
+          closed: true
+          minimum: [-422, 0, 12]
+          maximum: [422, 12, 25]
+          volume_mm3: 129636
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glasstop_122
+          label: "GlassTop"
+          definition: "GlassStrip"
+          definition_key: "horizontal"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [0, 12, 374]
+            x: [1, 0, 0]
+            "y": [0, -1, 0]
+            z: [0, 0, -1]
+          closed: true
+          minimum: [-422, 0, 361]
+          maximum: [422, 12, 374]
+          volume_mm3: 129636
+          material: "PINE glazing horizontal"
+          density_g_cm3: 0.55
+          color: "#E3BF80"
+        - &glassleft_123
+          label: "GlassLeft"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [-422, 0, 193]
+            x: [0, 0, -1]
+            "y": [0, 1, 0]
+            z: [1, 0, 0]
+          closed: true
+          minimum: [-422, 0, 12]
+          maximum: [-409, 12, 374]
+          volume_mm3: 54444
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - &glassright_124
+          label: "GlassRight"
+          definition: "GlassStrip"
+          definition_key: "vertical"
+          parent_definition: "GlassFrame"
+          no_children: true
+          frame:
+            origin: [422, 0, 193]
+            x: [0, 0, 1]
+            "y": [0, 1, 0]
+            z: [-1, 0, 0]
+          closed: true
+          minimum: [409, 0, 12]
+          maximum: [422, 12, 374]
+          volume_mm3: 54444
+          material: "PINE glazing vertical"
+          density_g_cm3: 0.55
+          color: "#A9793E"
+        - *topleft_front_6
+        - *topleft_rear_7
+        - *topright_front_8
+        - *topright_rear_9
+        - *bottomright_front_10
+        - *bottomright_rear_11
+        - *bottomleft_front_12
+        - *bottomleft_rear_13
+        - *bottom_14
+        - *left_15
+        - *right_16
+        - *roof_17
+        - *rear_18
+        - *panel_1_19
+        - *panel_2_20
+        - *panel_3_21
+        - *panel_4_22
+        - *panel_5_23
+      contacts: []
+  - name: "glazing_wood_width_mm"
+    value: 12
+    assembly: *nominal_assembly
+
+edited_reopen:
+  - name: "frame_wood_thickness_mm"
+    value: 13
+  - name: "frame_wood_thickness_mm"
+    value: 12
+  - name: "corner_radius_mm"
+    value: 5
+  - name: "opening_width_mm"
+    value: 854
+  - name: "glazing_wood_width_mm"
+    value: 12
