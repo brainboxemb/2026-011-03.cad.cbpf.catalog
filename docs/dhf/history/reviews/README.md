@@ -6,6 +6,7 @@ One final review per accepted functional step (stepNNNN-topic.md) or infrastruct
 - [i002 — Engineering quality and verification documentation](i002-engineering-quality.md)
 - [i003 — Independent verification plan and regression](i003-independent-verification.md)
 - [i003 follow-up — Explicit model test selection](i003-explicit-model-tests-follow-up.md)
+- [i004 — CI, build and Pages integration](i004-ci-build-pages.md)
 - [step0001 — CBPF S128 dependency update](step0001-s128.md)
 - [step0002 — Temporary full S128 catalog test](step0002-s128-catalog.md)
 - [step0003 — Bolted Flange verification specification](step0003-bolted-flange-specification.md)
