@@ -19,3 +19,6 @@ Read the mandatory Forge authoring skill, pinned S128 model-authoring guide, Pat
 ## Status
 
 Implemented the connected four-edge mitred profile and clarified the panel, bracket, board and glazing placement frames. Independent coordinate arithmetic agrees exactly at both horizontal and vertical nominal/edited lengths and widths (eight combinations). No occurrence placement, parameter, material or independent verification changes. Full qualification pending.
+
+
+First full run 48490853992 failed before model compilation: the generated comment edits contained literal backslash-n text and hid the following statement, causing an indentation error. Corrected the actual line breaks and moved the cabinet section diagram to WoodFrame. No CAD acceptance result was produced by that failed run.
