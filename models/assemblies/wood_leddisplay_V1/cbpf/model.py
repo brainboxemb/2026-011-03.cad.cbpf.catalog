@@ -59,7 +59,9 @@ class Hub75DisplayCase:
             glazing_wood_width_mm=self.glazing_wood_width_mm,
             glazing_wood_depth_mm=self.glazing_wood_depth_mm,
         )
-        # Window stock remains fixed; center it vertically in the opening\n        # and seat its front face against the rear of the glazing retainers.\n        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.PLEXIGLASS).instance(
+        # Window stock remains fixed; center it vertically in the opening
+        # and seat its front face against the rear of the glazing retainers.
+        WoodDisplayV1Parts.Board.with_material(WoodDisplayV1Materials.PLEXIGLASS).instance(
             name="Window", width_mm=GLASS_WIDTH_MM,
             depth_mm=GLASS_THICKNESS_MM, height_mm=GLASS_HEIGHT_MM,
         ).at(y=self.glazing_wood_depth_mm,
