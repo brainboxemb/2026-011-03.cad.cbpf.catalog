@@ -15,4 +15,4 @@ Head height controls the upper cylinder and engraving plane. Insertion length co
 
 ## Status
 
-Reserved; local independent feasibility only. Candidate implementation and qualification pending.
+Implemented candidate with two independent inputs, fixed 4 mm root, semantic head chamfer and new independent height edit/reopen/configuration checks. Original STEP and existing acceptance limits retained. Candidate qualification pending.
