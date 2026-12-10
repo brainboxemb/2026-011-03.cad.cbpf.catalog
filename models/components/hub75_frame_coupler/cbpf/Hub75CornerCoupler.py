@@ -101,15 +101,21 @@ class CornerGeometry:
             shortest_arm_span_mm - outer_radius_mm - dims.MIN_STRAIGHT_MM,
         )
         with Sketch("Rounded Corner stock", plane=Plane.XZ, offset=self.base_depth_mm) as stock:
-            Path2D(_rounded_corner_profile(
-                half_size_mm=half,
-                outside_x_mm=outside_x,
-                arm_x_mm=arm_x,
-                top_mm=top,
-                bottom_mm=bottom,
-                outer_radius_mm=outer_radius_mm,
-                inner_radius_mm=inner_radius_mm,
-            ))
+            Path2D([
+                Start(outside_x, CORNER_OUT_MM, radius=outer_radius_mm),
+                LineTo(arm_x, CORNER_OUT_MM),
+                LineTo(arm_x, top, radius=outer_radius_mm),
+                LineTo(half, top, radius=inner_radius_mm),
+                LineTo(half, bottom, radius=outer_radius_mm),
+                LineTo(arm_x, bottom, radius=outer_radius_mm),
+                LineTo(arm_x, -half, radius=inner_radius_mm),
+                LineTo(outside_x, -half, radius=outer_radius_mm),
+                LineTo(outside_x, bottom, radius=outer_radius_mm),
+                LineTo(-CORNER_OUT_MM, bottom, radius=inner_radius_mm),
+                LineTo(-CORNER_OUT_MM, top, radius=outer_radius_mm),
+                LineTo(outside_x, top, radius=outer_radius_mm),
+                Close(radius=inner_radius_mm),
+            ])
         return stock.extrude(self.base_depth_mm+self.guide_depth_mm,
                              dir=Direction.NEGATIVE, name="Corner")
 
@@ -152,28 +158,6 @@ class CornerGeometry:
         )
         return body + locator.move(x=self.screw_x_mm, z=support_z)
 
-
-def _rounded_corner_profile(
-    *, half_size_mm, outside_x_mm, arm_x_mm, top_mm, bottom_mm,
-    outer_radius_mm, inner_radius_mm,
-):
-    """Describe the twelve rounded corners of the theoretical XZ outline."""
-    # The radius belongs to the start of each outgoing line.
-    return [
-        Start(outside_x_mm, CORNER_OUT_MM, radius=outer_radius_mm),
-        LineTo(arm_x_mm, CORNER_OUT_MM),
-        LineTo(arm_x_mm, top_mm, radius=outer_radius_mm),
-        LineTo(half_size_mm, top_mm, radius=inner_radius_mm),
-        LineTo(half_size_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(arm_x_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(arm_x_mm, -half_size_mm, radius=inner_radius_mm),
-        LineTo(outside_x_mm, -half_size_mm, radius=outer_radius_mm),
-        LineTo(outside_x_mm, bottom_mm, radius=outer_radius_mm),
-        LineTo(-CORNER_OUT_MM, bottom_mm, radius=inner_radius_mm),
-        LineTo(-CORNER_OUT_MM, top_mm, radius=outer_radius_mm),
-        LineTo(outside_x_mm, top_mm, radius=outer_radius_mm),
-        Close(radius=inner_radius_mm),
-    ]
 
 
 def _panel_rib_clearance_profile(seam, inside_x, top, bottom, r):
