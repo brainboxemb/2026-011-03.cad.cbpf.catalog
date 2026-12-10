@@ -123,3 +123,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Simple MFT native assembly review view | [0119-mft-exploded-view.md](0119-mft-exploded-view.md) |
 | Live exploded snapshot selection | [0120-live-exploded-snapshot.md](0120-live-exploded-snapshot.md) |
 | Wood LED Display V1 assembly review | [0121-wood-v1-exploded-view.md](0121-wood-v1-exploded-view.md) |
+| Wood LED Display V2 assembly review | [0122-wood-v2-exploded-view.md](0122-wood-v2-exploded-view.md) |
