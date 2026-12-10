@@ -67,6 +67,8 @@ class VerificationReportTests(unittest.TestCase):
         self.assertIn("Maximum sampled distance: 0.002 mm; limit 0.05 mm", report)
         self.assertIn("edited reopens passed: 1", report)
         self.assertIn("test_hole: **passed**", report)
+        self.assertIn("Model-specific checks: 1 recorded tests, 1 recorded edits", report)
+        self.assertIn("| Assembly verification | not applicable |", report)
         self.assertIn("| inspect.interference | 5 | 40.00 | 8.00 |", report)
         self.assertIn("| parameter_verification | 1 | 0 | 50.00 |", report)
         self.assertIn("models/plate/verify/model.expected.yml", report)
@@ -92,7 +94,7 @@ class VerificationReportTests(unittest.TestCase):
                  {"status": "passed", "qualification": "deferred", "model_checks": True})
         report = render_report(self.repo, self.scope, self.plan, {"status": "passed"})
         self.assertIn("| plate | focused | passed | passed | deferred |", report)
-        self.assertIn("| reference-comparison.json | not requested |", report)
+        self.assertIn("| Independent STEP comparison | not requested |", report)
 
     def test_baseline_does_not_claim_missing_focused_checks_were_requested(self):
         self.row["verification"] = "baseline"
@@ -100,7 +102,7 @@ class VerificationReportTests(unittest.TestCase):
         self.put(self.folder / "verification-scope.json",
                  {"status": "passed", "qualification": "deferred", "model_checks": False})
         report = render_report(self.repo, self.scope, self.plan)
-        self.assertIn("| model-checks.json | not requested |", report)
+        self.assertIn("| Model-specific checks | not requested |", report)
 
     def test_missing_contract_and_wrong_source_are_not_passes(self):
         self.performance(sha="wrong")
