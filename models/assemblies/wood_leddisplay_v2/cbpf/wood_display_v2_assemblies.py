@@ -109,24 +109,28 @@ class WoodFrameV2:
 
 @assembly
 class HUB75Panels:
-    """Five linked panel envelopes centered in the display opening."""
+    """Five purchased panels centered in the display opening."""
+
+    render_detail = hub75_panel.RenderDetail.BASIC
 
     opening_height_mm = 362.0
     opening_bottom_z_mm = 12.0
     panel_recess_depth_mm = 25.0
 
     def build(self):
-        # The LED face (local Z=0) faces the window at Y=0.
+        # The LED face (local Z=0) faces the cabinet front (Y=0).
         # Panel depth (+local Z) points into the cabinet (+world Y).
         # Alternate upright/inverted panels as in the five-panel screen:
         # front elevation, world X increasing:
         #       [up] [down] [up] [down] [up]
         panel_center_z = self.opening_bottom_z_mm + self.opening_height_mm / 2
-        panel = hub75_panel.Hub75Panel.with_material(wood_display_v2_materials.PANEL_ENVELOPE)
+        panel = hub75_panel.Hub75Panel
+        if self.render_detail == hub75_panel.RenderDetail.BASIC:
+            panel = panel.with_material(wood_display_v2_materials.PANEL_ENVELOPE)
         for column in range(PANEL_COUNT):
             rotation = (90, 0, 180) if column % 2 == 0 else (-90, 0, 0)
             panel.instance(
-                name=f"Panel-{column + 1}", render_detail=hub75_panel.RenderDetail.BASIC
+                name=f"Panel-{column + 1}", render_detail=self.render_detail
             ).at(
                 x=(column - PANEL_COUNT // 2) * PANEL_PITCH_MM,
                 y=self.panel_recess_depth_mm, z=panel_center_z, rotation=rotation,
