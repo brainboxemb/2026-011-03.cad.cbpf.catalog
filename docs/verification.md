@@ -249,7 +249,9 @@ document, changes parameters and returns the measured geometry.
 | --- | --- |
 | `model.edit(name, value)` | Opens the nominal document and changes one parameter. Returns the measured body or assembly. |
 | `model.edit_sequence(changes)` | Opens the nominal document once, applies each change in turn and returns the measured geometry after each change. Earlier changes remain in the document. |
-| `state.part(label)` | Returns the measured part at a labelled assembly placement. |
+| `state.part(label)` | Returns the measured body of a labelled single-body placement; rejects multi-body placements. |
+| `state.bodies(label)` | Returns the actual individual measured bodies of the labelled placement, with their physical occurrence frame. |
+| `state.placements` | Maps all independently labelled placements to their body tuples. `state.parts` is the single-body convenience map. |
 
 A measured body provides its minimum and maximum coordinates, size and
 volume, as well as methods for checking faces and holes. The same SolidCraft
