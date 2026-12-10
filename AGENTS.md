@@ -154,11 +154,13 @@ duration. Maintain the normal qualification and merge gates throughout.
 
 ## Branch model
 
-Catalog restoration (#178, Change 0111): the complete qualified owner
-inventory is restored to DEV. Ordinary DEV build publication is enabled;
-Pages dispatch, TEST publication and MAIN promotion remain frozen pending
-the stable workflow review. Qualification never publishes. No unqualified
-owner is activated.
+Catalog restoration (#178, Changes 0111–0112): the complete qualified
+owner inventory is restored to DEV. Ordinary permanent build publication
+and exact stable promotion checks are enabled. Restore the trusted MAIN
+Pages renderer through normal promotion before enabling automatic DEV
+Pages dispatch. Rolling TEST publication remains disabled pending its
+separate authorization policy. Qualification never publishes. No
+unqualified owner is activated.
 
 Permanent source branches are `main` and `dev`. The imported S107 tree is the
 initial baseline; there is no active `exp` branch in this repository. All
@@ -541,4 +543,4 @@ an internal API workaround just to obtain green CI.
 
 ## i004 acceptance and temporary publication freeze
 
-The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. DEV remains restricted to Bolted Flange and all publication and promotion gates remain frozen under Change 0021 until separate activation approval. No model reactivation is implied by i004 acceptance. See [CI](docs/ci.md).
+The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. The historical Change 0021 freeze was superseded by the maintainer-approved Changes 0111–0112 after full catalog qualification. Keep rolling TEST publication separately authorized; follow the current branch and publication rules above. See [CI](docs/ci.md).

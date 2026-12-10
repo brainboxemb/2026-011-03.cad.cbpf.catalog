@@ -328,8 +328,11 @@ class SiteContractTests(unittest.TestCase):
         self.assertNotIn("workflow_run:", workflow)
         jobs = yaml.safe_load(workflow)["jobs"]
         self.assertEqual(jobs["assemble"]["if"],
-                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && false")
-        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request' && false")
+                         "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'")
+        self.assertEqual(jobs["verify"]["if"], "github.event_name == 'pull_request'")
+        self.assertEqual(jobs["assemble"]["permissions"], {"contents": "write"})
+        self.assertEqual(yaml.safe_load(workflow)["permissions"], {"contents": "read"})
+        self.assertNotIn("cad_model_pages.publish", str(jobs["verify"]["steps"]))
 
     @unittest.skipUnless((ROOT / ".github/workflows/pages.yml").exists(), "Production Pages workflow is absent on EXP")
     def test_pages_workflow_publishes_configured_gh_pages_branch(self):
