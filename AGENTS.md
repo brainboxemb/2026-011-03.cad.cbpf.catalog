@@ -68,7 +68,10 @@ Include compact ASCII diagrams in model sources where the coordinate frame,
 profile section, pattern stations, clearances or assembly layout are otherwise
 hard to understand. Label the real dimensions or parameter names, and keep
 the drawing consistent with the code. Straightforward operations do not need
-redundant comments. External verification documents cannot substitute for
+redundant comments. Keep single-use sketch profiles in their owning
+construction method; do not extract lists of Path2D elements merely to
+call them once. Use separate functions for meaningful construction steps,
+actual reuse or necessary mathematical calculations. External verification documents cannot substitute for
 readable model source. Record concrete source improvements or justified
 retention separately from verification results.
 
