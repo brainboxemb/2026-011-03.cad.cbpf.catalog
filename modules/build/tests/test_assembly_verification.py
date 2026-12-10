@@ -43,7 +43,7 @@ class AssemblyVerificationTests(unittest.TestCase):
                                self.contract, tolerance_mm=0.0001, tolerance_mm3=0.05)
 
     def test_linked_placements(self):
-        identities, _ = self.verify()
+        identities, _, _ = self.verify()
         self.assertEqual(identities, [(1, 2, (2,)), (1, 3, (3,))])
 
     def linked_bore_contract(self):
@@ -132,7 +132,7 @@ class AssemblyVerificationTests(unittest.TestCase):
             verify_measurements(wrong, contract)
 
     def test_zero_counter_requires_physical_change(self):
-        identities, _ = self.verify()
+        identities, _, _ = self.verify()
         before = {"identities": identities, "mass": self.mass}
         after = copy.deepcopy(before)
         def observed():
@@ -148,7 +148,7 @@ class AssemblyVerificationTests(unittest.TestCase):
         self.assertFalse(observed())
 
     def test_zero_counter_accepts_independent_volume_change(self):
-        identities, _ = self.verify()
+        identities, _, _ = self.verify()
         before = {"identities": identities, "mass": self.mass}
         after = copy.deepcopy(before)
         after["mass"]["occurrences"][0]["bodies"][0]["volume_mm3"] = 9
@@ -170,7 +170,7 @@ class AssemblyVerificationTests(unittest.TestCase):
 
 
     def test_physical_change_detects_local_bore_shift_without_pose_or_volume_change(self):
-        identities, _ = self.verify()
+        identities, _, _ = self.verify()
         before = {"identities": identities, "mass": self.mass,
                   "body_geometry": self.bodies}
         after = copy.deepcopy(before)
@@ -226,9 +226,15 @@ class AssemblyVerificationTests(unittest.TestCase):
 
     def test_multi_body_linked_component_does_not_need_child_components(self):
         self.multi_body_fixture()
-        identities, matched = self.verify()
+        for index, placement in enumerate(self.contract["placements"]):
+            placement["label"] = f"Panel-{index + 1}"
+        identities, matched, labels = self.verify()
         self.assertEqual(identities, [(1, 2, (2,)), (1, 3, (3,))])
         self.assertEqual(len(matched), 4)
+        self.assertEqual(labels, {
+            "Panel-1": {"path": [2], "component": 1, "body_count": 2},
+            "Panel-2": {"path": [3], "component": 1, "body_count": 2},
+        })
         self.mass["occurrences"][0]["bodies"].reverse()
         self.verify()
         self.tree["components"][1]["children"] = [{"id": 9}]
@@ -250,7 +256,7 @@ class AssemblyVerificationTests(unittest.TestCase):
 
     def test_physical_change_checks_nonfirst_body_and_world_bounds(self):
         self.multi_body_fixture()
-        identities, _ = self.verify()
+        identities, _, _ = self.verify()
         before = {"identities": identities, "mass": self.mass, "body_geometry": self.bodies}
         after = copy.deepcopy(before)
         def observed():

@@ -37,6 +37,7 @@ and five sets of eight detailed panel bodies. No panel geometry is modified.
 | V2-D01 | 26 physical placements, 61 closed bodies, five occurrences sharing one detailed panel definition. | Native assembly ownership, signed frames, all bounds, volumes, applicable colors and complete interference with no positive-volume overlaps. |
 | V2-D02 | At nominal recess, rear envelope Y=42.5 including pins, data connector rear Y=38.27 and power connector rear Y=35. Rear board starts at Y=111; respective gaps 68.5, 72.73 and 76 mm. | Verify independent native body bounds and rear-board plane in nominal and edited states. |
 | V2-D03 | All fourteen cabinet inputs can be edited and restored at the same states as Basic, with seven representative edited reopens. | Native parameter verification using independent nominal multi-body geometry and explicit compact translations, complete assembly checks and save/reopen. |
+| V2-D04 | At recess=27, the five eight-body panel occurrences retain their signed frames, LED/window gap 11 mm and the independent rear interface gaps. All 61 bodies follow the four stored group offsets; physical transforms and BOM remain unchanged. | The named Detailed recess test reuses the existing parameter transaction, checks all observed rear limits, selects the stored view, checks every displayed and restored body and verifies complete interference after restoration. |
 
 Panel geometry comes from the independently specified purchased component.
 The storage and rear-board design retain the accepted V2 expectations.
@@ -44,6 +45,7 @@ The original production STEP, including its documented rear-board correction,
 remains the independent reference for Basic only. No new Detailed production
 STEP is claimed. Mating connectors, actual fasteners, insertion access,
 cable bend radii and electrical chain assignment remain outside these checks.
+
 
 ## Panel orientation and front clearance
 
