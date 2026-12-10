@@ -39,7 +39,12 @@ def add_slide_rails(body, stations):
     for center in stations:
         points = _rail_points(center)
         with Sketch(f"Male slide rail {center}", plane=Plane.XY, offset=RAIL_START_Z_MM) as sketch:
-            closed_path(points[0], [line_segment(p) for p in points[1:]])
+            # The same vertices define the five insertion-end chamfer picks.
+            Path2D([
+                Start(*points[0]),
+                *(LineTo(*point) for point in points[1:]),
+                Close(),
+            ])
         body = body + sketch.extrude(RAIL_LENGTH_MM)
     return body
 
@@ -75,18 +80,25 @@ def add_dovetail_receivers(body, stations, fit_mm):
             z=RECEIVER_START_Z_MM,
         )
         body = body + foot
-    h, n = 6+fit_mm, 5.4+fit_mm
+    h, n = 6 + fit_mm, 5.4 + fit_mm
     y = TUBE_AXIS_Y_MM
-    points = [
-        (-h,y-9.1), (h,y-9.1), (h,y-8.05),
-        (n,y-7.45), (n,y-7.05), (h,y-6.45),
-        (h,y+6), (-h,y+6), (-h,y-6.45),
-        (-n,y-7.05), (-n,y-7.45), (-h,y-8.05),
-    ]
     for center in stations:
-        loop = [(center+x, y) for x,y in points]
         with Sketch(f"Female dovetail groove {center}", plane=Plane.XY, offset=GROOVE_START_Z_MM) as sketch:
-            closed_path(loop[0], [line_segment(p) for p in loop[1:]])
+            Path2D([
+                Start(center + (-h), y - 9.1),
+                LineTo(center + h, y - 9.1),
+                LineTo(center + h, y - 8.05),
+                LineTo(center + n, y - 7.45),
+                LineTo(center + n, y - 7.05),
+                LineTo(center + h, y - 6.45),
+                LineTo(center + h, y + 6),
+                LineTo(center + (-h), y + 6),
+                LineTo(center + (-h), y - 6.45),
+                LineTo(center + (-n), y - 7.05),
+                LineTo(center + (-n), y - 7.45),
+                LineTo(center + (-h), y - 8.05),
+                Close(),
+            ])
         body = body - sketch.extrude(GROOVE_LENGTH_MM)
     return body
 
@@ -99,27 +111,6 @@ def cut_boxes(body, stations, width, y0, y1, z0, depth):
         )
         body = body - cutter
     return body
-
-
-def closed_path(start, segments):
-    """Build a closed line/arc outline from the source boundary chain."""
-    elements = [Start(*start)]
-    for end, through in segments:
-        if through is not None:
-            elements.append(ArcTo(through=through, end=end))
-        else:
-            elements.append(LineTo(*end))
-    return Path2D([*elements, Close()])
-
-
-def line_segment(end):
-    """Represent a straight segment by its end point."""
-    return end, None
-
-
-def arc_segment(end, through):
-    """Represent an arc by its end and intermediate point."""
-    return end, through
 
 
 def _rail_points(center):

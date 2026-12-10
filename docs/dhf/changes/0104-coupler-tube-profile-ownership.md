@@ -19,4 +19,4 @@ Exact CBPF S128 18dfc7c33ce0191dc572619cb4c41fbc374efb17; same runtime as Change
 
 ## Status
 
-Reserved before implementation.
+Removed tuple interpreter and generic rear profile dispatch. Rail uses existing shared vertices, receiver uses direct dimensions, rear support and middle plate are explicit seamless Path2D chains, and separate wings use the documented independent contour reflection. Candidate full qualification pending.
