@@ -49,6 +49,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -80,6 +81,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PYTHONPATH: modules/ci/src:modules/build/src
         run: python -m cad_model_ci
+
+      # Temporary diagnostic only. This draft must never be merged.
+      - name: Check out accepted DEV for history diagnostic
+        uses: actions/checkout@v7
+        with:
+          ref: dev
+          path: history-source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require exact DEV diagnostic revision
+        working-directory: history-source
+        run: test "$(git rev-parse HEAD)" = 9aa995ae97f5f7e4a5004f8ec970227bf21e57d7
+
+      - name: Run authenticated verification history diagnostic
+        working-directory: history-source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONPATH: modules/ci/src:modules/build/src
+        run: python -m cad_model_ci.verification_history --branch dev --limit 30
+
+      - name: Inspect generated history report
+        working-directory: history-source
+        run: cat build/verification-history-dev.md
+
+      - name: Retain diagnostic history report
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-history-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: history-source/build/verification-history-dev.md
+          if-no-files-found: error
 
       - name: Retain complete full development candidate evidence
         if: success() && github.base_ref == 'dev' && hashFiles('build/dev-candidate-evidence/promotion-qualification.json') != ''

@@ -19,4 +19,4 @@ Use a temporary draft PR with the existing verify job and a second clean checkou
 
 ## Status
 
-Reserved before implementation.
+Read-only draft diagnostic prepared with separate exact DEV checkout, authenticated CLI invocation, logged report and one retained diagnostic artifact. No permanent workflow or model change; never merge.
