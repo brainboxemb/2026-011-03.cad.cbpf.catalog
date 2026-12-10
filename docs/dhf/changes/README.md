@@ -125,3 +125,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Wood LED Display V1 assembly review | [0121-wood-v1-exploded-view.md](0121-wood-v1-exploded-view.md) |
 | Wood LED Display V2 assembly review | [0122-wood-v2-exploded-view.md](0122-wood-v2-exploded-view.md) |
 | Display assembly view composition | [0123-display-view-composition.md](0123-display-view-composition.md) |
+| MFT assembly view composition | [0124-mft-view-composition.md](0124-mft-view-composition.md) |

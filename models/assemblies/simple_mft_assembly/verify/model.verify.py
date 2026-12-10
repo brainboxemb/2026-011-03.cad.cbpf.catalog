@@ -48,17 +48,17 @@ def test_native_assembly_edits(model: NativeModelProbe) -> None:
 def _check_exploded_view(model):
     """Check the persisted view, displayed geometry and restored physical assembly."""
     offsets = {
-        "Worktop": (0, 0, 110),
-        "Right extension": (100, 0, 110),
-        "Guide rail": (0, 0, 220),
-        "Bench dog": (0, 0, 240),
-        "Upper rail": (0, 100, 0),
-        "Lower rail": (0, -100, 0),
-        "Left rail": (-100, 0, 0),
-        "Lower left bracket": (-130, -130, -75),
-        "Upper left bracket": (-130, 130, -75),
-        "Lower left insert": (-70, -70, -30),
-        "Upper left insert": (-70, 70, -30),
+        "Worktop": (0, 0, 140),
+        "Right extension": (150, 0, 140),
+        "Guide rail": (300, 0, 330),
+        "Bench dog": (0, -180, 300),
+        "Upper rail": (0, 250, 0),
+        "Lower rail": (0, -220, 0),
+        "Left rail": (-170, 0, 0),
+        "Lower left bracket": (-310, -210, -75),
+        "Upper left bracket": (-310, 210, -75),
+        "Lower left insert": (-230, -145, -30),
+        "Upper left insert": (-230, 145, -30),
     }
 
     def physical_transforms():
