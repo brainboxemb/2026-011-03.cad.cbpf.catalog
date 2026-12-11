@@ -23,7 +23,7 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
-- #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; full standalone and assembly acceptance pending. Preserve historical STEP and independently prove the intended chamfer delta. Coupler revolve optimization is a separate requested investigation.
+- #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; accepted on DEV in #414, permanent baseline and full qualification and Pages passed. Historical STEP retained and intentional chamfer delta independently proved. Coupler revolve investigation is separate (#415).
 
 - Continue physical model development. Native assembly presentation and live snapshots are accepted on DEV (Changes 0119–0125; #45 and #40 closed). Corrected panel orientation, Basic/Detailed cabinet variants, rear views and compact multi-body verification are accepted (0126–0129). Change 0130 adds named Detailed clearance/presentation checks; permanent acceptance complete. Glazing retention #38 and rear integration #39 need actual gasket/fastening and mating plug/cable data before new physical changes; #39 contains the interface measurement checklist. Preserve independent Basic references and panel layout.
 
@@ -39,7 +39,7 @@ Separate follow-up decisions and owner-specific limitations:
 - Clamp curved ring and entry-edge selection: CBPF #791/#752.
 - Frame tube: CBPF #793 controlled performance review; retain the simpler annular extrusion.
 - Latch spring (#329): CBPF #138. Corner Bracket local seat (#331): CBPF #840.
-- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The dog-hole chamfer (#286) is a separate diagnostic using S139 feature patterns, linked to CBPF #939; physical bevel approval and full consumer acceptance are pending.
+- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The dog-hole chamfer (#286) was accepted on DEV in #414 using S139 revolve and feature pattern; full consumer acceptance passed. Physical manufacture not claimed.
 - Bolted Flange tolerance and boundary redesign (#174): defer pending explicit agreement.
 - Remote #119: defer until infrastructure cleanup and a stable release.
 
