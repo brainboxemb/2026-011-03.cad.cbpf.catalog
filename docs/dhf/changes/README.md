@@ -140,3 +140,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Simple MFT revolved dog-hole lead-in | [0135-mft-revolved-dog-holes.md](0135-mft-revolved-dog-holes.md) |
 | Coupler revolved-profile comparison (diagnostic) | [0136-coupler-revolve-comparison.md](0136-coupler-revolve-comparison.md) |
 | Revolved HUB75 coupler reference holes | [0137-coupler-revolved-reference-holes.md](0137-coupler-revolved-reference-holes.md) |
+| MFT corner chamfer before cuts | [0138-mft-corner-chamfer-first.md](0138-mft-corner-chamfer-first.md) |

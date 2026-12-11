@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #420 / Change 0138: move external stock corner chamfer before dog-hole and slot cuts; unchanged independent worktop and assembly geometry. Candidate #421 passed both full cases and twelve parameter edits; reconciled on current DEV after #419. Desktop timeline symptom remains to be confirmed after DEV publication; keep issue open until confirmed.
+
 - #415 / Change 0137 / step0045: integrate the qualified rear reference-hole revolve construction on DEV. Retain the ten plain product variants and existing patterned consumer qualifications; investigate stepped mounting seats and locators separately. No physical design change.
 
 - #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; accepted on DEV in #414, permanent baseline and full qualification and Pages passed. Historical STEP retained and intentional chamfer delta independently proved. Coupler revolve investigation is separate (#415).
