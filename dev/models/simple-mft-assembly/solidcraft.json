@@ -67,6 +67,44 @@
       }
     },
     {
+      "command": "model.edges",
+      "params": {
+        "body": "Box"
+      }
+    },
+    {
+      "command": "model.faces",
+      "params": {
+        "body": "Box"
+      }
+    },
+    {
+      "command": "solid.chamfer",
+      "params": {
+        "body": "Box",
+        "edges": [
+          {
+            "body": "Box",
+            "index": 4
+          },
+          {
+            "body": "Box",
+            "index": 6
+          },
+          {
+            "body": "Box",
+            "index": 8
+          },
+          {
+            "body": "Box",
+            "index": 10
+          }
+        ],
+        "tangent_chain": false,
+        "distance": 20.0
+      }
+    },
+    {
       "command": "document.inspect",
       "params": {
         "timeline": "summary",
@@ -134,7 +172,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 6,
+        "sketch": 7,
         "axis": {
           "origin": [
             0.0,
@@ -157,7 +195,7 @@
     {
       "command": "timeline.inspect",
       "params": {
-        "feature": 7
+        "feature": 8
       }
     },
     {
@@ -212,12 +250,12 @@
         "name": "Clamp slots",
         "plane": {
           "face": [
-            359.538605497724,
-            0.7901142680608686,
+            359.6996828694271,
+            0.7843487240093806,
             18.0
           ],
           "body": "Box",
-          "index": 0
+          "index": 3
         },
         "project_edges": false
       }
@@ -322,13 +360,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 9
+        "sketch": 10
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 9,
+        "sketch": 10,
         "direction": "negative",
         "operation": "cut",
         "through_all": true,
@@ -336,172 +374,6 @@
           "Box"
         ],
         "profiles": "all"
-      }
-    },
-    {
-      "command": "model.edges",
-      "params": {
-        "body": "Box"
-      }
-    },
-    {
-      "command": "model.faces",
-      "params": {
-        "body": "Box"
-      }
-    },
-    {
-      "command": "solid.chamfer",
-      "params": {
-        "body": "Box",
-        "edges": [
-          {
-            "body": "Box",
-            "index": 87
-          },
-          {
-            "body": "Box",
-            "index": 89
-          },
-          {
-            "body": "Box",
-            "index": 91
-          },
-          {
-            "body": "Box",
-            "index": 93
-          },
-          {
-            "body": "Box",
-            "index": 331
-          },
-          {
-            "body": "Box",
-            "index": 332
-          },
-          {
-            "body": "Box",
-            "index": 333
-          },
-          {
-            "body": "Box",
-            "index": 334
-          },
-          {
-            "body": "Box",
-            "index": 335
-          },
-          {
-            "body": "Box",
-            "index": 336
-          },
-          {
-            "body": "Box",
-            "index": 337
-          },
-          {
-            "body": "Box",
-            "index": 338
-          },
-          {
-            "body": "Box",
-            "index": 339
-          },
-          {
-            "body": "Box",
-            "index": 340
-          },
-          {
-            "body": "Box",
-            "index": 341
-          },
-          {
-            "body": "Box",
-            "index": 342
-          },
-          {
-            "body": "Box",
-            "index": 343
-          },
-          {
-            "body": "Box",
-            "index": 344
-          },
-          {
-            "body": "Box",
-            "index": 345
-          },
-          {
-            "body": "Box",
-            "index": 346
-          },
-          {
-            "body": "Box",
-            "index": 347
-          },
-          {
-            "body": "Box",
-            "index": 348
-          },
-          {
-            "body": "Box",
-            "index": 349
-          },
-          {
-            "body": "Box",
-            "index": 350
-          },
-          {
-            "body": "Box",
-            "index": 351
-          },
-          {
-            "body": "Box",
-            "index": 352
-          },
-          {
-            "body": "Box",
-            "index": 353
-          },
-          {
-            "body": "Box",
-            "index": 354
-          },
-          {
-            "body": "Box",
-            "index": 355
-          },
-          {
-            "body": "Box",
-            "index": 356
-          },
-          {
-            "body": "Box",
-            "index": 357
-          },
-          {
-            "body": "Box",
-            "index": 358
-          },
-          {
-            "body": "Box",
-            "index": 359
-          },
-          {
-            "body": "Box",
-            "index": 360
-          },
-          {
-            "body": "Box",
-            "index": 361
-          },
-          {
-            "body": "Box",
-            "index": 362
-          }
-        ],
-        "tangent_chain": false,
-        "distance": 20.0
       }
     },
     {
