@@ -15,4 +15,4 @@ One dimensioned radial section on XZ, one subtractive revolve around Z, one cent
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Transferred the selected revolve construction and independent edited-state checks; retained the complete historical profile and reference pin. Added current complete boundary proof with verified cones and cone seams and updated the actual assembly's worktop verification. Candidate full worktop and assembly qualification pending.

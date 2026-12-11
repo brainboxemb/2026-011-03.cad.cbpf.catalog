@@ -7,6 +7,7 @@ from dataclasses import asdict
 from hashlib import sha256
 from models.assemblies.simple_mft_assembly.verify.mft_profiles import profiles, verify_known_profile
 from models.assemblies.simple_mft_assembly.verify.rail_profiles import verify_rail_pair
+from models.components.simple_mft.verify.worktop_geometry import NOMINAL, check_board
 from math import isclose, pi, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -170,7 +171,7 @@ def _check_work_surface(state, length, thickness):
     near(guide.minimum[2], thickness)
     near(guide.volume, 268064.22 * length / 600, 0.05)
     near(board.maximum[2], thickness)
-    near(board.volume, 7397527.729135619 * thickness / 18, 0.05)
+    check_board(board, {**NOMINAL, "thickness_mm": thickness})
     near(extension.maximum[2], thickness)
     near(extension.volume, 195 * 555 * thickness, 0.05)
     near(dog.origin[2], thickness)
