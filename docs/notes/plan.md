@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #415 / Step0045: rear reference-hole revolutions accepted on DEV in #419; permanent ordinary and independent checks passed. Mounting seat diagnostic #422 / Change 0139 passed 25/25 cases; transfer exact sources under Change 0140 for normal acceptance. Stepped locators remain separate.
+
 - #420 / Change 0138: move external stock corner chamfer before dog-hole and slot cuts; unchanged independent worktop and assembly geometry. Candidate #421 passed both full cases and twelve parameter edits; reconciled on current DEV after #419. Desktop timeline symptom remains to be confirmed after DEV publication; keep issue open until confirmed.
 
 - #415 / Change 0137 / step0045: integrate the qualified rear reference-hole revolve construction on DEV. Retain the ten plain product variants and existing patterned consumer qualifications; investigate stepped mounting seats and locators separately. No physical design change.

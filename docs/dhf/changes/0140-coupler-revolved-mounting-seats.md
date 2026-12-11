@@ -1,0 +1,7 @@
+# Change 0140 — Revolved HUB75 mounting screw seats
+
+Step0045, #415; follow-up to 0139 / #422. Starting DEV `e5026b3cab2d4b29d1f8a7240ae6d934fb383267`. CBPF S139 / SolidCraft 0.61.0 unchanged.
+
+Transfer exact four model source files and eight command-count expectations from `1caaad5881e5144b4efd624364a9a91fc9bfdd66`. The actual screw seat consists of the 0.9 mm deep R4.7 front tube recess, screw passage and 0.2 mm deep rear relief (+0.4 mm radial). One shared dimension-driven positioned XY profile and one direct revolve cut per station replace three coaxial native Hole operations. Center/Edge 6 Hole -> 2 revolve; each Corner 3 -> 1. Preserve all station datums, locator construction, rear reference features, Small/Medium/Large geometry, independent references, editable parameters and tolerances.
+
+Full 25-case diagnostic proof: 309 build tests, 19 independent STEP comparisons and 42 saved-model parameter transactions passed. CAD 115.46 s vs 122.43 s Stage B (separate EPYC 9V74 hosts). Source simplicity and geometry parity justify the candidate; no guarantee of timing improvement. Normal acceptance inventory is ten public couplers plus five frame cases including both patterned assemblies. Preserve all existing independent checks and no diagnostic-only inventory declarations. Exact full PR CI, repository /merge, permanent DEV ordinary and independent impacted gates, and Pages provenance before acceptance. No MAIN promotion. Locator experiment remains separate.
