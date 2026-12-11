@@ -1,8 +1,11 @@
 schema: 1
-branch: issue/411-cbpf-s139
+branch: issue/415-coupler-revolve-diagnostic
 
-modules: all
-models: all
+modules:
+  - build
+models:
+  - hub75-frame-coupler
+  - hub75-display-frame-2panel
 tasks:
   - test
   - build

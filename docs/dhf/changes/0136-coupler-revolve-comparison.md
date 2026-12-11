@@ -11,4 +11,4 @@ Issue #415. Independent diagnostic on S139 DEV `a4ba8459b17ab1061321df5b056b274d
 
 ## Status
 
-Reserved; baseline and comparison pending.
+Baseline selection adds ten retained patterned sources as internal qualifications only. Full 25-case comparison scope requested. No modeling source or expectations changed. Candidate comparison pending baseline.
