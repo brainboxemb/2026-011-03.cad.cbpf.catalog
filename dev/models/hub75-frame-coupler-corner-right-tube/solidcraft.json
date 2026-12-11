@@ -567,63 +567,101 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Corner"
-        ],
-        "position": [
-          "screw_x_mm",
-          0.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane1",
+        "base": {
+          "origin": [
+            "screw_x_mm",
+            "(-base_depth_mm)",
+            -8.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
-        "targets": [
-          "Corner"
-        ],
-        "position": [
-          "screw_x_mm",
-          "(-base_depth_mm)",
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": "(screw_d_mm + 0.8 mm)",
-        "depth": 0.2
+        "name": "Mounting seat section",
+        "plane": 14
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.line",
       "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ],
+          [
+            "(((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2))) + -4.7 mm)",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 15,
+        "axis": {
+          "origin": [
+            "screw_x_mm",
+            "(-base_depth_mm)",
+            -8.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Corner"
-        ],
-        "position": [
-          "screw_x_mm",
-          -0.9,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": "screw_d_mm",
-        "depth": "(base_depth_mm - 0.9 mm)"
+        ]
       }
     },
     {
@@ -638,7 +676,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder12"
+        "body_name": "Cylinder10"
       }
     },
     {
@@ -654,7 +692,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder12"
+          "Cylinder10"
         ]
       }
     },
@@ -662,7 +700,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder12"
+          "Cylinder10"
         ],
         "translate": [
           "screw_x_mm",
@@ -677,7 +715,7 @@
         "operation": "join",
         "target": "Corner",
         "tools": [
-          "Cylinder12"
+          "Cylinder10"
         ],
         "keep_tools": false
       }
@@ -844,14 +882,14 @@
       "command": "body.rename",
       "params": {
         "body": "Corner",
-        "name": "__forge_mirror_20_Corner"
+        "name": "__forge_mirror_18_Corner"
       }
     },
     {
       "command": "solid.mirror",
       "params": {
         "bodies": [
-          "__forge_mirror_20_Corner"
+          "__forge_mirror_18_Corner"
         ],
         "plane": "YZ",
         "combine": false,
@@ -871,7 +909,7 @@
       "command": "solid.remove",
       "params": {
         "bodies": [
-          "__forge_mirror_20_Corner"
+          "__forge_mirror_18_Corner"
         ]
       }
     },

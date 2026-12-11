@@ -596,123 +596,208 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          "(-screw_x_mm)",
-          0.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane1",
+        "base": {
+          "origin": [
+            "(-1 * screw_x_mm)",
+            "(-base_depth_mm)",
+            0.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          "(-screw_x_mm)",
-          "(-base_depth_mm)",
-          0.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": "(screw_d_mm + 0.8 mm)",
-        "depth": 0.2
+        "name": "Mounting seat section",
+        "plane": 13
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.line",
       "params": {
-        "targets": [
-          "Center"
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ],
+          [
+            "(((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2))) + -4.7 mm)",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ]
         ],
-        "position": [
-          "(-screw_x_mm)",
-          -0.9,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": "screw_d_mm",
-        "depth": "(base_depth_mm - 0.9 mm)"
+        "closed": true
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
       "params": {
+        "sketch": 14,
+        "axis": {
+          "origin": [
+            "(-1 * screw_x_mm)",
+            "(-base_depth_mm)",
+            0.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Center"
-        ],
-        "position": [
-          "screw_x_mm",
-          0.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        ]
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          "screw_x_mm",
-          "(-base_depth_mm)",
-          0.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": "(screw_d_mm + 0.8 mm)",
-        "depth": 0.2
+        "name": "ConstructionPlane2",
+        "base": {
+          "origin": [
+            "(1 * screw_x_mm)",
+            "(-base_depth_mm)",
+            0.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Mounting seat section (2)",
+        "plane": 16
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0
+          ],
+          [
+            "((screw_d_mm / 2) + 0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            0.2
+          ],
+          [
+            "(((screw_d_mm / 2) + 0.4 mm) + -0.4 mm)",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "(0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm))"
+          ],
+          [
+            "((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2)))",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ],
+          [
+            "(((((screw_d_mm / 2) + 0.4 mm) + -0.4 mm) + (4.7 mm - (screw_d_mm / 2))) + -4.7 mm)",
+            "((0.2 mm + ((base_depth_mm - 0.2 mm) - 0.9 mm)) + 0.9 mm)"
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 17,
+        "axis": {
+          "origin": [
+            "(1 * screw_x_mm)",
+            "(-base_depth_mm)",
+            0.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Center"
-        ],
-        "position": [
-          "screw_x_mm",
-          -0.9,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": "screw_d_mm",
-        "depth": "(base_depth_mm - 0.9 mm)"
+        ]
       }
     },
     {
@@ -727,7 +812,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder15"
+        "body_name": "Cylinder11"
       }
     },
     {
@@ -743,7 +828,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder15"
+          "Cylinder11"
         ]
       }
     },
@@ -751,7 +836,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder15"
+          "Cylinder11"
         ],
         "copy": true,
         "translate": [
@@ -765,7 +850,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder15 (2)"
+          "Cylinder11 (2)"
         ],
         "translate": [
           "(-screw_x_mm)",
@@ -780,7 +865,7 @@
         "operation": "join",
         "target": "Center",
         "tools": [
-          "Cylinder15 (2)"
+          "Cylinder11 (2)"
         ],
         "keep_tools": false
       }
@@ -789,7 +874,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder15"
+          "Cylinder11"
         ],
         "translate": [
           "screw_x_mm",
@@ -804,7 +889,7 @@
         "operation": "join",
         "target": "Center",
         "tools": [
-          "Cylinder15"
+          "Cylinder11"
         ],
         "keep_tools": false
       }

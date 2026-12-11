@@ -501,123 +501,208 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          -8.0,
-          0.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane1",
+        "base": {
+          "origin": [
+            -8.0,
+            -3.0,
+            0.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          -8.0,
-          -3.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "name": "Mounting seat section",
+        "plane": 13
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.line",
       "params": {
-        "targets": [
-          "Center"
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
         ],
-        "position": [
-          -8.0,
-          -0.9,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        "closed": true
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
       "params": {
+        "sketch": 14,
+        "axis": {
+          "origin": [
+            -8.0,
+            -3.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Center"
-        ],
-        "position": [
-          8.0,
-          0.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        ]
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Center"
-        ],
-        "position": [
-          8.0,
-          -3.0,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "name": "ConstructionPlane2",
+        "base": {
+          "origin": [
+            8.0,
+            -3.0,
+            0.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Mounting seat section (2)",
+        "plane": 16
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 17,
+        "axis": {
+          "origin": [
+            8.0,
+            -3.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Center"
-        ],
-        "position": [
-          8.0,
-          -0.9,
-          0.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        ]
       }
     },
     {
@@ -632,7 +717,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder11"
+        "body_name": "Cylinder7"
       }
     },
     {
@@ -648,7 +733,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder11"
+          "Cylinder7"
         ]
       }
     },
@@ -656,7 +741,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11"
+          "Cylinder7"
         ],
         "copy": true,
         "translate": [
@@ -670,7 +755,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11 (2)"
+          "Cylinder7 (2)"
         ],
         "translate": [
           -8.0,
@@ -685,7 +770,7 @@
         "operation": "join",
         "target": "Center",
         "tools": [
-          "Cylinder11 (2)"
+          "Cylinder7 (2)"
         ],
         "keep_tools": false
       }
@@ -694,7 +779,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11"
+          "Cylinder7"
         ],
         "translate": [
           8.0,
@@ -709,7 +794,7 @@
         "operation": "join",
         "target": "Center",
         "tools": [
-          "Cylinder11"
+          "Cylinder7"
         ],
         "keep_tools": false
       }
@@ -1496,63 +1581,110 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Edge"
-        ],
-        "position": [
-          -8.0,
-          0.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane3",
+        "base": {
+          "origin": [
+            -8.0,
+            -3.0,
+            -8.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
-        "targets": [
-          "Edge"
-        ],
-        "position": [
-          -8.0,
-          -3.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
+        "name": "Mounting seat section (3)",
+        "plane": 41
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 42,
+        "axis": {
+          "origin": [
+            -8.0,
+            -3.0,
+            -8.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Edge"
-        ],
-        "position": [
-          -8.0,
-          -0.9,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        ]
       }
     },
     {
@@ -1567,7 +1699,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder11"
+        "body_name": "Cylinder9"
       }
     },
     {
@@ -1583,7 +1715,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder11"
+          "Cylinder9"
         ]
       }
     },
@@ -1591,7 +1723,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11"
+          "Cylinder9"
         ],
         "copy": true,
         "translate": [
@@ -1605,7 +1737,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11 (2)"
+          "Cylinder9 (2)"
         ],
         "translate": [
           -8.0,
@@ -1620,76 +1752,123 @@
         "operation": "join",
         "target": "Edge",
         "tools": [
-          "Cylinder11 (2)"
+          "Cylinder9 (2)"
         ],
         "keep_tools": false
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Edge"
-        ],
-        "position": [
-          8.0,
-          0.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane4",
+        "base": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
-        "targets": [
-          "Edge"
-        ],
-        "position": [
-          8.0,
-          -3.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
+        "name": "Mounting seat section (4)",
+        "plane": 49
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 50,
+        "axis": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Edge"
-        ],
-        "position": [
-          8.0,
-          -0.9,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        ]
       }
     },
     {
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder11"
+          "Cylinder9"
         ],
         "translate": [
           8.0,
@@ -1704,7 +1883,7 @@
         "operation": "join",
         "target": "Edge",
         "tools": [
-          "Cylinder11"
+          "Cylinder9"
         ],
         "keep_tools": false
       }
@@ -3752,63 +3931,110 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Corner"
-        ],
-        "position": [
-          8.0,
-          0.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane5",
+        "base": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
-        "targets": [
-          "Corner"
-        ],
-        "position": [
-          8.0,
-          -3.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
+        "name": "Mounting seat section (5)",
+        "plane": 92
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 93,
+        "axis": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Corner"
-        ],
-        "position": [
-          8.0,
-          -0.9,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        ]
       }
     },
     {
@@ -3823,7 +4049,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder8"
+        "body_name": "Cylinder6"
       }
     },
     {
@@ -3839,7 +4065,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder8"
+          "Cylinder6"
         ]
       }
     },
@@ -3847,7 +4073,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder8"
+          "Cylinder6"
         ],
         "translate": [
           8.0,
@@ -3862,7 +4088,7 @@
         "operation": "join",
         "target": "Corner",
         "tools": [
-          "Cylinder8"
+          "Cylinder6"
         ],
         "keep_tools": false
       }
@@ -4524,63 +4750,110 @@
       }
     },
     {
-      "command": "solid.hole",
+      "command": "construct.plane.offset",
       "params": {
-        "targets": [
-          "Body8"
-        ],
-        "position": [
-          8.0,
-          0.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 9.4,
-        "depth": 0.9
+        "name": "ConstructionPlane6",
+        "base": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.hole",
+      "command": "document.inspect",
       "params": {
-        "targets": [
-          "Body8"
-        ],
-        "position": [
-          8.0,
-          -3.0,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          1.0,
-          0.0
-        ],
-        "diameter": 4.2,
-        "depth": 0.2
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
       }
     },
     {
-      "command": "solid.hole",
+      "command": "sketch.create",
       "params": {
+        "name": "Mounting seat section (6)",
+        "plane": 114
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            2.1,
+            0
+          ],
+          [
+            2.1,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            0.2
+          ],
+          [
+            1.7000000000000002,
+            2.1
+          ],
+          [
+            4.7,
+            2.1
+          ],
+          [
+            4.7,
+            3.0
+          ],
+          [
+            0.0,
+            3.0
+          ]
+        ],
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 115,
+        "axis": {
+          "origin": [
+            8.0,
+            -3.0,
+            -8.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
         "targets": [
           "Body8"
-        ],
-        "position": [
-          8.0,
-          -0.9,
-          -8.0
-        ],
-        "direction": [
-          0.0,
-          -1.0,
-          0.0
-        ],
-        "diameter": 3.4,
-        "depth": 2.1
+        ]
       }
     },
     {
@@ -4595,7 +4868,7 @@
         ],
         "axis": "Y",
         "operation": "new",
-        "body_name": "Cylinder8"
+        "body_name": "Cylinder6"
       }
     },
     {
@@ -4611,7 +4884,7 @@
         "axis": "Y",
         "operation": "join",
         "targets": [
-          "Cylinder8"
+          "Cylinder6"
         ]
       }
     },
@@ -4619,7 +4892,7 @@
       "command": "solid.move",
       "params": {
         "bodies": [
-          "Cylinder8"
+          "Cylinder6"
         ],
         "translate": [
           8.0,
@@ -4634,7 +4907,7 @@
         "operation": "join",
         "target": "Body8",
         "tools": [
-          "Cylinder8"
+          "Cylinder6"
         ],
         "keep_tools": false
       }
@@ -4807,14 +5080,14 @@
       "command": "body.rename",
       "params": {
         "body": "Body8",
-        "name": "__forge_mirror_16_Corner"
+        "name": "__forge_mirror_14_Corner"
       }
     },
     {
       "command": "solid.mirror",
       "params": {
         "bodies": [
-          "__forge_mirror_16_Corner"
+          "__forge_mirror_14_Corner"
         ],
         "plane": "YZ",
         "combine": false,
@@ -4838,7 +5111,7 @@
       "command": "solid.remove",
       "params": {
         "bodies": [
-          "__forge_mirror_16_Corner"
+          "__forge_mirror_14_Corner"
         ]
       }
     },

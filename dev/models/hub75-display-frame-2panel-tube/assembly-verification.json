@@ -976,18 +976,17 @@
           "Center"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane1",
+          "ConstructionPlane2"
+        ],
         "features": [
           "Extrude1",
           "Extrude2",
           "Cylinder1",
           "Cylinder2",
-          "Hole1",
-          "Hole2",
-          "Hole3",
-          "Hole4",
-          "Hole5",
-          "Hole6",
+          "Revolve1",
+          "Revolve2",
           "Cylinder3",
           "Cylinder4",
           "Move1",
@@ -1038,6 +1037,8 @@
         "sketches": [
           "Rounded cross base",
           "Guides",
+          "Mounting seat section",
+          "Mounting seat section (2)",
           "Seam foot",
           "Seam tip"
         ]
@@ -1047,7 +1048,10 @@
           "Edge"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane3",
+          "ConstructionPlane4"
+        ],
         "features": [
           "Extrude3",
           "Box1",
@@ -1056,17 +1060,13 @@
           "Loft2",
           "Cylinder7",
           "Cylinder8",
-          "Hole7",
-          "Hole8",
-          "Hole9",
+          "Revolve3",
           "Cylinder9",
           "Cylinder10",
           "Move4",
           "Move5",
           "Combine3",
-          "Hole10",
-          "Hole11",
-          "Hole12",
+          "Revolve4",
           "Move6",
           "Combine4",
           "Extrude4",
@@ -1164,6 +1164,8 @@
           "Rounded stock",
           "Rib clearance foot",
           "Rib clearance tip",
+          "Mounting seat section (3)",
+          "Mounting seat section (4)",
           "Rounded guide ends",
           "Seam foot (2)",
           "Seam tip (2)",
@@ -1180,15 +1182,15 @@
           "Corner"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane5"
+        ],
         "features": [
           "Extrude11",
           "Cylinder11",
           "Loft4",
           "Cylinder12",
-          "Hole13",
-          "Hole14",
-          "Hole15",
+          "Revolve5",
           "Cylinder13",
           "Cylinder14",
           "Move7",
@@ -1274,6 +1276,7 @@
           "Rounded Corner stock",
           "Corner clearance foot",
           "Corner clearance tip",
+          "Mounting seat section (5)",
           "Male slide rail 7"
         ]
       },
@@ -1282,15 +1285,15 @@
           "Corner (2)"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane6"
+        ],
         "features": [
           "Extrude13",
           "Cylinder16",
           "Loft5",
           "Cylinder17",
-          "Hole16",
-          "Hole17",
-          "Hole18",
+          "Revolve6",
           "Cylinder18",
           "Cylinder19",
           "Move8",
@@ -1378,6 +1381,7 @@
           "Rounded Corner stock (2)",
           "Corner clearance foot (2)",
           "Corner clearance tip (2)",
+          "Mounting seat section (6)",
           "Male slide rail 7 (2)"
         ]
       },
@@ -1771,44 +1775,44 @@
           "Extrude19",
           "Extrude20",
           "Extrude21",
-          "Hole19",
+          "Hole1",
           "Cylinder21",
-          "Hole20",
+          "Hole2",
           "Cylinder22",
-          "Hole21",
+          "Hole3",
           "Cylinder23",
-          "Hole22",
+          "Hole4",
           "Cylinder24",
-          "Hole23",
+          "Hole5",
           "Cylinder25",
-          "Hole24",
+          "Hole6",
           "Cylinder26",
           "Cylinder27",
-          "Hole25",
-          "Hole26",
+          "Hole7",
+          "Hole8",
           "Cylinder28",
-          "Hole27",
-          "Hole28",
+          "Hole9",
+          "Hole10",
           "Cylinder29",
-          "Hole29",
-          "Hole30",
+          "Hole11",
+          "Hole12",
           "Cylinder30",
-          "Hole31",
-          "Hole32",
+          "Hole13",
+          "Hole14",
           "Cylinder31",
-          "Hole33",
-          "Hole34",
+          "Hole15",
+          "Hole16",
           "Cylinder32",
-          "Hole35",
-          "Hole36",
+          "Hole17",
+          "Hole18",
           "Cylinder33",
           "Cylinder34",
-          "Hole37",
-          "Hole38",
-          "Hole39",
-          "Hole40",
-          "Hole41",
-          "Hole42",
+          "Hole19",
+          "Hole20",
+          "Hole21",
+          "Hole22",
+          "Hole23",
+          "Hole24",
           "Extrude22",
           "Combine17",
           "Extrude23",
@@ -2195,11 +2199,11 @@
           "inertia_local_kg_mm2": [
             [
               9.086559956390742,
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               0.01712087077907145
             ],
             [
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               17.17086830716495,
               5.506205978703478e-16
             ],
@@ -2212,11 +2216,11 @@
           "inertia_world_kg_mm2": [
             [
               9.086559956390742,
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               0.01712087077907145
             ],
             [
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               17.17086830716495,
               5.506205978703478e-16
             ],
@@ -4160,7 +4164,7 @@
     }
   },
   "interference": {
-    "boolean_ms": 5188.76,
+    "boolean_ms": 3330.267,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 33,
@@ -4559,7 +4563,7 @@
         "volume_mm3": 57.22517029727875
       }
     ],
-    "ms": 2541.447,
+    "ms": 1872.596,
     "pairs_candidate": 46,
     "pairs_cleared": 20,
     "pairs_excluded": 0,
@@ -4568,59 +4572,59 @@
     "skipped_pairs": 0,
     "slowest": [
       {
-        "a": "Box",
-        "b": "Center",
-        "boolean_ms": 518.227,
-        "ms": 518.234,
+        "a": "Box (Hub75TubeDisplay:1/Hub75Panel:2)",
+        "b": "Edge",
+        "boolean_ms": 413.762,
+        "ms": 413.799,
         "tessellate_ms": 0.0
       },
       {
-        "a": "Body10",
-        "b": "Clamp ring (Hub75TubeDisplay:1/MechanicalFrame:1/Hub75TubeClampFemale:4)",
-        "boolean_ms": 64.644,
-        "ms": 512.22,
+        "a": "Box",
+        "b": "Edge",
+        "boolean_ms": 390.543,
+        "ms": 390.553,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box (Hub75TubeDisplay:1/Hub75Panel:2)",
-        "b": "Edge",
-        "boolean_ms": 487.039,
-        "ms": 487.045,
+        "b": "Center",
+        "boolean_ms": 376.017,
+        "ms": 376.024,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box (Hub75TubeDisplay:1/Hub75Panel:2)",
+        "b": "Edge (Hub75TubeDisplay:1/MechanicalFrame:1/EdgeCouplerTubeRail:2)",
+        "boolean_ms": 310.301,
+        "ms": 310.308,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Body10",
+        "b": "Clamp ring (Hub75TubeDisplay:1/MechanicalFrame:1/Hub75TubeClampFemale:2)",
+        "boolean_ms": 60.034,
+        "ms": 284.448,
         "tessellate_ms": 0.0
       },
       {
         "a": "Body10 (Hub75TubeDisplay:1/MechanicalFrame:1/Hub75FrameTube10mm:2)",
         "b": "Clamp ring (Hub75TubeDisplay:1/MechanicalFrame:1/Hub75TubeClampFemale:5)",
-        "boolean_ms": 144.467,
-        "ms": 466.783,
+        "boolean_ms": 55.279,
+        "ms": 283.768,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box (Hub75TubeDisplay:1/Hub75Panel:2)",
-        "b": "Edge (Hub75TubeDisplay:1/MechanicalFrame:1/EdgeCouplerTubeRail:2)",
-        "boolean_ms": 433.597,
-        "ms": 433.605,
+        "b": "Corner (2)",
+        "boolean_ms": 272.919,
+        "ms": 272.929,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
-        "b": "Edge (Hub75TubeDisplay:1/MechanicalFrame:1/EdgeCouplerTubeRail:2)",
-        "boolean_ms": 427.414,
-        "ms": 427.418,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Edge",
-        "boolean_ms": 421.036,
-        "ms": 421.043,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Body10",
-        "b": "Clamp ring",
-        "boolean_ms": 102.565,
-        "ms": 418.618,
+        "b": "Corner (2) (Hub75TubeDisplay:1/MechanicalFrame:1/CornerCouplerTubeRail:4)",
+        "boolean_ms": 264.281,
+        "ms": 264.291,
         "tessellate_ms": 0.0
       }
     ],

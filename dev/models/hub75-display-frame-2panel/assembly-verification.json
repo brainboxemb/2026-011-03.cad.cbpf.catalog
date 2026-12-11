@@ -556,18 +556,17 @@
           "Center"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane1",
+          "ConstructionPlane2"
+        ],
         "features": [
           "Extrude1",
           "Extrude2",
           "Cylinder1",
           "Cylinder2",
-          "Hole1",
-          "Hole2",
-          "Hole3",
-          "Hole4",
-          "Hole5",
-          "Hole6",
+          "Revolve1",
+          "Revolve2",
           "Cylinder3",
           "Cylinder4",
           "Move1",
@@ -618,6 +617,8 @@
         "sketches": [
           "Rounded cross base",
           "Guides",
+          "Mounting seat section",
+          "Mounting seat section (2)",
           "Seam foot",
           "Seam tip"
         ]
@@ -627,7 +628,10 @@
           "Edge"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane3",
+          "ConstructionPlane4"
+        ],
         "features": [
           "Extrude3",
           "Box1",
@@ -636,17 +640,13 @@
           "Loft2",
           "Cylinder7",
           "Cylinder8",
-          "Hole7",
-          "Hole8",
-          "Hole9",
+          "Revolve3",
           "Cylinder9",
           "Cylinder10",
           "Move4",
           "Move5",
           "Combine3",
-          "Hole10",
-          "Hole11",
-          "Hole12",
+          "Revolve4",
           "Move6",
           "Combine4",
           "Extrude4",
@@ -727,6 +727,8 @@
           "Rounded stock",
           "Rib clearance foot",
           "Rib clearance tip",
+          "Mounting seat section (3)",
+          "Mounting seat section (4)",
           "Rounded guide ends",
           "Seam foot (2)",
           "Seam tip (2)"
@@ -737,15 +739,15 @@
           "Corner"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane5"
+        ],
         "features": [
           "Extrude5",
           "Cylinder11",
           "Loft4",
           "Cylinder12",
-          "Hole13",
-          "Hole14",
-          "Hole15",
+          "Revolve5",
           "Cylinder13",
           "Cylinder14",
           "Move7",
@@ -825,7 +827,8 @@
         "sketches": [
           "Rounded Corner stock",
           "Corner clearance foot",
-          "Corner clearance tip"
+          "Corner clearance tip",
+          "Mounting seat section (5)"
         ]
       },
       {
@@ -833,15 +836,15 @@
           "Corner (2)"
         ],
         "children": [],
-        "construction": [],
+        "construction": [
+          "ConstructionPlane6"
+        ],
         "features": [
           "Extrude6",
           "Cylinder15",
           "Loft5",
           "Cylinder16",
-          "Hole16",
-          "Hole17",
-          "Hole18",
+          "Revolve6",
           "Cylinder17",
           "Cylinder18",
           "Move8",
@@ -923,7 +926,8 @@
         "sketches": [
           "Rounded Corner stock (2)",
           "Corner clearance foot (2)",
-          "Corner clearance tip (2)"
+          "Corner clearance tip (2)",
+          "Mounting seat section (6)"
         ]
       },
       {
@@ -943,44 +947,44 @@
           "Extrude7",
           "Extrude8",
           "Extrude9",
-          "Hole19",
+          "Hole1",
           "Cylinder19",
-          "Hole20",
+          "Hole2",
           "Cylinder20",
-          "Hole21",
+          "Hole3",
           "Cylinder21",
-          "Hole22",
+          "Hole4",
           "Cylinder22",
-          "Hole23",
+          "Hole5",
           "Cylinder23",
-          "Hole24",
+          "Hole6",
           "Cylinder24",
           "Cylinder25",
-          "Hole25",
-          "Hole26",
+          "Hole7",
+          "Hole8",
           "Cylinder26",
-          "Hole27",
-          "Hole28",
+          "Hole9",
+          "Hole10",
           "Cylinder27",
-          "Hole29",
-          "Hole30",
+          "Hole11",
+          "Hole12",
           "Cylinder28",
-          "Hole31",
-          "Hole32",
+          "Hole13",
+          "Hole14",
           "Cylinder29",
-          "Hole33",
-          "Hole34",
+          "Hole15",
+          "Hole16",
           "Cylinder30",
-          "Hole35",
-          "Hole36",
+          "Hole17",
+          "Hole18",
           "Cylinder31",
           "Cylinder32",
-          "Hole37",
-          "Hole38",
-          "Hole39",
-          "Hole40",
-          "Hole41",
-          "Hole42",
+          "Hole19",
+          "Hole20",
+          "Hole21",
+          "Hole22",
+          "Hole23",
+          "Hole24",
           "Extrude10",
           "Combine7",
           "Extrude11",
@@ -1357,11 +1361,11 @@
           "inertia_local_kg_mm2": [
             [
               9.086559956390742,
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               0.01712087077907145
             ],
             [
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               17.17086830716495,
               5.506205978703478e-16
             ],
@@ -1374,11 +1378,11 @@
           "inertia_world_kg_mm2": [
             [
               9.086559956390742,
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               0.01712087077907145
             ],
             [
-              -9.213156591255434e-18,
+              -8.259892456959684e-18,
               17.17086830716495,
               5.506205978703478e-16
             ],
@@ -1449,16 +1453,16 @@
           "inertia_local_kg_mm2": [
             [
               2.288726475624924,
-              -6.563495614101736e-16,
-              -8.439475895406301e-16
+              -6.657355467324702e-16,
+              -6.937718243838841e-16
             ],
             [
-              -6.563495614101736e-16,
+              -6.657355467324702e-16,
               7.956137635622851,
               -0.048604249522253756
             ],
             [
-              -8.439475895406301e-16,
+              -6.937718243838841e-16,
               -0.048604249522253756,
               5.855249105201087
             ]
@@ -1466,16 +1470,16 @@
           "inertia_world_kg_mm2": [
             [
               2.288726475624924,
-              -6.563495614101736e-16,
-              -8.439475895406301e-16
+              -6.657355467324702e-16,
+              -6.937718243838841e-16
             ],
             [
-              -6.563495614101736e-16,
+              -6.657355467324702e-16,
               7.956137635622851,
               -0.048604249522253756
             ],
             [
-              -8.439475895406301e-16,
+              -6.937718243838841e-16,
               -0.048604249522253756,
               5.855249105201087
             ]
@@ -1639,11 +1643,11 @@
             [
               -0.0655136443053801,
               6.0473633011215115,
-              -0.07891747306160436
+              -0.07891747306160438
             ],
             [
               -0.020703115372473307,
-              -0.07891747306160436,
+              -0.07891747306160438,
               3.0641673747266394
             ]
           ],
@@ -1656,11 +1660,11 @@
             [
               -0.0655136443053801,
               6.0473633011215115,
-              -0.07891747306160436
+              -0.07891747306160438
             ],
             [
               -0.020703115372473307,
-              -0.07891747306160436,
+              -0.07891747306160438,
               3.0641673747266394
             ]
           ],
@@ -1872,16 +1876,16 @@
           "inertia_local_kg_mm2": [
             [
               2.288726475624924,
-              -6.563495614101736e-16,
-              -8.439475895406301e-16
+              -6.657355467324702e-16,
+              -6.937718243838841e-16
             ],
             [
-              -6.563495614101736e-16,
+              -6.657355467324702e-16,
               7.956137635622851,
               -0.048604249522253756
             ],
             [
-              -8.439475895406301e-16,
+              -6.937718243838841e-16,
               -0.048604249522253756,
               5.855249105201087
             ]
@@ -1889,16 +1893,16 @@
           "inertia_world_kg_mm2": [
             [
               2.288726475624924,
-              6.563495614101736e-16,
-              -8.439475895406301e-16
+              6.657355467324702e-16,
+              -6.937718243838841e-16
             ],
             [
-              6.563495614101736e-16,
+              6.657355467324702e-16,
               7.956137635622851,
               0.048604249522253756
             ],
             [
-              -8.439475895406301e-16,
+              -6.937718243838841e-16,
               0.048604249522253756,
               5.855249105201087
             ]
@@ -2062,11 +2066,11 @@
             [
               -0.0655136443053801,
               6.0473633011215115,
-              -0.07891747306160436
+              -0.07891747306160438
             ],
             [
               -0.020703115372473307,
-              -0.07891747306160436,
+              -0.07891747306160438,
               3.0641673747266394
             ]
           ],
@@ -2079,11 +2083,11 @@
             [
               0.0655136443053801,
               6.0473633011215115,
-              0.07891747306160436
+              0.07891747306160438
             ],
             [
               -0.020703115372473307,
-              0.07891747306160436,
+              0.07891747306160438,
               3.0641673747266394
             ]
           ],
@@ -2322,13 +2326,13 @@
     }
   },
   "interference": {
-    "boolean_ms": 4969.906,
+    "boolean_ms": 2887.468,
     "budget_exceeded": false,
     "budget_s": 120.0,
     "checked": 23,
     "count": 0,
     "interferences": [],
-    "ms": 1711.752,
+    "ms": 980.845,
     "pairs_candidate": 24,
     "pairs_cleared": 6,
     "pairs_excluded": 0,
@@ -2337,59 +2341,59 @@
     "skipped_pairs": 0,
     "slowest": [
       {
-        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "a": "Box",
         "b": "Edge (Hub75StandardDisplay:1/MechanicalFrame:1/EdgeCoupler:2)",
-        "boolean_ms": 603.561,
-        "ms": 603.567,
+        "boolean_ms": 398.224,
+        "ms": 398.229,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
         "b": "Center",
-        "boolean_ms": 592.255,
-        "ms": 592.262,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Edge",
-        "boolean_ms": 537.463,
-        "ms": 537.469,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box",
-        "b": "Corner (2) (Hub75StandardDisplay:1/MechanicalFrame:1/CornerCoupler:4)",
-        "boolean_ms": 471.847,
-        "ms": 471.854,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
-        "b": "Center",
-        "boolean_ms": 466.053,
-        "ms": 466.059,
-        "tessellate_ms": 0.0
-      },
-      {
-        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
-        "b": "Corner (Hub75StandardDisplay:1/MechanicalFrame:1/CornerCoupler:3)",
-        "boolean_ms": 371.034,
-        "ms": 371.041,
+        "boolean_ms": 344.409,
+        "ms": 344.418,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
         "b": "Corner (2)",
-        "boolean_ms": 357.266,
-        "ms": 357.272,
+        "boolean_ms": 324.563,
+        "ms": 324.572,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "b": "Edge",
+        "boolean_ms": 231.215,
+        "ms": 231.225,
         "tessellate_ms": 0.0
       },
       {
         "a": "Box",
-        "b": "Edge (Hub75StandardDisplay:1/MechanicalFrame:1/EdgeCoupler:2)",
-        "boolean_ms": 343.769,
-        "ms": 343.774,
+        "b": "Edge",
+        "boolean_ms": 224.566,
+        "ms": 224.573,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box",
+        "b": "Corner",
+        "boolean_ms": 212.804,
+        "ms": 212.813,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "b": "Center",
+        "boolean_ms": 207.104,
+        "ms": 207.11,
+        "tessellate_ms": 0.0
+      },
+      {
+        "a": "Box (Hub75StandardDisplay:1/Hub75Panel:2)",
+        "b": "Corner (Hub75StandardDisplay:1/MechanicalFrame:1/CornerCoupler:3)",
+        "boolean_ms": 204.072,
+        "ms": 204.081,
         "tessellate_ms": 0.0
       }
     ],
