@@ -10,6 +10,7 @@ from typing import NamedTuple
 from cbpf import *
 
 import hub75_coupler_dimensions as dims
+from hub75_coupler_mounting_features import mounting_seat, stepped_locator
 from hub75_coupler_reference_features import cut_hole_pattern
 
 
@@ -174,28 +175,18 @@ class CenterCoupler:
         body = body - clearance.at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
         body = body - clearance.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
 
-        # Three coaxial native holes form one reusable mounting seat.
-        mount = (
-            Hole(r=dims.TUBE_RADIUS_MM + dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
-                 direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm + 2 * dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
-                   direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm - dims.TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
-        )
-        body = body + mount.copy().at(-self.screw_x_mm, 0, 0)
-        body = body + mount.copy().at(self.screw_x_mm, 0, 0)
+        # Cut both stepped screw seats at their panel stations.
+        for sign in (-1, 1):
+            body = body - mounting_seat(
+                self.base_depth_mm, self.screw_d_mm,
+                x_mm=sign * self.screw_x_mm, z_mm=0,
+            )
 
-        # One stepped locator made from two cylinders, reused at the diagonal pair.
-        pad = Cylinder(
-            r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        )
-        pin = Cylinder(
-            r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        ).at(y=dims.PAD_HEIGHT_MM)
-        locator = pad + pin
-        body = body + locator.copy().at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
-        body = body + locator.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
+        # The Center pad begins at the panel datum without extra overlap.
+        for sign in (-1, 1):
+            body = body + stepped_locator(
+                0, x_mm=sign * self.screw_x_mm, z_mm=-sign * dims.BUSHING_Z_MM,
+            )
 
         return body
 
