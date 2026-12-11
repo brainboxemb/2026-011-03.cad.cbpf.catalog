@@ -136,3 +136,5 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Refresh S128 scheduling weights | [0131-refresh-s128-scheduling-weights.md](0131-refresh-s128-scheduling-weights.md) |
 | Qualify CBPF and SolidCraft updates | [0132-cbpf-s137-qualification.md](0132-cbpf-s137-qualification.md) |
 | Qualify CBPF S139 | [0133-cbpf-s139-qualification.md](0133-cbpf-s139-qualification.md) |
+| Simple MFT feature-pattern diagnostic | [0134-mft-feature-pattern-diagnostic.md](0134-mft-feature-pattern-diagnostic.md) |
+| Simple MFT revolved dog-hole lead-in | [0135-mft-revolved-dog-holes.md](0135-mft-revolved-dog-holes.md) |

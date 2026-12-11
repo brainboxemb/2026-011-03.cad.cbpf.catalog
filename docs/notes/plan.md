@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; full standalone and assembly acceptance pending. Preserve historical STEP and independently prove the intended chamfer delta. Coupler revolve optimization is a separate requested investigation.
+
 - Continue physical model development. Native assembly presentation and live snapshots are accepted on DEV (Changes 0119–0125; #45 and #40 closed). Corrected panel orientation, Basic/Detailed cabinet variants, rear views and compact multi-body verification are accepted (0126–0129). Change 0130 adds named Detailed clearance/presentation checks; permanent acceptance complete. Glazing retention #38 and rear integration #39 need actual gasket/fastening and mating plug/cable data before new physical changes; #39 contains the interface measurement checklist. Preserve independent Basic references and panel layout.
 
 - Resume new CAD model authoring as the primary model work. #133 remains a separate owner-specific source review, not a catalog-wide development freeze. Initial screen covered all 98 model Python files; the Center guide, Edge rounded-end and tube interface profiles were corrected in Changes 0103–0104.

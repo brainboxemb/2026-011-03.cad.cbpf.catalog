@@ -7,8 +7,8 @@ intentionally deferred until the actual worktop has been measured.
 from math import sqrt
 
 from cbpf import (
-    BOTTOM, Axis, Box, Circle2D, Edges, Faces, Sketch, SlotCenterToCenter2D,
-    Vector, component,
+    BOTTOM, Axis, Box, Close, Edges, Faces, Left, LineBy, Path2D, Plane,
+    Right, Sketch, SlotCenterToCenter2D, Start, Up, Vector, component,
 )
 
 
@@ -22,6 +22,7 @@ class SimpleMFT:
     hole_diameter_mm = 20
     hole_pitch_mm = 76
     corner_chamfer_mm = 20
+    hole_chamfer_mm = 0.5
 
     COLUMNS = 9
     ROWS = 7
@@ -41,27 +42,44 @@ class SimpleMFT:
         return board.chamfer(self.corner_chamfer_mm, edges=Edges.VERTICAL)
 
     def _dog_holes(self, board):
-        """Cut 59 of the 63 grid circles before the slots are machined."""
-        pitch_mm = self.hole_pitch_mm
+        """Cut one lead-in bore, then repeat the 51 finished dog holes."""
+        radius_mm = self.hole_diameter_mm / 2
+        chamfer_mm = self.hole_chamfer_mm
 
-        # Keep all 63 sketch circles; cut only the 59 dog-hole profiles.
-        # Zero-based indices: four diagonal ring-2 positions.
-        with Sketch("Dog holes", plane=board.face(Faces.TOP)) as holes:
-            seed = Circle2D(d=self.hole_diameter_mm)
-            grid = holes.rectangular_pattern(
-                seed,
-                count=(self.COLUMNS, self.ROWS),
-                spacing=pitch_mm,
-                alignment="center",
-            )
+        # XZ radial section; the axis is local Z and the stock starts at Z=0.
+        #   top Z=h     |-----------+  mouth radius r+c
+        #               |          /   45 degree entry
+        #               |         |    bore radius r
+        #   bottom Z=0  |---------+
+        with Sketch("Dog hole section", plane=Plane.XZ) as profile:
+            Path2D([
+                Start(0, 0),
+                Right(radius_mm),
+                Up(self.thickness_mm - chamfer_mm),
+                LineBy(chamfer_mm, chamfer_mm),
+                Left(radius_mm + chamfer_mm),
+                Close(),
+            ])
 
-        return board - holes.extrude(
-            through_all=True,
-            profiles=grid.exclude([(2, 1), (2, 5), (6, 1), (6, 5)]),
+        bore = profile.revolve(axis=Axis.Z)
+        board = board - bore
+
+        # The centered grid seed is (4, 3). Reserve three diagonal
+        # positions in each quadrant for the existing eight clamp slots.
+        return board.rectangular_pattern(
+            bore,
+            count=(self.COLUMNS, self.ROWS),
+            spacing=self.hole_pitch_mm,
+            alignment="center",
+            suppress=[
+                (1, 0), (1, 6), (7, 0), (7, 6),
+                (2, 1), (2, 5), (6, 1), (6, 5),
+                (3, 2), (3, 4), (5, 2), (5, 4),
+            ],
         )
 
     def _clamp_slots(self, board):
-        """Cut eight slots; eight initial circles disappear into their ends."""
+        """Cut eight slots at the reserved diagonal positions."""
         pitch_mm = self.hole_pitch_mm
         # Inner slot begins at grid ring 1. Outer slot ends at ring 3.
         # One native seed, one diagonal linear pattern, three mirrors.
