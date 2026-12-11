@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #415 / Change 0137 / step0045: integrate the qualified rear reference-hole revolve construction on DEV. Retain the ten plain product variants and existing patterned consumer qualifications; investigate stepped mounting seats and locators separately. No physical design change.
+
 - #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; accepted on DEV in #414, permanent baseline and full qualification and Pages passed. Historical STEP retained and intentional chamfer delta independently proved. Coupler revolve investigation is separate (#415).
 
 - Continue physical model development. Native assembly presentation and live snapshots are accepted on DEV (Changes 0119–0125; #45 and #40 closed). Corrected panel orientation, Basic/Detailed cabinet variants, rear views and compact multi-body verification are accepted (0126–0129). Change 0130 adds named Detailed clearance/presentation checks; permanent acceptance complete. Glazing retention #38 and rear integration #39 need actual gasket/fastening and mating plug/cable data before new physical changes; #39 contains the interface measurement checklist. Preserve independent Basic references and panel layout.
