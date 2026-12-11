@@ -37,9 +37,10 @@ class SimpleMFT:
             anchor=BOTTOM,
         )
 
+        # Bevel only the four stock corners, before introducing cut edges.
+        board = board.chamfer(self.corner_chamfer_mm, edges=Edges.VERTICAL)
         board = self._dog_holes(board)
-        board = self._clamp_slots(board)
-        return board.chamfer(self.corner_chamfer_mm, edges=Edges.VERTICAL)
+        return self._clamp_slots(board)
 
     def _dog_holes(self, board):
         """Cut one lead-in bore, then repeat the 51 finished dog holes."""
