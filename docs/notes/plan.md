@@ -37,7 +37,7 @@ Separate follow-up decisions and owner-specific limitations:
 - Clamp curved ring and entry-edge selection: CBPF #791/#752.
 - Frame tube: CBPF #793 controlled performance review; retain the simpler annular extrusion.
 - Latch spring (#329): CBPF #138. Corner Bracket local seat (#331): CBPF #840.
-- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The new dog-hole chamfer (#286) is separate and parked pending CBPF #475.
+- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The dog-hole chamfer (#286) is a separate diagnostic using S139 feature patterns, linked to CBPF #939; physical bevel approval and full consumer acceptance are pending.
 - Bolted Flange tolerance and boundary redesign (#174): defer pending explicit agreement.
 - Remote #119: defer until infrastructure cleanup and a stable release.
 
@@ -50,7 +50,7 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-MAIN retains S128, with 54 SolidCraft cases / 51 public variants after #407. DEV is qualifying S138 / SolidCraft 0.61.0 under #408 / Change 0132 with the same inventory. The S137 candidate passed all 54 cases but was superseded before integration; permanent acceptance is pending. EXP separately retains S121 and one active case. TEST is retained historical output.
+MAIN has merged S138 via #410; stable publication verification is pending at this checkpoint. DEV S138 permanent ordinary and regression qualification and Pages passed. S139 / SolidCraft 0.61.0 is under qualification (#411 / Change 0133) with the same inventory. EXP separately retains S121 and one active case. TEST is retained historical output.
 Three real internal geometry variants remain (short M8 stock and two patterned HUB75 representations).
 Latch diagnostic roots and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](../migration-history.md) for exact acceptance evidence. Issue #72 remains open for

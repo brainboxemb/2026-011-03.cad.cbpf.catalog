@@ -15,4 +15,4 @@ Qualify exact accepted S139 `242fa0f5c08fbdad76bca3350ce2688b62c3aefe`, source `
 
 ## Status
 
-Reserved. Candidate and permanent qualification pending.
+Pin implemented and full catalog qualification requested. Candidate and permanent qualification pending.
