@@ -19,3 +19,7 @@ Transferred the selected revolve construction and independent edited-state check
 
 
 First candidate `06c1688f5dc204b69990fed826c9c5c2fab76af0`, run 48847052516: 309 build tests passed; complete standalone Simple MFT passed (including all eight edits, edited reopen and both exact boundaries) in 28.55 s. Assembly nominal geometry and parameter checks passed, but the first root edit called a standalone one-body presentation assertion against the eleven-body material inventory. Separate geometry verification from standalone presentation; retain all standalone material checks and the established complete assembly material checks at nominal/baseline reopen. Repeat full qualification; no geometry or tolerance change.
+
+## Accepted DEV result
+
+Final candidate `2f82a0ee37a084bbea0b2d380672144ba6c38608`, run 48847435882: 309 build tests, both full cases passed (standalone 30.03 s, assembly 64.12 s; CAD 64.66 s, total 76.80 s). PR #414 merged at `13b9e35792441980583ccb35f6c6faf907d19339`. Permanent baseline 48847950190 and independent full 48847990948 passed; full CAD 48.70 s, pipeline 65.83 s, standalone 22.55 s and assembly 48.25 s. Pages 48848162620 passed; deployment 48848333793 attempt 2 passed after an initial deployment-only failure. Issue #286 completed; diagnostic #413 closed unmerged. See [step0044 review](../history/reviews/step0044-mft-revolve-lead-in.md). MAIN unchanged.
