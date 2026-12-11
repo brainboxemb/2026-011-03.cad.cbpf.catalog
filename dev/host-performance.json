@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "6a2fce2ec734004a17aaa72556beea69b4b5009f",
-  "plan_sha256": "c8552d3349c1a06f838ad9b075122bcf21bd45230436567b0f10ad50ee6057cc",
+  "source_sha": "a4ba8459b17ab1061321df5b056b274dc8884da1",
+  "plan_sha256": "d8a0f1c0803f55d8d5ce3a339938b18b2be88e96745323e76a574d3868b3450d",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "version": "7719327bfd2292f112d3172acc262825d6c08ccf",
-    "snapshot": "step0138"
+    "version": "242fa0f5c08fbdad76bca3350ce2688b62c3aefe",
+    "snapshot": "step0139"
   },
   "solidcraft": {
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
@@ -23,43 +23,43 @@
   },
   "verification": "baseline",
   "variant_count": 54,
-  "elapsed_seconds": 134.775332939,
+  "elapsed_seconds": 131.39099901000003,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
     "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 9.522490020999996,
+      "elapsed_seconds": 9.650906050000003,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 9.480705553999996,
+      "elapsed_seconds": 9.103623138000003,
       "failures": 0
     },
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 8.776245054,
+      "elapsed_seconds": 9.650124140999992,
       "failures": 0
     },
     "docker_inspect": {
       "count": 1,
-      "elapsed_seconds": 0.04135827900000777,
+      "elapsed_seconds": 0.03909567099999833,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 125.24512893,
+      "elapsed_seconds": 121.73355190100001,
       "failures": 0
     },
     "finalize_plan": {
       "count": 1,
-      "elapsed_seconds": 0.005995065000007571,
+      "elapsed_seconds": 0.004835979999995743,
       "failures": 0
     }
   }
