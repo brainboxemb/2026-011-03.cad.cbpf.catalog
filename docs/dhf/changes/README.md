@@ -134,4 +134,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | V2 detailed panel integration and rear review | [0129-v2-detailed-panel-integration.md](0129-v2-detailed-panel-integration.md) |
 | Detailed assembly review verification | [0130-detailed-assembly-review.md](0130-detailed-assembly-review.md) |
 | Refresh S128 scheduling weights | [0131-refresh-s128-scheduling-weights.md](0131-refresh-s128-scheduling-weights.md) |
-| Qualify CBPF S137 | [0132-cbpf-s137-qualification.md](0132-cbpf-s137-qualification.md) |
+| Qualify CBPF and SolidCraft updates | [0132-cbpf-s137-qualification.md](0132-cbpf-s137-qualification.md) |
