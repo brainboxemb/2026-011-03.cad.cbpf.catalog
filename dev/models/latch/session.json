@@ -2,7 +2,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 843,
+      "id": 842,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -15,12 +15,12 @@
   },
   {
     "response": {
-      "id": 843,
+      "id": 842,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"document_id\": \"c03e86c37d2d860968c777fd319b0b3b-11\",\n  \"revision\": 939667000897858\n}",
+            "text": "{\n  \"document_id\": \"6922d77872ff3dbbff539a558c622c89-11\",\n  \"revision\": 3588611703935997\n}",
             "type": "text"
           }
         ]
@@ -30,7 +30,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 844,
+      "id": 843,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -43,7 +43,7 @@
   },
   {
     "response": {
-      "id": 844,
+      "id": 843,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -58,7 +58,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 845,
+      "id": 844,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -77,12 +77,12 @@
   },
   {
     "response": {
-      "id": 845,
+      "id": 844,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"document_id\": \"c03e86c37d2d860968c777fd319b0b3b-12\",\n  \"revision\": 939667000897860\n}",
+            "text": "{\n  \"document_id\": \"6922d77872ff3dbbff539a558c622c89-12\",\n  \"revision\": 3588611703935999\n}",
             "type": "text"
           }
         ]
@@ -92,7 +92,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 846,
+      "id": 845,
       "method": "tools/call",
       "params": {
         "name": "measure",
@@ -104,7 +104,7 @@
   },
   {
     "response": {
-      "id": 846,
+      "id": 845,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -119,7 +119,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 847,
+      "id": 846,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -134,7 +134,7 @@
   },
   {
     "response": {
-      "id": 847,
+      "id": 846,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -149,7 +149,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 848,
+      "id": 847,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -165,7 +165,7 @@
   },
   {
     "response": {
-      "id": 848,
+      "id": 847,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -180,7 +180,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 849,
+      "id": 848,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -195,7 +195,7 @@
   },
   {
     "response": {
-      "id": 849,
+      "id": 848,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -210,6 +210,34 @@
   {
     "request": {
       "jsonrpc": "2.0",
+      "id": 849,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "material.list",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 849,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"materials\": [\n    {\n      \"density_g_cm3\": 1.29,\n      \"name\": \"Default\"\n    },\n    {\n      \"density_g_cm3\": 7.85,\n      \"name\": \"Steel\"\n    },\n    {\n      \"density_g_cm3\": 8.0,\n      \"name\": \"Stainless Steel\"\n    },\n    {\n      \"density_g_cm3\": 2.7,\n      \"name\": \"Aluminum\"\n    },\n    {\n      \"density_g_cm3\": 8.5,\n      \"name\": \"Brass\"\n    },\n    {\n      \"density_g_cm3\": 8.96,\n      \"name\": \"Copper\"\n    },\n    {\n      \"density_g_cm3\": 4.43,\n      \"name\": \"Titanium\"\n    },\n    {\n      \"density_g_cm3\": 7.2,\n      \"name\": \"Cast Iron\"\n    },\n    {\n      \"density_g_cm3\": 1.06,\n      \"name\": \"ABS Plastic\"\n    },\n    {\n      \"density_g_cm3\": 1.24,\n      \"name\": \"PLA\"\n    },\n    {\n      \"density_g_cm3\": 1.14,\n      \"name\": \"Nylon\"\n    },\n    {\n      \"density_g_cm3\": 1.2,\n      \"name\": \"Polycarbonate\"\n    },\n    {\n      \"density_g_cm3\": 0.75,\n      \"name\": \"Oak\"\n    },\n    {\n      \"density_g_cm3\": 2.5,\n      \"name\": \"Glass\"\n    }\n  ]\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
       "id": 850,
       "method": "tools/call",
       "params": {
@@ -239,34 +267,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 851,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "material.list",
-          "params": {}
-        }
-      }
-    }
-  },
-  {
-    "response": {
-      "id": 851,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"materials\": [\n    {\n      \"density_g_cm3\": 1.29,\n      \"name\": \"Default\"\n    },\n    {\n      \"density_g_cm3\": 7.85,\n      \"name\": \"Steel\"\n    },\n    {\n      \"density_g_cm3\": 8.0,\n      \"name\": \"Stainless Steel\"\n    },\n    {\n      \"density_g_cm3\": 2.7,\n      \"name\": \"Aluminum\"\n    },\n    {\n      \"density_g_cm3\": 8.5,\n      \"name\": \"Brass\"\n    },\n    {\n      \"density_g_cm3\": 8.96,\n      \"name\": \"Copper\"\n    },\n    {\n      \"density_g_cm3\": 4.43,\n      \"name\": \"Titanium\"\n    },\n    {\n      \"density_g_cm3\": 7.2,\n      \"name\": \"Cast Iron\"\n    },\n    {\n      \"density_g_cm3\": 1.06,\n      \"name\": \"ABS Plastic\"\n    },\n    {\n      \"density_g_cm3\": 1.24,\n      \"name\": \"PLA\"\n    },\n    {\n      \"density_g_cm3\": 1.14,\n      \"name\": \"Nylon\"\n    },\n    {\n      \"density_g_cm3\": 1.2,\n      \"name\": \"Polycarbonate\"\n    },\n    {\n      \"density_g_cm3\": 0.75,\n      \"name\": \"Oak\"\n    },\n    {\n      \"density_g_cm3\": 2.5,\n      \"name\": \"Glass\"\n    }\n  ]\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 852,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -284,7 +284,7 @@
   },
   {
     "response": {
-      "id": 852,
+      "id": 851,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -299,7 +299,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 853,
+      "id": 852,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -316,7 +316,7 @@
   },
   {
     "response": {
-      "id": 853,
+      "id": 852,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -331,7 +331,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 854,
+      "id": 853,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -344,7 +344,7 @@
   },
   {
     "response": {
-      "id": 854,
+      "id": 853,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -359,7 +359,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 855,
+      "id": 854,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -378,7 +378,7 @@
   },
   {
     "response": {
-      "id": 855,
+      "id": 854,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -393,7 +393,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 856,
+      "id": 855,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -411,7 +411,7 @@
   },
   {
     "response": {
-      "id": 856,
+      "id": 855,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -426,7 +426,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 857,
+      "id": 856,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -442,7 +442,7 @@
   },
   {
     "response": {
-      "id": 857,
+      "id": 856,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -457,7 +457,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 858,
+      "id": 857,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -492,7 +492,7 @@
   },
   {
     "response": {
-      "id": 858,
+      "id": 857,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -507,7 +507,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 859,
+      "id": 858,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -534,7 +534,7 @@
   },
   {
     "response": {
-      "id": 859,
+      "id": 858,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -549,7 +549,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 860,
+      "id": 859,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -614,7 +614,7 @@
   },
   {
     "response": {
-      "id": 860,
+      "id": 859,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -629,7 +629,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 861,
+      "id": 860,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -656,7 +656,7 @@
   },
   {
     "response": {
-      "id": 861,
+      "id": 860,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -671,7 +671,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 862,
+      "id": 861,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -704,7 +704,7 @@
   },
   {
     "response": {
-      "id": 862,
+      "id": 861,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -719,7 +719,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 863,
+      "id": 862,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -746,7 +746,7 @@
   },
   {
     "response": {
-      "id": 863,
+      "id": 862,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -761,7 +761,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 864,
+      "id": 863,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -786,7 +786,7 @@
   },
   {
     "response": {
-      "id": 864,
+      "id": 863,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -801,7 +801,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 865,
+      "id": 864,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -828,7 +828,7 @@
   },
   {
     "response": {
-      "id": 865,
+      "id": 864,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -843,7 +843,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 866,
+      "id": 865,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -876,7 +876,7 @@
   },
   {
     "response": {
-      "id": 866,
+      "id": 865,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -891,7 +891,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 867,
+      "id": 866,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -918,7 +918,7 @@
   },
   {
     "response": {
-      "id": 867,
+      "id": 866,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -933,7 +933,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 868,
+      "id": 867,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -998,7 +998,7 @@
   },
   {
     "response": {
-      "id": 868,
+      "id": 867,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1013,7 +1013,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 869,
+      "id": 868,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1040,7 +1040,7 @@
   },
   {
     "response": {
-      "id": 869,
+      "id": 868,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1055,7 +1055,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 870,
+      "id": 869,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1080,7 +1080,7 @@
   },
   {
     "response": {
-      "id": 870,
+      "id": 869,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1095,7 +1095,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 871,
+      "id": 870,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1108,7 +1108,7 @@
   },
   {
     "response": {
-      "id": 871,
+      "id": 870,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1123,7 +1123,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 872,
+      "id": 871,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1138,7 +1138,7 @@
   },
   {
     "response": {
-      "id": 872,
+      "id": 871,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1153,7 +1153,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 873,
+      "id": 872,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1170,12 +1170,12 @@
   },
   {
     "response": {
-      "id": 873,
+      "id": 872,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body1\"\n  ],\n  \"feature\": 6,\n  \"ms\": 12.394924,\n  \"name\": \"BaseFlange1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body1\"\n  ],\n  \"feature\": 6,\n  \"ms\": 18.733696000000002,\n  \"name\": \"BaseFlange1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1185,7 +1185,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 874,
+      "id": 873,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1204,7 +1204,7 @@
   },
   {
     "response": {
-      "id": 874,
+      "id": 873,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1219,7 +1219,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 875,
+      "id": 874,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1252,7 +1252,7 @@
   },
   {
     "response": {
-      "id": 875,
+      "id": 874,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1267,7 +1267,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 876,
+      "id": 875,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1292,7 +1292,7 @@
   },
   {
     "response": {
-      "id": 876,
+      "id": 875,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1307,7 +1307,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 877,
+      "id": 876,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1326,7 +1326,7 @@
   },
   {
     "response": {
-      "id": 877,
+      "id": 876,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1341,7 +1341,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 878,
+      "id": 877,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1360,7 +1360,7 @@
   },
   {
     "response": {
-      "id": 878,
+      "id": 877,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1375,7 +1375,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 879,
+      "id": 878,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1394,7 +1394,7 @@
   },
   {
     "response": {
-      "id": 879,
+      "id": 878,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1409,7 +1409,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 880,
+      "id": 879,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1428,7 +1428,7 @@
   },
   {
     "response": {
-      "id": 880,
+      "id": 879,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1443,7 +1443,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 881,
+      "id": 880,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1462,7 +1462,7 @@
   },
   {
     "response": {
-      "id": 881,
+      "id": 880,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1477,7 +1477,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 882,
+      "id": 881,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1490,7 +1490,7 @@
   },
   {
     "response": {
-      "id": 882,
+      "id": 881,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1505,7 +1505,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 883,
+      "id": 882,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1526,12 +1526,12 @@
   },
   {
     "response": {
-      "id": 883,
+      "id": 882,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 8,\n  \"ms\": 42.760734,\n  \"name\": \"Extrude1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 8,\n  \"ms\": 67.775303,\n  \"name\": \"Extrude1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1541,7 +1541,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 884,
+      "id": 883,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1578,12 +1578,68 @@
   },
   {
     "response": {
+      "id": 883,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 9,\n  \"ms\": 590.046138,\n  \"name\": \"Hole1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 884,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "sheet.fold",
+          "params": {
+            "body": "Body1",
+            "angle": 90.0,
+            "position": "start",
+            "flip": false,
+            "points": [
+              [
+                40.0,
+                8.25,
+                0
+              ],
+              [
+                51.0,
+                8.25,
+                0
+              ]
+            ],
+            "fixed": [
+              29.5,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
       "id": 884,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 9,\n  \"ms\": 349.662708,\n  \"name\": \"Hole1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 10,\n  \"ms\": 224.122063,\n  \"name\": \"Fold1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1594,62 +1650,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 885,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "sheet.fold",
-          "params": {
-            "body": "Body1",
-            "angle": 90.0,
-            "position": "start",
-            "flip": false,
-            "points": [
-              [
-                40.0,
-                8.25,
-                0
-              ],
-              [
-                51.0,
-                8.25,
-                0
-              ]
-            ],
-            "fixed": [
-              29.5,
-              0.0,
-              0.0
-            ]
-          }
-        }
-      }
-    }
-  },
-  {
-    "notification": {
-      "jsonrpc": "2.0",
-      "method": "notifications/resources/list_changed"
-    }
-  },
-  {
-    "response": {
-      "id": 885,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 10,\n  \"ms\": 162.484898,\n  \"name\": \"Fold1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 886,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1690,12 +1690,68 @@
   },
   {
     "response": {
+      "id": 885,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 11,\n  \"ms\": 213.16781200000003,\n  \"name\": \"Fold2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 886,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "sheet.fold",
+          "params": {
+            "body": "Body1",
+            "angle": 90.0,
+            "position": "start",
+            "flip": false,
+            "points": [
+              [
+                15.5,
+                3.8,
+                0
+              ],
+              [
+                25.5,
+                3.8,
+                0
+              ]
+            ],
+            "fixed": [
+              29.5,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
       "id": 886,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 11,\n  \"ms\": 190.536494,\n  \"name\": \"Fold2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 12,\n  \"ms\": 205.642272,\n  \"name\": \"Fold3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1706,62 +1762,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 887,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "sheet.fold",
-          "params": {
-            "body": "Body1",
-            "angle": 90.0,
-            "position": "start",
-            "flip": false,
-            "points": [
-              [
-                15.5,
-                3.8,
-                0
-              ],
-              [
-                25.5,
-                3.8,
-                0
-              ]
-            ],
-            "fixed": [
-              29.5,
-              0.0,
-              0.0
-            ]
-          }
-        }
-      }
-    }
-  },
-  {
-    "notification": {
-      "jsonrpc": "2.0",
-      "method": "notifications/resources/list_changed"
-    }
-  },
-  {
-    "response": {
-      "id": 887,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 12,\n  \"ms\": 170.19261699999998,\n  \"name\": \"Fold3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 888,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1802,12 +1802,12 @@
   },
   {
     "response": {
-      "id": 888,
+      "id": 887,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 13,\n  \"ms\": 151.114245,\n  \"name\": \"Fold4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\"\n  ],\n  \"changed_bodies\": [\n    \"Body1\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 13,\n  \"ms\": 247.538265,\n  \"name\": \"Fold4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -1817,7 +1817,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 889,
+      "id": 888,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1836,7 +1836,7 @@
   },
   {
     "response": {
-      "id": 889,
+      "id": 888,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1851,7 +1851,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 890,
+      "id": 889,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1868,7 +1868,7 @@
   },
   {
     "response": {
-      "id": 890,
+      "id": 889,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1883,7 +1883,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 891,
+      "id": 890,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1901,7 +1901,7 @@
   },
   {
     "response": {
-      "id": 891,
+      "id": 890,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1916,7 +1916,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 892,
+      "id": 891,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1929,7 +1929,7 @@
   },
   {
     "response": {
-      "id": 892,
+      "id": 891,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1944,7 +1944,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 893,
+      "id": 892,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -1963,7 +1963,7 @@
   },
   {
     "response": {
-      "id": 893,
+      "id": 892,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -1978,7 +1978,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 894,
+      "id": 893,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2011,7 +2011,7 @@
   },
   {
     "response": {
-      "id": 894,
+      "id": 893,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2026,7 +2026,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 895,
+      "id": 894,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2058,7 +2058,7 @@
   },
   {
     "response": {
-      "id": 895,
+      "id": 894,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2073,7 +2073,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 896,
+      "id": 895,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2093,12 +2093,12 @@
   },
   {
     "response": {
-      "id": 896,
+      "id": 895,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"constraints\": [\n    \"k1\"\n  ],\n  \"created\": {\n    \"constraints\": [\n      \"k1\"\n    ],\n    \"curves\": [\n      \"a1\"\n    ],\n    \"dimensions\": [],\n    \"points\": [\n      \"a1.center\",\n      \"a1.start\"\n    ]\n  },\n  \"curves\": [\n    \"a1\"\n  ],\n  \"sketch\": {\n    \"dof\": 6,\n    \"solved\": true\n  }\n}",
+            "text": "{\n  \"constraints\": [\n    \"k1\"\n  ],\n  \"created\": {\n    \"constraints\": [\n      \"k1\"\n    ],\n    \"curves\": [\n      \"a1\"\n    ],\n    \"dimensions\": [],\n    \"points\": [\n      \"a1.end\",\n      \"a1.center\"\n    ]\n  },\n  \"curves\": [\n    \"a1\"\n  ],\n  \"sketch\": {\n    \"dof\": 6,\n    \"solved\": true\n  }\n}",
             "type": "text"
           }
         ]
@@ -2108,7 +2108,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 897,
+      "id": 896,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2134,7 +2134,7 @@
   },
   {
     "response": {
-      "id": 897,
+      "id": 896,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2149,7 +2149,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 898,
+      "id": 897,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2169,12 +2169,12 @@
   },
   {
     "response": {
-      "id": 898,
+      "id": 897,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"constraints\": [\n    \"k2\"\n  ],\n  \"created\": {\n    \"constraints\": [\n      \"k2\"\n    ],\n    \"curves\": [\n      \"a2\"\n    ],\n    \"dimensions\": [],\n    \"points\": [\n      \"a2.center\",\n      \"a2.start\"\n    ]\n  },\n  \"curves\": [\n    \"a2\"\n  ],\n  \"sketch\": {\n    \"dof\": 10,\n    \"solved\": true\n  }\n}",
+            "text": "{\n  \"constraints\": [\n    \"k2\"\n  ],\n  \"created\": {\n    \"constraints\": [\n      \"k2\"\n    ],\n    \"curves\": [\n      \"a2\"\n    ],\n    \"dimensions\": [],\n    \"points\": [\n      \"a2.end\",\n      \"a2.center\"\n    ]\n  },\n  \"curves\": [\n    \"a2\"\n  ],\n  \"sketch\": {\n    \"dof\": 10,\n    \"solved\": true\n  }\n}",
             "type": "text"
           }
         ]
@@ -2184,7 +2184,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 899,
+      "id": 898,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2197,7 +2197,7 @@
   },
   {
     "response": {
-      "id": 899,
+      "id": 898,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2212,7 +2212,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 900,
+      "id": 899,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2227,12 +2227,12 @@
   },
   {
     "response": {
-      "id": 900,
+      "id": 899,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"constraints\": [\n    {\n      \"a\": 0,\n      \"b\": 1,\n      \"id\": \"k1\",\n      \"name\": \"Tangent\",\n      \"type\": \"tangent\"\n    },\n    {\n      \"a\": 2,\n      \"b\": 3,\n      \"id\": \"k2\",\n      \"name\": \"Tangent\",\n      \"type\": \"tangent\"\n    }\n  ],\n  \"curves\": [\n    {\n      \"construction\": false,\n      \"end\": \"l1.end\",\n      \"end_at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1\",\n      \"start\": \"l1.start\",\n      \"start_at\": [\n        43.0,\n        -2.0\n      ],\n      \"type\": \"line\"\n    },\n    {\n      \"center\": \"a1.center\",\n      \"center_at\": [\n        56.85,\n        -3.5\n      ],\n      \"construction\": false,\n      \"end\": \"l1.end\",\n      \"end_at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1\",\n      \"radius\": 1.5,\n      \"start\": \"a1.start\",\n      \"start_at\": [\n        58.35,\n        -3.5\n      ],\n      \"type\": \"arc\"\n    },\n    {\n      \"construction\": false,\n      \"end\": \"l2.end\",\n      \"end_at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l2\",\n      \"start\": \"a1.start\",\n      \"start_at\": [\n        58.35,\n        -3.5\n      ],\n      \"type\": \"line\"\n    },\n    {\n      \"center\": \"a2.center\",\n      \"center_at\": [\n        56.65,\n        -16.3\n      ],\n      \"construction\": false,\n      \"end\": \"l2.end\",\n      \"end_at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2\",\n      \"radius\": 1.7000000000000006,\n      \"start\": \"a2.start\",\n      \"start_at\": [\n        56.41340572836789,\n        -14.61654428313933\n      ],\n      \"type\": \"arc\"\n    }\n  ],\n  \"dof\": 10,\n  \"failing\": [],\n  \"fully_constrained\": false,\n  \"id\": 14,\n  \"links\": [],\n  \"name\": \"Locking spring contour\",\n  \"planar_dof\": 10,\n  \"plane\": {\n    \"origin\": [\n      0.0,\n      -0.0,\n      0.0\n    ],\n    \"x_dir\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"y_dir\": [\n      -0.0,\n      0.0,\n      1.0\n    ]\n  },\n  \"points\": [\n    {\n      \"at\": [\n        0.0,\n        0.0\n      ],\n      \"fixed\": true,\n      \"fully_constrained\": true,\n      \"id\": \"origin\",\n      \"link\": null,\n      \"world\": [\n        0.0,\n        0.0,\n        0.0\n      ]\n    },\n    {\n      \"at\": [\n        43.0,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1.start\",\n      \"link\": null,\n      \"world\": [\n        43.0,\n        0.0,\n        -2.0\n      ]\n    },\n    {\n      \"at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1.end\",\n      \"link\": null,\n      \"world\": [\n        56.85,\n        0.0,\n        -2.0\n      ]\n    },\n    {\n      \"at\": [\n        56.85,\n        -3.5\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1.center\",\n      \"link\": null,\n      \"world\": [\n        56.85,\n        0.0,\n        -3.5\n      ]\n    },\n    {\n      \"at\": [\n        58.35,\n        -3.5\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1.start\",\n      \"link\": null,\n      \"world\": [\n        58.35,\n        0.0,\n        -3.5\n      ]\n    },\n    {\n      \"at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l2.end\",\n      \"link\": null,\n      \"world\": [\n        58.35,\n        0.0,\n        -16.3\n      ]\n    },\n    {\n      \"at\": [\n        56.65,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2.center\",\n      \"link\": null,\n      \"world\": [\n        56.65,\n        0.0,\n        -16.3\n      ]\n    },\n    {\n      \"at\": [\n        56.41340572836789,\n        -14.61654428313933\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2.start\",\n      \"link\": null,\n      \"world\": [\n        56.41340572836789,\n        0.0,\n        -14.61654428313933\n      ]\n    }\n  ],\n  \"profiles\": [],\n  \"profiles_3d\": [],\n  \"status\": \"solved\",\n  \"visible\": true,\n  \"wire_constraints\": [],\n  \"wires\": [],\n  \"wires_solve\": null,\n  \"world_plane\": {\n    \"origin\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"x_dir\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"y_dir\": [\n      -0.0,\n      0.0,\n      1.0\n    ]\n  }\n}",
+            "text": "{\n  \"constraints\": [\n    {\n      \"a\": 0,\n      \"b\": 1,\n      \"id\": \"k1\",\n      \"name\": \"Tangent\",\n      \"type\": \"tangent\"\n    },\n    {\n      \"a\": 2,\n      \"b\": 3,\n      \"id\": \"k2\",\n      \"name\": \"Tangent\",\n      \"type\": \"tangent\"\n    }\n  ],\n  \"curves\": [\n    {\n      \"construction\": false,\n      \"end\": \"l1.end\",\n      \"end_at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1\",\n      \"start\": \"l1.start\",\n      \"start_at\": [\n        43.0,\n        -2.0\n      ],\n      \"type\": \"line\"\n    },\n    {\n      \"center\": \"a1.center\",\n      \"center_at\": [\n        56.85,\n        -3.5\n      ],\n      \"construction\": false,\n      \"end\": \"l1.end\",\n      \"end_at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1\",\n      \"radius\": 1.5,\n      \"start\": \"a1.end\",\n      \"start_at\": [\n        58.35,\n        -3.5\n      ],\n      \"type\": \"arc\"\n    },\n    {\n      \"construction\": false,\n      \"end\": \"l2.end\",\n      \"end_at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l2\",\n      \"start\": \"a1.end\",\n      \"start_at\": [\n        58.35,\n        -3.5\n      ],\n      \"type\": \"line\"\n    },\n    {\n      \"center\": \"a2.center\",\n      \"center_at\": [\n        56.65,\n        -16.3\n      ],\n      \"construction\": false,\n      \"end\": \"l2.end\",\n      \"end_at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2\",\n      \"radius\": 1.7000000000000006,\n      \"start\": \"a2.end\",\n      \"start_at\": [\n        56.41340572836789,\n        -14.61654428313933\n      ],\n      \"type\": \"arc\"\n    }\n  ],\n  \"dof\": 10,\n  \"failing\": [],\n  \"fully_constrained\": false,\n  \"id\": 14,\n  \"links\": [],\n  \"name\": \"Locking spring contour\",\n  \"planar_dof\": 10,\n  \"plane\": {\n    \"origin\": [\n      0.0,\n      -0.0,\n      0.0\n    ],\n    \"x_dir\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"y_dir\": [\n      -0.0,\n      0.0,\n      1.0\n    ]\n  },\n  \"points\": [\n    {\n      \"at\": [\n        0.0,\n        0.0\n      ],\n      \"fixed\": true,\n      \"fully_constrained\": true,\n      \"id\": \"origin\",\n      \"link\": null,\n      \"world\": [\n        0.0,\n        0.0,\n        0.0\n      ]\n    },\n    {\n      \"at\": [\n        43.0,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1.start\",\n      \"link\": null,\n      \"world\": [\n        43.0,\n        0.0,\n        -2.0\n      ]\n    },\n    {\n      \"at\": [\n        56.85,\n        -2.0\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l1.end\",\n      \"link\": null,\n      \"world\": [\n        56.85,\n        0.0,\n        -2.0\n      ]\n    },\n    {\n      \"at\": [\n        58.35,\n        -3.5\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1.end\",\n      \"link\": null,\n      \"world\": [\n        58.35,\n        0.0,\n        -3.5\n      ]\n    },\n    {\n      \"at\": [\n        56.85,\n        -3.5\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a1.center\",\n      \"link\": null,\n      \"world\": [\n        56.85,\n        0.0,\n        -3.5\n      ]\n    },\n    {\n      \"at\": [\n        58.35,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"l2.end\",\n      \"link\": null,\n      \"world\": [\n        58.35,\n        0.0,\n        -16.3\n      ]\n    },\n    {\n      \"at\": [\n        56.41340572836789,\n        -14.61654428313933\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2.end\",\n      \"link\": null,\n      \"world\": [\n        56.41340572836789,\n        0.0,\n        -14.61654428313933\n      ]\n    },\n    {\n      \"at\": [\n        56.65,\n        -16.3\n      ],\n      \"fixed\": false,\n      \"fully_constrained\": false,\n      \"id\": \"a2.center\",\n      \"link\": null,\n      \"world\": [\n        56.65,\n        0.0,\n        -16.3\n      ]\n    }\n  ],\n  \"profiles\": [],\n  \"profiles_3d\": [],\n  \"status\": \"solved\",\n  \"visible\": true,\n  \"wire_constraints\": [],\n  \"wires\": [],\n  \"wires_solve\": null,\n  \"world_plane\": {\n    \"origin\": [\n      0.0,\n      0.0,\n      0.0\n    ],\n    \"x_dir\": [\n      1.0,\n      0.0,\n      0.0\n    ],\n    \"y_dir\": [\n      -0.0,\n      0.0,\n      1.0\n    ]\n  }\n}",
             "type": "text"
           }
         ]
@@ -2242,7 +2242,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 901,
+      "id": 900,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2266,12 +2266,12 @@
   },
   {
     "response": {
-      "id": 901,
+      "id": 900,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body2\"\n  ],\n  \"feature\": 15,\n  \"ms\": 11.066294000000001,\n  \"name\": \"ContourFlange1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body2\"\n  ],\n  \"feature\": 15,\n  \"ms\": 15.817022,\n  \"name\": \"ContourFlange1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2281,7 +2281,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 902,
+      "id": 901,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2300,7 +2300,7 @@
   },
   {
     "response": {
-      "id": 902,
+      "id": 901,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2315,7 +2315,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 903,
+      "id": 902,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2330,7 +2330,7 @@
   },
   {
     "response": {
-      "id": 903,
+      "id": 902,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2345,7 +2345,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 904,
+      "id": 903,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2377,7 +2377,7 @@
   },
   {
     "response": {
-      "id": 904,
+      "id": 903,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2392,7 +2392,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 905,
+      "id": 904,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2415,12 +2415,12 @@
   },
   {
     "response": {
-      "id": 905,
+      "id": 904,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 16,\n  \"ms\": 67.748811,\n  \"name\": \"Hole2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 16,\n  \"ms\": 109.775424,\n  \"name\": \"Hole2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2430,7 +2430,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 906,
+      "id": 905,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2479,12 +2479,12 @@
   },
   {
     "response": {
-      "id": 906,
+      "id": 905,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 17,\n  \"ms\": 0.187833,\n  \"name\": \"Move1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 17,\n  \"ms\": 0.227345,\n  \"name\": \"Move1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2494,7 +2494,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 907,
+      "id": 906,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2522,12 +2522,12 @@
   },
   {
     "response": {
-      "id": 907,
+      "id": 906,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 18,\n  \"ms\": 0.062855,\n  \"name\": \"Move2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\"\n  ],\n  \"changed_bodies\": [\n    \"Body2\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 18,\n  \"ms\": 0.09990600000000001,\n  \"name\": \"Move2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2537,7 +2537,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 908,
+      "id": 907,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2556,7 +2556,7 @@
   },
   {
     "response": {
-      "id": 908,
+      "id": 907,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2571,7 +2571,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 909,
+      "id": 908,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2588,7 +2588,7 @@
   },
   {
     "response": {
-      "id": 909,
+      "id": 908,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2603,7 +2603,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 910,
+      "id": 909,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2621,7 +2621,7 @@
   },
   {
     "response": {
-      "id": 910,
+      "id": 909,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2636,7 +2636,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 911,
+      "id": 910,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2669,7 +2669,7 @@
   },
   {
     "response": {
-      "id": 911,
+      "id": 910,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2684,7 +2684,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 912,
+      "id": 911,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2743,7 +2743,7 @@
   },
   {
     "response": {
-      "id": 912,
+      "id": 911,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2758,7 +2758,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 913,
+      "id": 912,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2771,7 +2771,7 @@
   },
   {
     "response": {
-      "id": 913,
+      "id": 912,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2786,7 +2786,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 914,
+      "id": 913,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2815,12 +2815,12 @@
   },
   {
     "response": {
-      "id": 914,
+      "id": 913,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body3\"\n  ],\n  \"feature\": 20,\n  \"ms\": 6.827085,\n  \"name\": \"Revolve1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body3\"\n  ],\n  \"feature\": 20,\n  \"ms\": 11.460477000000001,\n  \"name\": \"Revolve1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2830,7 +2830,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 915,
+      "id": 914,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2858,12 +2858,12 @@
   },
   {
     "response": {
-      "id": 915,
+      "id": 914,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [\n    \"Body3\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 21,\n  \"ms\": 0.14072199999999999,\n  \"name\": \"Move3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\"\n  ],\n  \"changed_bodies\": [\n    \"Body3\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 21,\n  \"ms\": 0.158997,\n  \"name\": \"Move3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -2873,7 +2873,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 916,
+      "id": 915,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2892,7 +2892,7 @@
   },
   {
     "response": {
-      "id": 916,
+      "id": 915,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2907,7 +2907,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 917,
+      "id": 916,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2922,7 +2922,7 @@
   },
   {
     "response": {
-      "id": 917,
+      "id": 916,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2937,7 +2937,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 918,
+      "id": 917,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -2955,7 +2955,7 @@
   },
   {
     "response": {
-      "id": 918,
+      "id": 917,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -2970,6 +2970,34 @@
   {
     "request": {
       "jsonrpc": "2.0",
+      "id": 918,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 918,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 3,\n  \"active_path\": [\n    2,\n    4\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
       "id": 919,
       "method": "tools/call",
       "params": {
@@ -3027,34 +3055,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 921,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "component.list",
-          "params": {}
-        }
-      }
-    }
-  },
-  {
-    "response": {
-      "id": 921,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"active\": 3,\n  \"active_path\": [\n    2,\n    4\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 922,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3069,7 +3069,7 @@
   },
   {
     "response": {
-      "id": 922,
+      "id": 921,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3084,7 +3084,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 923,
+      "id": 922,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3101,7 +3101,7 @@
   },
   {
     "response": {
-      "id": 923,
+      "id": 922,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3116,7 +3116,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 924,
+      "id": 923,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3129,7 +3129,7 @@
   },
   {
     "response": {
-      "id": 924,
+      "id": 923,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3144,7 +3144,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 925,
+      "id": 924,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3163,7 +3163,7 @@
   },
   {
     "response": {
-      "id": 925,
+      "id": 924,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3178,7 +3178,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 926,
+      "id": 925,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3196,7 +3196,7 @@
   },
   {
     "response": {
-      "id": 926,
+      "id": 925,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3211,7 +3211,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 927,
+      "id": 926,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3227,7 +3227,7 @@
   },
   {
     "response": {
-      "id": 927,
+      "id": 926,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3242,7 +3242,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 928,
+      "id": 927,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3281,7 +3281,7 @@
   },
   {
     "response": {
-      "id": 928,
+      "id": 927,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3296,7 +3296,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 929,
+      "id": 928,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3323,7 +3323,7 @@
   },
   {
     "response": {
-      "id": 929,
+      "id": 928,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3338,7 +3338,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 930,
+      "id": 929,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3379,7 +3379,7 @@
   },
   {
     "response": {
-      "id": 930,
+      "id": 929,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3394,7 +3394,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 931,
+      "id": 930,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3421,7 +3421,7 @@
   },
   {
     "response": {
-      "id": 931,
+      "id": 930,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3436,7 +3436,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 932,
+      "id": 931,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3473,7 +3473,7 @@
   },
   {
     "response": {
-      "id": 932,
+      "id": 931,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3488,7 +3488,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 933,
+      "id": 932,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3501,7 +3501,7 @@
   },
   {
     "response": {
-      "id": 933,
+      "id": 932,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3516,7 +3516,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 934,
+      "id": 933,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3531,7 +3531,7 @@
   },
   {
     "response": {
-      "id": 934,
+      "id": 933,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3546,7 +3546,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 935,
+      "id": 934,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3563,12 +3563,12 @@
   },
   {
     "response": {
-      "id": 935,
+      "id": 934,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body4\"\n  ],\n  \"feature\": 25,\n  \"ms\": 4.469126,\n  \"name\": \"BaseFlange2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body4\"\n  ],\n  \"feature\": 25,\n  \"ms\": 6.653574,\n  \"name\": \"BaseFlange2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -3578,7 +3578,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 936,
+      "id": 935,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3597,7 +3597,7 @@
   },
   {
     "response": {
-      "id": 936,
+      "id": 935,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3612,7 +3612,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 937,
+      "id": 936,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3645,7 +3645,7 @@
   },
   {
     "response": {
-      "id": 937,
+      "id": 936,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3660,7 +3660,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 938,
+      "id": 937,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3685,7 +3685,7 @@
   },
   {
     "response": {
-      "id": 938,
+      "id": 937,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3700,7 +3700,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 939,
+      "id": 938,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3719,7 +3719,7 @@
   },
   {
     "response": {
-      "id": 939,
+      "id": 938,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3734,7 +3734,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 940,
+      "id": 939,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3753,7 +3753,7 @@
   },
   {
     "response": {
-      "id": 940,
+      "id": 939,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3768,7 +3768,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 941,
+      "id": 940,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3787,7 +3787,7 @@
   },
   {
     "response": {
-      "id": 941,
+      "id": 940,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3802,7 +3802,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 942,
+      "id": 941,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3821,7 +3821,7 @@
   },
   {
     "response": {
-      "id": 942,
+      "id": 941,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3836,7 +3836,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 943,
+      "id": 942,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3855,7 +3855,7 @@
   },
   {
     "response": {
-      "id": 943,
+      "id": 942,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3870,7 +3870,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 944,
+      "id": 943,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3892,7 +3892,7 @@
   },
   {
     "response": {
-      "id": 944,
+      "id": 943,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3907,7 +3907,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 945,
+      "id": 944,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3920,7 +3920,7 @@
   },
   {
     "response": {
-      "id": 945,
+      "id": 944,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3935,7 +3935,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 946,
+      "id": 945,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3950,7 +3950,7 @@
   },
   {
     "response": {
-      "id": 946,
+      "id": 945,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -3965,7 +3965,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 947,
+      "id": 946,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -3986,12 +3986,68 @@
   },
   {
     "response": {
+      "id": 946,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 27,\n  \"ms\": 54.742292,\n  \"name\": \"Extrude2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 947,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "sheet.fold",
+          "params": {
+            "body": "Body4",
+            "angle": 90.0,
+            "position": "start",
+            "flip": false,
+            "points": [
+              [
+                25.3,
+                -5.75,
+                0
+              ],
+              [
+                73.0,
+                -5.75,
+                0
+              ]
+            ],
+            "fixed": [
+              36.5,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
       "id": 947,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 27,\n  \"ms\": 33.135228000000005,\n  \"name\": \"Extrude2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 28,\n  \"ms\": 47.485282,\n  \"name\": \"Fold5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -4002,62 +4058,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 948,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "sheet.fold",
-          "params": {
-            "body": "Body4",
-            "angle": 90.0,
-            "position": "start",
-            "flip": false,
-            "points": [
-              [
-                25.3,
-                -5.75,
-                0
-              ],
-              [
-                73.0,
-                -5.75,
-                0
-              ]
-            ],
-            "fixed": [
-              36.5,
-              0.0,
-              0.0
-            ]
-          }
-        }
-      }
-    }
-  },
-  {
-    "notification": {
-      "jsonrpc": "2.0",
-      "method": "notifications/resources/list_changed"
-    }
-  },
-  {
-    "response": {
-      "id": 948,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 28,\n  \"ms\": 42.79758,\n  \"name\": \"Fold5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 949,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4098,12 +4098,12 @@
   },
   {
     "response": {
-      "id": 949,
+      "id": 948,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 29,\n  \"ms\": 40.027091,\n  \"name\": \"Fold6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\"\n  ],\n  \"changed_bodies\": [\n    \"Body4\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 29,\n  \"ms\": 60.810714000000004,\n  \"name\": \"Fold6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -4113,7 +4113,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 950,
+      "id": 949,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4132,7 +4132,7 @@
   },
   {
     "response": {
-      "id": 950,
+      "id": 949,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4147,7 +4147,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 951,
+      "id": 950,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4162,7 +4162,7 @@
   },
   {
     "response": {
-      "id": 951,
+      "id": 950,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4177,7 +4177,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 952,
+      "id": 951,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4195,7 +4195,7 @@
   },
   {
     "response": {
-      "id": 952,
+      "id": 951,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4210,7 +4210,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 953,
+      "id": 952,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4234,12 +4234,12 @@
   },
   {
     "response": {
-      "id": 953,
+      "id": 952,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Cylinder5\"\n  ],\n  \"feature\": 30,\n  \"ms\": 3.912168,\n  \"name\": \"Cylinder1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Cylinder5\"\n  ],\n  \"feature\": 30,\n  \"ms\": 4.821543999999999,\n  \"name\": \"Cylinder1\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -4249,7 +4249,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 954,
+      "id": 953,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4268,7 +4268,7 @@
   },
   {
     "response": {
-      "id": 954,
+      "id": 953,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4283,7 +4283,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 955,
+      "id": 954,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4298,7 +4298,7 @@
   },
   {
     "response": {
-      "id": 955,
+      "id": 954,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4313,7 +4313,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 956,
+      "id": 955,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4331,7 +4331,7 @@
   },
   {
     "response": {
-      "id": 956,
+      "id": 955,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4346,6 +4346,34 @@
   {
     "request": {
       "jsonrpc": "2.0",
+      "id": 956,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 956,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 22,\n  \"active_path\": [\n    2,\n    23\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body4\",\n        \"Cylinder5\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange2\",\n        \"Extrude2\",\n        \"Fold5\",\n        \"Fold6\",\n        \"Cylinder1\"\n      ],\n      \"id\": 22,\n      \"name\": \"_LatchHandle\",\n      \"occurrences\": [\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Operating handle blank\",\n        \"Handle openings\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
       "id": 957,
       "method": "tools/call",
       "params": {
@@ -4375,34 +4403,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 958,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "component.list",
-          "params": {}
-        }
-      }
-    }
-  },
-  {
-    "response": {
-      "id": 958,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"active\": 22,\n  \"active_path\": [\n    2,\n    23\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body4\",\n        \"Cylinder5\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange2\",\n        \"Extrude2\",\n        \"Fold5\",\n        \"Fold6\",\n        \"Cylinder1\"\n      ],\n      \"id\": 22,\n      \"name\": \"_LatchHandle\",\n      \"occurrences\": [\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Operating handle blank\",\n        \"Handle openings\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 959,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4417,7 +4417,7 @@
   },
   {
     "response": {
-      "id": 959,
+      "id": 958,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4432,7 +4432,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 960,
+      "id": 959,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4449,7 +4449,7 @@
   },
   {
     "response": {
-      "id": 960,
+      "id": 959,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4464,7 +4464,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 961,
+      "id": 960,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4477,7 +4477,7 @@
   },
   {
     "response": {
-      "id": 961,
+      "id": 960,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4492,7 +4492,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 962,
+      "id": 961,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4511,7 +4511,7 @@
   },
   {
     "response": {
-      "id": 962,
+      "id": 961,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4526,7 +4526,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 963,
+      "id": 962,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4544,7 +4544,7 @@
   },
   {
     "response": {
-      "id": 963,
+      "id": 962,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4559,7 +4559,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 964,
+      "id": 963,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4575,7 +4575,7 @@
   },
   {
     "response": {
-      "id": 964,
+      "id": 963,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4590,7 +4590,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 965,
+      "id": 964,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4621,7 +4621,7 @@
   },
   {
     "response": {
-      "id": 965,
+      "id": 964,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4636,7 +4636,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 966,
+      "id": 965,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4663,7 +4663,7 @@
   },
   {
     "response": {
-      "id": 966,
+      "id": 965,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4678,7 +4678,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 967,
+      "id": 966,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4719,7 +4719,7 @@
   },
   {
     "response": {
-      "id": 967,
+      "id": 966,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4734,7 +4734,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 968,
+      "id": 967,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4761,7 +4761,7 @@
   },
   {
     "response": {
-      "id": 968,
+      "id": 967,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4776,7 +4776,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 969,
+      "id": 968,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4789,7 +4789,7 @@
   },
   {
     "response": {
-      "id": 969,
+      "id": 968,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4804,7 +4804,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 970,
+      "id": 969,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4819,7 +4819,7 @@
   },
   {
     "response": {
-      "id": 970,
+      "id": 969,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4834,7 +4834,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 971,
+      "id": 970,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4851,12 +4851,12 @@
   },
   {
     "response": {
-      "id": 971,
+      "id": 970,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body5\"\n  ],\n  \"feature\": 34,\n  \"ms\": 4.380277,\n  \"name\": \"BaseFlange3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Body5\"\n  ],\n  \"feature\": 34,\n  \"ms\": 4.297856,\n  \"name\": \"BaseFlange3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -4866,7 +4866,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 972,
+      "id": 971,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4885,7 +4885,7 @@
   },
   {
     "response": {
-      "id": 972,
+      "id": 971,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4900,7 +4900,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 973,
+      "id": 972,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4933,7 +4933,7 @@
   },
   {
     "response": {
-      "id": 973,
+      "id": 972,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4948,7 +4948,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 974,
+      "id": 973,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -4973,7 +4973,7 @@
   },
   {
     "response": {
-      "id": 974,
+      "id": 973,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -4988,7 +4988,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 975,
+      "id": 974,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5007,7 +5007,7 @@
   },
   {
     "response": {
-      "id": 975,
+      "id": 974,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5022,7 +5022,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 976,
+      "id": 975,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5035,7 +5035,7 @@
   },
   {
     "response": {
-      "id": 976,
+      "id": 975,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5050,7 +5050,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 977,
+      "id": 976,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5071,12 +5071,68 @@
   },
   {
     "response": {
+      "id": 976,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 36,\n  \"ms\": 16.261575999999998,\n  \"name\": \"Extrude3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
+      "id": 977,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "sheet.fold",
+          "params": {
+            "body": "Body5",
+            "angle": 25.0,
+            "position": "start",
+            "flip": true,
+            "points": [
+              [
+                37.35211495915475,
+                2.2,
+                0
+              ],
+              [
+                37.35211495915475,
+                11.5,
+                0
+              ]
+            ],
+            "fixed": [
+              0.0,
+              4.0,
+              0.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "notification": {
+      "jsonrpc": "2.0",
+      "method": "notifications/resources/list_changed"
+    }
+  },
+  {
+    "response": {
       "id": 977,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 36,\n  \"ms\": 18.072497,\n  \"name\": \"Extrude3\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 37,\n  \"ms\": 53.9862,\n  \"name\": \"Fold7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5087,62 +5143,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 978,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "sheet.fold",
-          "params": {
-            "body": "Body5",
-            "angle": 25.0,
-            "position": "start",
-            "flip": true,
-            "points": [
-              [
-                37.35211495915475,
-                2.2,
-                0
-              ],
-              [
-                37.35211495915475,
-                11.5,
-                0
-              ]
-            ],
-            "fixed": [
-              0.0,
-              4.0,
-              0.0
-            ]
-          }
-        }
-      }
-    }
-  },
-  {
-    "notification": {
-      "jsonrpc": "2.0",
-      "method": "notifications/resources/list_changed"
-    }
-  },
-  {
-    "response": {
-      "id": 978,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 37,\n  \"ms\": 32.371641,\n  \"name\": \"Fold7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 979,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5183,12 +5183,12 @@
   },
   {
     "response": {
-      "id": 979,
+      "id": 978,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 38,\n  \"ms\": 32.832956,\n  \"name\": \"Fold8\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 38,\n  \"ms\": 55.537316000000004,\n  \"name\": \"Fold8\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5198,7 +5198,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 980,
+      "id": 979,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5239,12 +5239,12 @@
   },
   {
     "response": {
-      "id": 980,
+      "id": 979,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 39,\n  \"ms\": 44.557542999999995,\n  \"name\": \"Fold9\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 39,\n  \"ms\": 66.99824799999999,\n  \"name\": \"Fold9\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5254,7 +5254,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 981,
+      "id": 980,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5295,12 +5295,12 @@
   },
   {
     "response": {
-      "id": 981,
+      "id": 980,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 40,\n  \"ms\": 51.007806,\n  \"name\": \"Fold10\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 40,\n  \"ms\": 78.01008,\n  \"name\": \"Fold10\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5310,7 +5310,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 982,
+      "id": 981,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5351,12 +5351,12 @@
   },
   {
     "response": {
-      "id": 982,
+      "id": 981,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 41,\n  \"ms\": 49.136919,\n  \"name\": \"Fold11\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 41,\n  \"ms\": 61.017677,\n  \"name\": \"Fold11\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5366,7 +5366,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 983,
+      "id": 982,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5407,12 +5407,12 @@
   },
   {
     "response": {
-      "id": 983,
+      "id": 982,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 42,\n  \"ms\": 58.05495,\n  \"name\": \"Fold12\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\"\n  ],\n  \"changed_bodies\": [\n    \"Body5\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 42,\n  \"ms\": 79.396159,\n  \"name\": \"Fold12\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5422,7 +5422,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 984,
+      "id": 983,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5441,7 +5441,7 @@
   },
   {
     "response": {
-      "id": 984,
+      "id": 983,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5456,7 +5456,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 985,
+      "id": 984,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5471,7 +5471,7 @@
   },
   {
     "response": {
-      "id": 985,
+      "id": 984,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5486,7 +5486,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 986,
+      "id": 985,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5504,7 +5504,7 @@
   },
   {
     "response": {
-      "id": 986,
+      "id": 985,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5519,7 +5519,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 987,
+      "id": 986,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5552,7 +5552,7 @@
   },
   {
     "response": {
-      "id": 987,
+      "id": 986,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5567,7 +5567,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 988,
+      "id": 987,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5630,7 +5630,7 @@
   },
   {
     "response": {
-      "id": 988,
+      "id": 987,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5645,7 +5645,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 989,
+      "id": 988,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5658,7 +5658,7 @@
   },
   {
     "response": {
-      "id": 989,
+      "id": 988,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5673,7 +5673,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 990,
+      "id": 989,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5703,12 +5703,12 @@
   },
   {
     "response": {
-      "id": 990,
+      "id": 989,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Right bail rivet\"\n  ],\n  \"feature\": 44,\n  \"ms\": 28.923659,\n  \"name\": \"Revolve2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Right bail rivet\"\n  ],\n  \"feature\": 44,\n  \"ms\": 27.450858,\n  \"name\": \"Revolve2\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5718,7 +5718,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 991,
+      "id": 990,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5748,12 +5748,12 @@
   },
   {
     "response": {
-      "id": 991,
+      "id": 990,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"feature\": 45,\n  \"ms\": 0.141083,\n  \"name\": \"Move4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [],\n  \"created_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"feature\": 45,\n  \"ms\": 0.136285,\n  \"name\": \"Move4\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5763,7 +5763,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 992,
+      "id": 991,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5791,12 +5791,12 @@
   },
   {
     "response": {
-      "id": 992,
+      "id": 991,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Right bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 46,\n  \"ms\": 0.080902,\n  \"name\": \"Move5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Right bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 46,\n  \"ms\": 0.07501100000000001,\n  \"name\": \"Move5\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5806,7 +5806,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 993,
+      "id": 992,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5825,7 +5825,7 @@
   },
   {
     "response": {
-      "id": 993,
+      "id": 992,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5840,7 +5840,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 994,
+      "id": 993,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5855,7 +5855,7 @@
   },
   {
     "response": {
-      "id": 994,
+      "id": 993,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5870,7 +5870,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 995,
+      "id": 994,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5888,7 +5888,7 @@
   },
   {
     "response": {
-      "id": 995,
+      "id": 994,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -5903,7 +5903,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 996,
+      "id": 995,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5946,12 +5946,12 @@
   },
   {
     "response": {
-      "id": 996,
+      "id": 995,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 47,\n  \"ms\": 0.067171,\n  \"name\": \"Move6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 47,\n  \"ms\": 0.076153,\n  \"name\": \"Move6\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -5961,7 +5961,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 997,
+      "id": 996,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -5989,12 +5989,12 @@
   },
   {
     "response": {
-      "id": 997,
+      "id": 996,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 48,\n  \"ms\": 0.048853999999999995,\n  \"name\": \"Move7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
+            "text": "{\n  \"bodies\": [\n    \"Body1\",\n    \"Body2\",\n    \"Body3\",\n    \"Body4\",\n    \"Cylinder5\",\n    \"Body5\",\n    \"Right bail rivet\",\n    \"Left bail rivet\"\n  ],\n  \"changed_bodies\": [\n    \"Left bail rivet\"\n  ],\n  \"created_bodies\": [],\n  \"feature\": 48,\n  \"ms\": 0.06493199999999999,\n  \"name\": \"Move7\",\n  \"removed_bodies\": [],\n  \"warning\": null\n}",
             "type": "text"
           }
         ]
@@ -6004,7 +6004,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 998,
+      "id": 997,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6023,7 +6023,7 @@
   },
   {
     "response": {
-      "id": 998,
+      "id": 997,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6038,7 +6038,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 999,
+      "id": 998,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6053,7 +6053,7 @@
   },
   {
     "response": {
-      "id": 999,
+      "id": 998,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6068,7 +6068,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1000,
+      "id": 999,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6086,7 +6086,7 @@
   },
   {
     "response": {
-      "id": 1000,
+      "id": 999,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6101,6 +6101,34 @@
   {
     "request": {
       "jsonrpc": "2.0",
+      "id": 1000,
+      "method": "tools/call",
+      "params": {
+        "name": "execute",
+        "arguments": {
+          "command": "component.list",
+          "params": {}
+        }
+      }
+    }
+  },
+  {
+    "response": {
+      "id": 1000,
+      "jsonrpc": "2.0",
+      "result": {
+        "content": [
+          {
+            "text": "{\n  \"active\": 31,\n  \"active_path\": [\n    2,\n    32\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 31,\n          \"grounded\": false,\n          \"id\": 32,\n          \"name\": \"_LatchBail:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body4\",\n        \"Cylinder5\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange2\",\n        \"Extrude2\",\n        \"Fold5\",\n        \"Fold6\",\n        \"Cylinder1\"\n      ],\n      \"id\": 22,\n      \"name\": \"_LatchHandle\",\n      \"occurrences\": [\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Operating handle blank\",\n        \"Handle openings\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body5\",\n        \"Right bail rivet\",\n        \"Left bail rivet\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange3\",\n        \"Extrude3\",\n        \"Fold7\",\n        \"Fold8\",\n        \"Fold9\",\n        \"Fold10\",\n        \"Fold11\",\n        \"Fold12\",\n        \"Revolve2\",\n        \"Move4\",\n        \"Move5\",\n        \"Move6\",\n        \"Move7\"\n      ],\n      \"id\": 31,\n      \"name\": \"_LatchBail\",\n      \"occurrences\": [\n        {\n          \"component\": 31,\n          \"grounded\": false,\n          \"id\": 32,\n          \"name\": \"_LatchBail:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Pull bail blank\",\n        \"Bail pin holes\",\n        \"Bail rivet profile\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "request": {
+      "jsonrpc": "2.0",
       "id": 1001,
       "method": "tools/call",
       "params": {
@@ -6158,34 +6186,6 @@
     "request": {
       "jsonrpc": "2.0",
       "id": 1003,
-      "method": "tools/call",
-      "params": {
-        "name": "execute",
-        "arguments": {
-          "command": "component.list",
-          "params": {}
-        }
-      }
-    }
-  },
-  {
-    "response": {
-      "id": 1003,
-      "jsonrpc": "2.0",
-      "result": {
-        "content": [
-          {
-            "text": "{\n  \"active\": 31,\n  \"active_path\": [\n    2,\n    32\n  ],\n  \"components\": [\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 0,\n      \"name\": \"Untitled\",\n      \"occurrences\": [],\n      \"parent\": null,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [],\n      \"children\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        },\n        {\n          \"component\": 31,\n          \"grounded\": false,\n          \"id\": 32,\n          \"name\": \"_LatchBail:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"construction\": [],\n      \"features\": [],\n      \"id\": 1,\n      \"name\": \"Latch\",\n      \"occurrences\": [\n        {\n          \"component\": 1,\n          \"grounded\": false,\n          \"id\": 2,\n          \"name\": \"Latch:1\",\n          \"parent\": 0,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 0,\n      \"sketches\": []\n    },\n    {\n      \"bodies\": [\n        \"Body1\",\n        \"Body2\",\n        \"Body3\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange1\",\n        \"Extrude1\",\n        \"Hole1\",\n        \"Fold1\",\n        \"Fold2\",\n        \"Fold3\",\n        \"Fold4\",\n        \"ContourFlange1\",\n        \"Hole2\",\n        \"Move1\",\n        \"Move2\",\n        \"Revolve1\",\n        \"Move3\"\n      ],\n      \"id\": 3,\n      \"name\": \"_LatchBase\",\n      \"occurrences\": [\n        {\n          \"component\": 3,\n          \"grounded\": false,\n          \"id\": 4,\n          \"name\": \"_LatchBase:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Mounting foot developed outline\",\n        \"Mounting foot through-holes\",\n        \"Locking spring contour\",\n        \"Locking spring rivet profile\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body4\",\n        \"Cylinder5\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange2\",\n        \"Extrude2\",\n        \"Fold5\",\n        \"Fold6\",\n        \"Cylinder1\"\n      ],\n      \"id\": 22,\n      \"name\": \"_LatchHandle\",\n      \"occurrences\": [\n        {\n          \"component\": 22,\n          \"grounded\": false,\n          \"id\": 23,\n          \"name\": \"_LatchHandle:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Operating handle blank\",\n        \"Handle openings\"\n      ]\n    },\n    {\n      \"bodies\": [\n        \"Body5\",\n        \"Right bail rivet\",\n        \"Left bail rivet\"\n      ],\n      \"children\": [],\n      \"construction\": [],\n      \"features\": [\n        \"BaseFlange3\",\n        \"Extrude3\",\n        \"Fold7\",\n        \"Fold8\",\n        \"Fold9\",\n        \"Fold10\",\n        \"Fold11\",\n        \"Fold12\",\n        \"Revolve2\",\n        \"Move4\",\n        \"Move5\",\n        \"Move6\",\n        \"Move7\"\n      ],\n      \"id\": 31,\n      \"name\": \"_LatchBail\",\n      \"occurrences\": [\n        {\n          \"component\": 31,\n          \"grounded\": false,\n          \"id\": 32,\n          \"name\": \"_LatchBail:1\",\n          \"parent\": 1,\n          \"transform\": [\n            [\n              1.0,\n              0.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              1.0,\n              0.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              1.0,\n              0.0\n            ],\n            [\n              0.0,\n              0.0,\n              0.0,\n              1.0\n            ]\n          ]\n        }\n      ],\n      \"parent\": 1,\n      \"sketches\": [\n        \"Pull bail blank\",\n        \"Bail pin holes\",\n        \"Bail rivet profile\"\n      ]\n    }\n  ],\n  \"pending_moves\": []\n}",
-            "type": "text"
-          }
-        ]
-      }
-    }
-  },
-  {
-    "request": {
-      "jsonrpc": "2.0",
-      "id": 1004,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6200,7 +6200,7 @@
   },
   {
     "response": {
-      "id": 1004,
+      "id": 1003,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6215,7 +6215,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1005,
+      "id": 1004,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6230,7 +6230,7 @@
   },
   {
     "response": {
-      "id": 1005,
+      "id": 1004,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6245,7 +6245,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1006,
+      "id": 1005,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6288,7 +6288,7 @@
   },
   {
     "response": {
-      "id": 1006,
+      "id": 1005,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6303,7 +6303,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1007,
+      "id": 1006,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6346,7 +6346,7 @@
   },
   {
     "response": {
-      "id": 1007,
+      "id": 1006,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6361,7 +6361,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1008,
+      "id": 1007,
       "method": "tools/call",
       "params": {
         "name": "execute",
@@ -6404,7 +6404,7 @@
   },
   {
     "response": {
-      "id": 1008,
+      "id": 1007,
       "jsonrpc": "2.0",
       "result": {
         "content": [
@@ -6419,7 +6419,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1009,
+      "id": 1008,
       "method": "tools/call",
       "params": {
         "name": "measure",
@@ -6431,12 +6431,12 @@
   },
   {
     "response": {
-      "id": 1009,
+      "id": 1008,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          22.000000000000128,\n          10.850000000000001,\n          11.500000000487148\n        ],\n        \"min\": [\n          -21.0,\n          -10.850000000000001,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 65,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 1812.692881233307\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          21.85000000000001,\n          4.200000000000002,\n          18.000000000000007\n        ],\n        \"min\": [\n          6.5,\n          -4.2,\n          1.9999999999999962\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 13,\n      \"name\": \"Body2\",\n      \"volume_mm3\": 197.992580563969\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          11.15,\n          2.15,\n          3.24\n        ],\n        \"min\": [\n          6.85,\n          -2.15,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 8,\n      \"name\": \"Body3\",\n      \"volume_mm3\": 29.322055032280335\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          36.5,\n          8.250000000000002,\n          14.5\n        ],\n        \"min\": [\n          -19.6,\n          -8.250000000000002,\n          2.400000000264141\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 32,\n      \"name\": \"Body4\",\n      \"volume_mm3\": 2511.0636870520393\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -14.099999999999998,\n          8.450000000000001,\n          9.2\n        ],\n        \"min\": [\n          -17.900000000000002,\n          -8.450000000000001,\n          5.400000000000002\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 3,\n      \"name\": \"Cylinder5\",\n      \"volume_mm3\": 191.66542620285952\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          1.6499999996819952,\n          11.750000000000004,\n          11.500000000000002\n        ],\n        \"min\": [\n          -36.5,\n          -11.750000000000004,\n          2.199999999999997\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 36,\n      \"name\": \"Body5\",\n      \"volume_mm3\": 1315.1942882573014\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          11.120000000000001,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          6.25,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Right bail rivet\",\n      \"volume_mm3\": 68.30696838859461\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          -6.25,\n          8.600000000000001\n        ],\n        \"min\": [\n          -5.6,\n          -11.120000000000001,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Left bail rivet\",\n      \"volume_mm3\": 68.30696838859463\n    }\n  ],\n  \"body_count\": 8,\n  \"total\": {\n    \"volume_mm3\": 6194.544855118945\n  }\n}",
+            "text": "{\n  \"bodies\": [\n    {\n      \"bbox\": {\n        \"max\": [\n          22.000000000000128,\n          10.850000000000001,\n          11.500000000487148\n        ],\n        \"min\": [\n          -21.0,\n          -10.850000000000001,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 65,\n      \"name\": \"Body1\",\n      \"volume_mm3\": 1812.692881233307\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          21.85000000000001,\n          4.200000000000002,\n          18.000000000000007\n        ],\n        \"min\": [\n          6.5,\n          -4.2,\n          1.9999999999999962\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 13,\n      \"name\": \"Body2\",\n      \"volume_mm3\": 197.99258056396891\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          11.15,\n          2.15,\n          3.24\n        ],\n        \"min\": [\n          6.85,\n          -2.15,\n          0.0\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 8,\n      \"name\": \"Body3\",\n      \"volume_mm3\": 29.32205503228031\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          36.5,\n          8.250000000000002,\n          14.5\n        ],\n        \"min\": [\n          -19.6,\n          -8.250000000000002,\n          2.400000000264141\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 32,\n      \"name\": \"Body4\",\n      \"volume_mm3\": 2511.0636870520398\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -14.099999999999998,\n          8.450000000000001,\n          9.2\n        ],\n        \"min\": [\n          -17.900000000000002,\n          -8.450000000000001,\n          5.400000000000002\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 3,\n      \"name\": \"Cylinder5\",\n      \"volume_mm3\": 191.66542620285952\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          1.6499999996819952,\n          11.750000000000004,\n          11.500000000000002\n        ],\n        \"min\": [\n          -36.5,\n          -11.750000000000004,\n          2.199999999999997\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 36,\n      \"name\": \"Body5\",\n      \"volume_mm3\": 1315.194288257301\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          11.120000000000001,\n          8.6\n        ],\n        \"min\": [\n          -5.6,\n          6.25,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Right bail rivet\",\n      \"volume_mm3\": 68.30696838859465\n    },\n    {\n      \"bbox\": {\n        \"max\": [\n          -0.3999999999999999,\n          -6.25,\n          8.600000000000001\n        ],\n        \"min\": [\n          -5.6,\n          -11.120000000000001,\n          3.4\n        ]\n      },\n      \"closed\": true,\n      \"faces\": 9,\n      \"name\": \"Left bail rivet\",\n      \"volume_mm3\": 68.30696838859467\n    }\n  ],\n  \"body_count\": 8,\n  \"total\": {\n    \"volume_mm3\": 6194.544855118946\n  }\n}",
             "type": "text"
           }
         ]
@@ -6446,7 +6446,7 @@
   {
     "request": {
       "jsonrpc": "2.0",
-      "id": 1010,
+      "id": 1009,
       "method": "tools/call",
       "params": {
         "name": "save",
@@ -6459,12 +6459,12 @@
   },
   {
     "response": {
-      "id": 1010,
+      "id": 1009,
       "jsonrpc": "2.0",
       "result": {
         "content": [
           {
-            "text": "{\n  \"bytes\": 382527,\n  \"name\": \"model\",\n  \"path\": \"/output/models/latch/model.sc\"\n}",
+            "text": "{\n  \"bytes\": 383439,\n  \"name\": \"model\",\n  \"path\": \"/output/models/latch/model.sc\"\n}",
             "type": "text"
           }
         ]

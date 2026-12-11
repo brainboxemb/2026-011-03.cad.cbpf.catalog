@@ -484,63 +484,20 @@
         "command": "sketch.slot.center_to_center",
         "params": {
           "p0": [
-            76.0,
-            76.0
+            "hole_pitch_mm",
+            "hole_pitch_mm"
           ],
           "p1": [
-            132.5685424949238,
-            132.5685424949238
+            "(56.5685424949238 mm + hole_pitch_mm)",
+            "(56.5685424949238 mm + hole_pitch_mm)"
           ],
           "width": 24.0,
           "connect": false
         },
         "dimensions": {
-          "length": 80.0,
           "width": 24.0
         },
         "locate": false
-      }
-    },
-    {
-      "command": "sketch.dimension",
-      "params": {
-        "entities": [
-          "l3",
-          "x"
-        ],
-        "type": "angle",
-        "value": 45.0,
-        "scale_sketch": false
-      }
-    },
-    {
-      "command": "sketch.inspect",
-      "params": {
-        "sketch": 6
-      }
-    },
-    {
-      "command": "sketch.dimension",
-      "params": {
-        "entities": [
-          "origin",
-          "p5"
-        ],
-        "type": "horizontal",
-        "value": "abs((28.2842712474619 mm + hole_pitch_mm))",
-        "scale_sketch": false
-      }
-    },
-    {
-      "command": "sketch.dimension",
-      "params": {
-        "entities": [
-          "origin",
-          "p5"
-        ],
-        "type": "vertical",
-        "value": "abs((28.2842712474619 mm + hole_pitch_mm))",
-        "scale_sketch": false
       }
     },
     {
@@ -573,9 +530,9 @@
           "a1",
           "l2",
           "a2",
-          "l5",
+          "l4",
           "a3",
-          "l6",
+          "l5",
           "a4"
         ],
         "line": "y"
@@ -589,9 +546,9 @@
           "a1",
           "l2",
           "a2",
-          "l5",
+          "l4",
           "a3",
-          "l6",
+          "l5",
           "a4"
         ],
         "line": "x"
@@ -601,13 +558,13 @@
       "command": "sketch.mirror",
       "params": {
         "entities": [
-          "l8",
+          "l7",
           "a5",
-          "l9",
+          "l8",
           "a6",
-          "l10",
+          "l9",
           "a7",
-          "l11",
+          "l10",
           "a8"
         ],
         "line": "x"

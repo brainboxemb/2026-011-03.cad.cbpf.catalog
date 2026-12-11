@@ -71,9 +71,9 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d10",
+          "d5",
+          "d6",
           "d9",
-          "Feature:Dog holes",
           "Feature:Clamp slots"
         ],
         "uses": [],
@@ -89,7 +89,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 20.0
@@ -166,9 +166,9 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d10",
+          "d5",
+          "d6",
           "d9",
-          "Feature:Dog holes",
           "Feature:Clamp slots"
         ],
         "uses": [],
@@ -184,7 +184,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d12"
+          "d11"
         ],
         "uses": [],
         "value": 20.0
@@ -204,50 +204,54 @@
         ],
         "value": 20.0
       },
+      "d5": {
+        "comment": "",
+        "display_value": 76.0,
+        "error": null,
+        "expression": "hole_pitch_mm",
+        "favorite": false,
+        "name": "d5",
+        "source": "sketch",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [
+          "hole_pitch_mm"
+        ],
+        "value": 76.0
+      },
       "d6": {
         "comment": "",
-        "display_value": 80.0,
+        "display_value": 76.0,
         "error": null,
-        "expression": "80",
+        "expression": "hole_pitch_mm",
         "favorite": false,
         "name": "d6",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
-        "uses": [],
-        "value": 80.0
+        "uses": [
+          "hole_pitch_mm"
+        ],
+        "value": 76.0
       },
-      "d7": {
+      "d8": {
         "comment": "",
         "display_value": 24.0,
         "error": null,
         "expression": "24",
         "favorite": false,
-        "name": "d7",
+        "name": "d8",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 24.0
       },
-      "d8": {
-        "comment": "",
-        "display_value": 45.0,
-        "error": null,
-        "expression": "45",
-        "favorite": false,
-        "name": "d8",
-        "source": "sketch",
-        "unit": "deg",
-        "used_by": [],
-        "uses": [],
-        "value": 45.0
-      },
       "d9": {
         "comment": "",
-        "display_value": 104.284271247,
+        "display_value": 134.960461481,
         "error": null,
-        "expression": "abs((28.2842712474619 mm + hole_pitch_mm))",
+        "expression": "((2.8284271247461903 * hole_pitch_mm) - 80 mm)",
         "favorite": false,
         "name": "d9",
         "source": "sketch",
@@ -256,22 +260,7 @@
         "uses": [
           "hole_pitch_mm"
         ],
-        "value": 104.284271247
-      },
-      "d10": {
-        "comment": "",
-        "display_value": 104.284271247,
-        "error": null,
-        "expression": "abs((28.2842712474619 mm + hole_pitch_mm))",
-        "favorite": false,
-        "name": "d10",
-        "source": "sketch",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "hole_pitch_mm"
-        ],
-        "value": 104.284271247
+        "value": 134.960461481
       },
       "d1": {
         "comment": "",
@@ -324,7 +313,7 @@
         ],
         "value": 18.0
       },
-      "d5": {
+      "d7": {
         "comment": "",
         "display_value": 0.0,
         "error": null,
@@ -332,7 +321,22 @@
         "favorite": false,
         "feature": "Extrude1",
         "input": "Distance",
-        "name": "d5",
+        "name": "d7",
+        "source": "feature",
+        "unit": "mm",
+        "used_by": [],
+        "uses": [],
+        "value": 0.0
+      },
+      "d10": {
+        "comment": "",
+        "display_value": 0.0,
+        "error": null,
+        "expression": "0",
+        "favorite": false,
+        "feature": "Extrude2",
+        "input": "Distance",
+        "name": "d10",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
@@ -341,28 +345,13 @@
       },
       "d11": {
         "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Extrude2",
-        "input": "Distance",
-        "name": "d11",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d12": {
-        "comment": "",
         "display_value": 20.0,
         "error": null,
         "expression": "corner_chamfer_mm",
         "favorite": false,
         "feature": "Chamfer1",
         "input": "Distance",
-        "name": "d12",
+        "name": "d11",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
