@@ -1,0 +1,51 @@
+name: Diagnostic coupler locator paired benchmark
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - '.github/workflows/diagnostic-coupler-locator-paired.yml'
+      - 'modules/build/src/cad_model_build/coupler_locator_paired.py'
+permissions:
+  contents: read
+jobs:
+  paired:
+    if: github.head_ref == 'issue/415-coupler-locator-paired' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: 1caaad5881e5144b4efd624364a9a91fc9bfdd66
+          path: build/paired/a
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: f69a94dde2a9c514afbc59cf4aac2e678507a4ed
+          path: build/paired/b
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML==6.0.2
+      - name: Warm common CAD runtime
+        run: docker pull ghcr.io/brainboxemb/cad-solidcraft:v0.3.14
+      - name: Trial A1
+        run: python modules/build/src/cad_model_build/coupler_locator_paired.py run build/paired A 1
+      - name: Trial B2
+        run: python modules/build/src/cad_model_build/coupler_locator_paired.py run build/paired B 2
+      - name: Trial B3
+        run: python modules/build/src/cad_model_build/coupler_locator_paired.py run build/paired B 3
+      - name: Trial A4
+        run: python modules/build/src/cad_model_build/coupler_locator_paired.py run build/paired A 4
+      - name: Compare exact evidence
+        run: python modules/build/src/cad_model_build/coupler_locator_paired.py compare build/paired
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coupler-locator-paired-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/paired/results/
+          if-no-files-found: warn

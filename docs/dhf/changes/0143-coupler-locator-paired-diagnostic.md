@@ -1,0 +1,5 @@
+# Change 0143 — Paired coupler locator timing (diagnostic)
+
+Refs #415 and 0139/0141. Never merge. A is exact C1 `1caaad5881e5144b4efd624364a9a91fc9bfdd66` (two-cylinder locators); B is exact C2 `f69a94dde2a9c514afbc59cf4aac2e678507a4ed` (revolved locators). Both already passed full 25-case proof. Separate EPYC 9V74 hosts measured 115.46 versus 143.51 s CAD batch; unrelated phases also increased, so attribution is uncertain.
+
+Reuse the historical paired diagnostic approach on one Ubuntu Actions host: warm the same pinned runtime image, run A/B/B/A with the exact source trees and ordinary full CAD checks for the same two owners, 25 cases, 19 references, 42 edits and three workers. Check all source identities, successful evidence, equal inventories, runtime image and host environment before comparison. Preserve raw performance/host/plan receipts and per-trial results. Compare mean CAD wall time, model creation, parameter edits and snapshots; per-model/phase sums overlap across workers. No change to source geometry, existing checks, tolerance, pin, production workflow or published inventory. If inconclusive, retain the two-cylinder locator construction.
