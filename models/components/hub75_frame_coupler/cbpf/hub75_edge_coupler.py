@@ -8,6 +8,7 @@ import math
 
 from cbpf import *
 import hub75_coupler_dimensions as dims
+from hub75_coupler_mounting_features import mounting_seat
 
 from hub75_coupler_reference_features import (
     cut_reference_marks, cut_edge_reference_holes,
@@ -147,16 +148,6 @@ class EdgeGeometry:
         clearance = Cylinder(r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM,
                              h=self.guide_depth_mm+dims.GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
-        mount = (
-            # Native Hole measures from the material entry face, not the
-            # source revolve's 0.025 mm air-side extension.
-            Hole(r=dims.TUBE_RADIUS_MM+dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
-                 direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm+2*dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
-                   direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-dims.TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
-        )
         locator = (
             Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
                      axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)
@@ -166,8 +157,10 @@ class EdgeGeometry:
         for sign in (-1, 1):
             body = body - clearance.at(x=sign*self.screw_x_mm, z=support_z)
         for sign in (-1, 1):
-            # Relative placement preserves the coaxial depth offsets.
-            body = body + mount.copy().move(x=sign*self.screw_x_mm, z=-dims.EDGE_SCREW_IN_MM)
+            body = body - mounting_seat(
+                self.base_depth_mm, self.screw_d_mm,
+                x_mm=sign * self.screw_x_mm, z_mm=-dims.EDGE_SCREW_IN_MM,
+            )
             placed = locator.copy() if sign < 0 else locator
             body = body + placed.move(x=sign*self.screw_x_mm, z=support_z)
         return body

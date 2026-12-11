@@ -3,6 +3,7 @@ import math
 
 from cbpf import *
 import hub75_coupler_dimensions as dims
+from hub75_coupler_mounting_features import mounting_seat
 
 from hub75_coupler_reference_features import (
     cut_reference_marks, cut_corner_reference_holes,
@@ -141,15 +142,10 @@ class CornerGeometry:
                              h=self.guide_depth_mm+dims.GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
         body = body - clearance.at(x=self.screw_x_mm, z=support_z)
-        mount = (
-            Hole(r=dims.TUBE_RADIUS_MM+dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
-                 direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm+2*dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
-                   direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm-dims.TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
+        body = body - mounting_seat(
+            self.base_depth_mm, self.screw_d_mm,
+            x_mm=self.screw_x_mm, z_mm=-dims.EDGE_SCREW_IN_MM,
         )
-        body = body + mount.move(x=self.screw_x_mm, z=-dims.EDGE_SCREW_IN_MM)
         locator = (
             Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
                      axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)

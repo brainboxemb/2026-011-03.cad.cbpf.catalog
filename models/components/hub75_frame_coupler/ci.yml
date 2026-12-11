@@ -22,6 +22,27 @@ variants:
     source: cbpf/corner/left_tube_receiver.py
   - id: hub75-frame-coupler-corner-right-tube-receiver
     source: cbpf/corner/right_tube_receiver.py
+qualifications:
+  - id: hub75-frame-coupler-center-qualification-patterned
+    source: cbpf/center/model.py
+  - id: hub75-frame-coupler-edge-qualification-patterned
+    source: cbpf/edge/patterned.py
+  - id: hub75-frame-coupler-corner-left-qualification-patterned
+    source: cbpf/corner/left_patterned.py
+  - id: hub75-frame-coupler-corner-right-qualification-patterned
+    source: cbpf/corner/right_patterned.py
+  - id: hub75-frame-coupler-edge-tube-qualification-patterned
+    source: cbpf/edge/tube_patterned.py
+  - id: hub75-frame-coupler-corner-left-tube-qualification-patterned
+    source: cbpf/corner/left_tube_patterned.py
+  - id: hub75-frame-coupler-corner-right-tube-qualification-patterned
+    source: cbpf/corner/right_tube_patterned.py
+  - id: hub75-frame-coupler-edge-tube-receiver-qualification-patterned
+    source: cbpf/edge/tube_receiver_patterned.py
+  - id: hub75-frame-coupler-corner-left-tube-receiver-qualification-patterned
+    source: cbpf/corner/left_tube_receiver_patterned.py
+  - id: hub75-frame-coupler-corner-right-tube-receiver-qualification-patterned
+    source: cbpf/corner/right_tube_receiver_patterned.py
 process: true
 artifacts:
   stl:
