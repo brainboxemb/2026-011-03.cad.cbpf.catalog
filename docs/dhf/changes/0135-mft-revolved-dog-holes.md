@@ -16,3 +16,6 @@ One dimensioned radial section on XZ, one subtractive revolve around Z, one cent
 ## Status
 
 Transferred the selected revolve construction and independent edited-state checks; retained the complete historical profile and reference pin. Added current complete boundary proof with verified cones and cone seams and updated the actual assembly's worktop verification. Candidate full worktop and assembly qualification pending.
+
+
+First candidate `06c1688f5dc204b69990fed826c9c5c2fab76af0`, run 48847052516: 309 build tests passed; complete standalone Simple MFT passed (including all eight edits, edited reopen and both exact boundaries) in 28.55 s. Assembly nominal geometry and parameter checks passed, but the first root edit called a standalone one-body presentation assertion against the eleven-body material inventory. Separate geometry verification from standalone presentation; retain all standalone material checks and the established complete assembly material checks at nominal/baseline reopen. Repeat full qualification; no geometry or tolerance change.

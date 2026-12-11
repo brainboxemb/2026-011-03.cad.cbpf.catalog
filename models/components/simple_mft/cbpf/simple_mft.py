@@ -47,9 +47,10 @@ class SimpleMFT:
         chamfer_mm = self.hole_chamfer_mm
 
         # XZ radial section; the axis is local Z and the stock starts at Z=0.
-        #   top Z=h     |-----------+
-        #               |          |  45 degree entry, then cylindrical bore
-        #   bottom Z=0  |----------+
+        #   top Z=h     |-----------+  mouth radius r+c
+        #               |          /   45 degree entry
+        #               |         |    bore radius r
+        #   bottom Z=0  |---------+
         with Sketch("Dog hole section", plane=Plane.XZ) as profile:
             Path2D([
                 Start(0, 0),

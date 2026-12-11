@@ -23,17 +23,17 @@ def test_parameter_sequence(model):
     reset_document(model.engine, model.backend)
     query(model.backend, "doc.open", {"path": str(model.saved.resolve())})
     values = dict(NOMINAL)
-    check_board(current_body(model), values)
+    check_worktop(current_body(model), values)
     for (name, value), body in zip(CHANGES, model.edit_sequence(CHANGES), strict=True):
         values[name] = value
-        check_board(body, values)
+        check_worktop(body, values)
     with TemporaryDirectory(prefix="mft-edit-", dir=model.saved.parent) as tmp:
         path = Path(tmp) / "edited.sc"
         model.engine.save(path)
         reset_document(model.engine, model.backend)
         query(model.backend, "doc.open", {"path": str(path.resolve())})
         reopened = current_body(model)
-        check_board(reopened, values)
+        check_worktop(reopened, values)
         model.edits[-1]["checks"].append({
             "kind": "edited_reopen", "geometry": reopened.body,
             "checks": reopened.observations,
@@ -42,7 +42,7 @@ def test_parameter_sequence(model):
 
 def test_independent_pitch(model):
     """Prove pitch independently, then check the exact historical geometry delta."""
-    check_board(model.edit("hole_pitch_mm", 75), {**NOMINAL, "hole_pitch_mm": 75})
+    check_worktop(model.edit("hole_pitch_mm", 75), {**NOMINAL, "hole_pitch_mm": 75})
     reset_document(model.engine, model.backend)
     query(model.backend, "doc.open", {"path": str(model.saved.resolve())})
     (candidate,) = model.engine.measure()
@@ -66,3 +66,10 @@ def test_independent_pitch(model):
 def current_body(model):
     return single_body([asdict(body) for body in model.engine.measure()],
                        model.backend, model.contract["tolerance_mm"])
+
+
+def check_worktop(body, values):
+    """Verify geometry and the standalone one-body material inventory."""
+    check_board(body, values)
+    body.require_presentation({"material": "MDF", "density_g_cm3": 0.70,
+                               "color": "#C8A46A"})

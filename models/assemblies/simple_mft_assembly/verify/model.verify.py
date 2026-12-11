@@ -171,6 +171,9 @@ def _check_work_surface(state, length, thickness):
     near(guide.minimum[2], thickness)
     near(guide.volume, 268064.22 * length / 600, 0.05)
     near(board.maximum[2], thickness)
+    # Worktop geometry is independently checked here. The full assembly
+    # material inventory is already checked at nominal and baseline reopen;
+    # a standalone material assertion cannot inspect one of eleven bodies.
     check_board(board, {**NOMINAL, "thickness_mm": thickness})
     near(extension.maximum[2], thickness)
     near(extension.volume, 195 * 555 * thickness, 0.05)

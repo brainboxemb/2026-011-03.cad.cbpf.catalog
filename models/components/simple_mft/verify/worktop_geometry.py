@@ -54,7 +54,7 @@ def check_cones(faces, centers, h, r, c):
 
 
 def check_board(body, values):
-    """Check all edited stations, open axes, cones, slots and material."""
+    """Check all edited stations, open axes, cones and slots."""
     w, d, h = (values[key] for key in ("width_mm", "depth_mm", "thickness_mm"))
     p, diameter, c = (values[key] for key in
                       ("hole_pitch_mm", "hole_diameter_mm", "hole_chamfer_mm"))
@@ -72,8 +72,6 @@ def check_board(body, values):
         if wall.get("through"):
             wall["axial_interval_mm"] = [0, h - c]
     body.require_cylindrical_walls(expected_walls)
-    body.require_presentation({"material": "MDF", "density_g_cm3": 0.70,
-                               "color": "#C8A46A"})
     faces = query(body.backend, "model.faces", {"body": body.body["name"]})["faces"]
     cylinders = [face for face in faces if face.get("cylinder")]
     assert len(cylinders) == 67
