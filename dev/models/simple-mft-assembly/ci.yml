@@ -14,6 +14,8 @@ dependencies:
 # Independent verification consumes these shared, non-modeling inputs.
 watch:
   - models/components/simple_mft/verify/model.expected.yml
+  - models/components/simple_mft/verify/historical-worktop.yml
+  - models/components/simple_mft/verify/worktop_geometry.py
   - models/components/mounting_rail_m8/verify/folded_rail_profile.py
 
 # Components are imported and built within this assembly; no generated artifacts.
