@@ -41,6 +41,14 @@
     {
       "command": "parameters.add",
       "params": {
+        "name": "hole_chamfer_mm",
+        "expression": 0.5,
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
         "name": "hole_pitch_mm",
         "expression": 76.0,
         "unit": "mm"
@@ -78,12 +86,6 @@
       }
     },
     {
-      "command": "model.faces",
-      "params": {
-        "body": "Box"
-      }
-    },
-    {
       "command": "document.inspect",
       "params": {
         "timeline": "summary",
@@ -95,46 +97,53 @@
     {
       "command": "sketch.create",
       "params": {
-        "name": "Dog holes",
+        "name": "Dog hole section",
         "plane": {
-          "face": [
-            -211.38904671714621,
-            -86.38904671714624,
-            18.0
+          "origin": [
+            0,
+            -0.0,
+            0
           ],
-          "body": "Box",
-          "index": 0
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            0,
+            1
+          ]
         },
-        "project_edges": false
+        "frame": "component"
       }
     },
     {
-      "command": "sketch.circle.center",
+      "command": "sketch.line",
       "params": {
-        "center": [
-          0,
-          0
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            "(hole_diameter_mm / 2)",
+            0
+          ],
+          [
+            "(hole_diameter_mm / 2)",
+            "(thickness_mm - hole_chamfer_mm)"
+          ],
+          [
+            "((hole_diameter_mm / 2) + hole_chamfer_mm)",
+            "((thickness_mm - hole_chamfer_mm) + hole_chamfer_mm)"
+          ],
+          [
+            "(((hole_diameter_mm / 2) + hole_chamfer_mm) + (-((hole_diameter_mm / 2) + hole_chamfer_mm)))",
+            "((thickness_mm - hole_chamfer_mm) + hole_chamfer_mm)"
+          ]
         ],
-        "diameter": "hole_diameter_mm"
-      }
-    },
-    {
-      "command": "sketch.pattern.rectangular",
-      "params": {
-        "entities": [
-          "c1"
-        ],
-        "count": 9,
-        "spacing": "hole_pitch_mm",
-        "count2": 7,
-        "dir": [
-          1,
-          0
-        ],
-        "alignment": "center",
-        "alignment2": "center",
-        "reversed": false,
-        "reversed2": false
+        "closed": true
       }
     },
     {
@@ -142,317 +151,71 @@
       "params": {}
     },
     {
-      "command": "sketch.inspect",
+      "command": "solid.revolve",
       "params": {
-        "sketch": 4
+        "sketch": 4,
+        "axis": {
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "dir": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "cut",
+        "targets": [
+          "Box"
+        ]
       }
     },
     {
-      "command": "solid.extrude",
+      "command": "timeline.inspect",
       "params": {
-        "sketch": 4,
-        "direction": "negative",
-        "operation": "cut",
-        "through_all": true,
-        "targets": [
-          "Box"
+        "feature": 5
+      }
+    },
+    {
+      "command": "solid.pattern.rectangular",
+      "params": {
+        "alignment": "center",
+        "reversed": false,
+        "count1": 9,
+        "spacing1": "hole_pitch_mm",
+        "dir1": [
+          1.0,
+          0.0,
+          0.0
         ],
-        "profiles": [
-          {
-            "curves": [
-              "c63"
-            ]
-          },
-          {
-            "curves": [
-              "c61"
-            ]
-          },
-          {
-            "curves": [
-              "c59"
-            ]
-          },
-          {
-            "curves": [
-              "c57"
-            ]
-          },
-          {
-            "curves": [
-              "c58"
-            ]
-          },
-          {
-            "curves": [
-              "c60"
-            ]
-          },
-          {
-            "curves": [
-              "c62"
-            ]
-          },
-          {
-            "curves": [
-              "c49"
-            ]
-          },
-          {
-            "curves": [
-              "c47"
-            ]
-          },
-          {
-            "curves": [
-              "c45"
-            ]
-          },
-          {
-            "curves": [
-              "c43"
-            ]
-          },
-          {
-            "curves": [
-              "c44"
-            ]
-          },
-          {
-            "curves": [
-              "c46"
-            ]
-          },
-          {
-            "curves": [
-              "c48"
-            ]
-          },
-          {
-            "curves": [
-              "c35"
-            ]
-          },
-          {
-            "curves": [
-              "c31"
-            ]
-          },
-          {
-            "curves": [
-              "c29"
-            ]
-          },
-          {
-            "curves": [
-              "c30"
-            ]
-          },
-          {
-            "curves": [
-              "c34"
-            ]
-          },
-          {
-            "curves": [
-              "c21"
-            ]
-          },
-          {
-            "curves": [
-              "c19"
-            ]
-          },
-          {
-            "curves": [
-              "c17"
-            ]
-          },
-          {
-            "curves": [
-              "c15"
-            ]
-          },
-          {
-            "curves": [
-              "c16"
-            ]
-          },
-          {
-            "curves": [
-              "c18"
-            ]
-          },
-          {
-            "curves": [
-              "c20"
-            ]
-          },
-          {
-            "curves": [
-              "c7"
-            ]
-          },
-          {
-            "curves": [
-              "c5"
-            ]
-          },
-          {
-            "curves": [
-              "c3"
-            ]
-          },
-          {
-            "curves": [
-              "c1"
-            ]
-          },
-          {
-            "curves": [
-              "c2"
-            ]
-          },
-          {
-            "curves": [
-              "c4"
-            ]
-          },
-          {
-            "curves": [
-              "c6"
-            ]
-          },
-          {
-            "curves": [
-              "c14"
-            ]
-          },
-          {
-            "curves": [
-              "c12"
-            ]
-          },
-          {
-            "curves": [
-              "c10"
-            ]
-          },
-          {
-            "curves": [
-              "c8"
-            ]
-          },
-          {
-            "curves": [
-              "c9"
-            ]
-          },
-          {
-            "curves": [
-              "c11"
-            ]
-          },
-          {
-            "curves": [
-              "c13"
-            ]
-          },
-          {
-            "curves": [
-              "c28"
-            ]
-          },
-          {
-            "curves": [
-              "c24"
-            ]
-          },
-          {
-            "curves": [
-              "c22"
-            ]
-          },
-          {
-            "curves": [
-              "c23"
-            ]
-          },
-          {
-            "curves": [
-              "c27"
-            ]
-          },
-          {
-            "curves": [
-              "c42"
-            ]
-          },
-          {
-            "curves": [
-              "c40"
-            ]
-          },
-          {
-            "curves": [
-              "c38"
-            ]
-          },
-          {
-            "curves": [
-              "c36"
-            ]
-          },
-          {
-            "curves": [
-              "c37"
-            ]
-          },
-          {
-            "curves": [
-              "c39"
-            ]
-          },
-          {
-            "curves": [
-              "c41"
-            ]
-          },
-          {
-            "curves": [
-              "c56"
-            ]
-          },
-          {
-            "curves": [
-              "c54"
-            ]
-          },
-          {
-            "curves": [
-              "c52"
-            ]
-          },
-          {
-            "curves": [
-              "c50"
-            ]
-          },
-          {
-            "curves": [
-              "c51"
-            ]
-          },
-          {
-            "curves": [
-              "c53"
-            ]
-          },
-          {
-            "curves": [
-              "c55"
-            ]
-          }
+        "count2": 7,
+        "spacing2": "hole_pitch_mm",
+        "dir2": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "alignment2": "center",
+        "reversed2": false,
+        "skip": [
+          9,
+          10,
+          16,
+          17,
+          25,
+          26,
+          32,
+          33,
+          41,
+          42,
+          48,
+          49
+        ],
+        "features": [
+          "Revolve1"
         ]
       }
     },
@@ -468,8 +231,8 @@
         "name": "Clamp slots",
         "plane": {
           "face": [
-            -359.3213360061674,
-            5.974984480396167e-16,
+            359.538605497724,
+            0.7901142680608686,
             18.0
           ],
           "body": "Box",
@@ -577,13 +340,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 6
+        "sketch": 7
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 6,
+        "sketch": 7,
         "direction": "negative",
         "operation": "cut",
         "through_all": true,
@@ -628,131 +391,131 @@
           },
           {
             "body": "Box",
-            "index": 229
+            "index": 331
           },
           {
             "body": "Box",
-            "index": 230
+            "index": 332
           },
           {
             "body": "Box",
-            "index": 231
+            "index": 333
           },
           {
             "body": "Box",
-            "index": 232
+            "index": 334
           },
           {
             "body": "Box",
-            "index": 233
+            "index": 335
           },
           {
             "body": "Box",
-            "index": 234
+            "index": 336
           },
           {
             "body": "Box",
-            "index": 235
+            "index": 337
           },
           {
             "body": "Box",
-            "index": 236
+            "index": 338
           },
           {
             "body": "Box",
-            "index": 237
+            "index": 339
           },
           {
             "body": "Box",
-            "index": 238
+            "index": 340
           },
           {
             "body": "Box",
-            "index": 239
+            "index": 341
           },
           {
             "body": "Box",
-            "index": 240
+            "index": 342
           },
           {
             "body": "Box",
-            "index": 241
+            "index": 343
           },
           {
             "body": "Box",
-            "index": 242
+            "index": 344
           },
           {
             "body": "Box",
-            "index": 243
+            "index": 345
           },
           {
             "body": "Box",
-            "index": 244
+            "index": 346
           },
           {
             "body": "Box",
-            "index": 245
+            "index": 347
           },
           {
             "body": "Box",
-            "index": 246
+            "index": 348
           },
           {
             "body": "Box",
-            "index": 247
+            "index": 349
           },
           {
             "body": "Box",
-            "index": 248
+            "index": 350
           },
           {
             "body": "Box",
-            "index": 249
+            "index": 351
           },
           {
             "body": "Box",
-            "index": 250
+            "index": 352
           },
           {
             "body": "Box",
-            "index": 251
+            "index": 353
           },
           {
             "body": "Box",
-            "index": 252
+            "index": 354
           },
           {
             "body": "Box",
-            "index": 253
+            "index": 355
           },
           {
             "body": "Box",
-            "index": 254
+            "index": 356
           },
           {
             "body": "Box",
-            "index": 255
+            "index": 357
           },
           {
             "body": "Box",
-            "index": 256
+            "index": 358
           },
           {
             "body": "Box",
-            "index": 257
+            "index": 359
           },
           {
             "body": "Box",
-            "index": 258
+            "index": 360
           },
           {
             "body": "Box",
-            "index": 259
+            "index": 361
           },
           {
             "body": "Box",
-            "index": 260
+            "index": 362
           }
         ],
         "tangent_chain": false,
@@ -812,7 +575,7 @@
             "origin": [
               -304,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -836,7 +599,7 @@
             "origin": [
               -304,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -860,7 +623,7 @@
             "origin": [
               -304,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -884,7 +647,7 @@
             "origin": [
               -304,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -908,7 +671,7 @@
             "origin": [
               -304,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -932,7 +695,7 @@
             "origin": [
               -304,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -956,7 +719,7 @@
             "origin": [
               -304,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -980,7 +743,7 @@
             "origin": [
               -228,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1004,7 +767,7 @@
             "origin": [
               -228,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1028,7 +791,7 @@
             "origin": [
               -228,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1052,7 +815,7 @@
             "origin": [
               -228,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1076,7 +839,7 @@
             "origin": [
               -228,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1100,7 +863,7 @@
             "origin": [
               -152,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1124,7 +887,7 @@
             "origin": [
               -152,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1148,7 +911,7 @@
             "origin": [
               -152,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1172,7 +935,7 @@
             "origin": [
               -152,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1196,7 +959,7 @@
             "origin": [
               -152,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1220,7 +983,7 @@
             "origin": [
               -76,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1244,7 +1007,7 @@
             "origin": [
               -76,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1268,7 +1031,7 @@
             "origin": [
               -76,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1292,7 +1055,7 @@
             "origin": [
               -76,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1316,7 +1079,7 @@
             "origin": [
               -76,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1340,7 +1103,7 @@
             "origin": [
               0,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1364,7 +1127,7 @@
             "origin": [
               0,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1388,7 +1151,7 @@
             "origin": [
               0,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1412,7 +1175,7 @@
             "origin": [
               0,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1436,7 +1199,7 @@
             "origin": [
               0,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1460,7 +1223,7 @@
             "origin": [
               0,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1484,7 +1247,7 @@
             "origin": [
               0,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1508,7 +1271,7 @@
             "origin": [
               76,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1532,7 +1295,7 @@
             "origin": [
               76,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1556,7 +1319,7 @@
             "origin": [
               76,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1580,7 +1343,7 @@
             "origin": [
               76,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1604,7 +1367,7 @@
             "origin": [
               76,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1628,7 +1391,7 @@
             "origin": [
               152,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1652,7 +1415,7 @@
             "origin": [
               152,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1676,7 +1439,7 @@
             "origin": [
               152,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1700,7 +1463,7 @@
             "origin": [
               152,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1724,7 +1487,7 @@
             "origin": [
               152,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1748,7 +1511,7 @@
             "origin": [
               228,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1772,7 +1535,7 @@
             "origin": [
               228,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1796,7 +1559,7 @@
             "origin": [
               228,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1820,7 +1583,7 @@
             "origin": [
               228,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1844,7 +1607,7 @@
             "origin": [
               228,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1868,7 +1631,7 @@
             "origin": [
               304,
               -228,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1892,7 +1655,7 @@
             "origin": [
               304,
               -152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1916,7 +1679,7 @@
             "origin": [
               304,
               -76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1940,7 +1703,7 @@
             "origin": [
               304,
               0,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1964,7 +1727,7 @@
             "origin": [
               304,
               76,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -1988,7 +1751,7 @@
             "origin": [
               304,
               152,
-              19
+              18.5
             ],
             "dir": [
               0,
@@ -2012,7 +1775,7 @@
             "origin": [
               304,
               228,
-              19
+              18.5
             ],
             "dir": [
               0,
