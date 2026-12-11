@@ -10,6 +10,7 @@ from typing import NamedTuple
 from cbpf import *
 
 import hub75_coupler_dimensions as dims
+from hub75_coupler_reference_features import cut_hole_pattern
 
 
 
@@ -262,7 +263,7 @@ class CenterCoupler:
         return body - marks.extrude(dims.REF_MARK_DEPTH_MM, dir=Direction.NEGATIVE)
 
     def _cut_reference_holes(self, body):
-        """Create four native patterns of blind, tapered measuring holes."""
+        """Create four feature patterns of revolved blind, tapered measuring holes."""
         # Radial XY section: Y=-base_depth at the rear, +Y into the part.
         #      axis   radius
         #       |-----+  opening
@@ -272,10 +273,6 @@ class CenterCoupler:
         half_size_mm = self.size_mm / 2
         arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm
         arm_half_width_z_mm = dims.RIB_Z_MM + self.fit_mm + self.wall_mm
-        # Blind reference holes with genuinely tapered bottoms, source 153–155.
-        cut_depth_mm = cadmath.min(dims.REF_DEPTH_MM, self.base_depth_mm - dims.REF_FLOOR_MM)
-        tip_height_mm = cadmath.min(dims.REF_TIP_HEIGHT_MM, cut_depth_mm)
-        straight_depth_mm = cut_depth_mm - tip_height_mm
         station_count = cadmath.floor(
             (half_size_mm - dims.REF_MARGIN_MM - dims.REF_D_MM / 2) / dims.REF_PITCH_MM
         ) - 1
@@ -285,14 +282,6 @@ class CenterCoupler:
         z_arm_lane_mm = (
             cadmath.round(arm_half_width_x_mm / 2 / dims.REF_LANE_GRID_MM) * dims.REF_LANE_GRID_MM
         )
-
-        # One reusable cylinder plus truncated cone, in the local +Y frame.
-        hole = Cylinder(
-            d=dims.REF_D_MM, h=straight_depth_mm, axis=Axis.Y, anchor=Anchor.FRONT,
-        ) + Cone(
-            d=dims.REF_D_MM, top_d=dims.REF_TIP_D_MM, h=tip_height_mm,
-            axis=Axis.Y, anchor=Anchor.FRONT,
-        ).move(y=straight_depth_mm)
 
         for sign in (-1, 1):
             for axis, lane_mm in ((Axis.X, x_arm_lane_mm), (Axis.Z, z_arm_lane_mm)):
@@ -309,11 +298,9 @@ class CenterCoupler:
                     spacing = (2 * lane_mm, dims.REF_PITCH_MM)
                     reversed_axes = (False, sign < 0)
 
-                bore = hole.move(x=x_mm, y=-self.base_depth_mm, z=z_mm)
-                body = body - bore
-                body = body.rectangular_pattern(
-                    bore, count=count, spacing=spacing, plane=Plane.XZ,
-                    reversed=reversed_axes,
+                body = cut_hole_pattern(
+                    body, x_mm=x_mm, z_mm=z_mm, base_depth_mm=self.base_depth_mm,
+                    count=count, spacing=spacing, reversed_axes=reversed_axes,
                 )
 
         return body

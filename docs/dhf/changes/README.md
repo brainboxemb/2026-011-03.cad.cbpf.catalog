@@ -138,3 +138,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Qualify CBPF S139 | [0133-cbpf-s139-qualification.md](0133-cbpf-s139-qualification.md) |
 | Simple MFT feature-pattern diagnostic | [0134-mft-feature-pattern-diagnostic.md](0134-mft-feature-pattern-diagnostic.md) |
 | Simple MFT revolved dog-hole lead-in | [0135-mft-revolved-dog-holes.md](0135-mft-revolved-dog-holes.md) |
+| Coupler revolved-profile comparison (diagnostic) | [0136-coupler-revolve-comparison.md](0136-coupler-revolve-comparison.md) |
