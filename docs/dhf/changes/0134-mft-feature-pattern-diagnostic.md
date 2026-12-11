@@ -15,4 +15,4 @@ Compare three public S139 feature-pattern constructions at actual MFT dimensions
 
 ## Status
 
-Reserved; implementation and qualification pending.
+Implemented three qualification-only variants and shared independent geometry and saved-edit checks. Existing worktop, assembly, original references and their expectations are untouched. Candidate CI pending.

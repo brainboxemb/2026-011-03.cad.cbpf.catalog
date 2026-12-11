@@ -3,3 +3,10 @@ id: simple-mft
 builder: forge
 source: cbpf/model.py
 process: true
+qualifications:
+  - id: simple-mft-grouped-pattern-qualification
+    source: cbpf/variants/grouped_pattern.py
+  - id: simple-mft-countersink-pattern-qualification
+    source: cbpf/variants/countersink_pattern.py
+  - id: simple-mft-revolve-pattern-qualification
+    source: cbpf/variants/revolve_pattern.py
