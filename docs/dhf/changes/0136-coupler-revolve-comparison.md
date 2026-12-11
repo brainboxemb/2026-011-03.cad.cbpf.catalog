@@ -12,3 +12,5 @@ Issue #415. Independent diagnostic on S139 DEV `a4ba8459b17ab1061321df5b056b274d
 ## Status
 
 Baseline selection adds ten retained patterned sources as internal qualifications only. Full 25-case comparison scope requested. No modeling source or expectations changed. Candidate comparison pending baseline.
+
+Stage B candidate: replace only the rear tapered bore source with a positioned XY section and one direct revolve cut per row. Center reuses the same helper as Edge and Corner; retain its distinct uncapped station count and existing lane geometry. Existing Center / Edge / Corner command expectations intentionally change 4 / 3 / 2 cone cuts to zero and revolve cuts to 4 / 3 / 2; Center cylinder count 8 to 4. All other expectations and reference bytes remain unchanged. Candidate comparison pending.

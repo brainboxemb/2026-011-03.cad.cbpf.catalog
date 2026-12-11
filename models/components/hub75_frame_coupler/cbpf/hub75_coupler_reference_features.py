@@ -39,16 +39,15 @@ def cut_edge_reference_holes(body, size_mm, base_depth_mm, arm_x_mm, arm_z_mm):
     """Place the two horizontal bore rows and the lower two-lane row."""
     lane_mm = cadmath.round(arm_x_mm/2/dims.REF_LANE_GRID_MM)*dims.REF_LANE_GRID_MM
     count = station_count(size_mm)
-    hole = reference_hole(base_depth_mm)
     for sign in (-1, 1):
         body = cut_hole_pattern(
-            body, hole, x_mm=sign*2*dims.REF_PITCH_MM,
+            body, x_mm=sign*2*dims.REF_PITCH_MM,
             z_mm=-(arm_z_mm-arm_x_mm+lane_mm), base_depth_mm=base_depth_mm,
             count=(count, 1), spacing=(dims.REF_PITCH_MM, dims.REF_PITCH_MM),
             reversed_axes=(sign < 0, False),
         )
     return cut_hole_pattern(
-        body, hole, x_mm=-lane_mm, z_mm=-2*dims.REF_PITCH_MM, base_depth_mm=base_depth_mm,
+        body, x_mm=-lane_mm, z_mm=-2*dims.REF_PITCH_MM, base_depth_mm=base_depth_mm,
         count=(2, count), spacing=(2*lane_mm, dims.REF_PITCH_MM),
         reversed_axes=(False, True),
     )
@@ -59,28 +58,43 @@ def cut_corner_reference_holes(body, size_mm, base_depth_mm, arm_x_mm, arm_z_mm)
     min_arm_mm = cadmath.min(arm_x_mm, arm_z_mm)
     lane_mm = cadmath.round(min_arm_mm/2/dims.REF_LANE_GRID_MM)*dims.REF_LANE_GRID_MM
     count = station_count(size_mm)
-    hole = reference_hole(base_depth_mm)
     body = cut_hole_pattern(
-        body, hole, x_mm=2*dims.REF_PITCH_MM, z_mm=-(lane_mm+arm_z_mm-min_arm_mm),
+        body, x_mm=2*dims.REF_PITCH_MM, z_mm=-(lane_mm+arm_z_mm-min_arm_mm),
         base_depth_mm=base_depth_mm, count=(count, 1),
         spacing=(dims.REF_PITCH_MM, dims.REF_PITCH_MM), reversed_axes=(False, False),
     )
     return cut_hole_pattern(
-        body, hole, x_mm=lane_mm+arm_x_mm-min_arm_mm, z_mm=-2*dims.REF_PITCH_MM,
+        body, x_mm=lane_mm+arm_x_mm-min_arm_mm, z_mm=-2*dims.REF_PITCH_MM,
         base_depth_mm=base_depth_mm, count=(1, count),
         spacing=(dims.REF_PITCH_MM, dims.REF_PITCH_MM), reversed_axes=(False, True),
     )
 
 
-def reference_hole(base_depth_mm):
-    """Return the blind cylindrical bore and tapered floor as one cutter."""
+def reference_hole(base_depth_mm, *, x_mm, z_mm):
+    """Revolve one blind bore with its truncated tapered floor about Y."""
     depth_mm = cadmath.min(dims.REF_DEPTH_MM, base_depth_mm-dims.REF_FLOOR_MM)
     tip_mm = cadmath.min(dims.REF_TIP_HEIGHT_MM, depth_mm)
     straight_mm = depth_mm-tip_mm
-    return Cylinder(d=dims.REF_D_MM, h=straight_mm, axis=Axis.Y, anchor=Anchor.FRONT) + Cone(
-        d=dims.REF_D_MM, top_d=dims.REF_TIP_D_MM, h=tip_mm,
-        axis=Axis.Y, anchor=Anchor.FRONT,
-    ).move(y=straight_mm)
+    radius_mm = dims.REF_D_MM/2
+    tip_radius_mm = dims.REF_TIP_D_MM/2
+
+    # XY radial section: +Y points inward from the rear face.
+    #          axis
+    # floor      |--+   tip radius
+    #            |   \\
+    #            |    | bore radius
+    # rear face  |----+
+    plane = Plane.XY.move(x=x_mm, y=-base_depth_mm, z=z_mm)
+    with Sketch("Reference hole section", plane=plane) as section:
+        Path2D([
+            Start(0, 0),
+            Right(radius_mm),
+            Up(straight_mm),
+            LineTo(tip_radius_mm, depth_mm),
+            Left(tip_radius_mm),
+            Close(),
+        ])
+    return section.revolve(axis=Axis.Y)
 
 
 def station_count(size_mm):
@@ -90,9 +104,9 @@ def station_count(size_mm):
     )-1)
 
 
-def cut_hole_pattern(body, hole, *, x_mm, z_mm, base_depth_mm, count, spacing, reversed_axes):
+def cut_hole_pattern(body, *, x_mm, z_mm, base_depth_mm, count, spacing, reversed_axes):
     """Apply one bore and repeat that exact cut on the XZ rear plane."""
-    bore = hole.move(x=x_mm, y=-base_depth_mm, z=z_mm)
+    bore = reference_hole(base_depth_mm, x_mm=x_mm, z_mm=z_mm)
     body = body - bore
     return body.rectangular_pattern(
         bore, count=count, spacing=spacing, plane=Plane.XZ, reversed=reversed_axes,
