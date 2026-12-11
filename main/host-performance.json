@@ -1,65 +1,65 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "7609a6c68aad20da94857cc529a4ff5b0c760f2f",
-  "plan_sha256": "4a484b2702d3efa18bdc3bc57a146aba45449efa47f0fa2058f9b9d54fbfc385",
+  "source_sha": "9a2495516060240e19564870bb3bc119f6d7eefb",
+  "plan_sha256": "f7c018dfeaed5396a1d3cffa213558b6c4c65b38c5e477d8793515915bbaf114",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "version": "18dfc7c33ce0191dc572619cb4c41fbc374efb17",
-    "snapshot": "step0128"
+    "version": "7719327bfd2292f112d3172acc262825d6c08ccf",
+    "snapshot": "step0138"
   },
   "solidcraft": {
-    "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.13",
-    "version": "0.57.0",
+    "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
+    "version": "0.61.0",
     "allowed_paths": [
       "/usr/share/fonts"
     ]
   },
   "runtime_image": {
-    "id": "sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849",
+    "id": "sha256:b2944dbb19f8e9d3348c6b664dcead983648f993e193dcb15472ed51633f8947",
     "repo_digests": [
-      "ghcr.io/brainboxemb/cad-solidcraft@sha256:2c4335dd7124c03237e48006608fbdbc591e1a37636e9e37dd05bab011344849"
+      "ghcr.io/brainboxemb/cad-solidcraft@sha256:b2944dbb19f8e9d3348c6b664dcead983648f993e193dcb15472ed51633f8947"
     ]
   },
   "verification": "baseline",
   "variant_count": 54,
-  "elapsed_seconds": 161.604571574,
+  "elapsed_seconds": 93.409516241,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "AMD EPYC 7763 64-Core Processor",
+    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
     "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 8.385817042999996,
+      "elapsed_seconds": 8.979898356999996,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 7.741760874000001,
+      "elapsed_seconds": 8.951255360999994,
       "failures": 0
     },
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 8.385337684,
+      "elapsed_seconds": 8.328205508999986,
       "failures": 0
     },
     "docker_inspect": {
       "count": 1,
-      "elapsed_seconds": 0.054067650000000356,
+      "elapsed_seconds": 0.028238493999992897,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 153.21091958199997,
+      "elapsed_seconds": 84.42151797099999,
       "failures": 0
     },
     "finalize_plan": {
       "count": 1,
-      "elapsed_seconds": 0.00622015199999737,
+      "elapsed_seconds": 0.0038729539999735607,
       "failures": 0
     }
   }

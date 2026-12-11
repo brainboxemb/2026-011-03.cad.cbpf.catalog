@@ -2,7 +2,7 @@
   "font": "",
   "font_fallbacks": [],
   "font_note": null,
-  "id": "9yyv25fjt81g5",
+  "id": "34kqg9hfd06j8",
   "language": "en",
   "length_format": "decimal",
   "line_group": "0.5",
@@ -24,14 +24,14 @@
     {
       "documents": {
         "component": 1,
-        "source": "dpbqx8dxv80j0"
+        "source": "7hzmkkszfmtzj"
       },
       "dpi": 300.0,
       "excluded": {
         "count": false,
         "print": false
       },
-      "id": "f2wzw3sjmgyvm",
+      "id": "1k8c0kkj2z3m8",
       "images": [],
       "line_group": null,
       "name": "Sheet 1",
@@ -570,7 +570,7 @@
             },
             "label": {
               "cap_mm": 2.5,
-              "text": "Language"
+              "text": "Lang."
             },
             "name": "language",
             "rect_mm": [
@@ -619,11 +619,47 @@
           {
             "kind": {
               "text": {
+                "align": "centre",
+                "cap_mm": 3.5,
+                "content": [
+                  {
+                    "field": {
+                      "format": {
+                        "decimals": null,
+                        "unit": null
+                      },
+                      "key": "units",
+                      "source": "drawing"
+                    }
+                  }
+                ],
+                "fit": {
+                  "max_chars": 8,
+                  "wide_max_chars": null,
+                  "wrap": false
+                }
+              }
+            },
+            "label": {
+              "cap_mm": 2.5,
+              "text": "Dimensions in"
+            },
+            "name": "units",
+            "rect_mm": [
+              -48.0,
+              49.0,
+              -22.0,
+              61.0
+            ]
+          },
+          {
+            "kind": {
+              "text": {
                 "align": "left",
                 "cap_mm": 3.5,
                 "content": [],
                 "fit": {
-                  "max_chars": 28,
+                  "max_chars": 11,
                   "wide_max_chars": null,
                   "wrap": false
                 }
@@ -635,7 +671,7 @@
             },
             "name": "department",
             "rect_mm": [
-              -48.0,
+              -22.0,
               49.0,
               0.0,
               61.0
@@ -716,6 +752,10 @@
           "text": ""
         },
         {
+          "name": "units",
+          "text": "mm"
+        },
+        {
           "name": "department",
           "text": ""
         }
@@ -728,7 +768,7 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "5n913dxbn7xc1",
+          "id": "bpb02ccsprk78",
           "kind": "base",
           "label": "Front",
           "notes": []
@@ -736,37 +776,39 @@
         {
           "balloons": [],
           "dimensions": [],
-          "id": "24tdg4cn2r7x4",
+          "id": "2ffg5p0406y80",
+          "kind": "pictorial",
+          "label": "Pictorial above right of Front",
+          "notes": [],
+          "parent": "bpb02ccsprk78",
+          "side": "above_right"
+        },
+        {
+          "balloons": [],
+          "dimensions": [],
+          "id": "9gnntt9b2j1wa",
           "kind": "projected",
           "label": "Right of Front",
           "notes": [],
-          "parent": "5n913dxbn7xc1",
+          "parent": "bpb02ccsprk78",
           "side": "right"
         },
         {
           "balloons": [],
           "dimensions": [],
-          "id": "8peny94zmvaq5",
+          "id": "cwy7gkcyzfjxt",
           "kind": "projected",
           "label": "Above Front",
           "notes": [],
-          "parent": "5n913dxbn7xc1",
+          "parent": "bpb02ccsprk78",
           "side": "above"
-        },
-        {
-          "balloons": [],
-          "dimensions": [],
-          "id": "6nct8cc509a71",
-          "kind": "base",
-          "label": "Iso front right",
-          "notes": []
         }
       ]
     }
   ],
   "sources": [
     {
-      "id": "dpbqx8dxv80j0"
+      "id": "7hzmkkszfmtzj"
     }
   ],
   "symbols": [],
