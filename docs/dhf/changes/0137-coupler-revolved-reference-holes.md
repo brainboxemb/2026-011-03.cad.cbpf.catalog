@@ -11,4 +11,4 @@ Catalog step0045, issue #415, starting DEV `0992e93de867239b3b758db9a1d73fc091c5
 
 ## Status
 
-Reserved; implementation and full qualification pending.
+Transferred the exact six qualified source/command-expectation blobs from diagnostic #417. Normal inventory unchanged. Full acceptance qualification pending.
