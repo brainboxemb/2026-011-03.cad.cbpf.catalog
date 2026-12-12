@@ -1,4 +1,4 @@
-"""Reuse only successful full promotion evidence for an identical stable tree."""
+"""Reuse successful full CAD evidence with exact promotion provenance."""
 from __future__ import annotations
 
 import json
@@ -15,6 +15,7 @@ from cad_model_build.verification_paths import load_expectations, verification_p
 
 from .history import _json
 from .items import discover_models
+from .promotion_inputs import unchanged_cad_inputs
 
 
 RECEIPT = "promotion-qualification.json"
@@ -106,6 +107,35 @@ def _independent_receipt_matches(observed, expected):
             and observed == {**expected, "pull_request": None, "modules": modules})
 
 
+def _origin_matches(repo, origin, expected):
+    """Check original DEV receipt identity and any permitted source changes."""
+    if not isinstance(origin, dict):
+        return False
+    observed = origin.get("receipt")
+    if (not isinstance(observed, dict)
+            or any(type(origin.get(k)) is not int or origin[k] < 1
+                   for k in ("run_id", "run_attempt"))):
+        return False
+    kind = origin.get("kind")
+    if kind == "exact-dev-full-qualification":
+        return _independent_receipt_matches(observed, expected)
+    if kind != "unchanged-cad-inputs-dev-full-qualification":
+        return False
+    prior, target = observed.get("source_sha"), expected.get("source_sha")
+    if (not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value)
+                for value in (prior, target))
+            or prior == target or not unchanged_cad_inputs(repo, prior, target)):
+        return False
+    try:
+        prior_tree = git(repo, "rev-parse", f"{prior}^{{tree}}")
+        target_tree = git(repo, "rev-parse", f"{target}^{{tree}}")
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return (target_tree == expected.get("source_tree")
+            and _independent_receipt_matches(
+                observed, {**expected, "source_sha": prior, "source_tree": prior_tree}))
+
+
 def _validate_joint_evidence(model_dir, motion, measurements):
     """Retain the actual complete saved-motion proof, not only nominal bodies."""
     baseline = _read_json(model_dir / "joint-baseline.json")
@@ -150,19 +180,18 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
     if _read_json(bundle / RECEIPT) != expected:
         raise ValueError("Promotion receipt mismatch")
     namespace = namespace or project.stable_branch
+    proof_source = expected["source_sha"]
     if (bundle / ORIGIN).exists():
         if namespace != project.stable_branch or expected.get("pull_request") is None:
             raise ValueError("Unexpected qualification origin")
         origin = _read_json(bundle / ORIGIN)
-        if (not _independent_receipt_matches(origin.get("receipt"), expected)
-                or origin.get("kind") != "exact-dev-full-qualification"
-                or any(type(origin.get(k)) is not int or origin[k] < 1
-                       for k in ("run_id", "run_attempt"))):
+        if not _origin_matches(repo, origin, expected):
             raise ValueError("Invalid independent qualification origin")
+        proof_source = origin["receipt"]["source_sha"]
         namespace = project.development_branch
     plan = _read_json(bundle / "build-plan.json")
     if (plan.get("namespace") != namespace
-            or plan.get("source_sha") != expected["source_sha"]
+            or plan.get("source_sha") != proof_source
             or plan.get("verification") != "full"
             or plan.get("forge", {}).get("version") != expected["cbpf_pin"]
             or plan.get("forge", {}).get("snapshot") != expected["cbpf_snapshot"]
@@ -186,7 +215,7 @@ def validate_bundle(repo, bundle, expected, project, *, namespace=None):
         model_id = row["id"]
         if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", model_id)
                 or row.get("verification") != "full"
-                or row.get("built_source_sha") != expected["source_sha"]):
+                or row.get("built_source_sha") != proof_source):
             raise ValueError("Invalid promotion model evidence identity")
         source = (repo / row["source"]).resolve()
         if not source.is_relative_to(repo.resolve()) or not source.is_file():
@@ -409,7 +438,7 @@ def _download_dev_bundle(repository, run, repo, project, expected):
 
 
 def reusable_dev_qualification(repo, project, modules, models):
-    """Reuse only an exact, complete, successful independent DEV qualification."""
+    """Prefer exact DEV evidence; consider earlier sources with unchanged inputs."""
     token = os.environ.get("GH_TOKEN", "")
     repository = os.environ.get("GITHUB_REPOSITORY", "")
     if not token or not repository:
@@ -423,23 +452,40 @@ def reusable_dev_qualification(repo, project, modules, models):
         url = (f"https://api.github.com/repos/{repository}/actions/workflows/ci.yml/runs"
                f"?branch={project.development_branch}&event=workflow_dispatch"
                "&status=success&per_page=100")
-        for run in _json(url, token).get("workflow_runs", []):
+        runs = _json(url, token).get("workflow_runs", [])
+        # Preserve API order within each group; never prefer an earlier source
+        # over a complete exact result.
+        runs = sorted(runs, key=lambda run:
+                      run.get("display_title") != f"Catalog qualification {source}")
+        for run in runs:
             if (run.get("event") != "workflow_dispatch"
                     or run.get("head_branch") != project.development_branch
                     or run.get("head_repository", {}).get("full_name") != repository
                     or run.get("path") != ".github/workflows/ci.yml"
-                    or run.get("display_title") != f"Catalog qualification {source}"
                     or run.get("status") != "completed"
                     or run.get("conclusion") != "success"
                     or any(type(run.get(k)) is not int or run[k] < 1
                            for k in ("id", "run_attempt"))):
                 continue
+            kind = "exact-dev-full-qualification"
+            candidate = expected
+            if run.get("display_title") != f"Catalog qualification {source}":
+                match = re.fullmatch(r"Catalog qualification ([0-9a-f]{40})",
+                                     str(run.get("display_title", "")))
+                if not match or not unchanged_cad_inputs(repo, match[1], source):
+                    continue
+                try:
+                    tree = git(repo, "rev-parse", f"{match[1]}^{{tree}}")
+                except (OSError, subprocess.SubprocessError):
+                    continue
+                candidate = {**expected, "source_sha": match[1], "source_tree": tree}
+                kind = "unchanged-cad-inputs-dev-full-qualification"
             try:
-                observed = _download_dev_bundle(repository, run, repo, project, expected)
+                observed = _download_dev_bundle(repository, run, repo, project, candidate)
             except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
                 continue
-            return {"kind": "exact-dev-full-qualification", "receipt": observed,
-                    "run_id": run["id"], "run_attempt": run["run_attempt"]}, "exact-dev-full-qualification"
+            return {"kind": kind, "receipt": observed,
+                    "run_id": run["id"], "run_attempt": run["run_attempt"]}, kind
         return None, "no-complete-exact-dev-evidence"
     except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
         return None, "dev-qualification-evidence-unavailable"
@@ -449,7 +495,7 @@ def retain_reused_dev_bundle(repo, project, expected, origin):
     """After the primary promotion succeeds, bind the original full proof to its PR."""
     output = repo / project.output_root
     source = output / DEV_REUSED
-    if not _independent_receipt_matches(origin.get("receipt"), expected):
+    if not _origin_matches(repo, origin, expected):
         raise ValueError("Independent receipt differs from promotion")
     validate_bundle(repo, source, origin["receipt"], project,
                     namespace=project.development_branch)

@@ -7,14 +7,16 @@ import subprocess
 
 
 _REPORT = re.compile(rb"docs/dhf/changes/[0-9]{4}-[a-z0-9][a-z0-9-]*\.md")
+# Permanent builds ignore the root work-branch request.
+_ALLOWED_FILES = {b"docs/dhf/changes/README.md", b"build.yml"}
 
 
 def unchanged_cad_inputs(repo, ancestor: str, target: str) -> bool:
-    """Return true only for ancestors differing by regular change reports.
+    """Return true only for ancestors differing by permitted regular files.
 
     Use raw NUL-delimited Git records to check both file modes and paths.
     Disable rename detection so moving an input into docs cannot hide it.
-    This is a diagnostic; it does not authorize promotion evidence reuse.
+    The caller must separately validate the complete original evidence.
     """
     if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (ancestor, target)):
         return False
@@ -38,7 +40,7 @@ def unchanged_cad_inputs(repo, ancestor: str, target: str) -> bool:
     if len(records) % 2:
         return False
     for header, path in zip(records[::2], records[1::2], strict=True):
-        if not _REPORT.fullmatch(path):
+        if path not in _ALLOWED_FILES and not _REPORT.fullmatch(path):
             return False
         match = re.fullmatch(
             rb":(000000|100644) (000000|100644) "
