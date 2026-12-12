@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 def test_crown_and_diameter_edits(model: NativeModelProbe) -> None:
     """Check the linked crown and shoulder after each cumulative edit."""
     dimensions = {name: row["value"] for name, row in model.contract["parameters"].items()}
-    edits = (("head_diameter_mm", 58), ("crown_radius_mm", 110))
+    edits = (("head_diameter_mm", 48), ("crown_radius_mm", 110))
     for (name, value), body in zip(edits, model.edit_sequence(edits), strict=True):
         dimensions[name] = value
         _check_blank(model, body, dimensions)

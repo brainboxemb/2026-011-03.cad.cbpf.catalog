@@ -5,7 +5,7 @@ from cbpf import *
 @component
 class StarKnob:
     overall_height_mm = 35
-    head_diameter_mm = 54
+    head_diameter_mm = 44
     stem_diameter_mm = 28
     head_rim_height_mm = 16
     crown_radius_mm = 130
@@ -32,7 +32,7 @@ class StarKnob:
         #         |       +------+
         #         |       |         stem radius 14
         #   Z=0   +-------+
-        #         axis             head radius 27
+        #         axis             head radius 22
         with Sketch("Outer profile", plane=Plane.XZ) as profile:
             Path2D([
                 Start(0, 0),
