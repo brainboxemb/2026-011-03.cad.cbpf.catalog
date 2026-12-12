@@ -144,3 +144,6 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Revolved coupler mounting seats (diagnostic) | [0139-coupler-revolved-mounting-seats-diagnostic.md](0139-coupler-revolved-mounting-seats-diagnostic.md) |
 | Revolved HUB75 mounting screw seats | [0140-coupler-revolved-mounting-seats.md](0140-coupler-revolved-mounting-seats.md) |
 | Correct Simple MFT presentation | [0142-mft-presentation-correction.md](0142-mft-presentation-correction.md) |
+| Revolved stepped locators (diagnostic) | [0141-coupler-revolved-locators-diagnostic.md](0141-coupler-revolved-locators-diagnostic.md) |
+| Paired coupler locator timing (diagnostic) | [0143-coupler-locator-paired-diagnostic.md](0143-coupler-locator-paired-diagnostic.md) |
+| Revolved HUB75 stepped locators | [0144-coupler-revolved-locators.md](0144-coupler-revolved-locators.md) |

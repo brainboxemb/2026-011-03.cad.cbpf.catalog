@@ -1,8 +1,12 @@
 schema: 1
-branch: issue/420-mft-presentation-correction
+branch: issue/415-coupler-revolved-locators-acceptance
 
 modules:
-  - pages
-models: []
+  - build
+models:
+  - hub75-frame-coupler
+  - hub75-display-frame-2panel
 tasks:
   - test
+  - build
+verification: full

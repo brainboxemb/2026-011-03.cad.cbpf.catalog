@@ -23,11 +23,9 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
-- #415 / Step0045: rear reference-hole revolutions accepted on DEV in #419; permanent ordinary and independent checks passed. Mounting seat diagnostic #422 / Change 0139 passed 25/25 cases; transfer exact sources under Change 0140 for normal acceptance. Stepped locators remain separate.
+- #415 / Step0045: reference holes (#419) and mounting seats (#424) accepted on DEV with permanent checks. Locator diagnostic #425 passed all 25 cases and same-host ABBA #427 showed no material slowdown; Change 0144 transfers only exact proven locator sources/count witnesses. Complete normal DEV acceptance and final review.
 
-- #420 / Change 0138: move external stock corner chamfer before dog-hole and slot cuts; unchanged independent worktop and assembly geometry. Candidate #421 passed both full cases and twelve parameter edits; reconciled on current DEV after #419. Desktop timeline symptom remains to be confirmed after DEV publication; keep issue open until confirmed.
-
-- #415 / Change 0137 / step0045: integrate the qualified rear reference-hole revolve construction on DEV. Retain the ten plain product variants and existing patterned consumer qualifications; investigate stepped mounting seats and locators separately. No physical design change.
+- #420 / Changes 0138 and 0142: corner chamfer first and updated presentation accepted on DEV (#423/#426). Generated trace selects four edges, warning null; published DEV page matches construction. Desktop confirmation remains open.
 
 - #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; accepted on DEV in #414, permanent baseline and full qualification and Pages passed. Historical STEP retained and intentional chamfer delta independently proved. Coupler revolve investigation is separate (#415).
 

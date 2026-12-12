@@ -1,4 +1,4 @@
-"""Shared panel screw-seat geometry for the three coupler families."""
+"""Shared panel screw seats and stepped locators for the three coupler families."""
 from cbpf import *
 import hub75_coupler_dimensions as dims
 
@@ -29,6 +29,29 @@ def mounting_seat(base_depth_mm, screw_d_mm, *, x_mm, z_mm):
             Right(tube_radius_mm - screw_radius_mm),
             Up(dims.TUBE_DEPTH_MM),
             Left(tube_radius_mm),
+            Close(),
+        ])
+    return section.revolve(axis=Axis.Y)
+
+
+def stepped_locator(pad_overlap_mm, *, x_mm, z_mm):
+    """Revolve one locating pad and pin, preserving the caller's pad overlap."""
+    # Radial XY section from the pad root to the pin tip (+Y).
+    #                axis
+    # Y=4.4           |--+         pin
+    #                 |  |
+    # Y=2.4           |--+------+
+    #                 |         |  pad
+    # Y=-overlap      +---------+
+    plane = Plane.XY.move(x=x_mm, y=-pad_overlap_mm, z=z_mm)
+    with Sketch("Stepped locator section", plane=plane) as section:
+        Path2D([
+            Start(0, 0),
+            Right(dims.PAD_RADIUS_MM),
+            Up(dims.PAD_HEIGHT_MM + pad_overlap_mm),
+            Left(dims.PAD_RADIUS_MM - dims.PIN_RADIUS_MM),
+            Up(dims.PIN_HEIGHT_MM),
+            Left(dims.PIN_RADIUS_MM),
             Close(),
         ])
     return section.revolve(axis=Axis.Y)
