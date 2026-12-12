@@ -149,3 +149,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Revolved HUB75 stepped locators | [0144-coupler-revolved-locators.md](0144-coupler-revolved-locators.md) |
 | Show shared HUB75 coupler sources | [0145-coupler-presentation-sources.md](0145-coupler-presentation-sources.md) |
 | Remove five central MFT dog holes | [0146-mft-central-cross.md](0146-mft-central-cross.md) |
+| Consistent MFT opening chamfers | [0147-mft-opening-chamfers.md](0147-mft-opening-chamfers.md) |

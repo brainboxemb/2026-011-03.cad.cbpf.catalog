@@ -40,13 +40,15 @@ For each quadrant, the inner slot starts at diagonal grid ring 1
 (`±152, ±152`) are intentionally left without dog holes.
 
 The model first chamfers the four external corners of the stock. A single
-revolved radial profile forms the Ø20 mm bore and its 0.5 mm × 45° top lead-in.
+revolved radial profile forms the Ø20 mm bore and its 1 mm × 45° top lead-in.
 A 9 × 7 rectangular feature pattern starts at the lower-left station and omits all twelve diagonal grid
 positions at rings 1, 2 and 3. The eight ring-1 and ring-3 stations belong to
 the slot ends; the four ring-2 stations are left without holes. The center
 and its four immediate axial neighbours are also left solid. The model then
 cuts eight independent slot profiles. This leaves 46 finished circular holes
-and eight slots without redundant circular cuts.
+and eight slots without redundant circular cuts. The slot mouths also receive
+the same 1 mm × 45° top chamfer, giving Ø22 mm dog-hole entries and 26 mm
+slot entry width while the through openings remain Ø20 mm and 24 mm wide.
 
 The 76 mm pitch, 20 mm corner cuts and slot dimensions remain photo-derived
 estimates.
