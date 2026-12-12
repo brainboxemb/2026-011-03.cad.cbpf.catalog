@@ -124,8 +124,7 @@
         "unit": "mm",
         "used_by": [
           "d16",
-          "d21",
-          "d30"
+          "d21"
         ],
         "uses": [],
         "value": 8.0
@@ -270,8 +269,7 @@
         "unit": "mm",
         "used_by": [
           "d16",
-          "d21",
-          "d30"
+          "d21"
         ],
         "uses": [],
         "value": 8.0
@@ -700,112 +698,35 @@
       },
       "d26": {
         "comment": "",
-        "display_value": 4.7,
-        "error": null,
-        "expression": "(9.4 mm) / 2",
-        "favorite": false,
-        "feature": "Cylinder3",
-        "input": "Radius",
-        "name": "d26",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 4.7
-      },
-      "d27": {
-        "comment": "",
-        "display_value": 2.45,
-        "error": null,
-        "expression": "2.4499999999999997",
-        "favorite": false,
-        "feature": "Cylinder3",
-        "input": "Height",
-        "name": "d27",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 2.45
-      },
-      "d28": {
-        "comment": "",
-        "display_value": 1.05,
-        "error": null,
-        "expression": "(2.1 mm) / 2",
-        "favorite": false,
-        "feature": "Cylinder4",
-        "input": "Radius",
-        "name": "d28",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 1.05
-      },
-      "d29": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "2",
-        "favorite": false,
-        "feature": "Cylinder4",
-        "input": "Height",
-        "name": "d29",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 2.0
-      },
-      "d30": {
-        "comment": "",
-        "display_value": 8.0,
-        "error": null,
-        "expression": "screw_x_mm",
-        "favorite": false,
-        "feature": "Move3",
-        "input": "X distance",
-        "name": "d30",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "screw_x_mm"
-        ],
-        "value": 8.0
-      },
-      "d31": {
-        "comment": "",
         "display_value": 0.0,
         "error": null,
         "expression": "0",
         "favorite": false,
-        "feature": "Move3",
-        "input": "Y distance",
-        "name": "d31",
+        "feature": "ConstructionPlane2",
+        "input": "Offset",
+        "name": "d26",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 0.0
       },
-      "d32": {
+      "d27": {
         "comment": "",
-        "display_value": -19.0,
+        "display_value": 360.0,
         "error": null,
-        "expression": "-19",
+        "expression": "360",
         "favorite": false,
-        "feature": "Move3",
-        "input": "Z distance",
-        "name": "d32",
+        "feature": "Revolve2",
+        "input": "Angle",
+        "name": "d27",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": -19.0
+        "value": 360.0
       },
-      "d33": {
+      "d28": {
         "comment": "",
         "display_value": 12.5,
         "error": null,
@@ -813,14 +734,14 @@
         "favorite": false,
         "feature": "Box1",
         "input": "Length",
-        "name": "d33",
+        "name": "d28",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 12.5
       },
-      "d34": {
+      "d29": {
         "comment": "",
         "display_value": 6.65,
         "error": null,
@@ -828,14 +749,14 @@
         "favorite": false,
         "feature": "Box1",
         "input": "Width",
-        "name": "d34",
+        "name": "d29",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 6.65
       },
-      "d35": {
+      "d30": {
         "comment": "",
         "display_value": 18.2,
         "error": null,
@@ -843,44 +764,44 @@
         "favorite": false,
         "feature": "Box1",
         "input": "Height",
-        "name": "d35",
+        "name": "d30",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 18.2
       },
-      "d36": {
+      "d31": {
         "comment": "",
         "display_value": 5.25,
         "error": null,
         "expression": "(10.5 mm) / 2",
         "favorite": false,
-        "feature": "Cylinder5",
+        "feature": "Cylinder3",
         "input": "Radius",
-        "name": "d36",
+        "name": "d31",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 5.25
       },
-      "d37": {
+      "d32": {
         "comment": "",
         "display_value": 364.0,
         "error": null,
         "expression": "364",
         "favorite": false,
-        "feature": "Cylinder5",
+        "feature": "Cylinder3",
         "input": "Height",
-        "name": "d37",
+        "name": "d32",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 364.0
       },
-      "d38": {
+      "d33": {
         "comment": "",
         "display_value": 14.75,
         "error": null,
@@ -888,14 +809,14 @@
         "favorite": false,
         "feature": "Extrude2",
         "input": "Distance",
-        "name": "d38",
+        "name": "d33",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 14.75
       },
-      "d39": {
+      "d34": {
         "comment": "",
         "display_value": 0.18,
         "error": null,
@@ -903,14 +824,14 @@
         "favorite": false,
         "feature": "Chamfer1",
         "input": "Distance",
-        "name": "d39",
+        "name": "d34",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
         "value": 0.18
       },
-      "d40": {
+      "d35": {
         "comment": "",
         "display_value": 0.65,
         "error": null,
@@ -918,7 +839,7 @@
         "favorite": false,
         "feature": "Chamfer1",
         "input": "Distance 2",
-        "name": "d40",
+        "name": "d35",
         "source": "feature",
         "unit": "mm",
         "used_by": [],

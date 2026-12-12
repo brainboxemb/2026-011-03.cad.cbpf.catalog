@@ -702,97 +702,192 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "construct.plane.offset",
       "params": {
-        "diameter": 9.4,
-        "height": 2.4,
-        "base": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder7"
+        "name": "ConstructionPlane3",
+        "base": {
+          "origin": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "sketch.create",
       "params": {
-        "diameter": 2.1,
-        "height": 2.0,
-        "base": [
-          0.0,
-          2.4,
-          0.0
+        "name": "Stepped locator section",
+        "plane": 19
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            4.4
+          ],
+          [
+            -2.220446049250313e-16,
+            4.4
+          ]
         ],
-        "axis": "Y",
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 20,
+        "axis": {
+          "origin": [
+            -8.0,
+            0.0,
+            11.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
         "targets": [
-          "Cylinder7"
+          "Center"
         ]
       }
     },
     {
-      "command": "solid.move",
+      "command": "construct.plane.offset",
       "params": {
-        "bodies": [
-          "Cylinder7"
+        "name": "ConstructionPlane4",
+        "base": {
+          "origin": [
+            8.0,
+            0.0,
+            -11.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (2)",
+        "plane": 22
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            4.4
+          ],
+          [
+            -2.220446049250313e-16,
+            4.4
+          ]
         ],
-        "copy": true,
-        "translate": [
-          0,
-          0,
-          0
-        ]
+        "closed": true
       }
     },
     {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder7 (2)"
-        ],
-        "translate": [
-          -8.0,
-          0.0,
-          11.0
-        ]
-      }
+      "command": "sketch.finish",
+      "params": {}
     },
     {
-      "command": "solid.combine",
+      "command": "solid.revolve",
       "params": {
+        "sketch": 23,
+        "axis": {
+          "origin": [
+            8.0,
+            0.0,
+            -11.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
-        "target": "Center",
-        "tools": [
-          "Cylinder7 (2)"
-        ],
-        "keep_tools": false
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder7"
-        ],
-        "translate": [
-          8.0,
-          0.0,
-          -11.0
+        "targets": [
+          "Center"
         ]
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "join",
-        "target": "Center",
-        "tools": [
-          "Cylinder7"
-        ],
-        "keep_tools": false
       }
     },
     {
@@ -871,7 +966,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 26
+        "sketch": 25
       }
     },
     {
@@ -950,7 +1045,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 27
+        "sketch": 26
       }
     },
     {
@@ -958,10 +1053,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 26
+            "sketch": 25
           },
           {
-            "sketch": 27
+            "sketch": 26
           }
         ],
         "operation": "join",
@@ -1185,13 +1280,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 31
+        "sketch": 30
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 31,
+        "sketch": 30,
         "direction": "negative",
         "operation": "new",
         "distance": 9,
@@ -1384,7 +1479,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 36
+        "sketch": 35
       }
     },
     {
@@ -1522,7 +1617,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 37
+        "sketch": 36
       }
     },
     {
@@ -1530,10 +1625,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 36
+            "sketch": 35
           },
           {
-            "sketch": 37
+            "sketch": 36
           }
         ],
         "operation": "cut",
@@ -1579,7 +1674,7 @@
     {
       "command": "construct.plane.offset",
       "params": {
-        "name": "ConstructionPlane3",
+        "name": "ConstructionPlane5",
         "base": {
           "origin": [
             -8.0,
@@ -1613,7 +1708,7 @@
       "command": "sketch.create",
       "params": {
         "name": "Mounting seat section (3)",
-        "plane": 41
+        "plane": 40
       }
     },
     {
@@ -1663,7 +1758,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 42,
+        "sketch": 41,
         "axis": {
           "origin": [
             -8.0,
@@ -1684,79 +1779,108 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "construct.plane.offset",
       "params": {
-        "diameter": 9.4,
-        "height": 2.4499999999999997,
-        "base": [
-          0.0,
-          -0.050000000000000044,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder9"
+        "name": "ConstructionPlane6",
+        "base": {
+          "origin": [
+            -8.0,
+            -0.05,
+            -19.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "document.inspect",
       "params": {
-        "diameter": 2.1,
-        "height": 2.0,
-        "base": [
-          0.0,
-          2.4,
-          0.0
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (3)",
+        "plane": 43
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            4.449999999999999
+          ],
+          [
+            -2.220446049250313e-16,
+            4.449999999999999
+          ]
         ],
-        "axis": "Y",
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 44,
+        "axis": {
+          "origin": [
+            -8.0,
+            -0.05,
+            -19.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
         "targets": [
-          "Cylinder9"
+          "Edge"
         ]
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder9"
-        ],
-        "copy": true,
-        "translate": [
-          0,
-          0,
-          0
-        ]
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder9 (2)"
-        ],
-        "translate": [
-          -8.0,
-          0.0,
-          -19.0
-        ]
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "join",
-        "target": "Edge",
-        "tools": [
-          "Cylinder9 (2)"
-        ],
-        "keep_tools": false
       }
     },
     {
       "command": "construct.plane.offset",
       "params": {
-        "name": "ConstructionPlane4",
+        "name": "ConstructionPlane7",
         "base": {
           "origin": [
             8.0,
@@ -1790,7 +1914,7 @@
       "command": "sketch.create",
       "params": {
         "name": "Mounting seat section (4)",
-        "plane": 49
+        "plane": 46
       }
     },
     {
@@ -1840,7 +1964,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 50,
+        "sketch": 47,
         "axis": {
           "origin": [
             8.0,
@@ -1861,27 +1985,102 @@
       }
     },
     {
-      "command": "solid.move",
+      "command": "construct.plane.offset",
       "params": {
-        "bodies": [
-          "Cylinder9"
-        ],
-        "translate": [
-          8.0,
-          0.0,
-          -19.0
-        ]
+        "name": "ConstructionPlane8",
+        "base": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.combine",
+      "command": "document.inspect",
       "params": {
-        "operation": "join",
-        "target": "Edge",
-        "tools": [
-          "Cylinder9"
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (4)",
+        "plane": 49
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            4.449999999999999
+          ],
+          [
+            -2.220446049250313e-16,
+            4.449999999999999
+          ]
         ],
-        "keep_tools": false
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 50,
+        "axis": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
+        "operation": "join",
+        "targets": [
+          "Edge"
+        ]
       }
     },
     {
@@ -2104,13 +2303,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 54
+        "sketch": 52
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 54,
+        "sketch": 52,
         "direction": "negative",
         "operation": "cut",
         "distance": 6,
@@ -2205,7 +2404,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 56
+        "sketch": 54
       }
     },
     {
@@ -2293,7 +2492,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 57
+        "sketch": 55
       }
     },
     {
@@ -2301,10 +2500,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 56
+            "sketch": 54
           },
           {
-            "sketch": 57
+            "sketch": 55
           }
         ],
         "operation": "join",
@@ -2528,13 +2727,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 61
+        "sketch": 59
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 61,
+        "sketch": 59,
         "direction": "negative",
         "operation": "new",
         "distance": 9,
@@ -2655,7 +2854,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 64
+        "sketch": 62
       }
     },
     {
@@ -2755,7 +2954,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 65
+        "sketch": 63
       }
     },
     {
@@ -2763,10 +2962,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 64
+            "sketch": 62
           },
           {
-            "sketch": 65
+            "sketch": 63
           }
         ],
         "operation": "cut",
@@ -2795,7 +2994,7 @@
     {
       "command": "construct.plane.offset",
       "params": {
-        "name": "ConstructionPlane5",
+        "name": "ConstructionPlane9",
         "base": {
           "origin": [
             8.0,
@@ -2829,7 +3028,7 @@
       "command": "sketch.create",
       "params": {
         "name": "Mounting seat section (5)",
-        "plane": 68
+        "plane": 66
       }
     },
     {
@@ -2879,7 +3078,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 69,
+        "sketch": 67,
         "axis": {
           "origin": [
             8.0,
@@ -2900,59 +3099,102 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "construct.plane.offset",
       "params": {
-        "diameter": 9.4,
-        "height": 2.4499999999999997,
-        "base": [
-          0.0,
-          -0.050000000000000044,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder6"
+        "name": "ConstructionPlane10",
+        "base": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "document.inspect",
       "params": {
-        "diameter": 2.1,
-        "height": 2.0,
-        "base": [
-          0.0,
-          2.4,
-          0.0
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (5)",
+        "plane": 69
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            4.449999999999999
+          ],
+          [
+            -2.220446049250313e-16,
+            4.449999999999999
+          ]
         ],
-        "axis": "Y",
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 70,
+        "axis": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
         "targets": [
-          "Cylinder6"
+          "Corner"
         ]
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder6"
-        ],
-        "translate": [
-          8.0,
-          0.0,
-          -19.0
-        ]
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "join",
-        "target": "Corner",
-        "tools": [
-          "Cylinder6"
-        ],
-        "keep_tools": false
       }
     },
     {
@@ -3170,13 +3412,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 77
+        "sketch": 74
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 77,
+        "sketch": 74,
         "direction": "negative",
         "operation": "new",
         "distance": 9,
@@ -3310,7 +3552,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 80
+        "sketch": 77
       }
     },
     {
@@ -3419,7 +3661,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 81
+        "sketch": 78
       }
     },
     {
@@ -3427,10 +3669,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 80
+            "sketch": 77
           },
           {
-            "sketch": 81
+            "sketch": 78
           }
         ],
         "operation": "cut",
@@ -3459,7 +3701,7 @@
     {
       "command": "construct.plane.offset",
       "params": {
-        "name": "ConstructionPlane6",
+        "name": "ConstructionPlane11",
         "base": {
           "origin": [
             8.0,
@@ -3493,7 +3735,7 @@
       "command": "sketch.create",
       "params": {
         "name": "Mounting seat section (6)",
-        "plane": 84
+        "plane": 81
       }
     },
     {
@@ -3543,7 +3785,7 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 85,
+        "sketch": 82,
         "axis": {
           "origin": [
             8.0,
@@ -3564,73 +3806,116 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "construct.plane.offset",
       "params": {
-        "diameter": 9.4,
-        "height": 2.4499999999999997,
-        "base": [
-          0.0,
-          -0.050000000000000044,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder6"
+        "name": "ConstructionPlane12",
+        "base": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "document.inspect",
       "params": {
-        "diameter": 2.1,
-        "height": 2.0,
-        "base": [
-          0.0,
-          2.4,
-          0.0
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (6)",
+        "plane": 84
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            2.4499999999999997
+          ],
+          [
+            1.0499999999999998,
+            4.449999999999999
+          ],
+          [
+            -2.220446049250313e-16,
+            4.449999999999999
+          ]
         ],
-        "axis": "Y",
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 85,
+        "axis": {
+          "origin": [
+            8.0,
+            -0.05,
+            -19.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
         "targets": [
-          "Cylinder6"
+          "Body1"
         ]
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder6"
-        ],
-        "translate": [
-          8.0,
-          0.0,
-          -19.0
-        ]
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "join",
-        "target": "Body1",
-        "tools": [
-          "Cylinder6"
-        ],
-        "keep_tools": false
       }
     },
     {
       "command": "body.rename",
       "params": {
         "body": "Body1",
-        "name": "__forge_mirror_9_Corner"
+        "name": "__forge_mirror_6_Corner"
       }
     },
     {
       "command": "solid.mirror",
       "params": {
         "bodies": [
-          "__forge_mirror_9_Corner"
+          "__forge_mirror_6_Corner"
         ],
         "plane": "YZ",
         "combine": false,
@@ -3654,7 +3939,7 @@
       "command": "solid.remove",
       "params": {
         "bodies": [
-          "__forge_mirror_9_Corner"
+          "__forge_mirror_6_Corner"
         ]
       }
     },
@@ -3731,13 +4016,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 95
+        "sketch": 91
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 95,
+        "sketch": 91,
         "direction": "positive",
         "operation": "new",
         "distance": 2,
@@ -3788,13 +4073,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 97
+        "sketch": 93
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 97,
+        "sketch": 93,
         "direction": "positive",
         "operation": "join",
         "distance": 12.5,
@@ -4507,13 +4792,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 99
+        "sketch": 95
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 99,
+        "sketch": 95,
         "direction": "negative",
         "operation": "cut",
         "distance": 12.5,
@@ -5295,7 +5580,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 139,
+        "sketch": 135,
         "direction": "symmetric",
         "operation": "new",
         "distance": 321.71
@@ -5367,7 +5652,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 142,
+        "sketch": 138,
         "direction": "symmetric",
         "operation": "new",
         "distance": 321.71
@@ -5539,7 +5824,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 150,
+        "sketch": 146,
         "direction": "positive",
         "operation": "new",
         "distance": 0.1
@@ -5621,7 +5906,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 152,
+        "sketch": 148,
         "direction": "positive",
         "operation": "new",
         "distance": 0.1
@@ -5703,7 +5988,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 154,
+        "sketch": 150,
         "direction": "positive",
         "operation": "new",
         "distance": 0.1
@@ -5785,7 +6070,7 @@
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 156,
+        "sketch": 152,
         "direction": "positive",
         "operation": "new",
         "distance": 0.1
@@ -5815,25 +6100,25 @@
     {
       "command": "occurrence.copy",
       "params": {
-        "occurrence": 30
+        "occurrence": 29
       }
     },
     {
       "command": "occurrence.copy",
       "params": {
-        "occurrence": 60
+        "occurrence": 58
       }
     },
     {
       "command": "occurrence.copy",
       "params": {
-        "occurrence": 76
+        "occurrence": 73
       }
     },
     {
       "command": "occurrence.copy",
       "params": {
-        "occurrence": 94
+        "occurrence": 90
       }
     },
     {
@@ -5877,7 +6162,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 30,
+        "occurrence": 29,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -5911,7 +6196,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 158,
+        "occurrence": 154,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -5945,7 +6230,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 60,
+        "occurrence": 58,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -5979,7 +6264,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 159,
+        "occurrence": 155,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -6013,7 +6298,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 76,
+        "occurrence": 73,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -6047,7 +6332,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 160,
+        "occurrence": 156,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -6081,7 +6366,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 94,
+        "occurrence": 90,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [
@@ -6115,7 +6400,7 @@
     {
       "command": "occurrence.move",
       "params": {
-        "occurrence": 161,
+        "occurrence": 157,
         "capture": true,
         "move_grounded": true,
         "to_matrix": [

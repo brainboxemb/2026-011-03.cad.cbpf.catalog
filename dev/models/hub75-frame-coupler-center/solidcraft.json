@@ -801,97 +801,192 @@
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "construct.plane.offset",
       "params": {
-        "diameter": 9.4,
-        "height": 2.4,
-        "base": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "axis": "Y",
-        "operation": "new",
-        "body_name": "Cylinder11"
+        "name": "ConstructionPlane3",
+        "base": {
+          "origin": [
+            "(-1 * screw_x_mm)",
+            0.0,
+            11.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
       }
     },
     {
-      "command": "solid.cylinder",
+      "command": "sketch.create",
       "params": {
-        "diameter": 2.1,
-        "height": 2.0,
-        "base": [
-          0.0,
-          2.4,
-          0.0
+        "name": "Stepped locator section",
+        "plane": 19
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            4.4
+          ],
+          [
+            -2.220446049250313e-16,
+            4.4
+          ]
         ],
-        "axis": "Y",
+        "closed": true
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.revolve",
+      "params": {
+        "sketch": 20,
+        "axis": {
+          "origin": [
+            "(-1 * screw_x_mm)",
+            0.0,
+            11.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
         "targets": [
-          "Cylinder11"
+          "Center"
         ]
       }
     },
     {
-      "command": "solid.move",
+      "command": "construct.plane.offset",
       "params": {
-        "bodies": [
-          "Cylinder11"
+        "name": "ConstructionPlane4",
+        "base": {
+          "origin": [
+            "(1 * screw_x_mm)",
+            0.0,
+            -11.0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        },
+        "offset": 0
+      }
+    },
+    {
+      "command": "document.inspect",
+      "params": {
+        "timeline": "summary",
+        "bodies": false,
+        "measure": false,
+        "sketch_counts": false
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Stepped locator section (2)",
+        "plane": 22
+      }
+    },
+    {
+      "command": "sketch.line",
+      "params": {
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            4.7,
+            0
+          ],
+          [
+            4.7,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            2.4
+          ],
+          [
+            1.0499999999999998,
+            4.4
+          ],
+          [
+            -2.220446049250313e-16,
+            4.4
+          ]
         ],
-        "copy": true,
-        "translate": [
-          0,
-          0,
-          0
-        ]
+        "closed": true
       }
     },
     {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder11 (2)"
-        ],
-        "translate": [
-          "(-screw_x_mm)",
-          0.0,
-          11.0
-        ]
-      }
+      "command": "sketch.finish",
+      "params": {}
     },
     {
-      "command": "solid.combine",
+      "command": "solid.revolve",
       "params": {
+        "sketch": 23,
+        "axis": {
+          "origin": [
+            "(1 * screw_x_mm)",
+            0.0,
+            -11.0
+          ],
+          "dir": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "angle": 360.0,
         "operation": "join",
-        "target": "Center",
-        "tools": [
-          "Cylinder11 (2)"
-        ],
-        "keep_tools": false
-      }
-    },
-    {
-      "command": "solid.move",
-      "params": {
-        "bodies": [
-          "Cylinder11"
-        ],
-        "translate": [
-          "screw_x_mm",
-          0.0,
-          -11.0
+        "targets": [
+          "Center"
         ]
-      }
-    },
-    {
-      "command": "solid.combine",
-      "params": {
-        "operation": "join",
-        "target": "Center",
-        "tools": [
-          "Cylinder11"
-        ],
-        "keep_tools": false
       }
     },
     {
@@ -939,7 +1034,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 26
+        "sketch": 25
       }
     },
     {
@@ -987,7 +1082,7 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 27
+        "sketch": 26
       }
     },
     {
@@ -995,10 +1090,10 @@
       "params": {
         "sections": [
           {
-            "sketch": 26
+            "sketch": 25
           },
           {
-            "sketch": 27
+            "sketch": 26
           }
         ],
         "operation": "join",

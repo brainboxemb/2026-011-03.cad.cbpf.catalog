@@ -5552,59 +5552,130 @@
             },
             "right": {
               "geometry": {
-                "type": "body_move",
+                "type": "revolve",
                 "source": {
-                  "geometry": {
-                    "type": "boolean",
-                    "operation": "join",
-                    "left": {
-                      "geometry": {
-                        "type": "cylinder",
-                        "diameter": 9.4,
-                        "height": 2.4499999999999997,
-                        "axis": "Y"
+                  "type": "sketch",
+                  "name": "Stepped locator section",
+                  "plane": {
+                    "type": "construction_plane",
+                    "base": "XY",
+                    "origin": [
+                      {
+                        "type": "parameter",
+                        "name": "screw_x_mm",
+                        "unit": "mm",
+                        "expression": {
+                          "type": "literal",
+                          "value": 8.0
+                        }
                       },
-                      "position": [
-                        0.0,
-                        -0.05,
-                        0.0
-                      ],
-                      "anchor": "front"
-                    },
-                    "right": {
-                      "geometry": {
-                        "type": "cylinder",
-                        "diameter": 2.1,
-                        "height": 2.0,
-                        "axis": "Y"
-                      },
-                      "position": [
-                        0.0,
-                        2.4,
-                        0.0
-                      ],
-                      "anchor": "front"
-                    }
+                      -0.05,
+                      -19.0
+                    ],
+                    "rotations": []
                   },
-                  "position": [
+                  "entities": [
+                    {
+                      "type": "contour",
+                      "vertices": [
+                        {
+                          "point": [
+                            0,
+                            0
+                          ],
+                          "name": "vertex1"
+                        },
+                        {
+                          "point": [
+                            4.7,
+                            0
+                          ],
+                          "name": "vertex2"
+                        },
+                        {
+                          "point": [
+                            4.7,
+                            2.4499999999999997
+                          ],
+                          "name": "vertex3"
+                        },
+                        {
+                          "point": [
+                            1.0499999999999998,
+                            2.4499999999999997
+                          ],
+                          "name": "vertex4"
+                        },
+                        {
+                          "point": [
+                            1.0499999999999998,
+                            4.449999999999999
+                          ],
+                          "name": "vertex5"
+                        },
+                        {
+                          "point": [
+                            -2.220446049250313e-16,
+                            4.449999999999999
+                          ],
+                          "name": "vertex6"
+                        }
+                      ],
+                      "segments": [
+                        {
+                          "type": "line",
+                          "name": "line1"
+                        },
+                        {
+                          "type": "line",
+                          "name": "line2"
+                        },
+                        {
+                          "type": "line",
+                          "name": "line3"
+                        },
+                        {
+                          "type": "line",
+                          "name": "line4"
+                        },
+                        {
+                          "type": "line",
+                          "name": "line5"
+                        },
+                        {
+                          "type": "line",
+                          "name": "line6"
+                        }
+                      ],
+                      "position": [
+                        0,
+                        0
+                      ]
+                    }
+                  ]
+                },
+                "axis": {
+                  "origin": [
+                    {
+                      "type": "parameter",
+                      "name": "screw_x_mm",
+                      "unit": "mm",
+                      "expression": {
+                        "type": "literal",
+                        "value": 8.0
+                      }
+                    },
+                    -0.05,
+                    -19.0
+                  ],
+                  "direction": [
                     0.0,
-                    0.0,
+                    1.0,
                     0.0
                   ]
                 },
-                "offset": [
-                  {
-                    "type": "parameter",
-                    "name": "screw_x_mm",
-                    "unit": "mm",
-                    "expression": {
-                      "type": "literal",
-                      "value": 8.0
-                    }
-                  },
-                  0.0,
-                  -19.0
-                ]
+                "angle": 360.0,
+                "sym": false
               },
               "position": [
                 0.0,
