@@ -87,12 +87,20 @@ class SelectionTests(unittest.TestCase):
                 self.assertEqual(result.modules, expected)
                 self.assertEqual(result.models, ())
         for shared in (".github/workflows/ci.yml", "ci.yml",
-                       "modules/ci/src/cad_model_ci/selection.py"):
+                       "modules/ci/src/cad_model_ci/selection.py",
+                       "modules/test-publication/ci.yml",
+                       "modules/test-publication/pyproject.toml"):
             with self.subTest(shared=shared):
                 result = changed_selection(branch="dev", paths=(publication, shared),
                                            modules=modules, models=models)
                 self.assertIsNone(result.modules)
                 self.assertIsNone(result.models)
+        # Deleting the module configuration must not silently unown the policy.
+        without_publication = tuple(m for m in modules if m.id != "test-publication")
+        removed = changed_selection(branch="dev", paths=("modules/test-publication/ci.yml",),
+                                    modules=without_publication, models=models)
+        self.assertIsNone(removed.modules)
+        self.assertIsNone(removed.models)
         result = changed_selection(
             branch="dev", paths=(publication, "modules/build/src/cad_model_build/publish.py"),
             modules=modules, models=models)

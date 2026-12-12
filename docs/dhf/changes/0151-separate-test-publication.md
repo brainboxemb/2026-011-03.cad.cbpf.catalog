@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft policy module implemented; tests pending |
+| Status | Draft policy module tested; final reconciled PR check pending |
 | Author | ChatGPT |
 | Tracking | #444 (separate TEST publication checks) |
 | Decision | Maintainer requested efficient, independent policy tests on 12 December 2026. |
@@ -65,7 +65,13 @@ The initial workflow-only PR check passed 515 tests without starting CAD
 (run 48965224033); the read-only Pages check 48965224042 passed.
 That version still left TEST-specific Python policy in the shared CI module.
 Move those checks and their tests into a dedicated module with self impact.
-The next PR check selects CI, build, Pages and test-publication tests, without CAD.
+The policy-module PR check passed 515 tests (143 CI, 309 build, 59 Pages,
+4 publication tests) in run 48965783118. It selected no CAD models.
+The four publication tests took 0.143 s, including their negative cases.
+The read-only Pages check 48965783091 passed.
+The reconciled draft also watches the new module's configuration in CI.
+Removing or changing that configuration must retain full impact; it defines
+which checks run. Ordinary policy source and test edits remain isolated.
 The one-time migration also edits the shared CI workflow. Its existing
 permanent DEV and MAIN gates still apply. Later isolated TEST workflow edits
 must not trigger a full DEV CAD build. MAIN promotion optimization is separate.
@@ -97,6 +103,6 @@ the existing publication job and documented command; do not rewrite generated ou
 
 ## Open questions
 
-- [ ] Complete the first live TEST publication under #443.
+- [ ] Complete the first live TEST publication under #443 (MAIN installed; owner dispatch required).
 - [ ] Confirm the separate workflow using a live candidate after promotion.
 - [ ] Evaluate exact evidence reuse for infrastructure-only MAIN promotions separately.

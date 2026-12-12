@@ -1,5 +1,7 @@
 # Controlled changes
 
+Read the mandatory [change-report authoring skill](../../../.agents/skills/change-report-authoring/SKILL.md) before writing or reviewing a change record.
+
 Every substantive change starts with a uniquely numbered NNNN-topic.md record: objective, scope and non-scope, requirements/design impact, dependencies, ordered implementation and verification checkpoints, SMART acceptance criteria, status and actual evidence. Link PRs and issues. Never reuse numbers. New records are prospective; 0001–0013 are retrospective inventory IDs, assigned alphabetically, not historical sequence. Original records are byte-identical; legacy paths link here.
 
 | Original record | Canonical record |
@@ -150,4 +152,5 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Show shared HUB75 coupler sources | [0145-coupler-presentation-sources.md](0145-coupler-presentation-sources.md) |
 | Remove five central MFT dog holes | [0146-mft-central-cross.md](0146-mft-central-cross.md) |
 | Owner-authorized rolling TEST publication | [0149-activate-test-publication.md](0149-activate-test-publication.md) |
+| Readable change-report authoring skill | [0150-change-report-authoring.md](0150-change-report-authoring.md) |
 | Separate TEST publication from CAD builds | [0151-separate-test-publication.md](0151-separate-test-publication.md) |

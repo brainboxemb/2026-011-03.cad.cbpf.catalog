@@ -29,6 +29,15 @@ Identify missing API capabilities upstream rather than hiding workarounds
 in model code. The skill complements, and does not replace, the existing
 development and qualification policy.
 
+## Mandatory change-report authoring skill
+
+Before creating, updating or reviewing any numbered change record, read
+[Change report authoring](.agents/skills/change-report-authoring/SKILL.md).
+Read it explicitly, even when skills are not automatically discovered.
+Follow its structure, plain engineering English rules and mandatory review
+before committing. Keep technical references separate from the explanation.
+The same requirements apply to changes written by an agent.
+
 ## Start work
 
 Before changing anything:
