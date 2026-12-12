@@ -143,7 +143,8 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | MFT corner chamfer before cuts | [0138-mft-corner-chamfer-first.md](0138-mft-corner-chamfer-first.md) |
 | Revolved coupler mounting seats (diagnostic) | [0139-coupler-revolved-mounting-seats-diagnostic.md](0139-coupler-revolved-mounting-seats-diagnostic.md) |
 | Revolved HUB75 mounting screw seats | [0140-coupler-revolved-mounting-seats.md](0140-coupler-revolved-mounting-seats.md) |
-| Correct Simple MFT presentation | [0142-mft-presentation-correction.md](0142-mft-presentation-correction.md) |
 | Revolved stepped locators (diagnostic) | [0141-coupler-revolved-locators-diagnostic.md](0141-coupler-revolved-locators-diagnostic.md) |
+| Correct Simple MFT presentation | [0142-mft-presentation-correction.md](0142-mft-presentation-correction.md) |
 | Paired coupler locator timing (diagnostic) | [0143-coupler-locator-paired-diagnostic.md](0143-coupler-locator-paired-diagnostic.md) |
 | Revolved HUB75 stepped locators | [0144-coupler-revolved-locators.md](0144-coupler-revolved-locators.md) |
+| Show shared HUB75 coupler sources | [0145-coupler-presentation-sources.md](0145-coupler-presentation-sources.md) |
