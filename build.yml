@@ -1,12 +1,11 @@
 schema: 1
-branch: issue/431-mft-central-cross
+branch: issue/437-star-knob-revolve
 modules:
   - build
-  - pages
 models:
-  - simple-mft
-  - simple-mft-assembly
+  - star-knob
 tasks:
-  - test
   - build
 verification: full
+output:
+  scope: test
