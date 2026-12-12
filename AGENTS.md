@@ -158,8 +158,10 @@ Catalog restoration (#178, Changes 0111–0115): the complete qualified
 inventory is restored and the stable renderer accepted by #385. Successful
 ordinary permanent builds dispatch the stable Pages workflow. The existing
 historical EXP source requires controlled reconciliation before live use.
-Rolling TEST publication remains separately disabled. Qualification never
-publishes. No unqualified owner is activated.
+Rolling TEST publication is separately authorized by the personal repository
+owner through an explicit MAIN dispatch (Change 0149). Qualification never
+publishes. Incomplete models may be active only on a review PR; do not activate
+unaccepted models on permanent lanes.
 
 Permanent source branches are `main`, `dev` and `exp`. MAIN and DEV retain
 their ordinary verification policy. EXP is an isolated experiment lane;
@@ -390,7 +392,8 @@ main/
   models/
 ```
 
-PR/work-branch output is verification-only. A same-repository DEV PR may request rolling TEST output; publication requires a separate authorized MAIN dispatch, currently disabled. Incremental
+PR/work-branch output is verification-only. A same-repository DEV PR may request rolling TEST output; publication requires a separate owner-authorized MAIN dispatch. The original
+actor ID and rerun initiator must match the personal repository owner. Incremental
 `dev` publication replaces only rebuilt model directories and preserves other
 active model output. `main` is full and replaces its complete scope.
 
@@ -497,4 +500,4 @@ an internal API workaround just to obtain green CI.
 
 ## i004 acceptance and temporary publication freeze
 
-The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. The historical Change 0021 freeze was superseded by the maintainer-approved Changes 0111–0112 after full catalog qualification. Keep rolling TEST publication separately authorized; follow the current branch and publication rules above. See [CI](docs/ci.md).
+The EXP branch retains the isolated experiment and its evidence. Do not merge its tree or temporary selection into DEV. The integrated CI and build modules use one CBPF pipeline with the exact root pin; historical SCPF regeneration belongs to its historical checkout. The historical Change 0021 freeze was superseded by the maintainer-approved Changes 0111–0112 after full catalog qualification. Change 0149 authorizes rolling TEST only through the explicit owner-only MAIN dispatch; follow the current branch and publication rules above. See [CI](docs/ci.md).
