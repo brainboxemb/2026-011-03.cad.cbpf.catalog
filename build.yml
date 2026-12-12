@@ -1,5 +1,10 @@
 schema: 1
-branch: issue/259-retain-promotion-proof
-modules: [ci, build]
+branch: issue/444-separate-test-publication
+modules:
+  - ci
+  - build
+  - pages
+  - test-publication
 models: []
-tasks: [test]
+tasks:
+  - test
