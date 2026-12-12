@@ -51,17 +51,20 @@ class PromotionInputTests(unittest.TestCase):
         self.assertTrue(unchanged_cad_inputs(self.repo, edited, deleted))
         self.assertTrue(unchanged_cad_inputs(self.repo, self.base, deleted))
 
+    def test_report_index_and_work_request_are_permitted(self):
+        self.write("docs/dhf/changes/README.md", "updated index")
+        self.write("build.yml", "branch: docs/report")
+        self.assertTrue(unchanged_cad_inputs(self.repo, self.base, self.commit()))
+
     def test_other_inputs_are_not_excluded(self):
         for path in (
             "models/example/cbpf/model.py",
             "models/example/verify/model.expected.yml",
             "models/example/reference/model.step",
             "ci.yml",
-            "build.yml",
             "modules/ci/src/selection.py",
             "modules/build/src/build.py",
             ".github/workflows/ci.yml",
-            "docs/dhf/changes/README.md",
             "docs/dhf/changes/0153-script.py",
             "docs/unknown.md",
             "unknown",

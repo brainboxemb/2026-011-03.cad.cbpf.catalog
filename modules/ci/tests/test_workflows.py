@@ -116,13 +116,17 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertEqual(download["with"]["artifact-ids"], "${{ steps.review.outputs.artifact_id }}")
         self.assertEqual(download["with"]["path"], "review-artifact")
 
-    def test_pr_exact_head_checkout_does_not_fetch_unused_history(self):
-        text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
-        verify, remainder = text.split("  publish-test:", 1)
-        self.assertIn("ref: ${{ github.event.pull_request.head.sha }}", verify)
-        self.assertIn("fetch-depth: 1", verify)
-        self.assertNotIn("fetch-depth: 0", verify)
-        self.assertIn("fetch-depth: 0", remainder)
+    def test_pr_exact_head_checkout_fetches_history_only_for_promotion(self):
+        import yaml
+        jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
+        checkout = next(s["with"] for s in jobs["verify"]["steps"]
+                        if s.get("uses") == "actions/checkout@v7")
+        self.assertEqual(checkout["ref"], "${{ github.event.pull_request.head.sha }}")
+        self.assertEqual(checkout["fetch-depth"],
+                         "${{ github.head_ref == 'dev' && github.base_ref == 'main' && "
+                         "github.event.pull_request.head.repo.full_name == github.repository "
+                         "&& '0' || '1' }}")
+        self.assertFalse(checkout["persist-credentials"])
 
     def test_pages_are_dispatched_after_build_without_blocking_ci(self):
         ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")

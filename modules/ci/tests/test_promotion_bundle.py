@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 import shutil
+import subprocess
 import unittest
 
 import yaml
@@ -608,6 +609,169 @@ class PromotionBundleTests(unittest.TestCase):
         self.assertIsNone(reused)
         self.assertEqual(reason, "no-successful-matching-receipt")
         self.assertFalse(installed.exists())
+
+    def report_only_fixture(self):
+        """Create real ancestor and target commits plus a complete older bundle."""
+        from cad_model_ci.promotion import git
+        git(self.root, "init", "-q")
+        git(self.root, "config", "user.email", "test@example.invalid")
+        git(self.root, "config", "user.name", "Test")
+        git(self.root, "add", "models")
+        git(self.root, "commit", "-qm", "CAD inputs")
+        prior = git(self.root, "rev-parse", "HEAD")
+        prior_tree = git(self.root, "rev-parse", "HEAD^{tree}")
+        report = self.root / "docs/dhf/changes/0153-example.md"
+        report.parent.mkdir(parents=True)
+        report.write_text("A report, not a CAD input.")
+        git(self.root, "add", "docs")
+        git(self.root, "commit", "-qm", "Change report")
+        target = git(self.root, "rev-parse", "HEAD")
+        target_tree = git(self.root, "rev-parse", "HEAD^{tree}")
+
+        scope = self.output / "dev"
+        shutil.copytree(self.scope, scope)
+        path = scope / "build-plan.json"
+        plan = json.loads(path.read_text())
+        plan.update(namespace="dev", source_sha=prior)
+        for row in plan["models"]:
+            row["built_source_sha"] = prior
+        self.completed_plan(path, plan)
+        models = discover_models(self.root, self.project)
+        selection = BuildSelection("dev", None, None, ("test", "build"), verification="full")
+        with patch("cad_model_ci.promotion.git", side_effect=[prior, prior_tree]):
+            retain_dev_qualification(self.root, self.project, "dev", selection, (), models)
+        original = receipt(self.project, prior, prior_tree, None, (), models)
+        expected = receipt(self.project, target, target_tree, 17, (), models)
+        return models, original, expected
+
+    def test_report_only_evidence_roundtrip_preserves_original_results(self):
+        from cad_model_ci.promotion import git
+        models, original, expected = self.report_only_fixture()
+        prior, target = original["source_sha"], expected["source_sha"]
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": target},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo",
+                   "GITHUB_EVENT_NAME": "pull_request", "GITHUB_HEAD_REF": "dev",
+                   "GITHUB_BASE_REF": "main", "GITHUB_EVENT_PATH": str(event),
+                   "GITHUB_REF": "refs/pull/17/merge"}
+        run = {"id": 25, "run_attempt": 2, "event": "workflow_dispatch", "head_branch": "dev",
+               "head_repository": {"full_name": "owner/repo"}, "path": ".github/workflows/ci.yml",
+               "display_title": f"Catalog qualification {prior}", "status": "completed",
+               "conclusion": "success"}
+        archive = self.output / DEV_BUNDLE
+        plan_bytes = (archive / "build-plan.json").read_bytes()
+        original_files = {p.relative_to(archive): p.read_bytes() for p in archive.rglob("*")
+                          if p.is_file() and p.name != RECEIPT}
+        original_run = subprocess.run
+        downloads = []
+
+        def download(command, **kwargs):
+            if command[:3] != ["gh", "run", "download"]:
+                return original_run(command, **kwargs)
+            name = command[command.index("--name") + 1]
+            downloads.append(name)
+            source = {f"dev-full-qualification-{prior}-25-2": archive,
+                      f"stable-promotion-{target}-123-3": self.output / BUNDLE}[name]
+            destination = Path(command[command.index("--dir") + 1])
+            shutil.copytree(source, destination, dirs_exist_ok=True)
+
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [run]}), \
+             patch("cad_model_ci.promotion.subprocess.run", side_effect=download):
+            origin, reason = reusable_dev_qualification(self.root, self.project, (), models)
+            self.assertEqual(reason, "unchanged-cad-inputs-dev-full-qualification")
+            self.assertEqual(origin["receipt"], original)
+            selection = BuildSelection("dev", None, None, ("test", "build"), verification="baseline")
+            write_receipt(self.root, self.project, "dev", selection, (), models, reused_dev=origin)
+        bundle = self.output / BUNDLE
+        validate_bundle(self.root, bundle, expected, self.project)
+        self.assertEqual((bundle / "build-plan.json").read_bytes(), plan_bytes)
+        self.assertEqual(json.loads((bundle / RECEIPT).read_text()), expected)
+        self.assertEqual(json.loads((bundle / ORIGIN).read_text()), origin)
+        for path, content in original_files.items():
+            self.assertEqual((bundle / path).read_bytes(), content)
+
+        # Simulate the real stable merge: the checked-out tree is the exact PR head.
+        merged = git(self.root, "commit-tree", expected["source_tree"], "-p", prior,
+                     "-p", target, "-m", "Promotion")
+        git(self.root, "update-ref", "HEAD", merged)
+        merged_pr = {"number": 17, "merged_at": "date", "merge_commit_sha": merged,
+                     "head": {"ref": "dev", "sha": target, "repo": {"full_name": "owner/repo"}},
+                     "base": {"ref": "main", "repo": {"full_name": "owner/repo"}}}
+        promotion_run = {"id": 123, "run_attempt": 3, "event": "pull_request",
+                         "head_sha": target, "head_branch": "dev",
+                         "head_repository": {"full_name": "owner/repo"},
+                         "path": ".github/workflows/ci.yml", "display_title": "CI 17/merge",
+                         "status": "completed", "conclusion": "success"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion._json",
+                   side_effect=[[merged_pr], {"workflow_runs": [promotion_run]}]), \
+             patch("cad_model_ci.promotion.subprocess.run", side_effect=download):
+            reused, reason = reusable_promotion(self.root, self.project, (), models)
+        self.assertEqual(reason, "exact-promotion-receipt")
+        self.assertEqual(reused["receipt"], expected)
+        installed = self.scope / "qualification"
+        validate_bundle(self.root, installed, expected, self.project)
+        for path, content in original_files.items():
+            self.assertEqual((installed / path).read_bytes(), content)
+        self.assertEqual(len(downloads), 2)
+
+        for invalid in (
+            {**origin, "kind": "exact-dev-full-qualification"},
+            {**origin, "receipt": {**original, "source_tree": "0" * 40}},
+            {**origin, "receipt": {**original, "source_sha": "f" * 40}},
+            {**origin, "receipt": {**original, "models": []}},
+        ):
+            self.write(installed / ORIGIN, invalid)
+            with self.assertRaisesRegex(ValueError, "origin"):
+                validate_bundle(self.root, installed, expected, self.project)
+        self.write(installed / ORIGIN, origin)
+        (installed / "models/box/reference-comparison.json").unlink()
+        with self.assertRaises(OSError):
+            validate_bundle(self.root, installed, expected, self.project)
+
+    def test_report_only_reuse_prefers_exact_and_rejects_changed_inputs(self):
+        from cad_model_ci.promotion import git
+        models, original, expected = self.report_only_fixture()
+        prior, target = original["source_sha"], expected["source_sha"]
+        event = self.root / "event.json"
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": target},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        context = {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "owner/repo",
+                   "GITHUB_EVENT_NAME": "pull_request", "GITHUB_HEAD_REF": "dev",
+                   "GITHUB_BASE_REF": "main", "GITHUB_EVENT_PATH": str(event)}
+        older = {"id": 25, "run_attempt": 2, "event": "workflow_dispatch", "head_branch": "dev",
+                 "head_repository": {"full_name": "owner/repo"}, "path": ".github/workflows/ci.yml",
+                 "display_title": f"Catalog qualification {prior}", "status": "completed",
+                 "conclusion": "success"}
+        exact = {**older, "id": 26, "display_title": f"Catalog qualification {target}"}
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [older, exact]}), \
+             patch("cad_model_ci.promotion._download_dev_bundle",
+                   return_value={**expected, "pull_request": None}) as download:
+            origin, reason = reusable_dev_qualification(self.root, self.project, (), models)
+            self.assertEqual(reason, "exact-dev-full-qualification")
+            self.assertEqual(origin["run_id"], 26)
+            download.assert_called_once()
+            self.assertEqual(download.call_args.args[1], exact)
+
+        self.source.write_text("# changed geometry")
+        git(self.root, "add", "models")
+        git(self.root, "commit", "-qm", "Changed CAD input")
+        changed = git(self.root, "rev-parse", "HEAD")
+        self.write(event, {"pull_request": {
+            "head": {"repo": {"full_name": "owner/repo"}, "ref": "dev", "sha": changed},
+            "base": {"repo": {"full_name": "owner/repo"}, "ref": "main"}}})
+        with patch.dict(os.environ, context, clear=True), \
+             patch("cad_model_ci.promotion._json", return_value={"workflow_runs": [older]}), \
+             patch("cad_model_ci.promotion._download_dev_bundle") as download:
+            origin, reason = reusable_dev_qualification(self.root, self.project, (), models)
+            self.assertIsNone(origin)
+            self.assertEqual(reason, "no-complete-exact-dev-evidence")
+            download.assert_not_called()
 
     def test_complete_full_pr_candidate_archive_preserves_test_namespace(self):
         scope = self.output / "test"
