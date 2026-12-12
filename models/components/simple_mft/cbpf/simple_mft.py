@@ -111,8 +111,9 @@ class SimpleMFT:
             slots.mirror(upper_right, Axis.X)
             slots.mirror(upper_left, Axis.X)
 
+        slot_cut = slots.extrude(through_all=True)
         with feature("Clamp slots"):
-            board = board - slots.extrude(through_all=True)
+            board = board - slot_cut
 
         # Select only the top rims created by the slot cut.
         return board.chamfer(
