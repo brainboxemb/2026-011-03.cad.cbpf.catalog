@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "status": "passed",
-  "source_sha": "9a2495516060240e19564870bb3bc119f6d7eefb",
-  "plan_sha256": "f7c018dfeaed5396a1d3cffa213558b6c4c65b38c5e477d8793515915bbaf114",
+  "source_sha": "2ec6d9c4262c5a90bd51182139b7a8a6b2bb3c16",
+  "plan_sha256": "10734f871e3c6912a8954d6919636516eb2b97c7c94e7746332dda66062f5370",
   "forge": {
     "repository": "brainboxemb/lib.py.cad.cbpf",
-    "version": "7719327bfd2292f112d3172acc262825d6c08ccf",
-    "snapshot": "step0138"
+    "version": "242fa0f5c08fbdad76bca3350ce2688b62c3aefe",
+    "snapshot": "step0139"
   },
   "solidcraft": {
     "image": "ghcr.io/brainboxemb/cad-solidcraft:v0.3.14",
@@ -23,43 +23,43 @@
   },
   "verification": "baseline",
   "variant_count": 54,
-  "elapsed_seconds": 93.409516241,
+  "elapsed_seconds": 129.772117044,
   "environment": {
     "logical_cpu_count": 4,
     "cpu_affinity": 4,
-    "cpu_model": "AMD EPYC 9V45 96-Core Processor",
+    "cpu_model": "AMD EPYC 7763 64-Core Processor",
     "cgroup_cpu_max": null,
     "cgroup_memory_max": null
   },
   "phases": {
     "prepare_runtime": {
       "count": 1,
-      "elapsed_seconds": 8.979898356999996,
+      "elapsed_seconds": 10.19185610400001,
       "failures": 0
     },
     "docker_pull": {
       "count": 1,
-      "elapsed_seconds": 8.951255360999994,
+      "elapsed_seconds": 10.138498247000001,
       "failures": 0
     },
     "forge_wheel": {
       "count": 1,
-      "elapsed_seconds": 8.328205508999986,
+      "elapsed_seconds": 8.774555268,
       "failures": 0
     },
     "docker_inspect": {
       "count": 1,
-      "elapsed_seconds": 0.028238493999992897,
+      "elapsed_seconds": 0.05290725799997631,
       "failures": 0
     },
     "docker_run": {
       "count": 1,
-      "elapsed_seconds": 84.42151797099999,
+      "elapsed_seconds": 119.57167057500001,
       "failures": 0
     },
     "finalize_plan": {
       "count": 1,
-      "elapsed_seconds": 0.0038729539999735607,
+      "elapsed_seconds": 0.007112107000011747,
       "failures": 0
     }
   }

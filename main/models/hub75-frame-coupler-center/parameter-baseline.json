@@ -32,9 +32,9 @@
         "used_by": [
           "d1",
           "d2",
+          "d24",
+          "d25",
           "d3",
-          "d41",
-          "d42",
           "Feature:Rounded cross base",
           "Feature:Guides",
           "Feature:Seam foot",
@@ -72,9 +72,9 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d21",
-          "d27",
-          "d4"
+          "d4",
+          "Feature:Mounting seat section",
+          "Feature:Mounting seat section (2)"
         ],
         "uses": [],
         "value": 3.0
@@ -107,8 +107,6 @@
         "unit": "mm",
         "used_by": [
           "d13",
-          "d35",
-          "d38",
           "d8"
         ],
         "uses": [],
@@ -124,10 +122,8 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d18",
-          "d20",
-          "d24",
-          "d26"
+          "Feature:Mounting seat section",
+          "Feature:Mounting seat section (2)"
         ],
         "uses": [],
         "value": 3.4
@@ -142,7 +138,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d42",
+          "d25",
           "Feature:Seam tip"
         ],
         "uses": [],
@@ -181,9 +177,9 @@
         "used_by": [
           "d1",
           "d2",
+          "d24",
+          "d25",
           "d3",
-          "d41",
-          "d42",
           "Feature:Rounded cross base",
           "Feature:Guides",
           "Feature:Seam foot",
@@ -221,9 +217,9 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d21",
-          "d27",
-          "d4"
+          "d4",
+          "Feature:Mounting seat section",
+          "Feature:Mounting seat section (2)"
         ],
         "uses": [],
         "value": 3.0
@@ -256,8 +252,6 @@
         "unit": "mm",
         "used_by": [
           "d13",
-          "d35",
-          "d38",
           "d8"
         ],
         "uses": [],
@@ -273,10 +267,8 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d18",
-          "d20",
-          "d24",
-          "d26"
+          "Feature:Mounting seat section",
+          "Feature:Mounting seat section (2)"
         ],
         "uses": [],
         "value": 3.4
@@ -291,7 +283,7 @@
         "source": "user",
         "unit": "mm",
         "used_by": [
-          "d42",
+          "d25",
           "Feature:Seam tip"
         ],
         "uses": [],
@@ -346,13 +338,13 @@
         ],
         "value": 6.0
       },
-      "d41": {
+      "d24": {
         "comment": "",
         "display_value": 1.0,
         "error": null,
         "expression": "min(1 mm, (((2.8 mm - (2 * fit_mm)) / 2) - 0.01 mm))",
         "favorite": false,
-        "name": "d41",
+        "name": "d24",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
@@ -361,13 +353,13 @@
         ],
         "value": 1.0
       },
-      "d42": {
+      "d25": {
         "comment": "",
         "display_value": 0.74,
         "error": null,
         "expression": "min(1 mm, ((((2.8 mm - (2 * fit_mm)) - (2.5 * (min(key_height_mm, 12.5 mm) / 12.5))) / 2) - 0.01 mm))",
         "favorite": false,
-        "name": "d42",
+        "name": "d25",
         "source": "sketch",
         "unit": "mm",
         "used_by": [],
@@ -571,394 +563,123 @@
       },
       "d16": {
         "comment": "",
-        "display_value": 9.4,
+        "display_value": 0.0,
         "error": null,
-        "expression": "9.4",
+        "expression": "0",
         "favorite": false,
-        "feature": "Hole1",
-        "input": "Diameter",
+        "feature": "ConstructionPlane1",
+        "input": "Offset",
         "name": "d16",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 9.4
+        "value": 0.0
       },
       "d17": {
         "comment": "",
-        "display_value": 0.9,
+        "display_value": 360.0,
         "error": null,
-        "expression": "0.9",
+        "expression": "360",
         "favorite": false,
-        "feature": "Hole1",
-        "input": "Depth",
+        "feature": "Revolve1",
+        "input": "Angle",
         "name": "d17",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": 0.9
+        "value": 360.0
       },
       "d18": {
         "comment": "",
-        "display_value": 4.2,
+        "display_value": 0.0,
         "error": null,
-        "expression": "(screw_d_mm + 0.8 mm)",
+        "expression": "0",
         "favorite": false,
-        "feature": "Hole2",
-        "input": "Diameter",
+        "feature": "ConstructionPlane2",
+        "input": "Offset",
         "name": "d18",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
-        "uses": [
-          "screw_d_mm"
-        ],
-        "value": 4.2
+        "uses": [],
+        "value": 0.0
       },
       "d19": {
         "comment": "",
-        "display_value": 0.2,
+        "display_value": 360.0,
         "error": null,
-        "expression": "0.2",
+        "expression": "360",
         "favorite": false,
-        "feature": "Hole2",
-        "input": "Depth",
+        "feature": "Revolve2",
+        "input": "Angle",
         "name": "d19",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": 0.2
+        "value": 360.0
       },
       "d20": {
         "comment": "",
-        "display_value": 3.4,
+        "display_value": 0.0,
         "error": null,
-        "expression": "screw_d_mm",
+        "expression": "0",
         "favorite": false,
-        "feature": "Hole3",
-        "input": "Diameter",
+        "feature": "ConstructionPlane3",
+        "input": "Offset",
         "name": "d20",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
-        "uses": [
-          "screw_d_mm"
-        ],
-        "value": 3.4
+        "uses": [],
+        "value": 0.0
       },
       "d21": {
         "comment": "",
-        "display_value": 2.1,
+        "display_value": 360.0,
         "error": null,
-        "expression": "(base_depth_mm - 0.9 mm)",
+        "expression": "360",
         "favorite": false,
-        "feature": "Hole3",
-        "input": "Depth",
+        "feature": "Revolve3",
+        "input": "Angle",
         "name": "d21",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
-        "uses": [
-          "base_depth_mm"
-        ],
-        "value": 2.1
+        "uses": [],
+        "value": 360.0
       },
       "d22": {
         "comment": "",
-        "display_value": 9.4,
+        "display_value": 0.0,
         "error": null,
-        "expression": "9.4",
+        "expression": "0",
         "favorite": false,
-        "feature": "Hole4",
-        "input": "Diameter",
+        "feature": "ConstructionPlane4",
+        "input": "Offset",
         "name": "d22",
         "source": "feature",
         "unit": "mm",
         "used_by": [],
         "uses": [],
-        "value": 9.4
+        "value": 0.0
       },
       "d23": {
         "comment": "",
-        "display_value": 0.9,
+        "display_value": 360.0,
         "error": null,
-        "expression": "0.9",
+        "expression": "360",
         "favorite": false,
-        "feature": "Hole4",
-        "input": "Depth",
+        "feature": "Revolve4",
+        "input": "Angle",
         "name": "d23",
         "source": "feature",
-        "unit": "mm",
+        "unit": "deg",
         "used_by": [],
         "uses": [],
-        "value": 0.9
-      },
-      "d24": {
-        "comment": "",
-        "display_value": 4.2,
-        "error": null,
-        "expression": "(screw_d_mm + 0.8 mm)",
-        "favorite": false,
-        "feature": "Hole5",
-        "input": "Diameter",
-        "name": "d24",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "screw_d_mm"
-        ],
-        "value": 4.2
-      },
-      "d25": {
-        "comment": "",
-        "display_value": 0.2,
-        "error": null,
-        "expression": "0.2",
-        "favorite": false,
-        "feature": "Hole5",
-        "input": "Depth",
-        "name": "d25",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.2
-      },
-      "d26": {
-        "comment": "",
-        "display_value": 3.4,
-        "error": null,
-        "expression": "screw_d_mm",
-        "favorite": false,
-        "feature": "Hole6",
-        "input": "Diameter",
-        "name": "d26",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "screw_d_mm"
-        ],
-        "value": 3.4
-      },
-      "d27": {
-        "comment": "",
-        "display_value": 2.1,
-        "error": null,
-        "expression": "(base_depth_mm - 0.9 mm)",
-        "favorite": false,
-        "feature": "Hole6",
-        "input": "Depth",
-        "name": "d27",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "base_depth_mm"
-        ],
-        "value": 2.1
-      },
-      "d28": {
-        "comment": "",
-        "display_value": 4.7,
-        "error": null,
-        "expression": "(9.4 mm) / 2",
-        "favorite": false,
-        "feature": "Cylinder3",
-        "input": "Radius",
-        "name": "d28",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 4.7
-      },
-      "d29": {
-        "comment": "",
-        "display_value": 2.4,
-        "error": null,
-        "expression": "2.4",
-        "favorite": false,
-        "feature": "Cylinder3",
-        "input": "Height",
-        "name": "d29",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 2.4
-      },
-      "d30": {
-        "comment": "",
-        "display_value": 1.05,
-        "error": null,
-        "expression": "(2.1 mm) / 2",
-        "favorite": false,
-        "feature": "Cylinder4",
-        "input": "Radius",
-        "name": "d30",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 1.05
-      },
-      "d31": {
-        "comment": "",
-        "display_value": 2.0,
-        "error": null,
-        "expression": "2",
-        "favorite": false,
-        "feature": "Cylinder4",
-        "input": "Height",
-        "name": "d31",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 2.0
-      },
-      "d32": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move3",
-        "input": "X distance",
-        "name": "d32",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d33": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move3",
-        "input": "Y distance",
-        "name": "d33",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d34": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move3",
-        "input": "Z distance",
-        "name": "d34",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d35": {
-        "comment": "",
-        "display_value": -8.0,
-        "error": null,
-        "expression": "(-screw_x_mm)",
-        "favorite": false,
-        "feature": "Move4",
-        "input": "X distance",
-        "name": "d35",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "screw_x_mm"
-        ],
-        "value": -8.0
-      },
-      "d36": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move4",
-        "input": "Y distance",
-        "name": "d36",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d37": {
-        "comment": "",
-        "display_value": 11.0,
-        "error": null,
-        "expression": "11",
-        "favorite": false,
-        "feature": "Move4",
-        "input": "Z distance",
-        "name": "d37",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 11.0
-      },
-      "d38": {
-        "comment": "",
-        "display_value": 8.0,
-        "error": null,
-        "expression": "screw_x_mm",
-        "favorite": false,
-        "feature": "Move5",
-        "input": "X distance",
-        "name": "d38",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [
-          "screw_x_mm"
-        ],
-        "value": 8.0
-      },
-      "d39": {
-        "comment": "",
-        "display_value": 0.0,
-        "error": null,
-        "expression": "0",
-        "favorite": false,
-        "feature": "Move5",
-        "input": "Y distance",
-        "name": "d39",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": 0.0
-      },
-      "d40": {
-        "comment": "",
-        "display_value": -11.0,
-        "error": null,
-        "expression": "-11",
-        "favorite": false,
-        "feature": "Move5",
-        "input": "Z distance",
-        "name": "d40",
-        "source": "feature",
-        "unit": "mm",
-        "used_by": [],
-        "uses": [],
-        "value": -11.0
+        "value": 360.0
       }
     }
   },
