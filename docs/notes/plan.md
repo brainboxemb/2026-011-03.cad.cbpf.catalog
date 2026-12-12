@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #433 / Change 0147: after #431, shared 1 mm × 45° top lead-in for 46 round openings and eight slots. Named slot cut and top-rim selection; independent full geometry and edits before renewed MAIN promotion.
+
 - #431 / Change 0146: maintainer-approved central cross omission; 46 bores, eight slots, one positioned revolve and start-aligned pattern. Historical STEP and independent 51-hole profile retained; corrected geometry verified analytically. MAIN promotion #430 suspended until full corrected DEV acceptance.
 
 - #415 / Step0045: reference holes (#419) and mounting seats (#424) accepted on DEV with permanent checks. Locator diagnostic #425 passed all 25 cases and same-host ABBA #427 showed no material slowdown; Change 0144 transfers only exact proven locator sources/count witnesses. Complete normal DEV acceptance and final review.
