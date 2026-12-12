@@ -1,0 +1,29 @@
+# Analytical blank dimensions, not measured candidate output.
+tolerance_mm: 0.0001
+tolerance_mm3: 0.05
+
+bodies:
+  - closed: true
+    minimum: [-27, -27, 0]
+    maximum: [27, 27, 35]
+    volume_mm3: 49855.355412593846
+
+parameters:
+  overall_height_mm: {unit: "mm", value: 35}
+  head_diameter_mm: {unit: "mm", value: 54}
+  stem_diameter_mm: {unit: "mm", value: 28}
+  head_rim_height_mm: {unit: "mm", value: 16}
+  crown_radius_mm: {unit: "mm", value: 130}
+
+cylindrical_walls:
+  - center_mm: [0, 0]
+    radius_mm: 14
+    z_interval_mm: [0, 16.165246824751605]
+  - center_mm: [0, 0]
+    radius_mm: 27
+    z_interval_mm: [16.165246824751605, 32.165246824751605]
+
+native_commands:
+  "solid.revolve": 1
+
+model_checks: true
