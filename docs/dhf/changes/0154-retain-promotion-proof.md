@@ -33,7 +33,7 @@ The published MAIN build at source `e44dfef2d9e7398a1840abab584f92ed1b49c87b` re
 | --- | --- |
 | R1 | Validate and stage the exact promotion bundle outside the scope cleared by CAD execution. |
 | R2 | Install the retained proof only after a successful MAIN baseline build, at the exact checked-out stable revision. |
-| R3 | Revalidate the staged bundle and refuse to replace an existing proof or publish incomplete evidence. |
+| R3 | Revalidate the staged bundle and refuse to replace an existing proof. The publisher must reject a reuse decision with a missing or mismatched retained receipt. |
 | R4 | Retain the original full proof byte-for-byte; do not relabel the new baseline model checks as full. |
 | R5 | Leave missing initial proof, full fallback, all model requirements and TEST publication unchanged. |
 
@@ -48,6 +48,7 @@ Skipping CAD builds, recovering earlier lost archives, changing generated scope 
 | Real build cleanup | R1, R2 | Download the complete fixture, invoke the existing output cleanup, reconstruct a successful baseline fixture and retain the proof. | Staged proof survives; the final archive exists only after retention. |
 | Failure cases | R3 | Missing, modified, mismatched and already installed proof; changed stable source; failed build. | No successful installation or publication. |
 | Existing and earlier-source reuse | R4 | Compare original full plan/result bytes before and after retention, including the Change 0153 path. | Identical bytes and separate baseline scope. |
+| Publication boundary | R3, R4 | Run the existing publisher against a disposable Git remote with missing, mismatched and valid retained receipts. | Invalid reuse changes no scope. A valid archive is copied to MAIN with the original full proof and separate baseline plan. |
 | Regression | R5 | Existing CI and build module tests. | All pass; no CAD execution selected on the work branch. |
 
 ## Rollout
@@ -68,4 +69,4 @@ A failed baseline build must not publish the staged evidence. A failed post-buil
 
 ## Evidence
 
-Observed generated MAIN scope: no qualification archive at the revision above. The source inspection identifies a concrete cleanup defect. Candidate tests have not run yet.
+Observed generated MAIN scope: no qualification archive at the revision above. The source inspection identifies a concrete cleanup defect. Initial candidate `bcf6f620043815aab49b0da6fd738f038165b763`, [run 48972514877](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48972514877): CI 158 tests (1.257 s) and build 309 tests (4.576 s) passed; no CAD selected. Added publication-boundary check in follow-up; final candidate test pending.
