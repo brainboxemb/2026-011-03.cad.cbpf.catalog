@@ -8,7 +8,7 @@ from math import sqrt
 
 from cbpf import (
     BOTTOM, Axis, Box, Close, Edges, Faces, Left, LineBy, Path2D, Plane,
-    Right, Sketch, SlotCenterToCenter2D, Start, Up, Vector, component,
+    Right, Sketch, SlotCenterToCenter2D, Start, Up, Vector, component, feature,
 )
 
 
@@ -22,7 +22,7 @@ class SimpleMFT:
     hole_diameter_mm = 20
     hole_pitch_mm = 76
     corner_chamfer_mm = 20
-    hole_chamfer_mm = 0.5
+    hole_chamfer_mm = 1  # Shared upper lead-in for dog holes and clamp slots.
 
     COLUMNS = 9
     ROWS = 7
@@ -111,4 +111,11 @@ class SimpleMFT:
             slots.mirror(upper_right, Axis.X)
             slots.mirror(upper_left, Axis.X)
 
-        return board - slots.extrude(through_all=True)
+        with feature("Clamp slots"):
+            board = board - slots.extrude(through_all=True)
+
+        # Select only the top rims created by the slot cut.
+        return board.chamfer(
+            self.hole_chamfer_mm,
+            edges=Edges.from_operation("Clamp slots", faces=(Faces.TOP,)),
+        )
