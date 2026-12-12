@@ -41,6 +41,14 @@
     {
       "command": "parameters.add",
       "params": {
+        "name": "hole_pitch_mm",
+        "expression": 76.0,
+        "unit": "mm"
+      }
+    },
+    {
+      "command": "parameters.add",
+      "params": {
         "name": "hole_diameter_mm",
         "expression": 20.0,
         "unit": "mm"
@@ -51,14 +59,6 @@
       "params": {
         "name": "hole_chamfer_mm",
         "expression": 0.5,
-        "unit": "mm"
-      }
-    },
-    {
-      "command": "parameters.add",
-      "params": {
-        "name": "hole_pitch_mm",
-        "expression": 76.0,
         "unit": "mm"
       }
     },
@@ -133,14 +133,14 @@
       }
     },
     {
-      "command": "sketch.create",
+      "command": "construct.plane.offset",
       "params": {
-        "name": "Dog hole section",
-        "plane": {
+        "name": "ConstructionPlane1",
+        "base": {
           "origin": [
-            0,
-            -0.0,
-            0
+            "(-4 * hole_pitch_mm)",
+            "(-3 * hole_pitch_mm)",
+            0.0
           ],
           "x_dir": [
             1,
@@ -153,7 +153,14 @@
             1
           ]
         },
-        "frame": "component"
+        "offset": 0
+      }
+    },
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Dog hole section",
+        "plane": 5
       }
     },
     {
@@ -191,11 +198,11 @@
     {
       "command": "solid.revolve",
       "params": {
-        "sketch": 5,
+        "sketch": 6,
         "axis": {
           "origin": [
-            0.0,
-            0.0,
+            "(-4 * hole_pitch_mm)",
+            "(-3 * hole_pitch_mm)",
             0.0
           ],
           "dir": [
@@ -214,13 +221,13 @@
     {
       "command": "timeline.inspect",
       "params": {
-        "feature": 6
+        "feature": 7
       }
     },
     {
       "command": "solid.pattern.rectangular",
       "params": {
-        "alignment": "center",
+        "alignment": "right",
         "reversed": false,
         "count1": 9,
         "spacing1": "hole_pitch_mm",
@@ -236,21 +243,26 @@
           1.0,
           0.0
         ],
-        "alignment2": "center",
+        "alignment2": "right",
         "reversed2": false,
         "skip": [
-          9,
-          10,
+          8,
+          14,
           16,
-          17,
+          20,
+          24,
           25,
           26,
+          31,
           32,
           33,
-          41,
-          42,
+          38,
+          39,
+          40,
+          44,
           48,
-          49
+          50,
+          56
         ],
         "features": [
           "Revolve1"
@@ -269,8 +281,8 @@
         "name": "Clamp slots",
         "plane": {
           "face": [
-            359.6996828694271,
-            0.7843487240093806,
+            -359.699682869427,
+            -0.7843487240092604,
             18.0
           ],
           "body": "Box",
@@ -378,13 +390,13 @@
     {
       "command": "sketch.inspect",
       "params": {
-        "sketch": 8
+        "sketch": 9
       }
     },
     {
       "command": "solid.extrude",
       "params": {
-        "sketch": 8,
+        "sketch": 9,
         "direction": "negative",
         "operation": "cut",
         "through_all": true,
@@ -902,30 +914,6 @@
           {
             "origin": [
               -76,
-              0,
-              18.5
-            ],
-            "dir": [
-              0,
-              0,
-              -1
-            ]
-          },
-          {
-            "origin": [
-              -76,
-              0,
-              -1
-            ],
-            "dir": [
-              0,
-              0,
-              1
-            ]
-          },
-          {
-            "origin": [
-              -76,
               152,
               18.5
             ],
@@ -1022,78 +1010,6 @@
           {
             "origin": [
               0,
-              -76,
-              18.5
-            ],
-            "dir": [
-              0,
-              0,
-              -1
-            ]
-          },
-          {
-            "origin": [
-              0,
-              -76,
-              -1
-            ],
-            "dir": [
-              0,
-              0,
-              1
-            ]
-          },
-          {
-            "origin": [
-              0,
-              0,
-              18.5
-            ],
-            "dir": [
-              0,
-              0,
-              -1
-            ]
-          },
-          {
-            "origin": [
-              0,
-              0,
-              -1
-            ],
-            "dir": [
-              0,
-              0,
-              1
-            ]
-          },
-          {
-            "origin": [
-              0,
-              76,
-              18.5
-            ],
-            "dir": [
-              0,
-              0,
-              -1
-            ]
-          },
-          {
-            "origin": [
-              0,
-              76,
-              -1
-            ],
-            "dir": [
-              0,
-              0,
-              1
-            ]
-          },
-          {
-            "origin": [
-              0,
               152,
               18.5
             ],
@@ -1179,30 +1095,6 @@
             "origin": [
               76,
               -152,
-              -1
-            ],
-            "dir": [
-              0,
-              0,
-              1
-            ]
-          },
-          {
-            "origin": [
-              76,
-              0,
-              18.5
-            ],
-            "dir": [
-              0,
-              0,
-              -1
-            ]
-          },
-          {
-            "origin": [
-              76,
-              0,
               -1
             ],
             "dir": [

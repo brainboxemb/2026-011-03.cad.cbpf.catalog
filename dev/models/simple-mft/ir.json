@@ -85,7 +85,48 @@
                         "source": {
                           "type": "sketch",
                           "name": "Dog hole section",
-                          "plane": "XZ",
+                          "plane": {
+                            "type": "construction_plane",
+                            "base": "XZ",
+                            "origin": [
+                              {
+                                "type": "binary",
+                                "operator": "*",
+                                "left": {
+                                  "type": "literal",
+                                  "value": -4.0
+                                },
+                                "right": {
+                                  "type": "parameter",
+                                  "name": "hole_pitch_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 76.0
+                                  }
+                                }
+                              },
+                              {
+                                "type": "binary",
+                                "operator": "*",
+                                "left": {
+                                  "type": "literal",
+                                  "value": -3.0
+                                },
+                                "right": {
+                                  "type": "parameter",
+                                  "name": "hole_pitch_mm",
+                                  "unit": "mm",
+                                  "expression": {
+                                    "type": "literal",
+                                    "value": 76.0
+                                  }
+                                }
+                              },
+                              0.0
+                            ],
+                            "rotations": []
+                          },
                           "entities": [
                             {
                               "type": "contour",
@@ -373,8 +414,40 @@
                         },
                         "axis": {
                           "origin": [
-                            0.0,
-                            0.0,
+                            {
+                              "type": "binary",
+                              "operator": "*",
+                              "left": {
+                                "type": "literal",
+                                "value": -4.0
+                              },
+                              "right": {
+                                "type": "parameter",
+                                "name": "hole_pitch_mm",
+                                "unit": "mm",
+                                "expression": {
+                                  "type": "literal",
+                                  "value": 76.0
+                                }
+                              }
+                            },
+                            {
+                              "type": "binary",
+                              "operator": "*",
+                              "left": {
+                                "type": "literal",
+                                "value": -3.0
+                              },
+                              "right": {
+                                "type": "parameter",
+                                "name": "hole_pitch_mm",
+                                "unit": "mm",
+                                "expression": {
+                                  "type": "literal",
+                                  "value": 76.0
+                                }
+                              }
+                            },
                             0.0
                           ],
                           "direction": [
@@ -436,8 +509,8 @@
                 ],
                 "angle": 360,
                 "alignment": [
-                  "center",
-                  "center"
+                  "start",
+                  "start"
                 ],
                 "reversed": [
                   false,
@@ -492,6 +565,26 @@
                   ],
                   [
                     5,
+                    4
+                  ],
+                  [
+                    4,
+                    2
+                  ],
+                  [
+                    3,
+                    3
+                  ],
+                  [
+                    4,
+                    3
+                  ],
+                  [
+                    5,
+                    3
+                  ],
+                  [
+                    4,
                     4
                   ]
                 ]
@@ -586,7 +679,48 @@
                                 "source": {
                                   "type": "sketch",
                                   "name": "Dog hole section",
-                                  "plane": "XZ",
+                                  "plane": {
+                                    "type": "construction_plane",
+                                    "base": "XZ",
+                                    "origin": [
+                                      {
+                                        "type": "binary",
+                                        "operator": "*",
+                                        "left": {
+                                          "type": "literal",
+                                          "value": -4.0
+                                        },
+                                        "right": {
+                                          "type": "parameter",
+                                          "name": "hole_pitch_mm",
+                                          "unit": "mm",
+                                          "expression": {
+                                            "type": "literal",
+                                            "value": 76.0
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "type": "binary",
+                                        "operator": "*",
+                                        "left": {
+                                          "type": "literal",
+                                          "value": -3.0
+                                        },
+                                        "right": {
+                                          "type": "parameter",
+                                          "name": "hole_pitch_mm",
+                                          "unit": "mm",
+                                          "expression": {
+                                            "type": "literal",
+                                            "value": 76.0
+                                          }
+                                        }
+                                      },
+                                      0.0
+                                    ],
+                                    "rotations": []
+                                  },
                                   "entities": [
                                     {
                                       "type": "contour",
@@ -874,8 +1008,40 @@
                                 },
                                 "axis": {
                                   "origin": [
-                                    0.0,
-                                    0.0,
+                                    {
+                                      "type": "binary",
+                                      "operator": "*",
+                                      "left": {
+                                        "type": "literal",
+                                        "value": -4.0
+                                      },
+                                      "right": {
+                                        "type": "parameter",
+                                        "name": "hole_pitch_mm",
+                                        "unit": "mm",
+                                        "expression": {
+                                          "type": "literal",
+                                          "value": 76.0
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "binary",
+                                      "operator": "*",
+                                      "left": {
+                                        "type": "literal",
+                                        "value": -3.0
+                                      },
+                                      "right": {
+                                        "type": "parameter",
+                                        "name": "hole_pitch_mm",
+                                        "unit": "mm",
+                                        "expression": {
+                                          "type": "literal",
+                                          "value": 76.0
+                                        }
+                                      }
+                                    },
                                     0.0
                                   ],
                                   "direction": [
@@ -937,8 +1103,8 @@
                         ],
                         "angle": 360,
                         "alignment": [
-                          "center",
-                          "center"
+                          "start",
+                          "start"
                         ],
                         "reversed": [
                           false,
@@ -993,6 +1159,26 @@
                           ],
                           [
                             5,
+                            4
+                          ],
+                          [
+                            4,
+                            2
+                          ],
+                          [
+                            3,
+                            3
+                          ],
+                          [
+                            4,
+                            3
+                          ],
+                          [
+                            5,
+                            3
+                          ],
+                          [
+                            4,
                             4
                           ]
                         ]
@@ -1175,6 +1361,15 @@
     },
     {
       "type": "parameter",
+      "name": "hole_pitch_mm",
+      "unit": "mm",
+      "expression": {
+        "type": "literal",
+        "value": 76.0
+      }
+    },
+    {
+      "type": "parameter",
       "name": "hole_diameter_mm",
       "unit": "mm",
       "expression": {
@@ -1189,15 +1384,6 @@
       "expression": {
         "type": "literal",
         "value": 0.5
-      }
-    },
-    {
-      "type": "parameter",
-      "name": "hole_pitch_mm",
-      "unit": "mm",
-      "expression": {
-        "type": "literal",
-        "value": 76.0
       }
     }
   ]
