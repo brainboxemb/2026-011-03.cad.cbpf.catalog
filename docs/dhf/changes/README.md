@@ -148,3 +148,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Paired coupler locator timing (diagnostic) | [0143-coupler-locator-paired-diagnostic.md](0143-coupler-locator-paired-diagnostic.md) |
 | Revolved HUB75 stepped locators | [0144-coupler-revolved-locators.md](0144-coupler-revolved-locators.md) |
 | Show shared HUB75 coupler sources | [0145-coupler-presentation-sources.md](0145-coupler-presentation-sources.md) |
+| Remove five central MFT dog holes | [0146-mft-central-cross.md](0146-mft-central-cross.md) |

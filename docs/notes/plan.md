@@ -23,6 +23,8 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #431 / Change 0146: maintainer-approved central cross omission; 46 bores, eight slots, one positioned revolve and start-aligned pattern. Historical STEP and independent 51-hole profile retained; corrected geometry verified analytically. MAIN promotion #430 suspended until full corrected DEV acceptance.
+
 - #415 / Step0045: reference holes (#419) and mounting seats (#424) accepted on DEV with permanent checks. Locator diagnostic #425 passed all 25 cases and same-host ABBA #427 showed no material slowdown; Change 0144 transfers only exact proven locator sources/count witnesses. Complete normal DEV acceptance and final review.
 
 - #420 / Changes 0138 and 0142: corner chamfer first and updated presentation accepted on DEV (#423/#426). Generated trace selects four edges, warning null; published DEV page matches construction. Desktop confirmation remains open.

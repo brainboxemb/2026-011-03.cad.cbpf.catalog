@@ -1,7 +1,12 @@
 schema: 1
-branch: issue/415-coupler-presentation-sources
+branch: issue/431-mft-central-cross
 modules:
+  - build
   - pages
-models: []
+models:
+  - simple-mft
+  - simple-mft-assembly
 tasks:
   - test
+  - build
+verification: full
