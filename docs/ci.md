@@ -27,9 +27,16 @@ explicit MAIN dispatch. EXP source reconciliation is tracked in #383.
 The normal PR check remains named `ci`. Qualification has no dependency
 on publication and never runs Pages. DEV builds can be superseded, but
 qualifications of different immutable SHAs remain independent. MAIN promotion
-can reuse only the exact complete independent qualification evidence; this is
-implemented and tested in `cad_model_ci.promotion`, not guessed from a
-successful build. The existing PR, build and qualification gates remain. TEST requires the original dispatch actor and the rerun initiator to be the personal repository owner. The trusted MAIN Pages assembly is activated through normal promotion.
+can reuse complete independent DEV evidence. Exact-source evidence has
+priority. An earlier ancestor is eligible only when Git proves that changes
+are confined to numbered change reports, their Markdown index or the ignored
+work request in root `build.yml`. The promotion receipt identifies the new
+source; the retained full plan and results keep their original source.
+The same check is repeated before MAIN publication. The full archive is staged
+outside the CAD build scope and installed only after the stable baseline succeeds.
+Missing or incomplete
+proof falls back to full verification. This is implemented and tested in
+`cad_model_ci.promotion`, not guessed from a successful build. The existing PR, build and qualification gates remain. TEST requires the original dispatch actor and the rerun initiator to be the personal repository owner. The trusted MAIN Pages assembly is activated through normal promotion.
 
 ## Read the code by responsibility
 

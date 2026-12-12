@@ -402,7 +402,7 @@ class PermanentPublicationTests(unittest.TestCase):
                 scope.mkdir(parents=True)
                 (scope / "build-plan.json").write_text("{}")
                 decision = repo / "build/stable-publication-verification.json"
-                decision.write_text('{"verification":"baseline"}')
+                decision.write_text('{"verification":"full","reused":null}')
                 self.assertEqual(publish_permanent(**args), "commit")
                 self.assertEqual((scope / decision.name).read_text(), decision.read_text())
                 publish.assert_called_once_with(**args, full=True)
@@ -503,6 +503,70 @@ class LocalGitPublicationTests(unittest.TestCase):
                                      plan_digest(json.loads((self.repo / "build/test/build-plan.json").read_text())))
         for branch in ("main", "dev", "exp", "topic"):
             self.assertEqual(self.git(self.remote, "rev-parse", f"refs/heads/{branch}"), self.sha)
+
+    def test_stable_reuse_publishes_original_archive_or_leaves_all_scopes_unchanged(self):
+        before = self.trees()
+        scope = self.repo / "build/main"
+        self.materialize(scope, "main", "main", ("a", "b"), "candidate")
+        plan_path = scope / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        plan["verification"] = "baseline"
+        plan_path.write_text(json.dumps(plan))
+        report = {key: plan[key] for key in ("source_sha", "forge", "solidcraft", "verification")}
+        report.update(schema=1, status="passed", variant_count=2, plan_sha256=plan_digest(plan))
+        (scope / "host-performance.json").write_text(json.dumps(report))
+        receipt = {"source_sha": "1" * 40, "verification": "full", "pull_request": 17}
+        decision = {"verification": "baseline", "reason": "exact-promotion-receipt",
+                    "reused": {"receipt": receipt, "stable_source_sha": self.sha,
+                               "run_id": 25, "run_attempt": 1}}
+        decision_path = self.repo / "build/stable-publication-verification.json"
+        decision_path.write_text(json.dumps(decision))
+
+        def publish_stable():
+            return publish_permanent(repo=self.repo, namespace="main",
+                                     source_ref="main", source_sha=self.sha)
+
+        with self.assertRaisesRegex(PublishError, "matching retained promotion evidence"):
+            publish_stable()
+        self.assertEqual(self.trees(), before)
+
+        archive = scope / "qualification"
+        archive.mkdir()
+        proof = archive / "promotion-qualification.json"
+        proof.write_text(json.dumps({**receipt, "source_sha": "2" * 40}))
+        with self.assertRaisesRegex(PublishError, "matching retained promotion evidence"):
+            publish_stable()
+        self.assertEqual(self.trees(), before)
+
+        proof.write_text(json.dumps(receipt))
+        full_plan = archive / "build-plan.json"
+        full_plan.write_text(json.dumps({"source_sha": receipt["source_sha"],
+                                         "verification": "full",
+                                         "models": [{"id": "a"}, {"id": "private-case"}]}))
+        private = archive / "models/private-case"
+        private.mkdir(parents=True)
+        (private / "model-checks.json").write_text('{"status":"passed"}')
+        for wrong in ({**decision, "reused": None},
+                      {**decision, "reused": {**decision["reused"], "stable_source_sha": "3" * 40}}):
+            decision_path.write_text(json.dumps(wrong))
+            with self.assertRaisesRegex(PublishError, "matching retained promotion evidence"):
+                publish_stable()
+            self.assertEqual(self.trees(), before)
+        decision_path.write_text(json.dumps(decision))
+        commit = publish_stable()
+        self.assertEqual(commit, self.git(self.remote, "rev-parse", "refs/heads/build"))
+        after = self.trees()
+        self.assertNotEqual(before["main"], after["main"])
+        for sibling in ("dev", "exp", "test"):
+            self.assertEqual(before[sibling], after[sibling])
+        self.assertEqual(self.show("main/qualification/promotion-qualification.json"), proof.read_text())
+        self.assertEqual(self.show("main/qualification/build-plan.json"), full_plan.read_text())
+        self.assertEqual(self.show("main/qualification/models/private-case/model-checks.json"),
+                         '{"status":"passed"}')
+        self.assertEqual(json.loads(self.show("main/stable-publication-verification.json")), decision)
+        published = json.loads(self.show("main/build-plan.json"))
+        self.assertEqual(published["verification"], "baseline")
+        self.assertEqual([row["id"] for row in published["models"]], ["a", "b"])
 
     def test_exp_replaces_only_its_scope_on_real_git_remote(self):
         before = self.trees()

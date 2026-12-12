@@ -68,15 +68,21 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("actions-hugo", text)
         self.assertNotIn("deploy-pages", text)
 
-    def test_pr_exact_head_checkout_does_not_fetch_unused_history(self):
+    def test_pr_exact_head_checkout_fetches_history_only_for_promotion(self):
         import yaml
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
-        checkout = lambda name: next(step for step in jobs[name]["steps"]
-                                     if step.get("uses") == "actions/checkout@v7")["with"]
-        self.assertEqual(checkout("verify")["ref"], "${{ github.event.pull_request.head.sha }}")
-        self.assertEqual(checkout("verify")["fetch-depth"], 1)
-        self.assertEqual(checkout("build")["fetch-depth"], 0)
-        self.assertEqual(checkout("qualification")["fetch-depth"], 0)
+        checkout = next(s["with"] for s in jobs["verify"]["steps"]
+                        if s.get("uses") == "actions/checkout@v7")
+        self.assertEqual(checkout["ref"], "${{ github.event.pull_request.head.sha }}")
+        self.assertEqual(checkout["fetch-depth"],
+                         "${{ github.head_ref == 'dev' && github.base_ref == 'main' && "
+                         "github.event.pull_request.head.repo.full_name == github.repository "
+                         "&& '0' || '1' }}")
+        self.assertFalse(checkout["persist-credentials"])
+        for name in ("build", "qualification"):
+            permanent = next(s["with"] for s in jobs[name]["steps"]
+                             if s.get("uses") == "actions/checkout@v7")
+            self.assertEqual(permanent["fetch-depth"], 0)
 
     def test_pages_are_dispatched_after_build_without_blocking_ci(self):
         ci = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")

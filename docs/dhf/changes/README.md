@@ -154,3 +154,6 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Owner-authorized rolling TEST publication | [0149-activate-test-publication.md](0149-activate-test-publication.md) |
 | Readable change-report authoring skill | [0150-change-report-authoring.md](0150-change-report-authoring.md) |
 | Separate TEST publication from CAD builds | [0151-separate-test-publication.md](0151-separate-test-publication.md) |
+| Check unchanged CAD inputs after report edits | [0152-promotion-input-proof.md](0152-promotion-input-proof.md) |
+| Reuse full CAD results after report edits | [0153-reuse-report-only-evidence.md](0153-reuse-report-only-evidence.md) |
+| Keep full promotion evidence through MAIN build | [0154-retain-promotion-proof.md](0154-retain-promotion-proof.md) |

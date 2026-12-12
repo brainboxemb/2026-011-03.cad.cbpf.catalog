@@ -80,6 +80,16 @@ The independent reference test repository checks its installed reference.
 The catalog has not adopted that reference. Reuse local tests for the actual
 publisher rather than treating reference-only results as catalog evidence.
 
+## Reconciliation after Changes 0152–0154
+
+DEV now includes the earlier-source promotion evidence check and the stable
+archive-retention correction. Keep both changes when splitting TEST publication.
+The conditional full-history checkout for same-repository promotions stays in
+CI; ordinary PRs remain shallow. The new TEST workflow retains its existing
+authorization and independent module selection. No live owner dispatch has
+been performed. The reconciled candidate uses DEV `8c7f69209fc4f7badcf3c61019028c26ff141d70` and the existing
+CI, build, Pages and TEST publication test suites.
+
 ## Rollout
 
 1. Prepare and test the separate workflow on a draft branch.
