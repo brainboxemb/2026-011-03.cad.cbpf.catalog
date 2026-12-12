@@ -114,7 +114,7 @@ flowchart TD
     P --> S["gh-pages"]
 ```
 
-The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. Promotion #385 activated the trusted MAIN renderer and default-branch dispatcher. Change 0115 restores automatic stable Pages dispatch from successful ordinary permanent builds. Rolling TEST publication is separately disabled. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
+The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. Promotion #385 activated the trusted MAIN renderer and default-branch dispatcher. Change 0115 restores automatic stable Pages dispatch from successful ordinary permanent builds. Change 0149 authorizes rolling TEST through a separate owner-only MAIN dispatch. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
 
 ## 3. Workflow execution
 
@@ -242,7 +242,7 @@ flowchart TD
 
 Code: [assembly](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/assemble.py), [verification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/verify.py), [publisher](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/publish.py). Tests: [site contract](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_site_contract.py), [assembly](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_assemble.py), [publisher](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_publish.py).
 
-The implemented rolling TEST design is disabled. It would validate a successful same-repository DEV PR run and attempt, stage its exact plan and publish from trusted MAIN using existing CAD files. See the [CI manual](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/ci.md) for ordering and authorization.
+Rolling TEST validates a successful same-repository DEV PR run and attempt, stages its exact plan and publishes from trusted MAIN using existing CAD files. Only the personal repository owner can authorize a dispatch or rerun; Pages follows successful publication. See the [CI manual](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/ci.md) for ordering and authorization.
 
 ### 3.6 Branch cleanup — branch-cleanup.yml
 

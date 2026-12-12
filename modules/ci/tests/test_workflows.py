@@ -12,12 +12,13 @@ class WorkflowBoundaryTests(unittest.TestCase):
         self.assertNotIn("lib.py.solidcraft.forge", text)
         self.assertNotIn("python -m scpf", text)
 
-    def test_stable_pages_activation_keeps_test_publication_frozen(self):
+    def test_stable_pages_dispatch_follows_successful_test_publication(self):
         import yaml
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
-        self.assertIn("false &&", jobs["publish-test"]["if"])
+        self.assertNotIn("false &&", jobs["publish-test"]["if"])
         dispatch = next(s for s in jobs["publish-test"]["steps"] if s.get("name") == "Dispatch Pages")
-        self.assertEqual(dispatch["if"], "${{ false }}")
+        self.assertEqual(dispatch["if"], "success()")
+        self.assertEqual(dispatch["run"], "gh workflow run pages.yml --ref main")
         dispatch = next(s for s in jobs["build"]["steps"] if s.get("name") == "Dispatch Pages")
         self.assertEqual(dispatch["if"], "success()")
         self.assertEqual(dispatch["run"], "gh workflow run pages.yml --ref main")
@@ -79,7 +80,14 @@ class WorkflowBoundaryTests(unittest.TestCase):
         import yaml
         jobs = yaml.safe_load(Path(".github/workflows/ci.yml").read_text())["jobs"]
         job = jobs["publish-test"]
-        self.assertIn("false &&", job["if"])
+        # Exact conjunction: no alternate route for a collaborator or a rerun.
+        self.assertEqual(" ".join(job["if"].split()),
+                         "github.event_name == 'workflow_dispatch' && "
+                         "github.ref == 'refs/heads/main' && "
+                         "inputs.mode == 'publish-test' && "
+                         "github.actor_id == github.repository_owner_id && "
+                         "github.triggering_actor == github.repository_owner")
+        self.assertFalse(job["concurrency"]["cancel-in-progress"])
         self.assertIn("github.event_name == 'workflow_dispatch'", job["if"])
         self.assertIn("github.ref == 'refs/heads/main'", job["if"])
         self.assertIn("inputs.mode == 'publish-test'", job["if"])
@@ -96,6 +104,10 @@ class WorkflowBoundaryTests(unittest.TestCase):
                      "Publish rolling test scope"):
             self.assertEqual(next(s for s in steps if s.get("name") == name)["working-directory"],
                              "source-main")
+        publish = next(s for s in steps if s.get("name") == "Publish rolling test scope")
+        dispatch = next(s for s in steps if s.get("name") == "Dispatch Pages")
+        self.assertLess(steps.index(publish), steps.index(dispatch))
+        self.assertEqual(dispatch["if"], "success()")
         upload = next(s for s in jobs["verify"]["steps"]
                       if s.get("name") == "Upload rolling test candidate")
         self.assertEqual(upload["with"]["name"],
