@@ -7,10 +7,10 @@ bodies:
   - closed: true
     minimum: [-402.5, -277.5, 0]
     maximum: [402.5, 277.5, 18]
-    volume_mm3: 7397120.500187897123
+    volume_mm3: 7425434.758476845
 
 cylindrical_walls:
-  # 51 through dog holes (76 mm grid), followed by 16 semicircular slot ends.
+  # 46 through dog holes (76 mm grid), followed by 16 semicircular slot ends.
   # Coordinates are independent nominal expectations, not measured output.
   - {axis: "z", center_mm: [-304, -228], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
@@ -50,8 +50,6 @@ cylindrical_walls:
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [-76, -152], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
-  - {axis: "z", center_mm: [-76, 0], radius_mm: 10, axial_interval_mm: [0, 17.5],
-     through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [-76, 152], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [-76, 228], radius_mm: 10, axial_interval_mm: [0, 17.5],
@@ -60,12 +58,6 @@ cylindrical_walls:
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [0, -152], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
-  - {axis: "z", center_mm: [0, -76], radius_mm: 10, axial_interval_mm: [0, 17.5],
-     through: true, axial_centroid_tolerance_mm: 0.02}
-  - {axis: "z", center_mm: [0, 0], radius_mm: 10, axial_interval_mm: [0, 17.5],
-     through: true, axial_centroid_tolerance_mm: 0.02}
-  - {axis: "z", center_mm: [0, 76], radius_mm: 10, axial_interval_mm: [0, 17.5],
-     through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [0, 152], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [0, 228], radius_mm: 10, axial_interval_mm: [0, 17.5],
@@ -73,8 +65,6 @@ cylindrical_walls:
   - {axis: "z", center_mm: [76, -228], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [76, -152], radius_mm: 10, axial_interval_mm: [0, 17.5],
-     through: true, axial_centroid_tolerance_mm: 0.02}
-  - {axis: "z", center_mm: [76, 0], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}
   - {axis: "z", center_mm: [76, 152], radius_mm: 10, axial_interval_mm: [0, 17.5],
      through: true, axial_centroid_tolerance_mm: 0.02}

@@ -24,22 +24,30 @@ def historical_reference():
     )["reference_step"]
 
 
+DOG_COUNT = 46
+
+
+def central_cross(pitch):
+    """Five stations removed by the approved central layout correction."""
+    return {(0, 0), (-pitch, 0), (pitch, 0), (0, -pitch), (0, pitch)}
+
+
 def lead_in_volume(radius, chamfer):
-    """Additional material removed by all 51 conical entries."""
-    return 51 * pi * chamfer**2 * (radius + chamfer / 3)
+    """Additional material removed by all 46 conical entries."""
+    return DOG_COUNT * pi * chamfer**2 * (radius + chamfer / 3)
 
 
 def dog_centers(pitch):
     """Finished stations, independent of the model's pattern and exclusions."""
     return {(round(i * pitch, 6), round(j * pitch, 6))
             for i in range(-4, 5) for j in range(-3, 4)
-            if not 1 <= abs(i) == abs(j) <= 3}
+            if not 1 <= abs(i) == abs(j) <= 3 and abs(i) + abs(j) > 1}
 
 
 def check_cones(faces, centers, h, r, c):
     """Verify every conical face by its axis, apex, angle, area and station."""
     cones = [face for face in faces if face.get("cone")]
-    assert len(cones) == len(centers) == 51
+    assert len(cones) == len(centers) == DOG_COUNT
     assert {tuple(round(v, 6) for v in face["cone"]["apex"][:2])
             for face in cones} == centers
     for face in cones:
@@ -65,7 +73,7 @@ def check_board(body, values):
         assert all(isclose(a, e, rel_tol=0, abs_tol=0.0001)
                    for a, e in zip(actual, expected, strict=True))
     area = w * d - 2 * corner**2 - 8 * (80 * 24 + pi * 12**2)
-    volume = (area - 51 * pi * r**2) * h - lead_in_volume(r, c)
+    volume = (area - DOG_COUNT * pi * r**2) * h - lead_in_volume(r, c)
     assert isclose(body.volume, volume, rel_tol=0, abs_tol=0.05)
     expected_walls = walls(p, diameter, h)
     for wall in expected_walls:
@@ -74,7 +82,7 @@ def check_board(body, values):
     body.require_cylindrical_walls(expected_walls)
     faces = query(body.backend, "model.faces", {"body": body.body["name"]})["faces"]
     cylinders = [face for face in faces if face.get("cylinder")]
-    assert len(cylinders) == 67
+    assert len(cylinders) == DOG_COUNT + 16
     centers = dog_centers(p)
     cones = check_cones(faces, centers, h, r, c)
     body.observations.append({
@@ -93,6 +101,7 @@ def walls(pitch: float, diameter: float, thickness: float) -> list[dict]:
          "radius_mm": diameter / 2, "through": True}
         for i in range(-4, 5) for j in range(-3, 4)
         if not (abs(i) == abs(j) and 1 <= abs(i) <= 3)
+        and abs(i) + abs(j) > 1
     ]
     half_diagonal = 80 / sqrt(2)
     ends = ((pitch, -1), (pitch + half_diagonal, 1),
@@ -106,6 +115,20 @@ def walls(pitch: float, diameter: float, thickness: float) -> list[dict]:
     return result
 
 
+def _corrected_prism():
+    """Derive the 46-hole prism from the immutable 51-hole reference."""
+    (profile,) = historical_reference()["profile_prisms"]
+    omitted = central_cross(76)
+    removed = [loop for loop in profile["loops"]
+               if "circle" in loop and tuple(loop["circle"]["center"]) in omitted]
+    assert len(removed) == 5
+    assert {tuple(loop["circle"]["center"]) for loop in removed} == omitted
+    assert all(loop["circle"]["radius"] == 10 for loop in removed)
+    return prism_expectation({
+        **profile, "loops": [loop for loop in profile["loops"] if loop not in removed],
+    })
+
+
 def _chamfered_boundary(original):
     """Adjust only analytically known changed boundary elements."""
     expected = dict(original)
@@ -113,7 +136,7 @@ def _chamfered_boundary(original):
     centers = dog_centers(76)
     expected["volume_mm3"] -= lead_in_volume(r, c)
     expected["faces"] = [
-        (normal, point, area - 51 * pi * ((r+c)**2-r**2), *rest)
+        (normal, point, area - DOG_COUNT * pi * ((r+c)**2-r**2), *rest)
         if normal == (0, 0, 1) else (normal, point, area, *rest)
         for normal, point, area, *rest in original["faces"]
     ]
@@ -165,7 +188,10 @@ def verify_worktop_pair(backend, candidate, reference, original=None):
         (profile,) = historical_reference()["profile_prisms"]
         original = prism_expectation(profile)
     reference_evidence = observe_profile(backend, old, original, volume_tolerance=0.05)
-    expected = _chamfered_boundary(original)
+    expected = _chamfered_boundary(_corrected_prism())
+    restored_volume = 5 * pi * 10**2 * 18 - lead_in_volume(10, 0.5)
+    assert isclose(actual["volume_mm3"] - old["volume_mm3"], restored_volume,
+                   rel_tol=0, abs_tol=0.05)
     faces = query(backend, "model.faces", {"body": actual["name"]})["faces"]
     edges = query(backend, "model.edges", {"body": actual["name"]})["edges"]
     centers = dog_centers(76)
@@ -177,19 +203,20 @@ def verify_worktop_pair(backend, candidate, reference, original=None):
             other_edges.append(edge)
         else:
             seam_stations.append(station)
-    assert len(seam_stations) == 51 and set(seam_stations) == centers
+    assert len(seam_stations) == DOG_COUNT and set(seam_stations) == centers
     # Only independently proved conical faces and seams are removed from
     # the existing complete boundary verifier. Every other face and edge
     # must match the analytically adjusted historical expectation.
     verify_prism_geometry(actual, [f for f in faces if not f.get("cone")],
                           other_edges, expected, 0.05)
     return {
-        "kind": "independent_worktop_lead_in_delta",
+        "kind": "independent_worktop_layout_and_lead_in_delta",
         "profile": "simple-mft-worktop",
         "candidate": {"body": actual, "faces": faces, "edges": edges},
         "reference": reference_evidence,
         "cone_count": len(cones),
         "cone_seam_count": len(seam_stations),
-        "expected_delta_mm3": lead_in_volume(10, 0.5),
-        "observed_delta_mm3": old["volume_mm3"] - actual["volume_mm3"],
+        "removed_hole_count": 5,
+        "expected_restored_volume_mm3": restored_volume,
+        "observed_restored_volume_mm3": actual["volume_mm3"] - old["volume_mm3"],
     }

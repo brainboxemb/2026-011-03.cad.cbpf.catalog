@@ -43,7 +43,7 @@ class SimpleMFT:
         return self._clamp_slots(board)
 
     def _dog_holes(self, board):
-        """Cut one lead-in bore, then repeat the 51 finished dog holes."""
+        """Cut one lead-in bore, then repeat the 46 finished dog holes."""
         radius_mm = self.hole_diameter_mm / 2
         chamfer_mm = self.hole_chamfer_mm
 
@@ -52,7 +52,12 @@ class SimpleMFT:
         #               |          /   45 degree entry
         #               |         |    bore radius r
         #   bottom Z=0  |---------+
-        with Sketch("Dog hole section", plane=Plane.XZ) as profile:
+        # The lower-left grid station remains present; the center does not.
+        plane = Plane.XZ.move(
+            x=-(self.COLUMNS - 1) / 2 * self.hole_pitch_mm,
+            y=-(self.ROWS - 1) / 2 * self.hole_pitch_mm,
+        )
+        with Sketch("Dog hole section", plane=plane) as profile:
             Path2D([
                 Start(0, 0),
                 Right(radius_mm),
@@ -65,17 +70,19 @@ class SimpleMFT:
         bore = profile.revolve(axis=Axis.Z)
         board = board - bore
 
-        # The centered grid seed is (4, 3). Reserve three diagonal
-        # positions in each quadrant for the existing eight clamp slots.
+        # Reserve three diagonal stations per quadrant for the slots and
+        # omit the five central cross stations to leave a solid center.
         return board.rectangular_pattern(
             bore,
             count=(self.COLUMNS, self.ROWS),
             spacing=self.hole_pitch_mm,
-            alignment="center",
+            alignment="start",
             suppress=[
                 (1, 0), (1, 6), (7, 0), (7, 6),
                 (2, 1), (2, 5), (6, 1), (6, 5),
                 (3, 2), (3, 4), (5, 2), (5, 4),
+                # Central cross.
+                (4, 2), (3, 3), (4, 3), (5, 3), (4, 4),
             ],
         )
 
