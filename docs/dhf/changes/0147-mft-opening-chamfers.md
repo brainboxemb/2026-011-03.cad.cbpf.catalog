@@ -1,0 +1,5 @@
+# Change 0147 — Consistent 1 mm upper opening chamfers
+
+#433, dependent on #431/#432. Maintainer request 2026-12-12: add upper slot chamfers, use 1 mm. Interpret as 1 mm × 45° at all 46 dog holes and eight slots. Share the existing editable `hole_chamfer_mm` parameter, with no change to lower bore or slot dimensions, eight slots, 17 grid omissions, corner chamfers or underside. One named cut and one chamfer of only its top rims, using the public operation selector. CBPF S139 / SolidCraft 0.61.0 unchanged.
+
+The extra material removed at a slot of straight length L=80 and radius R=12 is (L+πR)c²+πc³/3, and at each round hole πc²(r+c/3). Independent proof must include all 46 full cones, 16 half cones and 16 sloping planar sides, full upper and lower boundaries, all existing standalone/assembly edit states, original STEP/profile unchanged and no other edge modifications. Preserve all tolerances. Candidate independent proof and complete full CI required; do not merge on a partial geometry check. No MAIN promotion until both changes accepted and published.
