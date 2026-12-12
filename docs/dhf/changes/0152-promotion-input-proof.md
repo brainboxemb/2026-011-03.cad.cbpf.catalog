@@ -67,4 +67,4 @@ A broad file exclusion could hide a changed model input. The comparison allows o
 
 ## Evidence
 
-Planned; no tests run at reservation.
+Diagnostic candidate `456fcaca1c3b575eee23511612cd9d7b7e40c120`, PR #447, [run 48971000236](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48971000236): 151 CI tests passed in 1.649 s, including all seven new methods. No CAD owner selected. Permanent integration not attempted. Change 0153 extends the tested helper to the promotion path.
