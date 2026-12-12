@@ -10,6 +10,8 @@ from typing import NamedTuple
 from cbpf import *
 
 import hub75_coupler_dimensions as dims
+from hub75_coupler_mounting_features import mounting_seat, stepped_locator
+from hub75_coupler_reference_features import cut_hole_pattern
 
 
 
@@ -173,28 +175,18 @@ class CenterCoupler:
         body = body - clearance.at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
         body = body - clearance.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
 
-        # Three coaxial native holes form one reusable mounting seat.
-        mount = (
-            Hole(r=dims.TUBE_RADIUS_MM + dims.TUBE_GAP_MM, depth=dims.TUBE_DEPTH_MM,
-                 direction=Vector(0, -1, 0)).at(0, 0, 0)
-            + Hole(d=self.screw_d_mm + 2 * dims.RELIEF_RADIUS_MM, depth=dims.RELIEF_DEPTH_MM,
-                   direction=Vector(0, 1, 0)).at(0, -self.base_depth_mm, 0)
-            + Hole(d=self.screw_d_mm, depth=self.base_depth_mm - dims.TUBE_DEPTH_MM,
-                   direction=Vector(0, -1, 0)).at(0, -dims.TUBE_DEPTH_MM, 0)
-        )
-        body = body + mount.copy().at(-self.screw_x_mm, 0, 0)
-        body = body + mount.copy().at(self.screw_x_mm, 0, 0)
+        # Cut both stepped screw seats at their panel stations.
+        for sign in (-1, 1):
+            body = body - mounting_seat(
+                self.base_depth_mm, self.screw_d_mm,
+                x_mm=sign * self.screw_x_mm, z_mm=0,
+            )
 
-        # One stepped locator made from two cylinders, reused at the diagonal pair.
-        pad = Cylinder(
-            r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        )
-        pin = Cylinder(
-            r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        ).at(y=dims.PAD_HEIGHT_MM)
-        locator = pad + pin
-        body = body + locator.copy().at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
-        body = body + locator.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
+        # The Center pad begins at the panel datum without extra overlap.
+        for sign in (-1, 1):
+            body = body + stepped_locator(
+                0, x_mm=sign * self.screw_x_mm, z_mm=-sign * dims.BUSHING_Z_MM,
+            )
 
         return body
 
@@ -262,7 +254,7 @@ class CenterCoupler:
         return body - marks.extrude(dims.REF_MARK_DEPTH_MM, dir=Direction.NEGATIVE)
 
     def _cut_reference_holes(self, body):
-        """Create four native patterns of blind, tapered measuring holes."""
+        """Create four feature patterns of revolved blind, tapered measuring holes."""
         # Radial XY section: Y=-base_depth at the rear, +Y into the part.
         #      axis   radius
         #       |-----+  opening
@@ -272,10 +264,6 @@ class CenterCoupler:
         half_size_mm = self.size_mm / 2
         arm_half_width_x_mm = dims.RIB_X_MM + self.fit_mm + self.wall_mm
         arm_half_width_z_mm = dims.RIB_Z_MM + self.fit_mm + self.wall_mm
-        # Blind reference holes with genuinely tapered bottoms, source 153–155.
-        cut_depth_mm = cadmath.min(dims.REF_DEPTH_MM, self.base_depth_mm - dims.REF_FLOOR_MM)
-        tip_height_mm = cadmath.min(dims.REF_TIP_HEIGHT_MM, cut_depth_mm)
-        straight_depth_mm = cut_depth_mm - tip_height_mm
         station_count = cadmath.floor(
             (half_size_mm - dims.REF_MARGIN_MM - dims.REF_D_MM / 2) / dims.REF_PITCH_MM
         ) - 1
@@ -285,14 +273,6 @@ class CenterCoupler:
         z_arm_lane_mm = (
             cadmath.round(arm_half_width_x_mm / 2 / dims.REF_LANE_GRID_MM) * dims.REF_LANE_GRID_MM
         )
-
-        # One reusable cylinder plus truncated cone, in the local +Y frame.
-        hole = Cylinder(
-            d=dims.REF_D_MM, h=straight_depth_mm, axis=Axis.Y, anchor=Anchor.FRONT,
-        ) + Cone(
-            d=dims.REF_D_MM, top_d=dims.REF_TIP_D_MM, h=tip_height_mm,
-            axis=Axis.Y, anchor=Anchor.FRONT,
-        ).move(y=straight_depth_mm)
 
         for sign in (-1, 1):
             for axis, lane_mm in ((Axis.X, x_arm_lane_mm), (Axis.Z, z_arm_lane_mm)):
@@ -309,11 +289,9 @@ class CenterCoupler:
                     spacing = (2 * lane_mm, dims.REF_PITCH_MM)
                     reversed_axes = (False, sign < 0)
 
-                bore = hole.move(x=x_mm, y=-self.base_depth_mm, z=z_mm)
-                body = body - bore
-                body = body.rectangular_pattern(
-                    bore, count=count, spacing=spacing, plane=Plane.XZ,
-                    reversed=reversed_axes,
+                body = cut_hole_pattern(
+                    body, x_mm=x_mm, z_mm=z_mm, base_depth_mm=self.base_depth_mm,
+                    count=count, spacing=spacing, reversed_axes=reversed_axes,
                 )
 
         return body

@@ -23,6 +23,14 @@ readable source ownership/documentation, and independent efficient verification.
 
 Current development priorities:
 
+- #431 / Change 0146: maintainer-approved central cross omission; 46 bores, eight slots, one positioned revolve and start-aligned pattern. Historical STEP and independent 51-hole profile retained; corrected geometry verified analytically. MAIN promotion #430 suspended until full corrected DEV acceptance.
+
+- #415 / Step0045: reference holes (#419) and mounting seats (#424) accepted on DEV with permanent checks. Locator diagnostic #425 passed all 25 cases and same-host ABBA #427 showed no material slowdown; Change 0144 transfers only exact proven locator sources/count witnesses. Complete normal DEV acceptance and final review.
+
+- #420 / Changes 0138 and 0142: corner chamfer first and updated presentation accepted on DEV (#423/#426). Generated trace selects four edges, warning null; published DEV page matches construction. Desktop confirmation remains open.
+
+- #286 / Change 0135: integrate the selected S139 revolved dog-hole lead-in after the green Change 0134 diagnostic; accepted on DEV in #414, permanent baseline and full qualification and Pages passed. Historical STEP retained and intentional chamfer delta independently proved. Coupler revolve investigation is separate (#415).
+
 - Continue physical model development. Native assembly presentation and live snapshots are accepted on DEV (Changes 0119–0125; #45 and #40 closed). Corrected panel orientation, Basic/Detailed cabinet variants, rear views and compact multi-body verification are accepted (0126–0129). Change 0130 adds named Detailed clearance/presentation checks; permanent acceptance complete. Glazing retention #38 and rear integration #39 need actual gasket/fastening and mating plug/cable data before new physical changes; #39 contains the interface measurement checklist. Preserve independent Basic references and panel layout.
 
 - Resume new CAD model authoring as the primary model work. #133 remains a separate owner-specific source review, not a catalog-wide development freeze. Initial screen covered all 98 model Python files; the Center guide, Edge rounded-end and tube interface profiles were corrected in Changes 0103–0104.
@@ -37,7 +45,7 @@ Separate follow-up decisions and owner-specific limitations:
 - Clamp curved ring and entry-edge selection: CBPF #791/#752.
 - Frame tube: CBPF #793 controlled performance review; retain the simpler annular extrusion.
 - Latch spring (#329): CBPF #138. Corner Bracket local seat (#331): CBPF #840.
-- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The new dog-hole chamfer (#286) is separate and parked pending CBPF #475.
+- Flex Bench Dog (#260; historical diagnostic #328 closed): rounded root changes physical geometry. Restart on fresh DEV only after approved design and full qualification. The dog-hole chamfer (#286) was accepted on DEV in #414 using S139 revolve and feature pattern; full consumer acceptance passed. Physical manufacture not claimed.
 - Bolted Flange tolerance and boundary redesign (#174): defer pending explicit agreement.
 - Remote #119: defer until infrastructure cleanup and a stable release.
 
@@ -50,7 +58,7 @@ owners' `reference/` directories without changing their bytes.
 See [manual.md](../manual.md) for import paths and reference ownership;
 do not duplicate those contracts here.
 
-MAIN retains S128, with 54 SolidCraft cases / 51 public variants after #407. DEV is qualifying S138 / SolidCraft 0.61.0 under #408 / Change 0132 with the same inventory. The S137 candidate passed all 54 cases but was superseded before integration; permanent acceptance is pending. EXP separately retains S121 and one active case. TEST is retained historical output.
+MAIN has merged S138 via #410; stable publication verification is pending at this checkpoint. DEV S138 permanent ordinary and regression qualification and Pages passed. S139 / SolidCraft 0.61.0 is under qualification (#411 / Change 0133) with the same inventory. EXP separately retains S121 and one active case. TEST is retained historical output.
 Three real internal geometry variants remain (short M8 stock and two patterned HUB75 representations).
 Latch diagnostic roots and obsolete MFT diagnostic roots have been retired.
 See [migration-history.md](../migration-history.md) for exact acceptance evidence. Issue #72 remains open for

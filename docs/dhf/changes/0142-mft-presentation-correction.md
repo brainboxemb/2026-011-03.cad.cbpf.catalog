@@ -1,0 +1,5 @@
+# Change 0142 — Correct Simple MFT construction description
+
+Refs #420 and Changes 0135/0138, DEV `bd09582acd50ee90d4a5ede5194a1379d1d2ea55`. Presentation only. The published model.yml stages and page.md still described the historical 59 circle-profile cut, eight absorbed circles and a final corner chamfer; the actual accepted source now uses four stock chamfers first, one revolved dog hole and a 9 × 7 feature pattern with twelve exclusions, then eight independent slots. The published model source was already current. Correct the two stale descriptions and the 0.5 mm top lead-in; preserve the photo-derived dimensions, reference assets, source, test contracts, parameters and pin.
+
+Acceptance: Pages module tests, inspect the exact rendered DEV page for current construction prose and unchanged public model ID/downloads. Existing permanent branch selection and verification policy unchanged; no CAD source or independent reference change. No MAIN promotion. The reported desktop warning remains tracked under #420.

@@ -1,8 +1,11 @@
 schema: 1
-branch: issue/408-cbpf-s137
-
-modules: all
-models: all
+branch: issue/431-mft-central-cross
+modules:
+  - build
+  - pages
+models:
+  - simple-mft
+  - simple-mft-assembly
 tasks:
   - test
   - build
