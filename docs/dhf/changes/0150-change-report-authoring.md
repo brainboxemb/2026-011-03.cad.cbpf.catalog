@@ -22,5 +22,9 @@ review checklist. Keep the existing change-first and evidence requirements.
 
 ## Status
 
-Planned. The existing Change 0149 will be reviewed separately using this skill.
+Skill written and linked from the two required entry points. Review and integration pending. The existing Change 0149 will be reviewed separately using this skill.
 Keep this change separate from the ongoing TEST publication activation.
+
+## References
+
+Issue #441.
