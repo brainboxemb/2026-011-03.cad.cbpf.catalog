@@ -1,141 +1,119 @@
 ---
 name: change-report-authoring
-description: Write and review readable, change-first engineering reports for model, software, CI and documentation changes. Read before creating or editing any numbered change record.
+description: Write or review a change document, change request or pull request description. Read before creating or editing a numbered change record.
 ---
 
-# Change report authoring
+# Change document authoring
 
-A change report explains a proposed change to an engineer who has not
-read the implementation. The reader must understand what will change,
-why it matters and how to check it.
+A reviewer who does not know the history must be able to make a decision
+after reading the document once. Write for the engineer who must approve,
+implement or verify the change.
 
-## 1. Writing rules
+## 1. Workflow
 
-- Write in plain engineering English. Use short sentences and familiar
-  engineering terms. Explain necessary project-specific terms once.
-- Start with the problem or goal, not issue numbers, commit hashes,
-  approval dates, branch history or implementation details.
-- Explain the current situation and the intended situation. State the
-  actual change, not just its name.
-- Use numbered headings and short paragraphs. Use a table for several
-  comparable changes or acceptance checks. Split unrelated ideas.
-- Describe behavior before naming its implementation. Name the relevant
-  file, API or command when that helps the reader verify the change.
-- Avoid abstract terms, long lists of safeguards in a single sentence,
-  repeated requirements and unexplained abbreviations.
-- Keep traceability in one short reference section. Link evidence
-  instead of copying entire logs or repeating commit hashes.
-- Do not use words such as "native" or "qualification" as substitutes
-  for describing the actual operation or test.
+1. Identify the reader and the decision they need to make.
+2. Collect the facts: problem, current behaviour, intended behaviour,
+   affected components and dependencies. Read the actual source when needed.
+3. Mark missing facts as **[TO CONFIRM]**. Never invent them.
+4. Write the document using the structure below.
+5. Write the summary last.
+6. Review the document against the checklist before requesting review.
+
+Write the initial change record before implementation. Update its status
+and evidence during delivery. Keep the final delivery review separate.
 
 ## 2. Required structure
 
-Use the following structure for each numbered change record. Omit
-irrelevant subsections; keep the required information.
+| Section | Question | Rule |
+| --- | --- | --- |
+| Title | What changes? | Name the action, actor and result. |
+| Metadata | Who, when and what depends on it? | Table with status, author, decision, issue, base revision and dependencies. Include links when available. |
+| Summary | What and why? | At most four sentences, without unexplained terms. |
+| Problem | Why is it needed? | Explain the effect on the user or team before proposing a solution. |
+| Behaviour | What happens now and afterwards? | Compare current and intended behaviour side by side. |
+| Requirements | What must be true? | Number each requirement. One requirement per row. |
+| Out of scope | What stays unchanged? | Short and concrete. |
+| Verification | How is each requirement demonstrated? | Map every requirement to a check, method and expected result. Include limits where applicable. |
+| Rollout | In what order? | Number the implementation and integration steps. |
+| Risks and rollback | What can go wrong? | State controls, how to detect failure and how to restore the previous state. |
+| Open questions | What is undecided? | Checklist; identify who must confirm the missing facts where known. |
 
-| Section | What to write |
+For a small change, a section can be one line. For example:
+"Rollback: revert the documentation change through the normal merge process."
+Do not remove relevant requirements just to shorten a document.
+Keep detailed references, actual run results and commit hashes in the metadata
+or the appropriate verification row, not in the summary.
+
+## 3. Engineering English
+
+- Use one idea per sentence, preferably no more than 20 words.
+- Name the actor: "The workflow checks ..." rather than "Checks are performed ...".
+- Use no more than three consecutive nouns.
+- Do not use slash chains such as PR/run/attempt/artifact.
+- Use one term for each concept. Explain it at first use.
+- Use "must" for a requirement and "will" for a consequence.
+- Replace vague words such as "proper", "fresh", "usable" and "correct"
+  with a condition that can be checked.
+- Explain what each ticket number refers to.
+- Describe the actual CAD operation or test instead of using "native"
+  or "qualification" as a vague label.
+
+## 4. Verification and evidence
+
+Separate requirements, test methods, rollout and actual results.
+For every requirement, identify a test with an independently defined
+expected result. For geometry, give the expected dimensions and tolerances.
+For software, include relevant refusal and failure cases.
+
+Before implementation, check the actual CI selection rules for the proposed
+files, including automatic DEV and MAIN checks. Use the existing test project
+for infrastructure changes where it demonstrates the required behaviour.
+A focused pull request does not automatically imply a focused permanent build.
+If unrelated catalog models would be selected, explain why and identify a
+narrower test scope. Do not silently remove required checks.
+
+Distinguish a planned test, an automated test result and a live observation.
+A successful test suite does not establish that a website was actually
+published. Link the exact evidence and record any remaining checks.
+
+## 5. Examples
+
+| Avoid | Write instead |
 | --- | --- |
-| Goal | What is wrong or missing? Why do we need this change? |
-| Proposed change | What happens now? What will happen after the change? |
-| Scope | What changes, what stays unchanged, and any dependencies. |
-| Implementation | The necessary steps, in their intended order. |
-| Verification | Concrete checks, expected results, limits and selected test scope. |
-| Status | Planned, in progress or accepted, with actual evidence and open points. |
-| References | Controlling issue, PR, revision or other useful links. |
+| Owner-authorized rolling TEST publication | Let the repository owner publish a DEV pull request to TEST |
+| Keep the existing checks, trusted stable checkout, no candidate code execution | The publication workflow must never execute code from the pull request. |
+| Verify output unchanged | Compare file hashes of MAIN before and after publication. They must be identical. |
+| Dispatch renderer after success | The workflow starts Pages only after publication succeeds. |
 
-For a small change, combine scope and implementation in the proposed
-change section. Do not inflate a simple report to fill every heading.
+Example requirement and verification pair:
 
-The initial report is written before implementation. Update status as
-evidence becomes available. Do not write planned tests as passed tests.
-Keep the final delivery review separate, as required by development policy.
-
-## 3. Verification
-
-For each important requirement, explain what is checked, the expected
-result and the method or limit. Use independent design values for CAD
-geometry. For software, state the expected behavior and relevant failure
-cases.
-
-Before running CI, determine which files and modules are affected.
-Read the actual CI selection rules, including automatic checks after
-integration. Use the existing test project for infrastructure changes
-where it proves the required behavior. Do not assume that a targeted
-PR build also limits subsequent DEV or MAIN builds.
-
-If the current selection triggers unrelated catalog tests, record the
-reason and proposed test scope before implementation. Do not silently
-remove a required check or bypass the merge policy.
-
-## 4. Example — Enable TEST publication
-
-# Change NNNN — Enable TEST publication
-
-## Goal
-
-Let an engineer inspect a model under development on the TEST website
-before merging its pull request.
-
-## Proposed change
-
-The existing CI run already produces the CAD files. TEST publication
-is disabled. Enable the existing publisher so that it can reuse those
-files without rebuilding the model.
-
-Only the repository owner can request publication from MAIN. The
-workflow checks that the pull request, commit and successful CI run
-match. After publication succeeds, it updates the website.
-
-MAIN, DEV and EXP model output remain unchanged.
-
-## Implementation
-
-1. Enable the existing TEST publication job.
-2. Check the owner and selected CI artifact.
-3. Start Pages after successful publication.
-
-## Verification
-
-| Check | Expected result |
+| ID | Requirement |
 | --- | --- |
-| Valid request | The selected model appears on TEST. |
-| Invalid request | Wrong owner, commit or artifact is rejected. |
-| Existing models | All existing DEV models remain visible on TEST. |
-| CAD build | No second CAD build is started by publication. |
-| Failed publication | Pages is not started. |
-| Other environments | MAIN, DEV and EXP model output is unchanged. |
+| R1 | The publication workflow must refuse a request from a user other than the repository owner. |
 
-Run the existing publication tests and complete a real TEST publication
-with the selected model. Keep the existing permanent integration checks.
-Inspect their selection before merging.
+| Check | Covers | Method | Expected result |
+| --- | --- | --- | --- |
+| Request from another user | R1 | Exercise the authorization condition with a non-owner identity. | Publication does not start. No TEST files change. |
 
-## Status
+Do not claim this example test has run. It illustrates how to write an
+individually testable requirement, not a new publication policy.
 
-Planned. The website has not yet been published.
+## 6. Mandatory review before requesting review
 
-## References
+- [ ] Can someone outside the team explain what changes and why after reading the summary?
+- [ ] Are current and intended behaviour shown side by side?
+- [ ] Is each requirement numbered and mapped to a test?
+- [ ] Does every test have a method and an expected result?
+- [ ] Have I checked the actual test selection, including permanent builds?
+- [ ] Are risks, controls and rollback described?
+- [ ] Are abbreviations and ticket references explained?
+- [ ] Are unknown facts marked instead of invented?
+- [ ] Do the status and evidence distinguish planned, tested and live behaviour?
+- [ ] Are all existing requirements and acceptance limits preserved?
 
-Link the controlling issue, PR and test results here.
+If any answer is no, revise the document. Do not use passing CI as a
+substitute for a readable report.
 
----
-
-## 5. Mandatory review before committing
-
-Read the report again as an engineer unfamiliar with the code.
-
-- Can I explain the goal and proposed change after reading the first
-  two sections?
-- Can I distinguish the existing behavior from the new behavior?
-- Are the implementation steps and test expectations concrete?
-- Are the scope, dependencies and unchanged behavior explicit?
-- Have I checked the actual test selection and avoided unnecessary work?
-- Are decisions, limitations, failures and unknowns visible?
-- Are status and evidence accurate? Are detailed references separate?
-- Can I shorten or simplify a sentence without losing a requirement?
-
-If any answer is no, revise the report before committing it. A green
-build does not make an unreadable change report acceptable.
-
-Follow the existing development policy and change index. This skill
-adds a writing and review requirement; it does not replace change
-control, independent verification or the merge rules.
+Follow the existing development policy and change index. This skill adds
+a writing and review requirement. It does not replace change control,
+independent verification or the merge rules.
