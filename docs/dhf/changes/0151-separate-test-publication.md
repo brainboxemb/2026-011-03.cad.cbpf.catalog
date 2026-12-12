@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Proposed |
+| Status | Draft implementation; tests pending |
 | Author | ChatGPT |
 | Tracking | #444 (separate TEST publication checks) |
 | Decision | Maintainer requested efficient, independent policy tests on 12 December 2026. |

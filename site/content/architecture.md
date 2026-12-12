@@ -114,7 +114,7 @@ flowchart TD
     P --> S["gh-pages"]
 ```
 
-The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. Promotion #385 activated the trusted MAIN renderer and default-branch dispatcher. Change 0115 restores automatic stable Pages dispatch from successful ordinary permanent builds. Change 0149 authorizes rolling TEST through a separate owner-only MAIN dispatch. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
+The two DEV CAD jobs are independent, not sequential. The diagram shows the accepted route, not permission to merge a failing change. Promotion #385 activated the trusted MAIN renderer and default-branch dispatcher. Change 0115 restores automatic stable Pages dispatch from successful ordinary permanent builds. Change 0149 authorizes TEST through an owner-only MAIN dispatch. Change 0151 places this route in a separate workflow with its own contract tests. See [CI YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/ci.yml) and [Pages YAML](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/pages.yml).
 
 ## 3. Workflow execution
 
@@ -242,7 +242,7 @@ flowchart TD
 
 Code: [assembly](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/assemble.py), [verification](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/verify.py), [publisher](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/src/cad_model_pages/publish.py). Tests: [site contract](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_site_contract.py), [assembly](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_assemble.py), [publisher](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/pages/tests/test_publish.py).
 
-Rolling TEST validates a successful same-repository DEV PR run and attempt, stages its exact plan and publishes from trusted MAIN using existing CAD files. Only the personal repository owner can authorize a dispatch or rerun; Pages follows successful publication. See the [CI manual](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/ci.md) for ordering and authorization.
+The [TEST publication workflow](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/.github/workflows/test-publication.yml) validates a successful same-repository DEV PR run and attempt. It stages its exact plan and publishes from trusted MAIN using existing CAD files. Only the personal repository owner can authorize a dispatch or rerun; Pages follows successful publication. See the [CI manual](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/docs/ci.md) for ordering and authorization.
 
 ### 3.6 Branch cleanup — branch-cleanup.yml
 
@@ -309,7 +309,7 @@ This diagram covers changed-path selection after resolving the relevant baseline
 | Rule | Current behavior and reason |
 | --- | --- |
 | Root ci.yml | Full selection: global configuration can affect every model. Pure-pin independent qualification has a regression shortcut. |
-| [CI module](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/ci.yml), impact: full | All modules and active owners; conservative because selection, tests and proof are shared. Not evidence that every workflow edit affects CAD. |
+| [CI module](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/ci.yml), impact: full | All modules and active owners; conservative because selection, tests and proof are shared. The separate TEST publication workflow is watched by Pages with self impact; changing only that file does not select CAD models on DEV. |
 | [Build module](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/build/ci.yml), impact: models | Matching modules and all active owners; shared execution or verification can affect every model. |
 | Other module, self | Matching module tests; explicit extra watches allowed. |
 | Model source/config | Matching active owner plus downstream consumers; geometry can change indirectly. |

@@ -59,6 +59,32 @@ MODELS = (
 
 
 class SelectionTests(unittest.TestCase):
+    def test_isolated_publication_uses_only_pages_tests(self):
+        repo = Path(__file__).resolve().parents[3]
+        project = load_project(repo)
+        modules = discover_modules(repo, project)
+        models = discover_models(repo, project)
+        publication = ".github/workflows/test-publication.yml"
+        contract = "modules/pages/tests/test_test_publication_workflow.py"
+        for paths in ((publication,), (contract,), (publication, contract)):
+            with self.subTest(paths=paths):
+                result = changed_selection(branch="dev", paths=paths,
+                                           modules=modules, models=models)
+                self.assertEqual(result.modules, ("pages",))
+                self.assertEqual(result.models, ())
+        for shared in (".github/workflows/ci.yml", "ci.yml",
+                       "modules/ci/src/cad_model_ci/selection.py"):
+            with self.subTest(shared=shared):
+                result = changed_selection(branch="dev", paths=(publication, shared),
+                                           modules=modules, models=models)
+                self.assertIsNone(result.modules)
+                self.assertIsNone(result.models)
+        result = changed_selection(
+            branch="dev", paths=(publication, "modules/build/src/cad_model_build/publish.py"),
+            modules=modules, models=models)
+        self.assertIn("build", result.modules)
+        self.assertEqual(set(result.models), {model.id for model in models if model.process})
+
     def test_changed_model_selects_only_that_model(self):
         result = changed_selection(
             branch="dev",

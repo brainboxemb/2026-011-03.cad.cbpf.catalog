@@ -150,3 +150,4 @@ Every substantive change starts with a uniquely numbered NNNN-topic.md record: o
 | Show shared HUB75 coupler sources | [0145-coupler-presentation-sources.md](0145-coupler-presentation-sources.md) |
 | Remove five central MFT dog holes | [0146-mft-central-cross.md](0146-mft-central-cross.md) |
 | Owner-authorized rolling TEST publication | [0149-activate-test-publication.md](0149-activate-test-publication.md) |
+| Separate TEST publication from CAD builds | [0151-separate-test-publication.md](0151-separate-test-publication.md) |
