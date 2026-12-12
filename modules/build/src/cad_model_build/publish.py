@@ -258,6 +258,7 @@ def _update_scope(
         if published_scope.exists():
             shutil.rmtree(published_scope)
         shutil.copytree(candidate_scope, published_scope)
+        _copy_completed_plan(candidate_scope, published_scope)
         for case in private:
             case_path = published_scope / "models" / case
             if case_path.is_dir():
@@ -280,9 +281,16 @@ def _update_scope(
     _write_plan(existing_plan_path, merged)
 
 
+def _copy_completed_plan(candidate_scope: Path, published_scope: Path) -> None:
+    """Keep the original executed plan, before public filtering or merging."""
+    shutil.copy2(candidate_scope / "build-plan.json",
+                 published_scope / "completed-build-plan.json")
+
+
 def _copy_run_reports(candidate_scope: Path, published_scope: Path) -> None:
     """Retain the current candidate run, never stale run-level reports from the baseline."""
     published_scope.mkdir(parents=True, exist_ok=True)
+    _copy_completed_plan(candidate_scope, published_scope)
     for name in ("host-performance.json", "performance.json", "native-batch-sessions.json"):
         target = published_scope / name
         target.unlink(missing_ok=True)

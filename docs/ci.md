@@ -69,7 +69,10 @@ PYTHONPATH=modules/pages/src python -m unittest discover -s modules/pages/tests
 
 For CAD checks see [Model verification](verification.md).
 CI prints readable scope and performance summaries, model assertion names,
-status and edit counts. The model-phase table summarizes existing timed
+status and edit counts. The published public build plan describes the complete catalog. The separate
+`completed-build-plan.json` retains the exact executed plan for the latest
+host report, including verification-only cases and excluding inherited rows.
+The model-phase table summarizes existing timed
 operations (including reference import, comparison and parameter edits)
 with call and failure counts. Phase and RPC sums are inclusive worker
 seconds, not elapsed pipeline time; phases can nest and workers overlap.
