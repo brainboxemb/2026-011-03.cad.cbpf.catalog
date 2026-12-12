@@ -154,15 +154,16 @@ jobs:
           path: build/test/
           if-no-files-found: error
 
-  # Frozen. A maintainer requests an exact successful PR run from MAIN.
-  # The repository must restrict who may authorize TEST publication before activation.
+  # The personal repository owner explicitly authorizes an exact PR artifact.
+  # Require both the original actor and the actor requesting a rerun.
   publish-test:
     name: test-output
     if: >-
-      false &&
       github.event_name == 'workflow_dispatch' &&
       github.ref == 'refs/heads/main' &&
-      inputs.mode == 'publish-test'
+      inputs.mode == 'publish-test' &&
+      github.actor_id == github.repository_owner_id &&
+      github.triggering_actor == github.repository_owner
     runs-on: ubuntu-latest
     concurrency:
       group: cad-test-output
@@ -247,7 +248,7 @@ jobs:
           --full
 
       - name: Dispatch Pages
-        if: ${{ false }}
+        if: success()
         working-directory: source-main
         env:
           GH_TOKEN: ${{ github.token }}
