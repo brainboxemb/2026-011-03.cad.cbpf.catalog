@@ -23,6 +23,7 @@ BUNDLE = "promotion-evidence"
 DEV_BUNDLE = "dev-qualification-evidence"
 CANDIDATE_BUNDLE = "dev-candidate-evidence"
 DEV_REUSED = "reused-dev-qualification"
+STABLE_REUSED = "reused-promotion-evidence"
 ORIGIN = "qualification-origin.json"
 EVIDENCE_FILES = ("verification-scope.json", "measurements.json",
                   "assembly-verification.json", "parameter-verification.json",
@@ -514,10 +515,10 @@ def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project
                        capture_output=True, text=True)
         bundle = Path(directory)
         validate_bundle(repo, bundle, expected, project)
-        # Preserve evidence separately from the publication build's actual
-        # baseline verification-scope.json; never relabel that build as full.
-        destination = repo / project.output_root / project.stable_branch / "qualification"
-        # Install atomically so a failed copy cannot contaminate the full fallback.
+        # The CAD pipeline replaces its namespace before execution. Stage
+        # outside that namespace until the new baseline completes.
+        destination = repo / project.output_root / STABLE_REUSED
+        # Stage atomically so a failed copy cannot contaminate the full fallback.
         destination.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
             staged = Path(staging) / "bundle"
@@ -526,6 +527,29 @@ def _download_receipt(repository, run_id, run_attempt, source_sha, repo, project
                 raise ValueError("Promotion evidence destination already exists")
             staged.rename(destination)
         return _read_json(bundle / RECEIPT)
+
+
+def retain_reused_promotion(repo, project, reused):
+    """Install validated full evidence only after the stable baseline succeeds."""
+    expected = reused["receipt"]
+    source_sha = reused["stable_source_sha"]
+    if (git(repo, "rev-parse", "HEAD") != source_sha
+            or git(repo, "rev-parse", "HEAD^{tree}") != expected["source_tree"]):
+        raise ValueError("Stable publication source changed after evidence selection")
+    output = repo / project.output_root
+    scope = output / project.stable_branch
+    plan = _read_json(scope / "build-plan.json")
+    if (plan.get("namespace") != project.stable_branch
+            or plan.get("source_sha") != source_sha
+            or plan.get("verification") != "baseline"):
+        raise ValueError("Reused promotion requires a completed stable baseline")
+    require_completed_build(scope, plan)
+    staged = output / STABLE_REUSED
+    destination = scope / "qualification"
+    validate_bundle(repo, staged, expected, project)
+    if destination.exists() or destination.is_symlink():
+        raise ValueError("Promotion evidence destination already exists")
+    staged.rename(destination)
 
 
 def reusable_promotion(repo, project, modules, models):

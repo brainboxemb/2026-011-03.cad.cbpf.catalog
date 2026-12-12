@@ -554,6 +554,24 @@ def publish_permanent(*, repo: Path, namespace: str, source_ref: str,
     stable = namespace == project.stable_branch
     decision = output / "stable-publication-verification.json"
     if stable and decision.is_file():
+        # CI owns the full proof validation. The publisher must not record
+        # successful reuse when the validated archive has gone missing.
+        try:
+            data = json.loads(decision.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("invalid stable decision")
+            reused = data.get("reused")
+            if data.get("verification") == "baseline" or reused is not None:
+                proof = json.loads((scope / "qualification/promotion-qualification.json")
+                                   .read_text(encoding="utf-8"))
+                if (data.get("verification") != "baseline"
+                        or not isinstance(reused, dict)
+                        or reused.get("stable_source_sha") != source_sha
+                        or not isinstance(reused.get("receipt"), dict)
+                        or proof != reused["receipt"]):
+                    raise ValueError("stable decision does not match retained proof")
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            raise PublishError("stable publication requires matching retained promotion evidence") from exc
         shutil.copy2(decision, scope / decision.name)
     return publish(repo=repo, namespace=namespace, source_ref=source_ref,
                    source_sha=source_sha, full=stable or namespace == project.experimental_branch)

@@ -10,10 +10,12 @@ import yaml
 from unittest.mock import patch
 
 from cad_model_build.config import ForgePin, ProjectConfig, SolidCraftPin
+from cad_model_build.pipeline import _prepare_output
 from cad_model_build.plan import plan_digest
 from cad_model_ci.config import BuildSelection
 from cad_model_ci.items import PythonModule, discover_models
 from cad_model_ci.promotion import (BUNDLE, CANDIDATE_BUNDLE, DEV_BUNDLE, DEV_REUSED, ORIGIN, RECEIPT,
+                                    STABLE_REUSED, retain_reused_promotion,
                                     receipt, retain_dev_qualification, retain_full_dev_candidate,
                                     retain_full_publication,
                                     reusable_dev_qualification, reusable_promotion, stage_bundle, validate_bundle,
@@ -516,6 +518,22 @@ class PromotionBundleTests(unittest.TestCase):
         self.assertEqual(calls, 0)
 
 
+    def complete_stable_baseline(self, source):
+        """Use the actual pipeline cleanup, then simulate successful CAD output."""
+        plan = json.loads((self.scope / "build-plan.json").read_text())
+        staged = self.output / STABLE_REUSED
+        self.assertTrue(staged.is_dir())
+        self.assertFalse((self.scope / "qualification").exists())
+        _prepare_output(self.root, self.scope)
+        self.assertFalse(self.scope.exists())
+        self.assertTrue(staged.is_dir())
+        plan.update(source_sha=source, source_ref="main", verification="baseline")
+        for row in plan["models"]:
+            row.update(built_source_sha=source, verification="baseline")
+        self.completed_plan(self.scope / "build-plan.json", plan)
+        self.write(self.model / "verification-scope.json",
+                   {"profile": "baseline", "qualification": "deferred"})
+
     def test_full_reuse_roundtrip_preserves_native_evidence_and_baseline_scope(self):
         # Exercise the actual staging/download/rebind/install implementations.
         # Only the external GitHub metadata/transport and Git identities are mocked.
@@ -588,7 +606,11 @@ class PromotionBundleTests(unittest.TestCase):
         reused, reason = publish_reuse()
         self.assertEqual(reason, "exact-promotion-receipt")
         self.assertEqual(reused["receipt"], expected)
+        self.complete_stable_baseline("target")
+        with patch("cad_model_ci.promotion.git", side_effect=["target", "tree"]):
+            retain_reused_promotion(self.root, self.project, reused)
         installed = self.scope / "qualification"
+        self.assertFalse((self.output / STABLE_REUSED).exists())
         validate_bundle(self.root, installed, expected, self.project)
         self.assertEqual(json.loads((installed / ORIGIN).read_text()), origin)
         self.assertEqual(origin["receipt"]["modules"], [])
@@ -609,6 +631,67 @@ class PromotionBundleTests(unittest.TestCase):
         self.assertIsNone(reused)
         self.assertEqual(reason, "no-successful-matching-receipt")
         self.assertFalse(installed.exists())
+
+    def test_staged_promotion_requires_successful_unchanged_baseline_and_complete_proof(self):
+        models = discover_models(self.root, self.project)
+        expected = receipt(self.project, "source", "tree", 17, (), models)
+        reused = {"receipt": expected, "stable_source_sha": "target",
+                  "run_id": 123, "run_attempt": 2}
+        stage_bundle(self.root, self.project, expected)
+        staged = self.output / STABLE_REUSED
+        (self.output / BUNDLE).rename(staged)
+        self.complete_stable_baseline("target")
+        installed = self.scope / "qualification"
+        plan_path = self.scope / "build-plan.json"
+        plan = json.loads(plan_path.read_text())
+        host = self.scope / "host-performance.json"
+        report = json.loads(host.read_text())
+
+        def retain(identities=("target", "tree")):
+            with patch("cad_model_ci.promotion.git", side_effect=identities):
+                retain_reused_promotion(self.root, self.project, reused)
+
+        with self.assertRaisesRegex(ValueError, "source changed"):
+            retain(("other", "tree"))
+        with self.assertRaisesRegex(ValueError, "source changed"):
+            retain(("target", "other"))
+        self.completed_plan(plan_path, {**plan, "verification": "full"})
+        with self.assertRaisesRegex(ValueError, "stable baseline"):
+            retain()
+        self.completed_plan(plan_path, plan)
+        self.write(host, {**report, "status": "failed"})
+        with self.assertRaisesRegex(ValueError, "completion report"):
+            retain()
+        self.write(host, report)
+
+        proof = staged / "models/box/reference-comparison.json"
+        original = proof.read_bytes()
+        proof.unlink()
+        with self.assertRaises(OSError):
+            retain()
+        self.assertFalse(installed.exists())
+        proof.write_bytes(original)
+
+        self.write(staged / RECEIPT, {**expected, "source_sha": "other"})
+        with self.assertRaisesRegex(ValueError, "receipt mismatch"):
+            retain()
+        self.write(staged / RECEIPT, expected)
+        installed.mkdir()
+        with self.assertRaisesRegex(ValueError, "destination already exists"):
+            retain()
+        installed.rmdir()
+
+        # Missing staged evidence cannot be treated as a successful reuse.
+        temporary = self.output / "temporarily-absent"
+        staged.rename(temporary)
+        with self.assertRaises(OSError):
+            retain()
+        temporary.rename(staged)
+        self.assertFalse(installed.exists())
+        retain()
+        self.assertTrue(installed.is_dir())
+        self.assertFalse(staged.exists())
+        validate_bundle(self.root, installed, expected, self.project)
 
     def report_only_fixture(self):
         """Create real ancestor and target commits plus a complete older bundle."""
@@ -712,7 +795,10 @@ class PromotionBundleTests(unittest.TestCase):
             reused, reason = reusable_promotion(self.root, self.project, (), models)
         self.assertEqual(reason, "exact-promotion-receipt")
         self.assertEqual(reused["receipt"], expected)
+        self.complete_stable_baseline(merged)
+        retain_reused_promotion(self.root, self.project, reused)
         installed = self.scope / "qualification"
+        self.assertFalse((self.output / STABLE_REUSED).exists())
         validate_bundle(self.root, installed, expected, self.project)
         for path, content in original_files.items():
             self.assertEqual((installed / path).read_bytes(), content)
