@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Draft implementation; tests pending |
+| Status | Workflow isolation tested; policy module planned |
 | Author | ChatGPT |
 | Tracking | #444 (separate TEST publication checks) |
 | Decision | Maintainer requested efficient, independent policy tests on 12 December 2026. |
@@ -12,8 +12,8 @@
 ## Summary
 
 Separate the TEST publication workflow from the CAD CI workflow.
-A change to the publication workflow should run its tests, not rebuild every CAD model.
-Keep the existing publisher, authorization rules and CAD acceptance checks.
+A change to the TEST publication policy should run its own tests, not rebuild every CAD model.
+Move the TEST-specific checks into their own Python module. Keep the existing publisher, authorization rules and CAD acceptance checks.
 
 ## Problem
 
@@ -27,8 +27,8 @@ See runs 48963067979 and 48963077077.
 | Today | After this change |
 | --- | --- |
 | TEST publication is a job in ci.yml. | A separate manual workflow, test-publication.yml, owns TEST publication. |
-| A publication-only workflow edit selects every CAD model. | An edit to the new workflow selects Pages tests and no CAD models on DEV. |
-| Publication and CAD workflow tests share one suite. | Publication workflow tests live with Pages tests. |
+| A TEST-specific policy or workflow edit can select every CAD model. | An isolated edit selects the test-publication module and no CAD models on DEV. |
+| TEST policy code and tests share the CI module. | The test-publication module owns its policy, workflow and tests. |
 | CAD source, dependency and shared build changes use existing selection. | Unchanged. |
 
 ## Requirements
@@ -39,9 +39,10 @@ See runs 48963067979 and 48963077077.
 | R2 | The publisher must reuse the exact successful CAD CI artifact. |
 | R3 | Pages must start only after successful publication. |
 | R4 | The old CI workflow must not provide a second TEST publication route. |
-| R5 | An isolated edit to the new workflow or its contract test must select zero CAD models on DEV. |
+| R5 | An isolated edit to the TEST workflow, policy code or its tests must select only the test-publication module and zero CAD models on DEV. |
 | R6 | Shared CAD CI and build changes, dependency changes and model changes must retain their current checks. |
 | R7 | Publication must not change MAIN, DEV or EXP model output. |
+| R8 | The new module must reuse the existing CI plan and build publisher. |
 
 ## Out of scope
 
@@ -56,10 +57,15 @@ MAIN promotion and permanent acceptance rules remain in force.
 | Manual workflow | R1, R4 | Inspect both workflow definitions in existing unit tests. | One owner-only MAIN route; no automatic publication. |
 | Artifact staging | R2, R7 | Run existing CI and Git publication tests. | Exact artifact accepted; invalid, stale or incomplete input rejected. |
 | Pages | R3 | Verify job order and success condition. | Publication precedes Pages; failure prevents dispatch. |
-| Selection replay | R5, R6 | Use actual catalog module configuration and existing selection tests. | Publication paths select Pages only; shared CI, build and model changes retain existing impact. |
+| Selection replay | R5, R6 | Use the actual catalog module configuration in ordinary and independent DEV selection tests. | Publication paths select only test-publication; other policy owners remain independent; shared CI and build changes retain existing impact. |
+| Module boundary | R8 | Compare the moved policy functions and negative tests with their original versions. | No duplicated publisher or removed acceptance checks. |
 | Live review | R1–R4, R7 | Owner dispatches the new workflow after permanent acceptance. | Selected TEST source and run match; other output scopes unchanged. |
 
-PR checks select CI, build and Pages tests, without a CAD build.
+The initial workflow-only PR check passed 515 tests without starting CAD
+(run 48965224033); the read-only Pages check 48965224042 passed.
+That version still left TEST-specific Python policy in the shared CI module.
+Move those checks and their tests into a dedicated module with self impact.
+The next PR check selects CI, build, Pages and test-publication tests, without CAD.
 The one-time migration also edits the shared CI workflow. Its existing
 permanent DEV and MAIN gates still apply. Later isolated TEST workflow edits
 must not trigger a full DEV CAD build. MAIN promotion optimization is separate.
@@ -71,10 +77,11 @@ publisher rather than treating reference-only results as catalog evidence.
 ## Rollout
 
 1. Prepare and test the separate workflow on a draft branch.
-2. Finish #443, its first live review and #442 before integrating this change.
-3. Integrate with the repository merge policy and verify permanent DEV.
-4. Promote through the existing MAIN gates.
-5. Verify the new manual workflow using a real TEST candidate.
+2. Move the TEST-specific policy and tests to their own module. Reuse shared CI and build interfaces.
+3. Finish #443, its first live review and #442 before integrating this change.
+4. Integrate with the repository merge policy and verify permanent DEV.
+5. Promote through the existing MAIN gates.
+6. Verify the new manual workflow using a real TEST candidate.
 
 ## Risks and rollback
 
