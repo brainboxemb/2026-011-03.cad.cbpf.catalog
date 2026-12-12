@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | Workflow isolation tested; policy module planned |
+| Status | Draft policy module implemented; tests pending |
 | Author | ChatGPT |
 | Tracking | #444 (separate TEST publication checks) |
 | Decision | Maintainer requested efficient, independent policy tests on 12 December 2026. |

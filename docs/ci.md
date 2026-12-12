@@ -38,6 +38,7 @@ successful build. The existing PR, build and qualification gates remain. TEST re
 | modules/ci | Read config, choose items, history, qualification and promotion evidence |
 | modules/build | Model configuration and inventory, CAD build and export, model verification, generated build publication |
 | modules/pages | Website generation, validation and publication |
+| modules/test-publication | Check a selected TEST request and stage its CAD files |
 | modules/merge-policy | Source integration policy |
 | modules/branch-cleanup | Temporary branch cleanup |
 
@@ -246,9 +247,9 @@ gh workflow run test-publication.yml --ref main \
 ```
 
 The publisher uses those existing artifacts; it does not build CAD again.
-The publication workflow is separate from CAD CI. Its file and contract tests
-belong to the Pages test selection. Isolated changes select Pages tests and no
-CAD owners on DEV; shared CI, build and toolchain changes retain their impact.
+The publication workflow and its policy belong to the test-publication module.
+Isolated changes select that module's tests and no CAD owners on DEV.
+Shared CI, build and toolchain changes retain their impact.
 The normal MAIN promotion checks are unchanged.
 The Pages workflow is dispatched on MAIN only after successful publication.
 The owner-only authorization is specific to this personal repository.

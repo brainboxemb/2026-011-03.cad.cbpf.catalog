@@ -73,9 +73,12 @@ class TestPublicationWorkflowTests(unittest.TestCase):
         self.assertEqual(download["with"]["run-id"], "${{ steps.review.outputs.run_id }}")
         review = next(s for s in steps if s.get("name") == "Resolve approved TEST request")
         self.assertEqual(review["env"]["SOURCE_SHA"], "${{ inputs.source_sha }}")
-        self.assertIn("cad_model_ci.workflow review-request", review["run"])
+        self.assertIn("cad_model_test_publication review-request", review["run"])
+        self.assertEqual(review["env"]["PYTHONPATH"],
+                         "modules/test-publication/src:modules/ci/src:modules/build/src")
         stage = next(s for s in steps if s.get("name") == "Validate and stage the candidate")
-        self.assertIn("cad_model_ci.workflow stage-review-candidate", stage["run"])
+        self.assertIn("cad_model_test_publication stage-review-candidate", stage["run"])
+        self.assertEqual(stage["env"]["PYTHONPATH"], review["env"]["PYTHONPATH"])
 
 
 if __name__ == "__main__":

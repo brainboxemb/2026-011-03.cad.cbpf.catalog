@@ -63,13 +63,13 @@ jobs:
         working-directory: source-main
         env:
           GH_TOKEN: ${{ github.token }}
-          PYTHONPATH: modules/ci/src:modules/build/src
+          PYTHONPATH: modules/test-publication/src:modules/ci/src:modules/build/src
           REVIEW_PR: ${{ inputs.review_pr }}
           REVIEW_RUN: ${{ inputs.review_run }}
           REVIEW_ATTEMPT: ${{ inputs.review_attempt }}
           SOURCE_SHA: ${{ inputs.source_sha }}
         run: >-
-          python -m cad_model_ci.workflow review-request
+          python -m cad_model_test_publication review-request
           --pr "$REVIEW_PR" --run "$REVIEW_RUN" --attempt "$REVIEW_ATTEMPT"
           --sha "$SOURCE_SHA" >> "$GITHUB_OUTPUT"
 
@@ -93,11 +93,11 @@ jobs:
       - name: Validate and stage the candidate
         working-directory: source-main
         env:
-          PYTHONPATH: modules/ci/src:modules/build/src
+          PYTHONPATH: modules/test-publication/src:modules/ci/src:modules/build/src
           SOURCE_REF: ${{ steps.review.outputs.source_ref }}
           SOURCE_SHA: ${{ steps.review.outputs.source_sha }}
         run: >-
-          python -m cad_model_ci.workflow stage-review-candidate
+          python -m cad_model_test_publication stage-review-candidate
           --candidate-repo ../source-pr --artifact ../review-artifact
           --branch "$SOURCE_REF" --sha "$SOURCE_SHA"
 

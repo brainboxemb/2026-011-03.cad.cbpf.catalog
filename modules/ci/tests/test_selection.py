@@ -59,18 +59,32 @@ MODELS = (
 
 
 class SelectionTests(unittest.TestCase):
-    def test_isolated_publication_uses_only_pages_tests(self):
+    def test_isolated_policy_paths_select_only_the_owning_module(self):
         repo = Path(__file__).resolve().parents[3]
         project = load_project(repo)
         modules = discover_modules(repo, project)
         models = discover_models(repo, project)
         publication = ".github/workflows/test-publication.yml"
-        contract = "modules/pages/tests/test_test_publication_workflow.py"
-        for paths in ((publication,), (contract,), (publication, contract)):
+        contract = "modules/test-publication/tests/test_workflow.py"
+        policy = "modules/test-publication/src/cad_model_test_publication/policy.py"
+        cases = (
+            ((publication,), ("test-publication",)),
+            ((contract,), ("test-publication",)),
+            ((policy,), ("test-publication",)),
+            ((publication, contract, policy), ("test-publication",)),
+            ((".github/workflows/merge-policy.yml",), ("merge-policy",)),
+            (("modules/merge-policy/src/cad_model_merge_policy/policy.py",), ("merge-policy",)),
+            ((".github/workflows/branch-cleanup.yml",), ("branch-cleanup",)),
+            (("modules/branch-cleanup/src/cad_model_branch_cleanup/policy.py",), ("branch-cleanup",)),
+            ((".github/workflows/pages.yml",), ("pages",)),
+            ((publication, ".github/workflows/pages.yml"), ("pages", "test-publication")),
+            (("docs/manual.md",), ()),
+        )
+        for paths, expected in cases:
             with self.subTest(paths=paths):
                 result = changed_selection(branch="dev", paths=paths,
                                            modules=modules, models=models)
-                self.assertEqual(result.modules, ("pages",))
+                self.assertEqual(result.modules, expected)
                 self.assertEqual(result.models, ())
         for shared in (".github/workflows/ci.yml", "ci.yml",
                        "modules/ci/src/cad_model_ci/selection.py"):
@@ -82,7 +96,7 @@ class SelectionTests(unittest.TestCase):
         result = changed_selection(
             branch="dev", paths=(publication, "modules/build/src/cad_model_build/publish.py"),
             modules=modules, models=models)
-        self.assertIn("build", result.modules)
+        self.assertEqual(result.modules, ("build", "test-publication"))
         self.assertEqual(set(result.models), {model.id for model in models if model.process})
 
     def test_changed_model_selects_only_that_model(self):
