@@ -118,6 +118,23 @@ class VerificationModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verification_mode(self.project(), "feature/test", self.selection("regression"))
 
+    @patch.dict(os.environ, {"GITHUB_EVENT_NAME": "pull_request",
+                             "GITHUB_BASE_REF": "main"}, clear=True)
+    def test_promotion_ignores_root_work_request(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            (repo / "build.yml").write_text(
+                "schema: 1\nbranch: dev\nmodules: []\nmodels: []\ntasks: [test]\n",
+                encoding="utf-8")
+            selected = _selection(repo, self.project(), "dev", (), ())
+            self.assertIsNone(selected.modules)
+            self.assertIsNone(selected.models)
+            self.assertEqual(selected.tasks, ("test", "build"))
+            self.assertEqual(verification_mode(self.project(), "dev", selected), "full")
+            stable = _selection(repo, self.project(), "main", (), ())
+            self.assertIsNone(stable.models)
+            self.assertEqual(stable.tasks, ("test", "build"))
+
     def test_explicit_work_branch_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)

@@ -75,4 +75,6 @@ Missing history, invalid receipt, changed model input or incomplete artifact mus
 
 ## Evidence
 
-Planned. The Change 0152 diagnostic passed 151 CI tests in run 48971000236, with no CAD selected.
+Change 0152 diagnostic: 151 CI tests passed in run 48971000236, no CAD selected. Initial Change 0153 candidate `d2ca27a6c854e4e2b6f66c4454cd3c0c654871c9`: [CI 48971543903](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48971543903), 154 tests passed in 1.492 s. The full roundtrip used real Git commits, synthetic complete evidence and mocked GitHub transport; it did not build CAD. [Pages 48971543897](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/actions/runs/48971543897) also passed. No live promotion yet.
+
+Observed checkout steps on existing runs: ordinary PR 2 s (48971543903), permanent DEV 15 s (48966328849), independent DEV 13 s (48963077077). These are different runs, not a controlled comparison. The new promotion-only full-history checkout still needs a measured live test.

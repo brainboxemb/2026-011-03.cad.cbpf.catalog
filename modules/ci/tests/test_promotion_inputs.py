@@ -94,6 +94,7 @@ class PromotionInputTests(unittest.TestCase):
     def test_missing_and_unrelated_history_are_rejected(self):
         self.assertFalse(unchanged_cad_inputs(self.repo, "f" * 40, self.base))
         self.assertFalse(unchanged_cad_inputs(self.repo, "HEAD", self.base))
+        self.assertFalse(unchanged_cad_inputs(self.repo, None, self.base))
         self.write(REPORT, "first")
         first = self.commit()
         self.git("reset", "--hard", self.base)
@@ -101,6 +102,13 @@ class PromotionInputTests(unittest.TestCase):
         second = self.commit()
         self.assertFalse(unchanged_cad_inputs(self.repo, first, second))
         self.assertFalse(unchanged_cad_inputs(self.repo, first, self.base))
+
+    def test_git_config_cannot_hide_a_changed_submodule(self):
+        self.git("config", "diff.ignoreSubmodules", "all")
+        self.git("update-index", "--add", "--cacheinfo", "160000", self.base,
+                 "models/external")
+        self.git("commit", "-qm", "external model")
+        self.assertFalse(unchanged_cad_inputs(self.repo, self.base, self.git("rev-parse", "HEAD")))
 
     def test_ambiguous_raw_records_are_rejected(self):
         for raw in (b"bad", b"bad\0", b"bad\0path\0", b"\0"):

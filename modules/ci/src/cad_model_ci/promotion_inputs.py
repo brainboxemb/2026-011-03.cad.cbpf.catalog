@@ -18,7 +18,8 @@ def unchanged_cad_inputs(repo, ancestor: str, target: str) -> bool:
     Disable rename detection so moving an input into docs cannot hide it.
     The caller must separately validate the complete original evidence.
     """
-    if not all(re.fullmatch(r"[0-9a-f]{40}", value) for value in (ancestor, target)):
+    if not all(isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value)
+               for value in (ancestor, target)):
         return False
 
     def git(*args):
@@ -27,8 +28,8 @@ def unchanged_cad_inputs(repo, ancestor: str, target: str) -> bool:
 
     try:
         git("merge-base", "--is-ancestor", ancestor, target)
-        raw = git("diff", "--raw", "--no-renames", "--no-abbrev", "-z",
-                  ancestor, target, "--")
+        raw = git("diff", "--raw", "--no-renames", "--no-abbrev",
+                  "--ignore-submodules=none", "-z", ancestor, target, "--")
     except (OSError, subprocess.SubprocessError):
         return False
 

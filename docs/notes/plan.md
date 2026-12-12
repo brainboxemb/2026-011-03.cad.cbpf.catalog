@@ -151,10 +151,12 @@ Direct merge API calls, auto-merge and UI/manual merge fallback are forbidden.
   updates. Models without separate regression tests keep their existing tests.
   Shared infrastructure, other configuration changes or missing history
   require full verification;
-- `dev` -> `main` promotion requires complete full evidence; reuse only an
-  exact independent full-model DEV bundle after a successful primary build and
-  all module tests, else perform full verification. Keep the actual independent
-  module selection in the origin; partial model evidence is insufficient.
+- `dev` -> `main` promotion requires complete full evidence. Prefer an exact
+  independent full-model DEV bundle. An earlier complete bundle is eligible
+  only under the restricted Git comparison in Change 0153. Keep the original
+  source and actual independent module selection in the origin; partial model
+  evidence is insufficient. All module tests and the primary build remain
+  required; missing proof means full verification.
   Main publication builds all active owners and
   reuses only an exact successful promotion receipt, else runs full verification;
 - `process: false` keeps a model owner discoverable and explicitly selectable

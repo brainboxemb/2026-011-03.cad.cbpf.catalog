@@ -728,6 +728,18 @@ class PromotionBundleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "origin"):
                 validate_bundle(self.root, installed, expected, self.project)
         self.write(installed / ORIGIN, origin)
+        # Rebinding the outer receipt to a revision with changed geometry
+        # must still fail, even though its original full archive is complete.
+        self.source.write_text("# changed geometry")
+        git(self.root, "add", "models")
+        git(self.root, "commit", "-qm", "changed geometry")
+        changed = {**expected, "source_sha": git(self.root, "rev-parse", "HEAD"),
+                   "source_tree": git(self.root, "rev-parse", "HEAD^{tree}")}
+        self.write(installed / RECEIPT, changed)
+        with self.assertRaisesRegex(ValueError, "origin"):
+            validate_bundle(self.root, installed, changed, self.project)
+        git(self.root, "reset", "--hard", merged)
+        self.write(installed / RECEIPT, expected)
         (installed / "models/box/reference-comparison.json").unlink()
         with self.assertRaises(OSError):
             validate_bundle(self.root, installed, expected, self.project)

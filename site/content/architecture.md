@@ -104,7 +104,7 @@ flowchart TD
     Q --> R["Immutable qualification evidence"]
     R --> U["DEV to MAIN promotion PR"]
     G --> U
-    U --> X{"Complete exact evidence?"}
+    U --> X{"Complete valid evidence?"}
     X -- Yes --> Y["Baseline CAD + all module tests"]
     X -- No --> Z["Full CAD + all module tests"]
     Y --> N["Approved MAIN merge"]
@@ -138,7 +138,7 @@ flowchart TD
 | Prepare and select | Python, root and local config → selection | Matching work file limits scope; mismatched/missing file falls back to full inventory. |
 | Execute | Modules, owners, profile → results and plan | Run module tests first; run CAD only when build task and models are selected. Fail on failed checks. |
 | Retain | Completed results, SHA and attempt → artifacts | Exact review evidence; full candidate evidence is not independent permanent qualification. |
-| Promotion PR | DEV → MAIN → required full proof or baseline with exact reuse | All module tests; fallback to full CAD if complete independent proof is unavailable. |
+| Promotion PR | DEV → MAIN → required full proof or baseline with verified reuse | All module tests; fallback to full CAD if complete independent proof is unavailable. |
 
 Code: [entry point](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/__main__.py), [runner](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/runner.py), [promotion](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/src/cad_model_ci/promotion.py). Tests: [runner](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_runner.py), [workflow boundaries](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_workflows.py), [promotion](https://github.com/brainboxemb/2026-011-04.cad.cbpf.catalog/blob/dev/modules/ci/tests/test_promotion.py). A separate Pages PR check is read-only.
 
