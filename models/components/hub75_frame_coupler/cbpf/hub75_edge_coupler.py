@@ -8,7 +8,7 @@ import math
 
 from cbpf import *
 import hub75_coupler_dimensions as dims
-from hub75_coupler_mounting_features import mounting_seat
+from hub75_coupler_mounting_features import mounting_seat, stepped_locator
 
 from hub75_coupler_reference_features import (
     cut_reference_marks, cut_edge_reference_holes,
@@ -148,12 +148,6 @@ class EdgeGeometry:
         clearance = Cylinder(r=dims.BUSHING_RADIUS_MM+dims.BUSHING_GAP_MM,
                              h=self.guide_depth_mm+dims.GUIDE_MARGIN_MM,
                              axis=Axis.Y, anchor=Anchor.FRONT)
-        locator = (
-            Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
-                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)
-            + Cylinder(r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM,
-                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=dims.PAD_HEIGHT_MM)
-        )
         for sign in (-1, 1):
             body = body - clearance.at(x=sign*self.screw_x_mm, z=support_z)
         for sign in (-1, 1):
@@ -161,8 +155,9 @@ class EdgeGeometry:
                 self.base_depth_mm, self.screw_d_mm,
                 x_mm=sign * self.screw_x_mm, z_mm=-dims.EDGE_SCREW_IN_MM,
             )
-            placed = locator.copy() if sign < 0 else locator
-            body = body + placed.move(x=sign*self.screw_x_mm, z=support_z)
+            body = body + stepped_locator(
+                dims.GUIDE_MARGIN_MM, x_mm=sign * self.screw_x_mm, z_mm=support_z,
+            )
         return body
 
     def _rounded_ends(self, body, stock_body, half, outer, inside_x, inside_top, inside_bottom):

@@ -10,7 +10,7 @@ from typing import NamedTuple
 from cbpf import *
 
 import hub75_coupler_dimensions as dims
-from hub75_coupler_mounting_features import mounting_seat
+from hub75_coupler_mounting_features import mounting_seat, stepped_locator
 from hub75_coupler_reference_features import cut_hole_pattern
 
 
@@ -182,16 +182,11 @@ class CenterCoupler:
                 x_mm=sign * self.screw_x_mm, z_mm=0,
             )
 
-        # One stepped locator made from two cylinders, reused at the diagonal pair.
-        pad = Cylinder(
-            r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        )
-        pin = Cylinder(
-            r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM, axis=Axis.Y, anchor=Anchor.FRONT
-        ).at(y=dims.PAD_HEIGHT_MM)
-        locator = pad + pin
-        body = body + locator.copy().at(x=-self.screw_x_mm, z=dims.BUSHING_Z_MM)
-        body = body + locator.at(x=self.screw_x_mm, z=-dims.BUSHING_Z_MM)
+        # The Center pad begins at the panel datum without extra overlap.
+        for sign in (-1, 1):
+            body = body + stepped_locator(
+                0, x_mm=sign * self.screw_x_mm, z_mm=-sign * dims.BUSHING_Z_MM,
+            )
 
         return body
 

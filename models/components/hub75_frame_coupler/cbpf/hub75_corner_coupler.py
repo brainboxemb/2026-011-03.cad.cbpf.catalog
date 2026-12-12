@@ -3,7 +3,7 @@ import math
 
 from cbpf import *
 import hub75_coupler_dimensions as dims
-from hub75_coupler_mounting_features import mounting_seat
+from hub75_coupler_mounting_features import mounting_seat, stepped_locator
 
 from hub75_coupler_reference_features import (
     cut_reference_marks, cut_corner_reference_holes,
@@ -146,13 +146,9 @@ class CornerGeometry:
             self.base_depth_mm, self.screw_d_mm,
             x_mm=self.screw_x_mm, z_mm=-dims.EDGE_SCREW_IN_MM,
         )
-        locator = (
-            Cylinder(r=dims.PAD_RADIUS_MM, h=dims.PAD_HEIGHT_MM+dims.GUIDE_MARGIN_MM,
-                     axis=Axis.Y, anchor=Anchor.FRONT).at(y=-dims.GUIDE_MARGIN_MM)
-            + Cylinder(r=dims.PIN_RADIUS_MM, h=dims.PIN_HEIGHT_MM,
-                       axis=Axis.Y, anchor=Anchor.FRONT).at(y=dims.PAD_HEIGHT_MM)
+        return body + stepped_locator(
+            dims.GUIDE_MARGIN_MM, x_mm=self.screw_x_mm, z_mm=support_z,
         )
-        return body + locator.move(x=self.screw_x_mm, z=support_z)
 
 
 
